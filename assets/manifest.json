@@ -92,6 +92,16 @@
       "sha256": "6309035c3d68d63912f2c79f924255e31ba004dd2654f682c013b1c356f66d83"
     },
     {
+      "file": "assets/art/caster-talents.webp",
+      "category": "talent-portrait-atlas",
+      "usedAt": "Five fixed talent close-ups, face visible, talent selection and battle foreground",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "bc8cb270d3855b0a90e081194211b100eee1d4abecda8296b547fac338f05303",
+      "bytes": 494742,
+      "sha256": "731fb980dfce8604ab85577019700a48ffcbef6abe1eacb354b43f693a82c213"
+    },
+    {
       "file": "assets/audio/title.mp3",
       "category": "music",
       "usedAt": "title",
@@ -347,11 +357,20 @@
     {
       "file": "assets/ui/icons.svg",
       "category": "interface-and-effects",
-      "usedAt": "20 original SVG symbols used in actions, HUD, inventory and menus",
+      "usedAt": "24 original SVG symbols used in actions, HUD, inventory and menus",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 2622,
-      "sha256": "7a325a7082e3ce9360dfca19100765e6c46086fdd246a1b47ab49ed364adb8da"
+      "bytes": 3248,
+      "sha256": "afbca70c47f814615181171e653d179c7e1ca3e412366404d6eb83ad560f1f8c"
+    },
+    {
+      "file": "assets/ui/marks.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 1333,
+      "sha256": "1697ba8e75e6586c404353ecac65e8c11303cf3d58c71b1349e43a0a121b3677"
     },
     {
       "file": "assets/ui/logo.svg",
@@ -401,11 +420,29 @@
     {
       "file": "src/style.css",
       "category": "interface-and-effects",
-      "usedAt": "Buttons, choice panels, cards, health bars, particles, casting, impacts, death and rewind",
+      "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
       "bytes": 24076,
       "sha256": "d9c05d26ffabbaa1262169f3450572352a2dbf88aa56d486640de6f3d878cc63"
+    },
+    {
+      "file": "src/experience.css",
+      "category": "interface-and-effects",
+      "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 15428,
+      "sha256": "3384dba680315fabece183a9a036c607b91ce1ddddcfd92a480ddacc82ff5bac"
+    },
+    {
+      "file": "src/storybook.css",
+      "category": "interface-and-effects",
+      "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 26815,
+      "sha256": "52bce4c6ca940f13f109a7e35d3f19e859ad94b3ee7d802b9c604239c7c566c2"
     },
     {
       "file": "src/tokens.css",

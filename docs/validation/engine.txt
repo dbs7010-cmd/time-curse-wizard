@@ -1,25 +1,57 @@
 
-> time-curse-wizard@0.1.0 test
+> time-curse-wizard@0.3.0 test
 > node --test tests/*.test.mjs
 
-✔ LOCKED: initial state has one spell and no permanent growth (2.033272ms)
-✔ whole first spring is winnable through ordinary choices, rewards and the boss (30.325294ms)
-✔ death erases books, growth, money, inventory, flags and progress; restart is a clean spring (2.918863ms)
-✔ guard makes a telegraphed heavy attack safer and restores mana (0.492669ms)
-✔ refresh does not reroll attacks, rewards or allow repeated reward claims (1.484839ms)
-✔ cooldowns, mana and inventory prevent invalid actions without consuming a turn (0.687302ms)
-✔ corrupt saves and inconsistent battle states are rejected (0.624735ms)
-✔ the full locked eight-season route is winnable with exactly four books and reaches the final threshold (38.015255ms)
-ℹ tests 8
+✔ LOCKED: initial state has one spell and no permanent growth (3.534882ms)
+✔ whole first spring is winnable through ordinary choices, rewards and the boss (43.102657ms)
+✔ death erases books, growth, money, inventory, flags and progress; restart is a clean spring (3.519204ms)
+✔ guard makes a telegraphed heavy attack safer and restores mana (0.433358ms)
+✔ refresh does not reroll attacks, rewards or allow repeated reward claims (1.391936ms)
+✔ cooldowns, mana and inventory prevent invalid actions without consuming a turn (0.560356ms)
+✔ corrupt saves and inconsistent battle states are rejected (0.344032ms)
+✔ the full locked eight-season route is winnable with exactly four books and reaches the final threshold (79.663386ms)
+✔ a story choice applies once, persists its result, and continues without reapplying the reward (0.827994ms)
+✔ a free redraw is saved, changes all offered rewards and cannot be refreshed or reused (1.205027ms)
+✔ the spring river choice changes the next enemy and survives a reload at the outcome (0.926127ms)
+✔ multi-hit feedback contains separate damage events and their sum matches actual health loss (0.40243ms)
+✔ legacy saves from before the video rebuild remain readable (0.275213ms)
+✔ 마법사: distinct start, own and shared pools, three paths, complete death reset (5.918818ms)
+✔ 마법기사: distinct start, own and shared pools, three paths, complete death reset (0.845817ms)
+✔ 수호자: distinct start, own and shared pools, three paths, complete death reset (0.460329ms)
+✔ 네크로맨서: distinct start, own and shared pools, three paths, complete death reset (0.445441ms)
+✔ 연금술사: distinct start, own and shared pools, three paths, complete death reset (0.564012ms)
+✔ mage / 집중 폭발: 고요한 초점 changes the actual combat result (0.987822ms)
+✔ mage / 연속 시전: 되울림의 룬 changes the actual combat result (0.623523ms)
+✔ mage / 잔불 축적: 오래 남는 온기 changes the actual combat result (0.608896ms)
+✔ spellblade / 연속 검격: 가벼운 검끝 changes the actual combat result (0.674347ms)
+✔ spellblade / 방어 반격: 거울의 칼날 changes the actual combat result (0.448707ms)
+✔ spellblade / 검술·마법 연계: 서로 잇는 문장 changes the actual combat result (0.534837ms)
+✔ guardian / 피해 감소: 겹겹의 수피 changes the actual combat result (0.361584ms)
+✔ guardian / 보호막 전환: 고요한 저수지 changes the actual combat result (0.386872ms)
+✔ guardian / 가시 반격: 되쏘는 가시 changes the actual combat result (0.358308ms)
+✔ necromancer / 저주 축적: 스미는 잉크 changes the actual combat result (0.759426ms)
+✔ necromancer / 생명력 흡수: 회수의 인장 changes the actual combat result (0.616229ms)
+✔ necromancer / 망령 소환: 망령의 합창 changes the actual combat result (0.538314ms)
+✔ alchemist / 자동 장치: 맞물린 톱니 changes the actual combat result (0.563501ms)
+✔ alchemist / 폭발 연계: 붉은 촉매 changes the actual combat result (0.510823ms)
+✔ alchemist / 장치 강화: 깊은 축전지 changes the actual combat result (0.510483ms)
+✔ five active slots require an explicit replacement and preserve the starting talent skill (0.622061ms)
+✔ legacy progress migrates without changing health, money or books (1.047955ms)
+✔ a long guardian fight exposes increasing pressure while preparation stays a safe window (0.563622ms)
+✔ mana recovery preserves a sword chain and a magic attack changes its direction (0.627651ms)
+✔ unavailable, failed and cancelled ads never claim a reward; completion needs verification (0.548783ms)
+✔ verified restore and failed restore are adapter tests, not real-store purchases (0.711386ms)
+✔ mage and magic knight are free, including a profile created before this policy change (0.233295ms)
+✔ ad-removal and an unexpired travel pass skip only the ad condition, with no permanent run growth (0.389838ms)
+✔ store catalog, cancellation, verification and failure remain explicit adapter boundaries (0.694125ms)
+✔ gem rewards and paid talent unlocks need a backend ledger; a mock verified ad alone cannot grant currency (1.160394ms)
+✔ enemy intent preserves actionable light, medium, heavy and preparation labels with per-hit damage (0.323733ms)
+✔ a turn retains two concise outcome lines while the detailed battle archive is kept (0.319045ms)
+ℹ tests 45
 ℹ suites 0
-ℹ pass 8
+ℹ pass 45
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 200.819816
-npm notice
-npm notice New major version of npm available! 11.19.1 -> 12.2.3
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-npm notice To update run: npm install -g npm@12.2.3
-npm notice
+ℹ duration_ms 407.126466

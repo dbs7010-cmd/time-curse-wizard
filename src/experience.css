@@ -1,0 +1,178 @@
+/* Original storybook layout; the reference informs flow and feedback only. */
+.game-shell { overflow:clip; }
+.journey-hud { padding: 12px 20px 13px; background: #112d25ed; }
+.journey-heading { display:flex; align-items:center; gap:12px; }
+.journey-identity { display:flex; gap:9px; align-items:center; flex:1; min-width:0; }
+.journey-identity strong { display:block; font-size:12px; font-weight:500; color:#f0e6c7; }
+.journey-identity span { display:block; font-size:10px; color:#adbea2; margin-top:3px; }
+.mage-avatar { width:36px; height:38px; border:1px solid #d7c28a66; border-radius:6px; background:#365140; overflow:hidden; position:relative; flex-shrink:0; }
+.mage-avatar .sprite { position:absolute; width:105px; height:105px; left:-34px; top:-9px; animation:none; }
+.boss-info { display:flex; gap:5px; align-items:center; border:1px solid #b5bd914d; background:#2a4233; border-radius:4px; color:#e2d4b0; font-size:10px; padding:7px 9px; min-height:34px; }
+.boss-info .icon { width:13px; height:13px; }
+.journey-progress { margin:9px 0 11px; }
+.journey-progress-label { display:flex; justify-content:space-between; color:#a7b899; font-size:9px; margin-bottom:5px; }
+.journey-progress-track { height:4px; background:#081f18; border-radius:3px; overflow:hidden; }
+.journey-progress-track span { display:block; height:100%; background:#c6ad78; transition:width .25s; }
+.battle-hud { padding-top:9px; padding-bottom:8px; }
+.battle-hud .journey-progress { margin-bottom:0; }
+.outcome-panel { min-height:310px; display:flex; flex-direction:column; }
+.outcome-prose { color:#e4dfc4; font-size:14px; line-height:1.9; word-break:keep-all; margin:5px 0 18px; }
+.outcome-changes { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+.outcome-change { display:flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid #b2d49b44; background:#31503a66; border-radius:4px; color:#bddca5; font-size:11px; }
+.outcome-change.loss { color:#e6b29a; background:#60412c44; border-color:#d4a08033; }
+.outcome-change .icon { width:14px; height:14px; }
+.outcome-panel .primary { margin-top:auto; }
+.route-note { font-size:11px; color:#d3bf8e; margin:0 0 18px; }
+.quiet-note { font-size:12px; color:#a8b89c; }
+.game-shell[data-scene=battle] .scene-light { background:linear-gradient(#0e271f33,#0c231b77 30%,#102a21ab 62%,#0c241ce8); }
+.duel-layout { position:relative; display:flex; flex-direction:column; overflow:hidden; min-height:441px; padding:9px 20px 0; }
+.duel-meta { display:flex; justify-content:space-between; position:absolute; top:10px; left:20px; right:20px; z-index:2; font-size:9px; color:#d4d8b8; letter-spacing:.08em; }
+.duel-turn { color:#e3c993; }
+.fighter { position:relative; flex-shrink:0; }
+.enemy-fighter { padding-top:9px; }
+.fighter-portrait { position:relative; width:100%; overflow:hidden; }
+.enemy-portrait { height:142px; }
+.enemy-portrait .sprite { position:absolute; width:190px; height:190px; left:50%; margin-left:-95px; bottom:-23px; }
+.enemy-portrait .sprite.boss { width:208px; height:208px; margin-left:-104px; bottom:-24px; }
+.fighter-label { display:flex; align-items:flex-end; justify-content:space-between; min-height:25px; gap:8px; position:relative; z-index:2; margin-bottom:6px; }
+.duel-layout .enemy-name { margin:0; font-family:var(--serif); font-size:16px; text-shadow:0 2px 6px #0a2119; }
+.fighter-statuses { display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end; }
+.combat-status { display:inline-flex; gap:4px; align-items:center; white-space:nowrap; color:#d7dbb6; background:#2d4636d9; border:1px solid #b5c59040; border-radius:4px; padding:3px 5px; font-size:9px; }
+.combat-status .icon { width:11px; height:11px; }
+.combat-status.shield { color:#b6d7db; border-color:#95c3cf55; background:#244b4bd9; }
+.combat-status.burn { color:#f3c796; border-color:#da9c7255; background:#583c29d9; }
+.combat-status.poison { color:#d6c094; border-color:#bf967e66; background:#503b35e6; }
+.combat-status.heal { color:#c2dca7; }
+.fighter-health { height:16px; position:relative; border:1px solid #d7d7ad50; background:#091f1add; border-radius:3px; overflow:hidden; }
+.health-fill,.health-trail { position:absolute; inset:0 auto 0 0; height:100%; width:100%; transition:width .12s linear; }
+.health-trail { background:#e7c88d; transition:width .3s ease-out; }
+.enemy-health .health-fill { background:linear-gradient(90deg,#98574e,#be7866); }
+.player-health .health-fill { background:linear-gradient(90deg,#557451,#89a371); }
+.health-number { position:absolute; inset:0; display:grid; place-items:center; color:#fff2d4; text-shadow:0 1px 3px #11271c; font-size:10px; font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+.duel-journal { position:relative; padding:10px 0 0; z-index:2; }
+.duel-journal .intent { margin:0; min-height:39px; padding:7px 10px; border-radius:4px 4px 0 0; background:#2c4536e8; border-color:#c5c78b3b; }
+.duel-journal .intent.heavy { background:#57462edb; border-color:#ddbb8144; }
+.duel-journal .intent>.icon { width:17px; height:17px; }
+.duel-journal .intent-name { font-size:10px; }
+.duel-journal .intent-detail { margin-top:2px; font-size:9px; }
+.combat-feed { height:80px; min-height:80px; max-height:80px; overflow:auto; margin:0; padding:9px 12px; border:1px solid #c5c78b22; border-top:0; border-radius:0 0 4px 4px; background:#10271ff2; scrollbar-width:thin; }
+.combat-line { font-size:11px; line-height:1.8; color:#d6dbc0; margin:0; animation:journal-line .12s ease-out; word-break:keep-all; }
+.combat-line.hero { color:#e5d09f; }
+.combat-line.enemy { color:#ddb69d; }
+.combat-line.heal { color:#b8d69f; }
+.player-portrait { height:84px; }
+.player-portrait .sprite { position:absolute; width:240px; height:240px; left:50%; margin-left:-120px; top:1px; }
+.player-fighter .fighter-label { margin-top:-4px; }
+.fighter-player-name { color:#e7dec1; font-family:var(--serif); font-size:13px; }
+.compact-actions.battle-panel { padding:9px 20px 13px; background:#102a22f5; border:0; }
+.combat-toolbar { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin:0 0 9px; min-height:24px; }
+.combat-mana { margin-right:auto; display:flex; align-items:center; gap:5px; font-size:10px; color:#b6d4d7; }
+.combat-mana .icon { width:12px; height:12px; }
+.combat-link { padding:4px 2px; background:none; border:0; color:#a7bd9e; font-size:9px; display:flex; align-items:center; gap:4px; min-height:28px; }
+.combat-link .icon { width:11px; height:11px; }
+.compact-actions .actions { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.compact-actions .action { min-height:82px; padding:9px 4px 7px; display:flex; flex-direction:column; gap:5px; text-align:center; justify-content:center; }
+.compact-actions .action-symbol { width:30px; height:30px; }
+.compact-actions .action-symbol .icon { width:21px; height:21px; }
+.compact-actions .action-copy { min-width:0; }
+.compact-actions .action-name { font-size:10px; white-space:nowrap; }
+.compact-actions .action-cost { font-size:9px; margin-top:3px; color:#b9c9ae; }
+.compact-actions .learned-actions { grid-template-columns:repeat(auto-fit,minmax(65px,1fr)); gap:7px; margin-top:7px; }
+.compact-actions .learned-actions .action { min-height:72px; padding:7px 3px; gap:3px; }
+.compact-actions .learned-actions .action-name { font-size:9px; white-space:normal; word-break:keep-all; }
+.compact-actions .learned-actions .action-symbol { width:25px; height:25px; }
+.compact-actions .battle-hint { margin:7px 0 0; font-size:8px; }
+.duel-layout.has-spells { min-height:360px; }
+.duel-layout.has-spells .enemy-portrait { height:118px; }
+.duel-layout.has-spells .player-portrait { height:63px; }
+.duel-layout.has-spells .combat-feed { height:71px; min-height:71px; max-height:71px; }
+.duel-layout .damage-float { left:49%; top:22%; margin-left:-20px; font-size:29px; z-index:7; }
+.duel-layout .damage-float.player-damage { left:49%; top:77%; font-size:27px; }
+.duel-layout .damage-float.heal-float { left:60%; top:77%; color:#cfebb7; }
+.duel-layout .damage-float.critical { color:#ffe6a0; font-size:33px; }
+.critical-label { display:block; font:9px var(--sans); white-space:nowrap; text-align:center; color:#f5db8d; letter-spacing:.04em; }
+.duel-layout .projectile { top:76%; left:47%; width:29px; height:29px; animation:duel-projectile .22s ease-in forwards; }
+.duel-layout .spell-impact { left:48%; top:19%; width:36px; height:36px; }
+.duel-layout .attack-lunge { animation:duel-lunge .22s ease-out!important; }
+.duel-layout .hit-flash { animation:duel-hit .26s ease-out!important; }
+.inspected-rewards { padding:22px 21px 28px; background:linear-gradient(#173a2e66,#102a22f5 30%); }
+.inspected-rewards .reward-symbol { font-size:27px; }
+.inspected-rewards .overline { margin-top:10px; }
+.inspected-rewards .reward-title { font-size:24px; }
+.inspected-rewards .reward-text { margin:8px 0 20px; font-size:11px; }
+.inspected-rewards .reward-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.inspected-rewards .reward-card { padding:14px 7px 12px; min-height:199px; display:flex; flex-direction:column; justify-content:flex-start; text-align:center; gap:0; border-radius:7px 7px 11px 11px; position:relative; }
+.inspected-rewards .reward-card:before { content:''; position:absolute; inset:5px; border:1px solid #73815c55; border-radius:3px 3px 7px 7px; pointer-events:none; }
+.inspected-rewards .reward-card>.icon { width:33px; height:33px; margin:15px 0 8px; color:#536c48; }
+.inspected-rewards .reward-kind { font-size:8px; }
+.inspected-rewards .reward-name { font-size:12px; margin:7px 0; line-height:1.55; word-break:keep-all; }
+.inspected-rewards .reward-description { font-size:10px; line-height:1.65; word-break:keep-all; }
+.inspected-rewards .reward-card.selected { outline:2px solid #f1dba5; outline-offset:3px; transform:translateY(-4px); background:#f5e8c3; box-shadow:0 0 25px #e7d59a33; }
+.reward-inspection { min-height:84px; padding:17px 3px 12px; font-size:11px; line-height:1.8; color:#c5d1b7; }
+.reward-inspection strong { display:block; color:#f2d8a3; font-family:var(--serif); font-size:15px; font-weight:500; }
+.reward-inspection p { margin:4px 0; }
+.inspected-rewards .primary { min-height:48px; font-size:12px; }
+.inspected-rewards .primary:disabled { opacity:.38; }
+.reward-alternatives { display:grid; gap:9px; margin-top:12px; }
+.reward-alternatives .small-button { display:flex; gap:6px; align-items:center; justify-content:center; font-size:10px; }
+.reward-alternatives .small-button .icon { width:13px; height:13px; }
+.reward-alternatives .small-button:disabled { opacity:.4; }
+.boss-preview { display:flex; justify-content:center; height:175px; overflow:hidden; }
+.boss-preview .sprite { width:190px; height:190px; }
+.boss-numbers { color:#d6c08d; font-size:12px; }
+.action-guide { margin-top:14px; padding-bottom:11px; border-bottom:1px solid #acc19233; }
+.action-guide h3 { font-size:13px; font-weight:500; color:#e7cfa0; margin:0 0 7px; }
+.action-guide p,.history-line { font-size:12px; line-height:1.85; color:#cbd6bd; margin:0; }
+.history-line { padding:6px 0; border-bottom:1px solid #acc19222; }
+.talent-intro { font-size:12px; line-height:1.9; color:#c7d4b9; margin:0 0 18px; }
+.talent-list { display:grid; gap:9px; }
+.talent-option { display:flex; align-items:center; gap:13px; padding:14px; border:1px solid #b7c69544; background:#294535; border-radius:6px; text-align:left; }
+.talent-option>.icon { width:27px; height:27px; color:#dec894; }
+.talent-option strong { font-family:var(--serif); font-size:15px; font-weight:500; color:#ede0bb; }
+.talent-option span.talent-direction { display:block; font-size:10px; line-height:1.7; color:#b9c9aa; margin-top:4px; }
+.talent-option small { display:block; color:#bca775; font-size:9px; margin-top:5px; }
+.talent-tag { font-size:10px; color:#cdbb8c; letter-spacing:.1em; }
+.talent-start { margin:20px 0 0; color:#ecd5a0; font-size:13px; }
+.talent-paths { display:flex; flex-wrap:wrap; gap:7px; margin:22px 0; }
+.talent-paths span { font-size:10px; color:#cdd7b7; padding:6px 8px; background:#36503c; border:1px solid #bac99344; border-radius:4px; }
+.skill-list-heading { font-size:12px; color:#c9b984; margin:20px 0 10px; }
+.build-skill { display:grid; grid-template-columns:20px 1fr; column-gap:8px; padding:10px 0; border-bottom:1px solid #b3c38c22; }
+.build-skill .icon { width:17px; height:17px; color:#c4bb89; }
+.build-skill strong { font-size:11px; color:#e2d3ac; font-weight:500; }
+.build-skill p { grid-column:2; font-size:10px; line-height:1.8; color:#b3c5a6; margin:5px 0 0; }
+.replacement-label { display:block; font-size:11px; line-height:1.8; color:#d2c291; text-align:left; margin:0 0 15px; }
+.replacement-label select { display:block; width:100%; padding:11px; color:#eee0b9; background:#233d30; border:1px solid #c5b67b77; border-radius:5px; margin-top:7px; }
+.game-shell[data-scene=battle] .sprite { animation:none; }
+.skill-pulse { position:absolute; z-index:8; left:50%; top:17%; width:74px; height:74px; margin-left:-37px; display:grid; place-items:center; pointer-events:none; border-radius:50%; animation:skill-impact .25s ease-out forwards; }
+.skill-pulse>.icon { width:42px; height:42px; filter:drop-shadow(0 0 8px currentColor); }
+.magic-pulse { color:#ffdb8b; background:radial-gradient(#f6bb5666,transparent 70%); }
+.blade-pulse { color:#d8e7e2; background:linear-gradient(135deg,transparent 44%,#e9f0d8a6 49%,transparent 54%); }
+.frost-pulse { color:#c7f1ff; background:radial-gradient(#90dbeb66,transparent 70%); }
+.device-pulse { color:#f4c47e; border:1px dashed #e7bd7aaa; }
+.game-shell[data-talent=necromancer] .magic-pulse { color:#d9bbf1; background:radial-gradient(#ac8ac955,transparent 70%); }
+.enemy-intent-flash { animation:enemy-warning .22s ease-out!important; }
+@keyframes skill-impact { from{opacity:.4;transform:scale(.65)} 40%{opacity:1} to{opacity:0;transform:scale(1.15)} }
+@keyframes enemy-warning { 50%{filter:brightness(1.18) drop-shadow(0 0 9px #d6966b)} }
+@keyframes journal-line { from{opacity:.4;transform:translateY(3px)} to{opacity:1;transform:none} }
+@keyframes duel-projectile { to{top:20%;transform:scale(.7)} }
+@keyframes duel-lunge { 50%{transform:translateY(12px) scale(1.03)} }
+@keyframes duel-hit { 25%{filter:sepia(.8) saturate(2) hue-rotate(320deg);transform:translateY(3px)} }
+body[data-motion=reduced] .duel-layout * { animation:none!important; transition:none!important; }
+@media(max-width:370px),(max-height:760px) and (max-width:600px) {
+  .journey-hud { padding:9px 16px; }
+  .journey-identity strong { font-size:11px; }
+  .journey-heading { gap:7px; }
+  .journey-progress { margin-top:6px; }
+  .duel-layout { min-height:395px; padding-left:16px; padding-right:16px; }
+  .enemy-portrait { height:136px; }
+  .enemy-portrait .sprite { width:170px; height:170px; margin-left:-85px; }
+  .enemy-portrait .sprite.boss { width:185px; height:185px; margin-left:-92px; }
+  .player-portrait { height:77px; }
+  .player-portrait .sprite { width:215px; height:215px; margin-left:-107px; }
+  .combat-feed { height:83px; min-height:83px; max-height:83px; }
+  .compact-actions.battle-panel { padding-left:16px; padding-right:16px; }
+  .compact-actions .action { min-height:75px; }
+  .compact-actions .action-name { font-size:9px; }
+  .compact-actions .learned-actions .action { min-height:65px; }
+}
+@media(min-width:901px) { .duel-layout { min-height:459px; } .enemy-portrait { height:170px; } .player-portrait { height:100px; } }

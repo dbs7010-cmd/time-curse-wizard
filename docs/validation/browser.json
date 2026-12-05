@@ -29,7 +29,7 @@
     {
       "name": "eight-season route and four unique books",
       "result": "PASS",
-      "detail": "254 normal UI interactions"
+      "detail": "253 normal UI interactions"
     },
     {
       "name": "undefined final lore is held at the last chapter without inventing a canonical ending",
@@ -65,7 +65,16 @@
   "screenshots": [
     "all-seasons-complete.png",
     "autumn-story.png",
+    "compact-battle.png",
+    "compact-boss.png",
+    "compact-talents.png",
     "fireball-effect.png",
+    "immersive-battle.png",
+    "immersive-talents.png",
+    "polished-battle.png",
+    "polished-shop.png",
+    "polished-story.png",
+    "polished-talents.png",
     "spring-battle.png",
     "spring-boss.png",
     "spring-complete.png",
@@ -74,6 +83,21 @@
     "summer-story.png",
     "title-desktop.png",
     "title-mobile.png",
+    "v3-alchemist-battle.png",
+    "v3-alchemist-boss.png",
+    "v3-guardian-battle.png",
+    "v3-guardian-boss.png",
+    "v3-mage-battle.png",
+    "v3-mage-boss.png",
+    "v3-necromancer-battle.png",
+    "v3-necromancer-boss.png",
+    "v3-spellblade-battle.png",
+    "v3-spellblade-boss.png",
+    "v3-talents.png",
+    "video-battle.png",
+    "video-multi-hit.png",
+    "video-outcome.png",
+    "video-reward.png",
     "winter-story.png"
   ],
   "limitations": [

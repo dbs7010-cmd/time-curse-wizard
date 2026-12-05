@@ -5,6 +5,7 @@ import json
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_helpers import start_talent, deterministic_seed, POLICY_JS
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--url',default='http://127.0.0.1:3000/game/')
@@ -26,57 +27,48 @@ def settle(page):
 
 def click_choice(page,index=0):
     page.locator('[data-choice="'+str(index)+'"]').click();settle(page)
+    if page.locator('#game').get_attribute('data-scene')=='outcome':
+        page.locator('[data-continue]').click();settle(page)
 
 def play(page,target_stage=0):
     count=0
     boss_captured=False
     captured=set()
     spells_used=set()
-    while count<550:
+    interactions=0
+    while count<1800:
         count+=1
         s=saved(page)
         assert s is not None, 'Journey unexpectedly died during the playable route'
         scene=page.locator('#game').get_attribute('data-scene')
         if scene=='chapter' and s['stage']>=target_stage:
-            return count
+            return interactions
         if scene=='story':
             season=['spring','summer','autumn','winter','winter','autumn','summer','spring'][s['stage']]
             if season not in captured:
                 page.screenshot(path=str(OUT/(season+'-story.png')),full_page=True,animations='disabled')
                 captured.add(season)
             click_choice(page,1 if s['stage']==0 and s['node']==1 else 0)
+            interactions+=2
+        elif scene=='outcome':
+            page.locator('[data-continue]').click();settle(page);interactions+=1
         elif scene=='reward':
-            for reward in ['ember','dew','heart','bark','cinder','well']:
-                choice=page.locator('[data-reward="'+reward+'"]')
-                if choice.count():
-                    choice.click();settle(page);break
+            action=page.evaluate(POLICY_JS,s)
+            page.locator('.reward-card').nth(action['index']).click()
+            if action.get('replace'):page.locator('#replace-skill').select_option(action['replace'])
+            page.locator('#confirm-reward').click();settle(page);interactions+=2
         elif scene=='battle':
-            if s['battle']['enemyId']== 'spring' and s['stage']==0 and not boss_captured:
-                page.screenshot(path=str(OUT/'spring-boss.png'),full_page=True,animations='disabled')
-                boss_captured=True
-            p=s['player'];action='fireball'
-            if p['hp']<p['maxHp']*.45 and page.locator('[data-action="bloom"]').count() and page.locator('[data-action="bloom"]').is_enabled():
-                action='bloom'
-            elif p['hp']<p['maxHp']*.45 and page.locator('[data-action="potion"]').is_enabled():
-                action='potion'
-            elif page.locator('.intent.heavy').count():
-                action='guard'
-            elif 'frost' not in spells_used and page.locator('[data-action="frost"]').count() and page.locator('[data-action="frost"]').is_enabled():
-                action='frost'
-            elif page.locator('[data-action="gale"]').count() and page.locator('[data-action="gale"]').is_enabled() and ('× 3' in page.locator('.intent-detail').inner_text() or 'gale' not in spells_used):
-                action='gale'
-            elif page.locator('[data-action="sunburst"]').count() and page.locator('[data-action="sunburst"]').is_enabled() and s['battle']['hp']>45:
-                action='sunburst'
-            elif p['mana']<2:
-                action='focus'
+            if s['battle']['enemyId']=='spring' and s['stage']==0 and not boss_captured:
+                page.screenshot(path=str(OUT/'spring-boss.png'),full_page=True,animations='disabled');boss_captured=True
+            action=page.evaluate(POLICY_JS,s)['id']
             page.locator('[data-action="'+action+'"]').click();settle(page)
-            spells_used.add(action)
+            spells_used.add(action);interactions+=1
         elif scene=='chapter':
             print('Cleared stage',s['stage']+1,'HP',s['player']['hp'],'books',s['player']['books'],flush=True)
-            page.locator('.chapter-view .primary').click();settle(page)
+            page.locator('.chapter-view .primary').click();settle(page);interactions+=1
         else:
             raise AssertionError('Unexpected scene '+str(scene))
-    raise AssertionError('Gameplay did not finish within 550 interactions')
+    raise AssertionError('Gameplay did not finish within 1800 interactions')
 
 audio_probe="""
 window.__qaAudio=[];
@@ -91,6 +83,7 @@ window.__qaRMS=()=>{const context=window.__qaAudio[0];if(!context?.qaAnalyser)re
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
     context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+    deterministic_seed(context)
     context.add_init_script(audio_probe)
     context.add_init_script("if(!localStorage.getItem('tcw.settings.v1'))localStorage.setItem('tcw.settings.v1',JSON.stringify({music:.45,effects:.5,muted:false,reduced:false,fast:true}));")
     page=context.new_page();errors=[];bad=[];audio_files=set()
@@ -105,7 +98,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/'title-desktop.png'),full_page=True)
     page.set_viewport_size({'width':390,'height':844})
     record('responsive title at five viewport sizes','360, 390, 430, 768, 1440 px; no horizontal overflow')
-    page.get_by_role('button',name='새로운 여정',exact=True).tap()
+    start_talent(page)
     page.wait_for_function('window.__qaRMS()>0.0001',timeout=15000)
     assert page.evaluate("window.__qaAudio[0].state")=='running'
     record('BGM produces a nonzero audio signal after a real user gesture')
@@ -117,9 +110,11 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/'spring-story.png'),full_page=True)
     click_choice(page,0);click_choice(page,1)
     assert page.locator('#game').get_attribute('data-scene')=='battle'
+    assert page.locator('.enemy-fighter').bounding_box()['y'] < page.locator('.encounter-art').bounding_box()['y'] < page.locator('.player-fighter').bounding_box()['y'] < page.locator('#combat-feed').bounding_box()['y']
+    assert page.evaluate("document.querySelector('#game').scrollTop===0")
     before=saved(page)
     page.locator('[data-action="fireball"]').evaluate("el=>{el.dispatchEvent(new MouseEvent('click',{bubbles:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}")
-    page.locator('.projectile').wait_for(state='attached',timeout=3000)
+    page.locator('.skill-pulse').wait_for(state='attached',timeout=3000)
     page.screenshot(path=str(OUT/'fireball-effect.png'))
     settle(page);after=saved(page)
     assert after['revision']==before['revision']+1
@@ -149,7 +144,7 @@ with sync_playwright() as p:
     assert page.evaluate("JSON.parse(localStorage.getItem('tcw.settings.v1')).music")==.25
     page.get_by_role('button',name='닫기',exact=True).click()
     record('music volume and reduced-motion settings persist')
-    page.evaluate("""async key=>{const engine=await import('./src/engine.js');let s=engine.newRun(60323);s=engine.step(s,{type:'choose',index:0}).state;s=engine.step(s,{type:'choose',index:1}).state;s.player.hp=1;s.player.mana=0;s.player.potions=0;localStorage.setItem(key,JSON.stringify(s));}""",KEY)
+    page.evaluate("""async key=>{const engine=await import('./src/engine.js');let s=engine.newRun(60323);s=engine.step(s,{type:'choose',index:0}).state;s=engine.step(s,{type:'continue'}).state;s=engine.step(s,{type:'choose',index:1}).state;s=engine.step(s,{type:'continue'}).state;s.player.hp=1;s.player.mana=0;s.player.potions=0;localStorage.setItem(key,JSON.stringify(s));}""",KEY)
     page.reload(wait_until='networkidle');page.get_by_role('button',name='이어서 걷기',exact=True).click()
     page.locator('[data-action="focus"]').click();settle(page)
     assert page.locator('#game').get_attribute('data-scene')=='death'
@@ -157,7 +152,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/'spring-death.png'),full_page=True)
     page.get_by_role('button',name='첫 번째 봄에서 눈뜨기',exact=True).click();settle(page)
     reset=saved(page)
-    assert reset['player']=={'hp':92,'maxHp':92,'mana':6,'maxMana':6,'fireball':1,'power':0,'armor':0,'regen':0,'burn':0,'potions':2,'coins':0,'books':[]}
+    assert reset['player']=={'hp':92,'maxHp':92,'mana':6,'maxMana':6,'fireball':1,'power':0,'armor':0,'regen':0,'burn':0,'potions':2,'coins':0,'books':[],'level':1,'xp':0}
     assert reset['stage']==0 and reset['node']==0 and not reset['flags'] and not reset['perks'] and not reset['completed'] and not reset['inventory']
     record('death immediately deletes the save; rebirth has no permanent growth or memories')
     page.wait_for_function("navigator.serviceWorker.controller!==null",timeout=12000)

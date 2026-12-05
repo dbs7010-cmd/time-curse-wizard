@@ -1,0 +1,33 @@
+{
+  "environment": "Headless Chromium mobile/touch emulation; not physical hardware",
+  "checks": [
+    {
+      "name": "choice result can be read and reloaded; continue applies each effect exactly once",
+      "result": "PASS"
+    },
+    {
+      "name": "central encounter, separate health bars, short log, touch targets and header remain readable",
+      "result": "PASS"
+    },
+    {
+      "name": "guardian preview and long-press action guide do not consume a combat turn",
+      "result": "PASS"
+    },
+    {
+      "name": "three reward cards preview their effects before explicit confirmation",
+      "result": "PASS"
+    },
+    {
+      "name": "one saved redraw and one reward claim survive reload and duplicate taps",
+      "result": "PASS"
+    },
+    {
+      "name": "the river route changes the next encounter after reloading its result",
+      "result": "PASS"
+    },
+    {
+      "name": "three-hit damage is shown separately and the completed turn remains in the journal",
+      "result": "PASS"
+    }
+  ]
+}

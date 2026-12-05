@@ -97,5 +97,16 @@
     "alpha": false,
     "derivation": "Format conversion only; source PNG preserved",
     "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "caster-talents.webp",
+    "source": "Original project protagonist with five fixed talent appearances, generated with OpenAI image generation from this project's character and forest art",
+    "source_file": "exec-1caca5b3-4002-456d-95f9-1dfb44d6fdb4.png",
+    "source_sha256": "bc8cb270d3855b0a90e081194211b100eee1d4abecda8296b547fac338f05303",
+    "width": 1024,
+    "height": 1536,
+    "alpha": true,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "2 columns x 3 rows; mage, magic knight, guardian, necromancer, alchemist, empty; fixed appearances, same 23-year-old protagonist"
   }
 ]

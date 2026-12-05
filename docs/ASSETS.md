@@ -1,3 +1,5 @@
+> 초기 빌드 기록입니다. 최신 상태와 미완료 판정은 [CURRENT.md](CURRENT.md), 최신 규칙은 [V3_PLAN.md](V3_PLAN.md)를 우선합니다.
+
 # 에셋 및 사용 권한 기록
 
 기계 판독 목록은 `assets/manifest.json`, 생성 이미지의 원본 해시는 `assets/art/provenance.json`, 오디오 길이·작곡 정보는 `assets/audio/score.json`에 기록한다. `npm run build`가 파일 존재와 해시를 재확인해 목록을 만든다.

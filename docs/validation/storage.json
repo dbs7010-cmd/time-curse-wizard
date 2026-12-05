@@ -14,7 +14,7 @@
       "result": "PASS"
     },
     {
-      "name": "reduced motion keeps combat usable without a persistent projectile",
+      "name": "reduced motion keeps combat usable without a persistent skill effect",
       "result": "PASS"
     }
   ]
