@@ -1,0 +1,35 @@
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { resolve, relative } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const out = resolve(root, 'dist');
+await rm(out, { recursive: true, force: true });
+await mkdir(out, { recursive: true });
+for (const name of ['index.html', 'manifest.webmanifest', 'src', 'assets']) {
+  await cp(resolve(root, name), resolve(out, name), { recursive: true });
+}
+async function files(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = resolve(dir, entry.name);
+    if (entry.isDirectory()) found.push(...await files(path));
+    else found.push(path);
+  }
+  return found;
+}
+const paths = await files(out);
+const checksums = {};
+for (const path of paths) checksums[relative(out, path)] = createHash('sha256').update(await readFile(path)).digest('hex');
+const version = createHash('sha256').update(JSON.stringify(checksums) + ':full-offline-v1').digest('hex').slice(0, 12);
+const shell = Object.keys(checksums);
+const worker = `const CACHE='tcw-${version}';
+const ROOT=new URL('./',self.location.href);
+const CORE=${JSON.stringify(['./', ...shell])}.map(p=>new URL(p,ROOT).href);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('tcw-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==ROOT.origin||!new URL(e.request.url).pathname.startsWith(ROOT.pathname))return;e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok&&r.type!=='opaque')await c.put(e.request,r.clone());return r;}catch(err){if(e.request.mode==='navigate')return c.match(ROOT.href);throw err;}}));});
+`;
+await writeFile(resolve(out, 'sw.js'), worker);
+await writeFile(resolve(out, 'build-info.json'), JSON.stringify({ version, checksums }, null, 2));
+console.log(`Built ${paths.length} files → dist/ · ${version}`);

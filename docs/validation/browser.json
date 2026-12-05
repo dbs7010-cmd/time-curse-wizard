@@ -1,0 +1,84 @@
+{
+  "environment": "Headless Chromium / Linux; touch-enabled mobile emulation, not a physical handset",
+  "checks": [
+    {
+      "name": "responsive title at five viewport sizes",
+      "result": "PASS",
+      "detail": "360, 390, 430, 768, 1440 px; no horizontal overflow"
+    },
+    {
+      "name": "BGM produces a nonzero audio signal after a real user gesture",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "master mute silences the output and unmute restores playback",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "fireball animation, damage, mana use and rapid double-input protection",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "reload resumes the exact battle without rerolling or restoring HP",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "eight-season route and four unique books",
+      "result": "PASS",
+      "detail": "254 normal UI interactions"
+    },
+    {
+      "name": "undefined final lore is held at the last chapter without inventing a canonical ending",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "music volume and reduced-motion settings persist",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "death immediately deletes the save; rebirth has no permanent growth or memories",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "installed service worker opens the saved journey offline",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "actual music and SFX files are decoded and requested in gameplay",
+      "result": "PASS",
+      "detail": "autumn.mp3, battle.mp3, boss-intro.wav, boss.mp3, cast.wav, chapter.mp3, choice.wav, death-sfx.wav, death.mp3, enemy-hit.wav, focus.wav, guard.wav, heal.wav, impact.wav, player-hit.wav, reward.wav, rewind.wav, spring.mp3, summer.mp3, tap.wav, title.mp3, upgrade.wav, winter.mp3"
+    },
+    {
+      "name": "no browser script errors or failed game asset requests",
+      "result": "PASS",
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "all-seasons-complete.png",
+    "autumn-story.png",
+    "fireball-effect.png",
+    "spring-battle.png",
+    "spring-boss.png",
+    "spring-complete.png",
+    "spring-death.png",
+    "spring-story.png",
+    "summer-story.png",
+    "title-desktop.png",
+    "title-mobile.png",
+    "winter-story.png"
+  ],
+  "limitations": [
+    "Physical Android/iOS device installation and audio route not tested",
+    "Native APK/IPA signing and store publication not tested",
+    "Production Google/Apple authentication and remote save restoration not connected"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "time-curse-wizard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 scripts/serve.py",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/catalog-assets.mjs && node scripts/build.mjs",
+    "check": "node --check src/engine.js && node --check src/app.js && node --check src/audio.js"
+  },
+  "engines": { "node": ">=20" }
+}
