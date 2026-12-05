@@ -1,0 +1,142 @@
+export const SEASONS = {
+  spring: { name: '봄', subtitle: '꽃이 기억하지 못하는 길', mark: '❀', color: '#bed5a6', book: '싹을 틔우는 마법서', spell: 'bloom' },
+  summer: { name: '여름', subtitle: '햇빛이 머무는 숲', mark: '☀', color: '#c8dc91', book: '햇살을 엮는 마법서', spell: 'sunburst' },
+  autumn: { name: '가을', subtitle: '바람이 넘기는 페이지', mark: '❧', color: '#e4b47b', book: '낙엽을 읽는 마법서', spell: 'gale' },
+  winter: { name: '겨울', subtitle: '눈 아래 잠든 문장', mark: '❅', color: '#b1d4e2', book: '눈을 깨우는 마법서', spell: 'frost' },
+};
+export const ROUTE = ['spring', 'summer', 'autumn', 'winter', 'winter', 'autumn', 'summer', 'spring'];
+export const SPELLS = {
+  fireball: { name: '파이어볼', icon: 'fire', cost: 2, description: '작지만 꺼지지 않는 불씨', short: '불꽃 피해', cooldown: 0 },
+  bloom: { name: '봄의 숨결', icon: 'leaf', cost: 3, description: '체력 회복 · 해독', short: '회복 · 해독', cooldown: 3 },
+  sunburst: { name: '햇살의 잔향', icon: 'sun', cost: 4, description: '강한 불꽃 · 3턴 화상', short: '피해 · 화상', cooldown: 2 },
+  gale: { name: '낙엽의 소용돌이', icon: 'wind', cost: 3, description: '바람 피해 · 적 행동 1회 저지', short: '피해 · 행동 저지', cooldown: 4 },
+  frost: { name: '눈꽃의 장막', icon: 'snow', cost: 3, description: '얼음 피해 · 보호막 16', short: '피해 · 보호막', cooldown: 3 },
+};
+export const REWARDS = {
+  ember: { title: '선명한 불씨', icon: 'fire', kind: '마법 강화', text: '이번 여정의 마력 +3', effect: { power: 3 } },
+  heart: { title: '단단한 심장', icon: 'heart', kind: '생존', text: '최대 체력 +14 · 체력 14 회복', effect: { maxHp: 14, heal: 14 } },
+  cinder: { title: '남겨진 온기', icon: 'spark', kind: '화상', text: '공격 마법의 화상 피해 +2', effect: { burn: 2 } },
+  bark: { title: '숲의 감싸임', icon: 'shield', kind: '방어', text: '받는 타격마다 피해 1 감소', effect: { armor: 1 } },
+  well: { title: '맑은 샘', icon: 'drop', kind: '집중', text: '최대 마나 +2 · 마나 모두 회복', effect: { maxMana: 2, refill: true } },
+  dew: { title: '새벽의 이슬', icon: 'leaf', kind: '재생', text: '전투의 턴 종료 시 체력 2 회복', effect: { regen: 2 } },
+};
+
+export const ENEMIES = {
+  thorn: { name: '뒤엉킨 가시뿌리', sprite: 1, hp: 40, attack: 7, description: '길을 막은 뿌리가 작은 불씨를 향해 몸을 일으킨다.', pattern: [
+    { name: '잔가지 채찍', multiplier: 1, hits: 1 }, { name: '뿌리를 움켜쥔다', multiplier: 0, shield: 5, preparing: true }, { name: '가시 돌진', multiplier: 2, hits: 1, heavy: true },
+  ] },
+  mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 9, description: '모자 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
+    { name: '포자 흩뿌리기', multiplier: 0.7, hits: 1, poison: 2 }, { name: '모자 내려치기', multiplier: 1.35, hits: 1, heavy: true }, { name: '이끼 탄환', multiplier: 0.55, hits: 2 },
+  ] },
+  spring: { name: '꽃뿔의 수호자', sprite: 3, hp: 142, attack: 12, boss: true, description: '꽃을 피운 뿔 사이, 보랏빛 저주의 조각이 흔들린다.', pattern: [
+    { name: '꽃잎의 예고', multiplier: 0, shield: 8, preparing: true }, { name: '꽃뿔 돌진', multiplier: 2, hits: 1, heavy: true }, { name: '흩날리는 가시', multiplier: 0.5, hits: 3 }, { name: '뿌리의 파동', multiplier: 1.1, hits: 1 },
+  ] },
+  summer: { name: '햇살깃의 수호자', sprite: 4, hp: 156, attack: 13, boss: true, description: '금빛 날개가 숲의 그림자를 길게 펼친다.', pattern: [
+    { name: '깃을 세운다', multiplier: 0, shield: 8, preparing: true }, { name: '한낮의 섬광', multiplier: 1.9, hits: 1, heavy: true }, { name: '금빛 깃비', multiplier: 0.65, hits: 3 }, { name: '푸른 바람', multiplier: 1.0, hits: 1 },
+  ] },
+  autumn: { name: '낙엽관의 수호자', sprite: 5, hp: 165, attack: 14, boss: true, description: '오래된 낙엽이 망토처럼 숲을 감싼다.', pattern: [
+    { name: '낙엽을 모은다', multiplier: 0, shield: 10, preparing: true }, { name: '붉은 바람', multiplier: 2.0, hits: 1, heavy: true }, { name: '마른 잎의 칼날', multiplier: 0.65, hits: 2, poison: 2 }, { name: '가지의 울림', multiplier: 1.0, hits: 1 },
+  ] },
+  winter: { name: '서리날개의 수호자', sprite: 6, hp: 175, attack: 15, boss: true, description: '깊은 눈 속에서 푸른 눈동자가 열린다.', pattern: [
+    { name: '눈보라의 전조', multiplier: 0, shield: 10, preparing: true }, { name: '서리날개', multiplier: 2.0, hits: 1, heavy: true }, { name: '얼음 깃털', multiplier: 0.6, hits: 3 }, { name: '고요의 파동', multiplier: 1.1, hits: 1 },
+  ] },
+};
+
+export const CHAPTERS = [{
+  season: 'spring', title: '다시, 처음의 봄', location: '물레방앗간 마을', reverse: false,
+  intro: '열세 살의 봄, 시간의 저주를 받았다. 열 해가 흐른 지금, 스물세 살의 마법사는 작은 불씨 하나를 품고 숲으로 향한다.',
+  nodes: [
+    { type: 'story', location: '물레방앗간 마을', title: '불씨 하나의 여행', background: 'village', text: ['열세 살의 봄, 시간의 저주를 받았다. 열 해가 흐른 지금, 스물세 살의 마법사는 길을 나선다.', '물레방앗간의 시계가 아침을 알린다. 낡은 지도와 약초 두 묶음, 그리고 유일한 마법 파이어볼. 숲에 잠든 사계절의 마법서를 찾아야 한다.'], choices: [
+      { label: '숲으로 가는 길을 묻는다', detail: '약초사와 이야기한다', result: '물레방앗간 앞에서 약초사가 당신을 부른다.' },
+      { label: '불씨를 품고 천천히 걸어간다', detail: '서두르지 않는 첫걸음', result: '손안의 따뜻한 불씨가 낯선 길을 밝힌다.' },
+    ] },
+    { type: 'story', location: '약초사의 뜰', title: '길을 떠나는 사람에게', background: 'village', npc: 7, text: ['“숲이 조금 예민해졌어. 가시가 움직이고, 꽃사슴이 길을 막는단다.” 약초사는 말린 풀을 고르며 고개를 든다.', '그녀의 바구니 옆에는 작은 천 주머니와 튼튼한 나무 단추가 놓여 있다.'], choices: [
+      { label: '약초를 받아 챙긴다', detail: '회복약 +1', effect: { potions: 1 }, flag: 'herbal-gift', result: '쓴 향이 나는 약초를 가방 깊숙이 넣었다. 체력이 줄었을 때 쓸 수 있다.' },
+      { label: '여행복의 단추를 고쳐 단다', detail: '방어 +1', effect: { armor: 1 }, flag: 'mended-coat', result: '약초사가 여행복을 단단히 여며준다. 작은 가시쯤은 막아줄 것이다.' },
+    ] },
+    { type: 'battle', enemy: 'thorn', background: 'forest', location: '숲의 입구', title: '길을 막은 뿌리' },
+    { type: 'story', location: '낮은 돌다리', title: '물소리와 꽃잎', background: 'village', text: ['맑은 물 위로 흰 꽃잎이 흘러간다. 다리 아래에는 빛나는 돌 몇 개가 보이고, 강둑에는 햇볕에 데워진 돌이 있다.', '잠깐 쉬어갈까. 아니면 물속의 반짝임을 따라가볼까.'], choices: [
+      { label: '강둑에서 숨을 고른다', detail: '체력 16 회복 · 마나 회복', effect: { heal: 16, refill: true }, result: '물소리를 들으며 숨을 골랐다. 손끝에 다시 온기가 맺힌다.' },
+      { label: '시린 물속의 돌을 건진다', detail: '체력 6 소모 · 은화 +12 · 최대 마나 +1', effect: { damage: 6, coins: 12, maxMana: 1, refill: true }, result: '발을 헛디뎌 조금 다쳤지만, 마나를 머금은 돌과 오래된 은화를 건졌다.' },
+    ] },
+    { type: 'battle', enemy: 'mushroom', background: 'forest', location: '이끼숲', title: '이끼 속의 작은 등불' },
+    { type: 'story', location: '꽃잎의 공터', title: '불꽃에 남는 문장', background: 'forest', text: ['불씨가 흩어진 꽃잎 사이로 지나간다. 손목의 움직임을 조금 바꾸자, 불꽃이 전보다 둥글고 선명해진다.', '다가올 싸움을 위해 무엇을 준비할까.'], choices: [
+      { label: '파이어볼을 연습한다', detail: '파이어볼 레벨 +1', effect: { fireball: 1 }, result: '손안의 불씨를 단단하게 모았다. 파이어볼의 위력이 높아졌다.' },
+      { label: '옷 안에 부드러운 이끼를 덧댄다', detail: '최대 체력 +18 · 체력 18 회복', effect: { maxHp: 18, heal: 18 }, result: '숲의 부드러운 이끼를 여행복 안에 덧댔다. 몸이 한결 든든하다.' },
+    ] },
+    { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [
+      { label: '따뜻한 차를 마시고 쉰다', detail: '체력 38 회복 · 마나 모두 회복', effect: { heal: 38, refill: true }, result: '몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.' },
+      { label: '은화로 여분의 약초를 구한다', detail: '은화 8 소모 · 회복약 +1 · 체력 20 회복 · 마나 회복', requires: { coins: 8 }, effect: { coins: -8, potions: 1, heal: 20, refill: true }, result: '지나가던 약초꾼에게 여분의 약초를 샀다. 가방을 여미고 일어선다.' },
+    ] },
+    { type: 'battle', enemy: 'spring', background: 'forest', location: '꽃뿔의 정원', title: '봄의 수호자' },
+  ],
+}];
+
+// Seasonal content is enabled after the complete spring loop was verified.
+const seasonalStories = {
+  summer: {
+    arrival: '햇빛이 머무는 길', place: '깊은 녹음의 마을',
+    outward: ['잎은 더 짙어지고, 돌다리에 드리운 그림자는 짧아졌다. 마법서의 첫 장이 가방 안에서 조용히 빛난다.', '여름의 숲에는 날개가 햇빛처럼 빛나는 수호자가 있다는 이야기가 들린다.'],
+    returning: ['같은 물레방앗간이 초록빛 그늘 아래 서 있다. 네 권의 책을 품고 돌아오는 길, 익숙한 돌들도 조금 다른 빛을 띤다.', '덥고 고요한 숲에서 금빛 깃이 다시 흔들린다. 이번 여정에서 얻은 마법들을 떠올려본다.'],
+    event: '녹음 아래의 작은 샘', eventText: ['나무 그늘 안쪽에 맑은 샘이 있다. 차가운 물 옆에는 여행자가 놓고 간 천 주머니가 보인다.', '서두르기보다 손에 남은 것과 필요한 것을 살펴볼 시간이다.'],
+    gift: '샘물을 마시고 쉰다', giftResult: '차가운 샘물이 몸과 손끝의 열기를 가라앉혔다.',
+    risk: '주머니를 찾아 바위를 오른다', riskResult: '바위에 조금 긁혔지만 은화와 튼튼한 천 조각을 찾았다.',
+    training: '햇살로 불씨를 가늠하다', trainingText: '나뭇잎 사이로 내려오는 빛 속에서 불꽃의 모양을 다듬는다. 수호자를 만나기 전에 한 가지 준비를 더 할 수 있다.',
+    camp: '저녁 바람이 오기 전', bossPlace: '금빛 깃의 공터',
+  },
+  autumn: {
+    arrival: '바람이 넘기는 페이지', place: '황금빛 강둑',
+    outward: ['바람이 불 때마다 숲 전체가 천천히 한 장씩 넘어간다. 다리 아래의 물 위로 붉은 잎이 떠간다.', '금빛 잎 사이에는 아직 읽지 못한 가을의 문장이 숨어 있다.'],
+    returning: ['눈빛을 벗어난 길에 다시 황금색 나뭇잎이 나타난다. 이번에 지나온 길을 거꾸로 걸으며 가을의 공기를 들이마신다.', '낙엽이 두껍게 쌓인 길 너머, 수호자의 뿔이 오후 햇살을 받는다.'],
+    event: '낙엽에 덮인 돌의자', eventText: ['한낮의 온기가 남은 돌의자 위에 낙엽이 쌓여 있다. 그 옆에는 길을 잃은 작은 상자 하나가 놓였다.', '해가 기울기 전에 쉴 곳을 정해야 한다.'],
+    gift: '낙엽을 털고 앉는다', giftResult: '조용한 바람 속에서 몸을 쉬었다. 불씨도 서서히 숨을 고른다.',
+    risk: '가시덤불 속 상자를 꺼낸다', riskResult: '손등에 작은 상처가 생겼지만 은화와 두꺼운 천을 건졌다.',
+    training: '흩어지는 불꽃을 모으다', trainingText: '바람에 흩어지는 불꽃을 한 점으로 모은다. 낙엽은 쉽게 타오르니 조심스럽게 손을 움직인다.',
+    camp: '저녁빛의 빈터', bossPlace: '낙엽관의 정원',
+  },
+  winter: {
+    arrival: '눈 아래 잠든 문장', place: '눈 덮인 물레방앗간',
+    outward: ['눈이 지붕을 둥글게 덮었다. 강물은 가느다란 길 하나만 남기고 얼어붙었다. 발밑의 소리가 선명해진다.', '마지막 계절의 마법서는 차갑고 고요한 숲 안쪽에 잠들어 있다.'],
+    returning: ['네 권의 책을 모두 품었지만 눈은 여전히 내린다. 숲에서 돌아오는 길에도 또 하나의 겨울이 펼쳐진다.', '차가운 숨을 고르고 발자국을 잇는다. 바람 속에서 서리날개의 그림자가 모습을 드러낸다.'],
+    event: '얼음 사이의 따뜻한 돌', eventText: ['강둑 아래, 얼지 않은 물 한 줄기가 바위 사이를 흐른다. 돌 틈에서는 희미한 온기가 올라온다.', '눈 쌓인 바위 너머에는 누군가 떨어뜨린 여행 가방이 걸려 있다.'],
+    gift: '온기 곁에서 손을 녹인다', giftResult: '손끝에 감각이 돌아왔다. 불씨가 차분하게 다시 살아난다.',
+    risk: '눈길을 건너 가방을 건진다', riskResult: '미끄러운 길에서 조금 다쳤지만 은화와 방한 천을 구했다.',
+    training: '고요 속에서 불씨를 지키다', trainingText: '차가운 바람 속에서 작은 불씨를 지켜낸다. 더 선명한 불꽃과 더 든든한 몸 중 무엇을 준비할까.',
+    camp: '눈보라를 피한 나무 아래', bossPlace: '서리날개의 뜰',
+  },
+  spring: {
+    arrival: '봄빛을 향해 돌아오는 길', place: '다시 만난 돌다리',
+    outward: [],
+    returning: ['눈도 낙엽도 짙은 녹음도 지나고, 강둑에 여린 새싹이 보인다. 이번 여정을 시작했던 마을에 봄빛이 고여 있다.', '가방 안에는 네 권의 책이 있다. 처음과는 다른 힘으로, 마지막 숲길을 건널 시간이다.'],
+    event: '물 위로 흐르는 꽃잎', eventText: ['돌다리 아래로 작은 꽃잎이 흘러간다. 마을은 저마다의 아침을 시작하고 있다.', '멀리 있는 마지막 길을 향하기 전, 숨을 고르고 짐을 정리한다.'],
+    gift: '햇볕 아래에서 쉬어간다', giftResult: '따뜻한 빛과 물소리 속에서 몸의 긴장이 풀렸다.',
+    risk: '가시 사이의 주머니를 건진다', riskResult: '가지에 긁혔지만 마지막 길에 쓸 은화와 천을 챙겼다.',
+    training: '한 점의 불씨, 네 계절의 빛', trainingText: '처음 여행을 시작했을 때와 같은 작은 불씨. 이제 그 둘레에는 네 계절의 문장이 흐른다.',
+    camp: '마지막 숲길 앞에서', bossPlace: '다시 찾은 꽃뿔의 정원',
+  },
+};
+
+for(let index=1;index<ROUTE.length;index++) {
+  const season=ROUTE[index], data=seasonalStories[season], reverse=index>=4;
+  CHAPTERS.push({season,title:data.arrival,location:data.place,reverse,nodes:[
+    {type:'story',location:data.place,title:data.arrival,background:'village',text:reverse?data.returning:data.outward,choices:[
+      {label:'불씨를 품고 숲으로 향한다',detail:'체력 10 회복',effect:{heal:10},result:'나뭇잎 사이로 열린 길을 따라 걸었다.'},
+      {label:'책장을 읽으며 잠시 머문다',detail:'최대 마나 +1 · 마나 모두 회복',effect:{maxMana:1,refill:true},result:'책 속의 문장을 읽자 손끝에 새로운 흐름이 느껴졌다.'},
+    ]},
+    {type:'battle',enemy:'thorn',background:'forest',location:data.place+'의 숲 입구',title:'계절 속의 가시'},
+    {type:'story',location:data.place,title:data.event,background:'village',text:data.eventText,choices:[
+      {label:data.gift,detail:'체력 28 회복 · 마나 모두 회복',effect:{heal:28,refill:true},result:data.giftResult},
+      {label:data.risk,detail:'체력 6 소모 · 은화 +12 · 방어 +1',effect:{damage:6,coins:12,armor:1},result:data.riskResult},
+    ]},
+    {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
+    {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',text:[data.trainingText],choices:[
+      {label:'파이어볼을 더욱 선명하게 한다',detail:'파이어볼 레벨 +1',effect:{fireball:1},result:'불씨가 더욱 단단하고 선명해졌다.'},
+      {label:'여행복을 손질하고 체력을 다진다',detail:'최대 체력 +18 · 체력 18 회복',effect:{maxHp:18,heal:18},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
+    ]},
+    {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',text:['숲이 잠깐 고요해진다. 멀리 수호자의 기척이 느껴진다.','다음 싸움에 들어가기 전, 몸과 마음을 정리한다.'],choices:[
+      {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 마나 모두 회복',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
+      {label:'지나가는 약초꾼에게 약초를 구한다',detail:'은화 8 소모 · 회복약 +1 · 체력 24 회복 · 마나 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:24,refill:true},result:'약초를 가방에 넣었다. 준비를 마치고 걸음을 옮긴다.'},
+    ]},
+    {type:'battle',enemy:season,background:'forest',location:data.bossPlace,title:SEASONS[season].name+'의 수호자'},
+  ]});
+}

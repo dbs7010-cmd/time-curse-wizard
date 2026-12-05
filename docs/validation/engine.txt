@@ -1,0 +1,25 @@
+
+> time-curse-wizard@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ LOCKED: initial state has one spell and no permanent growth (2.033272ms)
+✔ whole first spring is winnable through ordinary choices, rewards and the boss (30.325294ms)
+✔ death erases books, growth, money, inventory, flags and progress; restart is a clean spring (2.918863ms)
+✔ guard makes a telegraphed heavy attack safer and restores mana (0.492669ms)
+✔ refresh does not reroll attacks, rewards or allow repeated reward claims (1.484839ms)
+✔ cooldowns, mana and inventory prevent invalid actions without consuming a turn (0.687302ms)
+✔ corrupt saves and inconsistent battle states are rejected (0.624735ms)
+✔ the full locked eight-season route is winnable with exactly four books and reaches the final threshold (38.015255ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.819816
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

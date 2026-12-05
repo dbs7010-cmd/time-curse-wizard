@@ -1,0 +1,101 @@
+[
+  {
+    "file": "spring.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-bcdd31c2-aa92-4461-9ab9-4ca3b2db5123.png",
+    "source_sha256": "a87e5b9fbf24647ddf6ccffa21b2270a2f5ffc334724011b828933d2429c1471",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "summer.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-bf37ee8d-dd59-402e-9650-99444765698f.png",
+    "source_sha256": "b34cb82b47cb8c6536844b9900750657cc27212ccdf292e4b76a985a28bc8554",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "autumn.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-87654454-f5b9-4a47-afe0-78ee34a11214.png",
+    "source_sha256": "2b9ca1f6bde862cb4d969b2d3c39ee3c8e9f85d2faa8ac7552ec41204771d781",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "winter.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-be468f24-de68-4f3d-8bce-8a562f56e62e.png",
+    "source_sha256": "3d56e8096d2a386a8f0c2fd318ceaba91da858f2f5b2496bd5605524bcfdcdff",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "forest.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-bd317112-1755-4fa2-a9b6-dec8162207e0.png",
+    "source_sha256": "e233f6dd5ff5989bcb9c6a72d4ec0d960c6822c7ca6abe206f7a31a361defc59",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "characters.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-310f3819-0781-477d-8f24-5726cfd3d709.png",
+    "source_sha256": "4ec33de947e084a65a076f83997b2432f94c62d1fddaef952c7c10af69bec263",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "forest-summer.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-c3993ed6-28a0-4281-b00b-595c7836a217.png",
+    "source_sha256": "a29cccba677b580f927daa4aa15f1315924159222746ab80330843795fc5f994",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; source PNG preserved",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "forest-autumn.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-c82f8af9-4924-4abf-b166-0aace21fd302.png",
+    "source_sha256": "36d52b0c250df5ac53af923b51a6920a89e6cf9e37d0f985474f3ac1e27c7e53",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; source PNG preserved",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  },
+  {
+    "file": "forest-winter.webp",
+    "source": "Original artwork generated for this project using OpenAI image generation",
+    "source_file": "exec-962fad02-fae5-4e9a-93dd-9a4716ef060f.png",
+    "source_sha256": "c76e6fb70e3f17b48a8336382aca22bdf4433f7d871ff32d6622fdaafa413ba7",
+    "width": 1024,
+    "height": 1536,
+    "alpha": false,
+    "derivation": "Format conversion only; source PNG preserved",
+    "usage": "Project original asset; reference images are not included or redistributed"
+  }
+]
