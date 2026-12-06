@@ -6,10 +6,10 @@ const art=JSON.parse(await readFile(resolve(root,'assets/art/provenance.json'),'
 const score=JSON.parse(await readFile(resolve(root,'assets/audio/score.json'),'utf8'));
 const entries=[];
 for(const entry of art){
-  const encounter=entry.file==='spring-duel.webp'||entry.file.startsWith('spring-mage-')||entry.file.startsWith('spring-knight-');
+  const encounter=entry.file==='spring-duel.webp'||/^(spring|summer)-(mage|knight)-/.test(entry.file);
   entries.push({file:'assets/art/'+entry.file,
     category:encounter?'battle-illustration':entry.file==='characters.webp'?'character-atlas':entry.file==='caster-talents.webp'?'talent-portrait-atlas':'background',
-    usedAt:encounter?'Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects':entry.file==='characters.webp'?'Enemies, herbalist and four seasonal guardians; legacy full-body hero/hourglass tiles unused':entry.file==='caster-talents.webp'?'Five fixed talent close-ups, face visible, talent selection and battle foreground':entry.file.startsWith('forest')?'Battle and boss arena':'Season concept, title, village, event and chapter screens',
+    usedAt:encounter?'Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects':entry.file==='characters.webp'?'Enemies, herbalist and four seasonal guardians; legacy full-body hero/hourglass tiles unused':entry.file==='caster-talents.webp'?'Five fixed talent close-ups, face visible, talent selection and battle foreground':entry.file.startsWith('forest')?'Battle and boss arena':'Season concept, title, village, event and chapter screens',
     origin:'Original project artwork generated with OpenAI image generation',rights:'Generated project asset; source reference images are not distributed',sourceSha256:entry.source_sha256});
 }
 for(const entry of score)entries.push({file:'assets/audio/'+entry.file,category:entry.file.endsWith('.mp3')?'music':'sound-effect',usedAt:entry.file.replace(/\.(mp3|wav)$/,''),origin:entry.source,rights:'Original notes, additive synthesis and procedural sound design; no third-party samples',seconds:entry.seconds,loop:Boolean(entry.loop)});

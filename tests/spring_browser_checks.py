@@ -100,7 +100,7 @@ with sync_playwright() as api:
         completed=state(page)
         check(talent+': all three encounter types were played',seen=={'thorn','mushroom','spring'})
         check(talent+': complete spring with real decisions',completed['scene']=='chapter' and completed['completed']==[0] and completed['player']['books']==['spring'])
-        check(talent+': preview does not invent later-season travel',page.locator('[data-travel]').count()==0)
+        check(talent+': spring book opens summer travel',page.locator('[data-travel]').count()==1 and page.locator('[data-travel]').inner_text()=='여름으로')
         check(talent+': learned or improved skills are retained',len(completed['build']['actives'])>=2)
         audio=page.evaluate('trialInspection.audio()')
         check(talent+': matching cast sounds and boss music enter playback',not audio['error'] and ('blade-cast' if talent=='spellblade' else 'cast') in audio['played'] and 'boss' in audio['played'])

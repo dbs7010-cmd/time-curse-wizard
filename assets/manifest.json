@@ -104,7 +104,7 @@
     {
       "file": "assets/art/spring-duel.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "67fecc4236079486f44adb9b629abd92dd87cade8d40606598ed31f24de253b4",
@@ -114,7 +114,7 @@
     {
       "file": "assets/art/spring-mage-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "308abdf476bc1c49c459fb8761b8493ffe373f4dfbde3800dcac20b08f93d54e",
@@ -124,7 +124,7 @@
     {
       "file": "assets/art/spring-mage-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "35d148f44c9ed94f9bd5addcc822ea36d1cee744cb991c4fdf990e1f0f11b03c",
@@ -134,7 +134,7 @@
     {
       "file": "assets/art/spring-knight-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "316eb259f24f1ac9674fefebeb28111be5adb7f37714ae2ec9e612392ecd2141",
@@ -144,7 +144,7 @@
     {
       "file": "assets/art/spring-knight-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "260ecc775fcdd873d2d2ed8c35401b628080979c523481946de1a7f6949b306e",
@@ -154,12 +154,72 @@
     {
       "file": "assets/art/spring-knight-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "e040ff1a26342436f4ac0ad1356abd7ae17dfb4d2881f3d5ef6e4d6916c92d66",
       "bytes": 430802,
       "sha256": "f77895d521234ca3e37252c4372cde4794dd997aa8698ab99779e8e1a549e448"
+    },
+    {
+      "file": "assets/art/summer-mage-thorn.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "0f1639d7f0b0555a36c47a61ec75e521a223acb1ba19788cc6d9ec4ea4d48775",
+      "bytes": 530766,
+      "sha256": "e0e19321f6eeb7d5b2be6a0149b58f606e2b2146d7da038060d21a668d89c3e7"
+    },
+    {
+      "file": "assets/art/summer-mage-mushroom.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "b844290c950eaee7061251dc997696a76bebebdeb9b48f49a915a8668f1c44d9",
+      "bytes": 563626,
+      "sha256": "413bb49985a16bd10457e1d7d3872cb4289c8d8ac2a3995dcf101790337b9ee7"
+    },
+    {
+      "file": "assets/art/summer-mage-guardian.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "e92637fb83ca602969cb19d407d5426eba70a247a7354859dd1151f8684efdc4",
+      "bytes": 526760,
+      "sha256": "821f953b084721d9f2634d51a5446b3685f805fe4ef7b566703ec9c83318f840"
+    },
+    {
+      "file": "assets/art/summer-knight-thorn.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "c2b3ec52be85959dcd4def6e5ccc4df154620c7ac6761645256610558237517c",
+      "bytes": 515998,
+      "sha256": "4f5ebe516a11dc182ca634cf2885c9a2ef2208221946e62d104cf7af9ce50469"
+    },
+    {
+      "file": "assets/art/summer-knight-mushroom.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "c947ab04e26e14431a4fa6993c817d10a8e25060d96283216f5b31b997ad8192",
+      "bytes": 520676,
+      "sha256": "0566535586237d0fe2720cbb93f733e2ff157079c1412a8fc4ab6c214905dfc8"
+    },
+    {
+      "file": "assets/art/summer-knight-guardian.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring and summer encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "0cb025be15f47886ad415674e93f9a74141e54c19e50ffdcfbf375e32f4e766f",
+      "bytes": 517332,
+      "sha256": "11349d3b5fffaac5fca2e664ec2cfb12fdb7e8dc6b7ff4b943ca080c8b1563c4"
     },
     {
       "file": "assets/audio/title.mp3",
@@ -548,8 +608,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 2720,
-      "sha256": "cab9de445e614bb2146db6ec6f0980a61978733db32084d383b9d9309f373661"
+      "bytes": 3254,
+      "sha256": "e09df1c69edbeb4ec31020b2dec122bc1d6247e4f65457320ce3b6469fec321c"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

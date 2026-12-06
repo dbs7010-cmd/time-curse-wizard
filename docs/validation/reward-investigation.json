@@ -1,0 +1,341 @@
+{
+  "baselineCommit": "537e8ec",
+  "seeds": {
+    "first": 1,
+    "last": 100
+  },
+  "scope": "First-spring design exploration before the introductory knight reward change. Existing choosePolicy except the explicitly named awareness variant. These seeds selected a candidate; held-out results are separate.",
+  "policyExperiment": {
+    "runs": 2400,
+    "groups": [
+      {
+        "talent": "mage",
+        "path": "집중 폭발",
+        "redraw": false,
+        "mode": "baseline",
+        "wins": 90,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "집중 폭발",
+        "redraw": false,
+        "mode": "aware",
+        "wins": 90,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "집중 폭발",
+        "redraw": true,
+        "mode": "baseline",
+        "wins": 95,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "집중 폭발",
+        "redraw": true,
+        "mode": "aware",
+        "wins": 95,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "연속 시전",
+        "redraw": false,
+        "mode": "baseline",
+        "wins": 93,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "연속 시전",
+        "redraw": false,
+        "mode": "aware",
+        "wins": 93,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "연속 시전",
+        "redraw": true,
+        "mode": "baseline",
+        "wins": 95,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "연속 시전",
+        "redraw": true,
+        "mode": "aware",
+        "wins": 95,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "잔불 축적",
+        "redraw": false,
+        "mode": "baseline",
+        "wins": 91,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "잔불 축적",
+        "redraw": false,
+        "mode": "aware",
+        "wins": 91,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "잔불 축적",
+        "redraw": true,
+        "mode": "baseline",
+        "wins": 94,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "mage",
+        "path": "잔불 축적",
+        "redraw": true,
+        "mode": "aware",
+        "wins": 94,
+        "dormantTakes": 0
+      },
+      {
+        "talent": "spellblade",
+        "path": "연속 검격",
+        "redraw": false,
+        "mode": "baseline",
+        "wins": 70,
+        "dormantTakes": 11
+      },
+      {
+        "talent": "spellblade",
+        "path": "연속 검격",
+        "redraw": false,
+        "mode": "aware",
+        "wins": 70,
+        "dormantTakes": 10
+      },
+      {
+        "talent": "spellblade",
+        "path": "연속 검격",
+        "redraw": true,
+        "mode": "baseline",
+        "wins": 87,
+        "dormantTakes": 2
+      },
+      {
+        "talent": "spellblade",
+        "path": "연속 검격",
+        "redraw": true,
+        "mode": "aware",
+        "wins": 87,
+        "dormantTakes": 2
+      },
+      {
+        "talent": "spellblade",
+        "path": "방어 반격",
+        "redraw": false,
+        "mode": "baseline",
+        "wins": 82,
+        "dormantTakes": 12
+      },
+      {
+        "talent": "spellblade",
+        "path": "방어 반격",
+        "redraw": false,
+        "mode": "aware",
+        "wins": 81,
+        "dormantTakes": 11
+      },
+      {
+        "talent": "spellblade",
+        "path": "방어 반격",
+        "redraw": true,
+        "mode": "baseline",
+        "wins": 87,
+        "dormantTakes": 3
+      },
+      {
+        "talent": "spellblade",
+        "path": "방어 반격",
+        "redraw": true,
+        "mode": "aware",
+        "wins": 87,
+        "dormantTakes": 3
+      },
+      {
+        "talent": "spellblade",
+        "path": "검술·마법 연계",
+        "redraw": false,
+        "mode": "baseline",
+        "wins": 69,
+        "dormantTakes": 25
+      },
+      {
+        "talent": "spellblade",
+        "path": "검술·마법 연계",
+        "redraw": false,
+        "mode": "aware",
+        "wins": 67,
+        "dormantTakes": 10
+      },
+      {
+        "talent": "spellblade",
+        "path": "검술·마법 연계",
+        "redraw": true,
+        "mode": "baseline",
+        "wins": 80,
+        "dormantTakes": 40
+      },
+      {
+        "talent": "spellblade",
+        "path": "검술·마법 연계",
+        "redraw": true,
+        "mode": "aware",
+        "wins": 76,
+        "dormantTakes": 5
+      }
+    ]
+  },
+  "offerExperiment": {
+    "runs": 1800,
+    "groups": [
+      {
+        "mode": "baseline",
+        "path": 0,
+        "redraw": false,
+        "wins": 70,
+        "attackMagicAtBoss": 10
+      },
+      {
+        "mode": "baseline",
+        "path": 0,
+        "redraw": true,
+        "wins": 87,
+        "attackMagicAtBoss": 3
+      },
+      {
+        "mode": "baseline",
+        "path": 1,
+        "redraw": false,
+        "wins": 82,
+        "attackMagicAtBoss": 9
+      },
+      {
+        "mode": "baseline",
+        "path": 1,
+        "redraw": true,
+        "wins": 87,
+        "attackMagicAtBoss": 4
+      },
+      {
+        "mode": "baseline",
+        "path": 2,
+        "redraw": false,
+        "wins": 69,
+        "attackMagicAtBoss": 21
+      },
+      {
+        "mode": "baseline",
+        "path": 2,
+        "redraw": true,
+        "wins": 80,
+        "attackMagicAtBoss": 37
+      },
+      {
+        "mode": "twoActives",
+        "path": 0,
+        "redraw": false,
+        "wins": 80,
+        "attackMagicAtBoss": 11
+      },
+      {
+        "mode": "twoActives",
+        "path": 0,
+        "redraw": true,
+        "wins": 83,
+        "attackMagicAtBoss": 1
+      },
+      {
+        "mode": "twoActives",
+        "path": 1,
+        "redraw": false,
+        "wins": 90,
+        "attackMagicAtBoss": 8
+      },
+      {
+        "mode": "twoActives",
+        "path": 1,
+        "redraw": true,
+        "wins": 89,
+        "attackMagicAtBoss": 3
+      },
+      {
+        "mode": "twoActives",
+        "path": 2,
+        "redraw": false,
+        "wins": 77,
+        "attackMagicAtBoss": 37
+      },
+      {
+        "mode": "twoActives",
+        "path": 2,
+        "redraw": true,
+        "wins": 79,
+        "attackMagicAtBoss": 47
+      },
+      {
+        "mode": "introChoice",
+        "path": 0,
+        "redraw": false,
+        "wins": 90,
+        "attackMagicAtBoss": 22
+      },
+      {
+        "mode": "introChoice",
+        "path": 0,
+        "redraw": true,
+        "wins": 85,
+        "attackMagicAtBoss": 1
+      },
+      {
+        "mode": "introChoice",
+        "path": 1,
+        "redraw": false,
+        "wins": 94,
+        "attackMagicAtBoss": 33
+      },
+      {
+        "mode": "introChoice",
+        "path": 1,
+        "redraw": true,
+        "wins": 85,
+        "attackMagicAtBoss": 1
+      },
+      {
+        "mode": "introChoice",
+        "path": 2,
+        "redraw": false,
+        "wins": 97,
+        "attackMagicAtBoss": 97
+      },
+      {
+        "mode": "introChoice",
+        "path": 2,
+        "redraw": true,
+        "wins": 98,
+        "attackMagicAtBoss": 97
+      }
+    ]
+  },
+  "notes": [
+    "The awareness policy was rejected because it did not improve outcomes.",
+    "The chosen introductory choice offers runeEdge, a random blade, and a passive/stat/equipment alternative; it never grants magic automatically.",
+    "These figures are deterministic policy outcomes, not human fun ratings."
+  ]
+}

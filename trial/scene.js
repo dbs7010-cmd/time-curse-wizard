@@ -6,8 +6,9 @@ const W=900,H=1125;
 const POINTS={hand:{x:W*.44,y:H*.64},enemy:{x:W*.76,y:H*.40},player:{x:W*.27,y:H*.61}};
 
 // Render-only adapter. Damage, turns, cooldowns and death are owned by engine.js.
-export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false}={}) {
-  let scene,painting,artKey='springDuel',storyLayout=false,petals=0;
+export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,initialKeys=[]}={}) {
+  let scene,painting,artKey=journey?'village':'springDuel',storyLayout=journey,season='spring',petals=0;
+  let retained=new Set(journey?['village',...initialKeys]:['springDuel']);
   const live=new Set();
   let resolveReady,rejectReady;
   const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
@@ -64,36 +65,56 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false}=
     }});discard(stroke);
   }
   function clear(){for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}petals=0;scene?.cameras.main.resetFX();}
+  function fit(key,story){
+    const height=story?675:H;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
+    const source=scene.textures.get(key).getSourceImage(),scale=Math.max(W/source.width,height/source.height);
+    painting.setTexture(key).setDisplaySize(source.width*scale,source.height*scale).setPosition((W-source.width*scale)/2,(height-source.height*scale)/2);
+  }
+  function prune(){
+    for(const key of scene.textures.getTextureKeys())if(ART[key]&&key!==artKey&&!retained.has(key))scene.textures.remove(key);
+  }
   const game=new Phaser.Game({
-    type:Phaser.CANVAS,parent:host,width:W,height:H,transparent:true,banner:false,
+    type:Phaser.CANVAS,parent:host,width:W,height:journey?675:H,transparent:true,banner:false,
     audio:{noAudio:true},input:{mouse:false,touch:false,keyboard:false},
     fps:{target:30,forceSetTimeOut:true},
     scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
     scene:{
       preload(){
-        for(const [key,url] of Object.entries(ART))if(journey||key==='springDuel')this.load.image(key,url);
+        for(const key of retained)this.load.image(key,ART[key]);
         this.load.on('loaderror',()=>rejectReady(new Error('전투 원화를 불러오지 못했어요.')));
       },
       create(){
-        scene=this;painting=this.add.image(0,0,'springDuel').setOrigin(0).setDisplaySize(W,H);
+        scene=this;painting=this.add.image(0,0,artKey).setOrigin(0);fit(artKey,storyLayout);
         this.time.addEvent({delay:1800,loop:true,callback:()=>{
           if(!motion()||storyLayout||petals>=4)return;
-          const petal=keep(scene.add.ellipse(W*(.55+Math.random()*.4),15,9,5,0xf1dfcb,.55).setDepth(3));petals++;
-          tween(petal,{x:petal.x-150,y:H*.85,angle:145,duration:3800,ease:'Sine.easeInOut'}).then(()=>{if(live.has(petal)){petals--;discard(petal);}});
+          const summer=season==='summer';
+          const petal=keep(scene.add.ellipse(W*(.55+Math.random()*.4),summer?H*(.6+Math.random()*.3):15,summer?5:9,5,summer?0xf3dc8b:0xf1dfcb,.55).setDepth(3));petals++;
+          tween(petal,{x:petal.x-(summer?35:150),y:summer?petal.y-160:H*.85,angle:summer?0:145,alpha:summer?0:.55,duration:3800,ease:'Sine.easeInOut'}).then(()=>{if(live.has(petal)){petals--;discard(petal);}});
         }});resolveReady();
       },
     },
   });
   return {
     ready,
-    show(key,{story=false}={}){
+    async prepare(keys){
+      await ready;
+      const next=new Set(['village',...keys]);
+      for(const key of next)if(!ART[key])throw new Error('장면 구성을 확인하지 못했어요.');
+      const missing=[...next].filter(key=>!scene.textures.exists(key));
+      if(missing.length)await new Promise((resolve,reject)=>{
+        let failed=false;
+        const onError=()=>{failed=true;};
+        scene.load.on('loaderror',onError);
+        scene.load.once('complete',()=>{scene.load.off('loaderror',onError);failed?reject(new Error('원화를 불러오지 못했어요. 다시 시도해주세요.')):resolve();});
+        for(const key of missing)scene.load.image(key,ART[key]);scene.load.start();
+      });
+      retained=next;
+    },
+    show(key,{story=false,season:nextSeason='spring'}={}){
       if(!scene||!scene.textures.exists(key))throw new Error('이 장면의 원화를 찾지 못했어요.');
-      if(key===artKey&&story===storyLayout)return;
-      clear();artKey=key;storyLayout=story;
-      const height=story?675:H;
-      game.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
-      const source=scene.textures.get(key).getSourceImage(),scale=Math.max(W/source.width,height/source.height);
-      painting.setTexture(key).setDisplaySize(source.width*scale,source.height*scale).setPosition((W-source.width*scale)/2,(height-source.height*scale)/2);
+      season=nextSeason;
+      if(key===artKey&&story===storyLayout){prune();return;}
+      clear();artKey=key;storyLayout=story;fit(key,story);prune();
     },
     async event(event,onImpact=()=>{}) {
       await ready;
@@ -110,7 +131,7 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false}=
       } else if(event.type==='guard'||event.type==='focus')await ward(event.type==='focus');
     },
     clear,
-    inspect(){return {art:artKey,story:storyLayout,petals,frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
+    inspect(){return {art:artKey,story:storyLayout,season,ambient:season==='summer'?'light':'petals',petals,residentArt:scene?scene.textures.getTextureKeys().filter(key=>ART[key]):[],frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
     destroy(){game.destroy(true);},
   };
 }

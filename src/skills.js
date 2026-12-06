@@ -29,7 +29,7 @@ export const SKILLS = {
   flurry:active('바람잎 연격','spellblade','연속 검격','sword',7,3,{hits:3,kind:'blade',cooldown:1,description:'세 번의 빠른 검격을 이어간다.'}),
   edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','공격을 검술로 이어가면 피해 +8%씩, 최대 3회. 일반 행동에는 유지되고 마법 공격 시 초기화. 레벨마다 효과가 커진다.'),
   mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 3 증가한다.'),
-  pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
+  pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 공격 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
   shieldbash:active('방패의 울림','guardian','보호막 전환','shield',9,2,{shield:3,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
@@ -67,6 +67,12 @@ export const SKILL_USES={comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,fl
 export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
 export function skillLevel(state,id) { return state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function passiveLevel(state,id) { return state.build?.passives?.[id] || 0; }
+export function skillReadiness(state,id){
+  if(id==='pairedRunes'&&!Object.keys(state.build.actives).some(key=>SKILLS[key].base>0&&SKILLS[key].kind==='magic'))return {ready:false,note:'공격 마법 필요'};
+  if(id==='wispChorus'&&!state.build.actives.boneWisp)return {ready:false,note:'소환 기술 필요'};
+  if(id==='blastSalt'&&!state.build.actives.detonate)return {ready:false,note:'폭발 기술 필요'};
+  return {ready:true,note:''};
+}
 export function skillOfferId(id) { return 'skill:'+id; }
 export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
 export function rewardInfo(state,id) {

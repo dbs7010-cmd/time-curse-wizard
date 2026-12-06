@@ -1,0 +1,280 @@
+{
+  "baselineRevision": "537e8ec",
+  "firstSeed": 101,
+  "lastSeed": 200,
+  "totalRuns": 2400,
+  "scope": "Same existing policy, paired held-out seeds, first spring and summer only. No paid advertising redraws.",
+  "engineSha256": "e1f8c54424543eb9cc33fd187905bb3b75dd979526aa6a085a866f33a2b2a30c",
+  "limitations": [
+    "Policy results are not human win rates or fun ratings.",
+    "The baseline engine imports the current unchanged combat/skill dependencies; only its first knight reward differs.",
+    "One hundred seeds per group do not establish final game balance."
+  ],
+  "groups": [
+    {
+      "version": "baseline",
+      "talent": "mage",
+      "path": "집중 폭발",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 94,
+      "twoSeasonWins": 86,
+      "timeouts": 0,
+      "meanBattleActions": 42.46
+    },
+    {
+      "version": "baseline",
+      "talent": "mage",
+      "path": "집중 폭발",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 94,
+      "twoSeasonWins": 82,
+      "timeouts": 0,
+      "meanBattleActions": 42.84
+    },
+    {
+      "version": "baseline",
+      "talent": "mage",
+      "path": "연속 시전",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 97,
+      "twoSeasonWins": 88,
+      "timeouts": 0,
+      "meanBattleActions": 43.1
+    },
+    {
+      "version": "baseline",
+      "talent": "mage",
+      "path": "연속 시전",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 95,
+      "twoSeasonWins": 85,
+      "timeouts": 0,
+      "meanBattleActions": 42.21
+    },
+    {
+      "version": "baseline",
+      "talent": "mage",
+      "path": "잔불 축적",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 98,
+      "twoSeasonWins": 92,
+      "timeouts": 0,
+      "meanBattleActions": 43.14
+    },
+    {
+      "version": "baseline",
+      "talent": "mage",
+      "path": "잔불 축적",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 96,
+      "twoSeasonWins": 87,
+      "timeouts": 0,
+      "meanBattleActions": 45.07
+    },
+    {
+      "version": "baseline",
+      "talent": "spellblade",
+      "path": "연속 검격",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 84,
+      "twoSeasonWins": 76,
+      "timeouts": 0,
+      "meanBattleActions": 47.2
+    },
+    {
+      "version": "baseline",
+      "talent": "spellblade",
+      "path": "연속 검격",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 92,
+      "twoSeasonWins": 76,
+      "timeouts": 0,
+      "meanBattleActions": 46.44
+    },
+    {
+      "version": "baseline",
+      "talent": "spellblade",
+      "path": "방어 반격",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 88,
+      "twoSeasonWins": 84,
+      "timeouts": 0,
+      "meanBattleActions": 51.29
+    },
+    {
+      "version": "baseline",
+      "talent": "spellblade",
+      "path": "방어 반격",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 94,
+      "twoSeasonWins": 86,
+      "timeouts": 0,
+      "meanBattleActions": 54.88
+    },
+    {
+      "version": "baseline",
+      "talent": "spellblade",
+      "path": "검술·마법 연계",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 77,
+      "twoSeasonWins": 70,
+      "timeouts": 0,
+      "meanBattleActions": 45.78
+    },
+    {
+      "version": "baseline",
+      "talent": "spellblade",
+      "path": "검술·마법 연계",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 79,
+      "twoSeasonWins": 74,
+      "timeouts": 0,
+      "meanBattleActions": 43.44
+    },
+    {
+      "version": "current",
+      "talent": "mage",
+      "path": "집중 폭발",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 94,
+      "twoSeasonWins": 86,
+      "timeouts": 0,
+      "meanBattleActions": 42.46
+    },
+    {
+      "version": "current",
+      "talent": "mage",
+      "path": "집중 폭발",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 94,
+      "twoSeasonWins": 82,
+      "timeouts": 0,
+      "meanBattleActions": 42.84
+    },
+    {
+      "version": "current",
+      "talent": "mage",
+      "path": "연속 시전",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 97,
+      "twoSeasonWins": 88,
+      "timeouts": 0,
+      "meanBattleActions": 43.1
+    },
+    {
+      "version": "current",
+      "talent": "mage",
+      "path": "연속 시전",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 95,
+      "twoSeasonWins": 85,
+      "timeouts": 0,
+      "meanBattleActions": 42.21
+    },
+    {
+      "version": "current",
+      "talent": "mage",
+      "path": "잔불 축적",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 98,
+      "twoSeasonWins": 92,
+      "timeouts": 0,
+      "meanBattleActions": 43.14
+    },
+    {
+      "version": "current",
+      "talent": "mage",
+      "path": "잔불 축적",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 96,
+      "twoSeasonWins": 87,
+      "timeouts": 0,
+      "meanBattleActions": 45.07
+    },
+    {
+      "version": "current",
+      "talent": "spellblade",
+      "path": "연속 검격",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 95,
+      "twoSeasonWins": 89,
+      "timeouts": 0,
+      "meanBattleActions": 46.69
+    },
+    {
+      "version": "current",
+      "talent": "spellblade",
+      "path": "연속 검격",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 87,
+      "twoSeasonWins": 80,
+      "timeouts": 0,
+      "meanBattleActions": 46.26
+    },
+    {
+      "version": "current",
+      "talent": "spellblade",
+      "path": "방어 반격",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 95,
+      "twoSeasonWins": 93,
+      "timeouts": 0,
+      "meanBattleActions": 51.3
+    },
+    {
+      "version": "current",
+      "talent": "spellblade",
+      "path": "방어 반격",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 89,
+      "twoSeasonWins": 87,
+      "timeouts": 0,
+      "meanBattleActions": 52.81
+    },
+    {
+      "version": "current",
+      "talent": "spellblade",
+      "path": "검술·마법 연계",
+      "redraw": "none",
+      "seeds": 100,
+      "springWins": 99,
+      "twoSeasonWins": 98,
+      "timeouts": 0,
+      "meanBattleActions": 41.82
+    },
+    {
+      "version": "current",
+      "talent": "spellblade",
+      "path": "검술·마법 연계",
+      "redraw": "spring-free-only",
+      "seeds": 100,
+      "springWins": 98,
+      "twoSeasonWins": 98,
+      "timeouts": 0,
+      "meanBattleActions": 39.3
+    }
+  ],
+  "runData": "two-season-balance-runs.jsonl"
+}

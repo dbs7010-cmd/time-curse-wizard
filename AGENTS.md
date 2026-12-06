@@ -66,3 +66,10 @@ For the free-talents spring entry (`trial/play.html`), also run
 `python3 tests/spring_pwa_checks.py` when changing loading/cache behavior. The latter
 uses the delivered legacy ZIP, configurable with `LEGACY_BUILD_ZIP`. Do not replace
 the full game's existing entry, stores or account save keys with this preview.
+
+The same entry now continues through summer. Also run
+`python3 tests/summer_browser_checks.py` for seasonal travel, random enemies,
+replacement, ad unavailability, save restoration and death; run
+`python3 tests/summer_presentation_checks.py` for summer ambience and audio changes.
+The latest scope and evidence live in `docs/TWO_SEASONS.md` and
+`docs/validation/two-seasons.json`. Earlier spring-only reports are historical.

@@ -174,5 +174,71 @@
     "alpha": false,
     "derivation": "WebP format conversion only; original PNG preserved",
     "usage": "Free mage / magic knight spring chapter encounter; no third-party game assets extracted"
+  },
+  {
+    "file": "summer-mage-thorn.webp",
+    "source": "Original summer encounter variant generated with OpenAI image generation from the original spring encounter and original summer forest; same protagonist, perspective and painterly materials",
+    "source_file": "exec-2850c72a-3469-441e-88dd-ade90eedd916.png",
+    "source_sha256": "0f1639d7f0b0555a36c47a61ec75e521a223acb1ba19788cc6d9ec4ea4d48775",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG retained",
+    "usage": "Summer mage / magic knight encounters; no third-party game extraction"
+  },
+  {
+    "file": "summer-mage-mushroom.webp",
+    "source": "Original summer encounter variant generated with OpenAI image generation from the original spring encounter and original summer forest; same protagonist, perspective and painterly materials",
+    "source_file": "exec-5cb33d25-56fd-4d09-b421-f6ae3a778932.png",
+    "source_sha256": "b844290c950eaee7061251dc997696a76bebebdeb9b48f49a915a8668f1c44d9",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG retained",
+    "usage": "Summer mage / magic knight encounters; no third-party game extraction"
+  },
+  {
+    "file": "summer-mage-guardian.webp",
+    "source": "Original summer encounter variant generated with OpenAI image generation from the original spring encounter and original summer forest; same protagonist, perspective and painterly materials",
+    "source_file": "exec-b6a801bf-680b-4fea-8c1f-e1b055004ecf.png",
+    "source_sha256": "e92637fb83ca602969cb19d407d5426eba70a247a7354859dd1151f8684efdc4",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG retained",
+    "usage": "Summer mage / magic knight encounters; no third-party game extraction"
+  },
+  {
+    "file": "summer-knight-thorn.webp",
+    "source": "Original summer encounter variant generated with OpenAI image generation from the original spring encounter and original summer forest; same protagonist, perspective and painterly materials",
+    "source_file": "exec-600eab0b-b456-4312-9abd-988b9732a25d.png",
+    "source_sha256": "c2b3ec52be85959dcd4def6e5ccc4df154620c7ac6761645256610558237517c",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG retained",
+    "usage": "Summer mage / magic knight encounters; no third-party game extraction"
+  },
+  {
+    "file": "summer-knight-mushroom.webp",
+    "source": "Original summer encounter variant generated with OpenAI image generation from the original spring encounter and original summer forest; same protagonist, perspective and painterly materials",
+    "source_file": "exec-ec3a6426-0dc0-4a2d-a28b-f149d075bee0.png",
+    "source_sha256": "c947ab04e26e14431a4fa6993c817d10a8e25060d96283216f5b31b997ad8192",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG retained",
+    "usage": "Summer mage / magic knight encounters; no third-party game extraction"
+  },
+  {
+    "file": "summer-knight-guardian.webp",
+    "source": "Original summer encounter variant generated with OpenAI image generation from the original spring encounter and original summer forest; same protagonist, perspective and painterly materials",
+    "source_file": "exec-19e430b5-fdb2-4e5c-917d-acd6c7955303.png",
+    "source_sha256": "0cb025be15f47886ad415674e93f9a74141e54c19e50ffdcfbf375e32f4e766f",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG retained",
+    "usage": "Summer mage / magic knight encounters; no third-party game extraction"
   }
 ]

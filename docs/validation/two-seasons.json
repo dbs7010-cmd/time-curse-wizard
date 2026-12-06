@@ -1,0 +1,433 @@
+{
+  "status": "CURRENT: both free talents playable through spring and summer; human balance/visual acceptance pending",
+  "branch": "codex/reference-first-trial",
+  "baselineCommit": "537e8ec",
+  "build": "7a6150f785c1",
+  "route": "/game/trial/play.html",
+  "scope": {
+    "talents": [
+      "mage",
+      "spellblade"
+    ],
+    "chapters": [
+      0,
+      1
+    ],
+    "books": [
+      "spring",
+      "summer"
+    ],
+    "originalGamePreserved": true
+  },
+  "checks": {
+    "syntax": "passed",
+    "node": {
+      "passed": 106,
+      "failed": 0
+    },
+    "legacyEncounterBrowser": {
+      "checks": 26,
+      "passed": [
+        "Phaser renders one canvas with no initial error",
+        "Mobile has no horizontal overflow",
+        "Trial starts at legally reached guardian",
+        "Enemy forecast remains visible beside commands",
+        "Input locks before committing the next simulation state",
+        "HP does not jump before projectile impact",
+        "Rapid second tap cannot submit a second turn",
+        "Uses and cooldown are visible together",
+        "HP bar equals the committed enemy HP",
+        "Next forecast is heavy attack",
+        "Guard resolves the announced heavy attack and updates HP",
+        "Only two concise combat result lines are displayed",
+        "A shield skill consumes its own charges",
+        "Reduced motion and faster combat are selectable",
+        "Visible strategic actions can defeat the guardian",
+        "Free reroll changes rewards once",
+        "Reward choice grants the spring book",
+        "Retry creates a fresh reproducible trial",
+        "Ignoring forecasts can cause death",
+        "Death resets growth, equipment, choices, chapter and skills",
+        "Trial leaves main run/account storage untouched",
+        "Original music and effects decode and enter WebAudio playback",
+        "No browser exceptions or failed asset requests",
+        "Layout fits 320 by 720",
+        "Layout fits 430 by 932",
+        "Layout fits 1440 by 1000"
+      ],
+      "sourceAudioAuditioned": false,
+      "realMobileHardwareTested": false
+    },
+    "springBrowser": {
+      "passed": 68,
+      "checks": [
+        "mage: two free talents and three locked icons",
+        "mage: starts from one basic skill",
+        "mage: correct painting for thorn",
+        "mage: combat canvas keeps portrait proportions thorn",
+        "mage: readable layout at thorn",
+        "mage: lightweight petals animate",
+        "mage: selected turn is saved before animation finishes",
+        "mage: closing during casting cannot undo that turn",
+        "mage: reduced motion clears drifting particles",
+        "mage: history survives battle reload",
+        "mage: victory save retains actual opponent",
+        "mage: reloading reward does not duplicate victory",
+        "mage: highlighting a reward is not acquisition",
+        "mage: correct painting for mushroom",
+        "mage: combat canvas keeps portrait proportions mushroom",
+        "mage: readable layout at mushroom",
+        "mage: correct painting for spring",
+        "mage: combat canvas keeps portrait proportions spring",
+        "mage: readable layout at spring",
+        "mage: all three encounter types were played",
+        "mage: complete spring with real decisions",
+        "mage: spring book opens summer travel",
+        "mage: learned or improved skills are retained",
+        "mage: matching cast sounds and boss music enter playback",
+        "mage: concise battle details open separately",
+        "mage: book and complete growth survive reload",
+        "mage: account rights and original game remain untouched",
+        "mage: no uncaught browser errors",
+        "mage: art and font requests finish successfully",
+        "spellblade: two free talents and three locked icons",
+        "spellblade: starts from one basic skill",
+        "spellblade: correct painting for thorn",
+        "spellblade: combat canvas keeps portrait proportions thorn",
+        "spellblade: readable layout at thorn",
+        "spellblade: lightweight petals animate",
+        "spellblade: selected turn is saved before animation finishes",
+        "spellblade: closing during casting cannot undo that turn",
+        "spellblade: reduced motion clears drifting particles",
+        "spellblade: history survives battle reload",
+        "spellblade: victory save retains actual opponent",
+        "spellblade: reloading reward does not duplicate victory",
+        "spellblade: highlighting a reward is not acquisition",
+        "spellblade: correct painting for mushroom",
+        "spellblade: combat canvas keeps portrait proportions mushroom",
+        "spellblade: readable layout at mushroom",
+        "spellblade: correct painting for spring",
+        "spellblade: combat canvas keeps portrait proportions spring",
+        "spellblade: readable layout at spring",
+        "spellblade: all three encounter types were played",
+        "spellblade: complete spring with real decisions",
+        "spellblade: spring book opens summer travel",
+        "spellblade: learned or improved skills are retained",
+        "spellblade: matching cast sounds and boss music enter playback",
+        "spellblade: concise battle details open separately",
+        "spellblade: book and complete growth survive reload",
+        "spellblade: account rights and original game remain untouched",
+        "spellblade: no uncaught browser errors",
+        "spellblade: art and font requests finish successfully",
+        "Alternate route survives reload before continuing",
+        "Alternate route changes the next visible opponent",
+        "Alternate route reaches the guardian",
+        "A non-attacking strategy can die",
+        "Death removes all run growth and choices",
+        "Reloading after death cannot resurrect the defeated run",
+        "Retry genuinely restarts at the opening story",
+        "Journey layout fits 320x720",
+        "Journey layout fits 430x932",
+        "Journey layout fits 1440x1000"
+      ],
+      "runs": [
+        {
+          "talent": "mage",
+          "seed": 12,
+          "actions": 40,
+          "hp": 81,
+          "skills": {
+            "fireball": 2,
+            "ashBrand": 1,
+            "bloom": 1
+          },
+          "interruptedCastingTested": true
+        },
+        {
+          "talent": "spellblade",
+          "seed": 7,
+          "actions": 34,
+          "hp": 84,
+          "skills": {
+            "arcslash": 1,
+            "runeEdge": 1,
+            "mend": 1,
+            "bloom": 1
+          },
+          "interruptedCastingTested": true
+        }
+      ],
+      "realMobileHardwareTested": false,
+      "sourceAudioAuditioned": false
+    },
+    "summerBrowser": {
+      "passed": 60,
+      "checks": [
+        "The opening retains just its village painting",
+        "Starting art loads only the selected talent",
+        "Failed summer art leaves spring progress and save intact",
+        "Failed travel offers a retry without a blank painting",
+        "mage: travel preserves spring growth and book",
+        "mage: summer loads at most six paintings",
+        "mage: previous combat paintings are released",
+        "mage: summer uses its village and compact story canvas",
+        "mage: correct summer painting for thorn",
+        "Summer fights retain portrait proportions",
+        "mage: summer battle reload preserves enemy, cooldowns and growth",
+        "mage: summer reward reload preserves random enemy identity",
+        "Later-season redraw is labelled as an advertisement",
+        "Unavailable ad preserves offers, redraw count and selection",
+        "Unavailable ad explains how to keep playing",
+        "mage: correct summer painting for dartSpore",
+        "mage: correct summer painting for summer",
+        "mage seed 12: two seasons finish through real UI",
+        "Preview stops at its stated summer boundary",
+        "Summer book survives reloading",
+        "Main run and account data stay separate",
+        "No uncaught browser error in mage 12",
+        "Summer layout fits 320",
+        "Summer layout fits 430",
+        "Summer layout fits 1440",
+        "mage: correct summer painting for needleRoot",
+        "mage: correct summer painting for leechSpore",
+        "Forecast exposes drain",
+        "Forecast exposes poison",
+        "Full skill slots require an explicit replacement",
+        "Starting skill cannot be replaced",
+        "Highlighting a sixth skill does not mutate the run",
+        "Choosing a replacement enables confirmation",
+        "mage seed 14: two seasons finish through real UI",
+        "No uncaught browser error in mage 14",
+        "mage: correct summer painting for huskRoot",
+        "Forecast exposes pierce",
+        "mage: correct summer painting for mushroom",
+        "mage seed 16: two seasons finish through real UI",
+        "No uncaught browser error in mage 16",
+        "spellblade: travel preserves spring growth and book",
+        "spellblade: summer loads at most six paintings",
+        "spellblade: previous combat paintings are released",
+        "spellblade: summer uses its village and compact story canvas",
+        "spellblade: correct summer painting for needleRoot",
+        "spellblade: summer battle reload preserves enemy, cooldowns and growth",
+        "spellblade: summer reward reload preserves random enemy identity",
+        "spellblade: correct summer painting for huskRoot",
+        "spellblade: correct summer painting for summer",
+        "spellblade seed 7: two seasons finish through real UI",
+        "No uncaught browser error in spellblade 7",
+        "Restart from summer creates a clean first spring",
+        "Restart reloads spring art and releases summer art",
+        "Death scenario reaches a real summer fight",
+        "A summer death fully resets growth and books",
+        "Summer death reload cannot revive the old run",
+        "Retry after summer death reloads usable spring art",
+        "All six normal enemy roles were played in summer",
+        "Poison, absorption and piercing forecasts were observed",
+        "A real six-skill reward required replacement"
+      ],
+      "runs": [
+        {
+          "talent": "mage",
+          "seed": 12,
+          "actions": 71,
+          "hp": 46,
+          "skills": {
+            "fireball": 3,
+            "ashBrand": 2,
+            "wardWeave": 1,
+            "bloom": 1,
+            "sunburst": 1
+          },
+          "summerEnemies": [
+            "summer",
+            "dartSpore",
+            "thorn"
+          ]
+        },
+        {
+          "talent": "mage",
+          "seed": 14,
+          "actions": 76,
+          "hp": 59,
+          "skills": {
+            "fireball": 2,
+            "ashBrand": 1,
+            "bloom": 1,
+            "comet": 1,
+            "mend": 1
+          },
+          "summerEnemies": [
+            "leechSpore",
+            "summer",
+            "needleRoot"
+          ]
+        },
+        {
+          "talent": "mage",
+          "seed": 16,
+          "actions": 72,
+          "hp": 90,
+          "skills": {
+            "fireball": 1,
+            "wardWeave": 1,
+            "ashBrand": 2,
+            "bloom": 1,
+            "splitSpark": 1
+          },
+          "summerEnemies": [
+            "summer",
+            "huskRoot",
+            "mushroom"
+          ]
+        },
+        {
+          "talent": "spellblade",
+          "seed": 7,
+          "actions": 82,
+          "hp": 102,
+          "skills": {
+            "arcslash": 2,
+            "runeEdge": 2,
+            "mend": 1,
+            "bloom": 1,
+            "sunburst": 1
+          },
+          "summerEnemies": [
+            "summer",
+            "huskRoot",
+            "needleRoot"
+          ]
+        }
+      ],
+      "realMobileHardwareTested": false,
+      "realAdSdkTested": false
+    },
+    "summerPresentation": {
+      "passed": 10,
+      "checks": [
+        "Presentation check reaches a summer fight without injected state",
+        "Summer music actually starts through WebAudio",
+        "Summer light motes animate within the four-particle cap",
+        "Magic resolves with locked inputs",
+        "The cast produces a short result and spent use",
+        "Magic and blade have separate playing sound cues",
+        "Reduced motion clears all ambient motes",
+        "The scene reaches the summer guardian",
+        "Guardian entry cue and boss music actually start",
+        "No browser exceptions or audio decoding failures"
+      ],
+      "audio": {
+        "state": "running",
+        "played": [
+          "choice",
+          "spring",
+          "blade-cast",
+          "enemy-hit",
+          "battle",
+          "player-hit",
+          "focus",
+          "guard",
+          "reward",
+          "tap",
+          "cast",
+          "upgrade",
+          "boss-intro",
+          "boss",
+          "chapter",
+          "summer"
+        ],
+        "error": null
+      },
+      "realMobileHardwareTested": false,
+      "referenceAudioAuditioned": false
+    },
+    "pwa": {
+      "passed": 6,
+      "checks": [
+        "The browser really has the old fixture-only module cached",
+        "Old PWA cache upgrades to the new free-talent opening",
+        "The active worker is the current complete cache",
+        "The updated opening survives an offline reload",
+        "The first fight and its painting also run offline",
+        "A first visit reloads the correct game offline even with URL parameters"
+      ],
+      "legacyBuild": "c1e548138bde",
+      "currentBuild": "7a6150f785c1",
+      "realMobileHardwareTested": false
+    },
+    "manifestSha256": {
+      "entries": 62,
+      "matched": true
+    },
+    "builtSourcesMatchWorkspace": true,
+    "staticWebBuild": "passed",
+    "archiveCrcAndPayloadHashes": "passed"
+  },
+  "balance": {
+    "explorationRuns": 4200,
+    "explorationSource": "docs/validation/reward-investigation.json",
+    "heldOutRuns": 2400,
+    "heldOutSeeds": [
+      101,
+      200
+    ],
+    "source": "docs/validation/two-season-balance.json",
+    "notes": [
+      "Paired existing-policy comparisons; human win rates are not established.",
+      "No later-season ad completion is simulated.",
+      "Hybrid knight is now more stable; final inter-path balance remains open."
+    ]
+  },
+  "assets": {
+    "newPaintings": 6,
+    "files": [
+      "assets/art/summer-mage-thorn.webp",
+      "assets/art/summer-mage-mushroom.webp",
+      "assets/art/summer-mage-guardian.webp",
+      "assets/art/summer-knight-thorn.webp",
+      "assets/art/summer-knight-mushroom.webp",
+      "assets/art/summer-knight-guardian.webp"
+    ],
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "manifest": "assets/manifest.json",
+    "audio": "Existing original summer/battle/boss music and sound cues reused"
+  },
+  "visualReview": {
+    "screenshots": "/workspace/game-delivery/summer-play/",
+    "actuallyInspected": [
+      "mage-12-summer.png",
+      "spellblade-7-summer.png",
+      "skill-replacement.png"
+    ],
+    "humanAcceptance": "pending",
+    "sharedEnemyPaintings": "Six ordinary enemy roles share two organism-family illustrations per talent."
+  },
+  "delivery": {
+    "zip": "/workspace/game-delivery/time-curse-wizard-spring-summer-7a6150f785c1.zip",
+    "bytes": 18983616,
+    "sha256": "95310dda5e6ddb4894eb1f581216ef477d4cd325e44e3c8899c24d3b7d434329",
+    "payloadFiles": 91,
+    "portal": "https://18529403eee48191b92447a40c3f64ff--3000--preview.chatgpt.site/game/trial/play.html"
+  },
+  "remaining": {
+    "current": [
+      "Human play and visual assessment",
+      "Redraw policy and build variance"
+    ],
+    "next": [
+      "Autumn/winter/reverse-season presentation",
+      "Paid talent presentation"
+    ],
+    "blocked": [
+      "Canonical final boss and ending manuscript",
+      "Live ads, store receipts, ledger, restore and cloud account services",
+      "Native signing/store build and physical mobile verification"
+    ]
+  },
+  "realMobileHardwareTested": false,
+  "nativeMobileBuild": "not produced",
+  "commerceSdk": "not connected",
+  "referenceAudioAuditioned": false
+}

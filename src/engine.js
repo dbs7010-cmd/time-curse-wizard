@@ -108,6 +108,12 @@ function die(state, events) {
 function offers(state,exclude=[]) {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   const active=skillPool(state,'active').map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS),...equipmentPool(state)];
+  // The first knight reward offers an attack-magic option beside a blade option.
+  // Nothing is granted automatically; redraws and later rewards use the usual pool.
+  const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
+  if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
+    return [pick(['skill:runeEdge']),pick(blades),pick([...passive,...stats])];
+  }
   return [...new Set([pick(active.length?active:stats),pick(passive.length?passive:stats),pick(stats),...stats.filter(id=>!exclude.includes(id))])].slice(0,3);
 }
 function win(state, events) {

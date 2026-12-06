@@ -1,9 +1,11 @@
 import { newRun, validRun, currentNode, primarySkill } from '../src/engine.js';
 import { SKILLS } from '../src/skills.js';
+import { ENEMIES, NORMAL_ENEMIES } from '../src/content.js';
 import { FREE_TALENTS } from '../src/services.js';
 
 export const SPRING_SAVE_KEY='tcw.spring-preview.run.v1';
 export const SPRING_SETTINGS_KEY='tcw.spring-preview.settings.v1';
+export const MAX_PLAYABLE_STAGE=1;
 
 export function createSpringRun(seed,talent='mage') {
   if(!FREE_TALENTS.includes(talent))throw new Error('이 버전에서는 마법사와 마법기사로 시작할 수 있어요.');
@@ -13,7 +15,7 @@ export function createSpringRun(seed,talent='mage') {
 export function encodeSpringSave(state,{enemyId=null}={}) {
   const clean=structuredClone(state),death=clean.scene==='death';
   if(death)clean.scene='story';
-  if(!FREE_TALENTS.includes(clean.talent)||clean.stage!==0||!validRun(clean))throw new Error('봄 여정을 저장할 수 없어요.');
+  if(!FREE_TALENTS.includes(clean.talent)||clean.stage>MAX_PLAYABLE_STAGE||!validRun(clean))throw new Error('여정을 저장할 수 없어요.');
   // Death's engine result is a new, empty run. Never serialize the defeated run.
   if(death&&JSON.stringify(clean)!==JSON.stringify(newRun(clean.rng,clean.talent)))throw new Error('초기화된 여정만 저장할 수 있어요.');
   return JSON.stringify({format:1,death,state:clean,enemyId:death?null:state.battle?.enemyId||enemyId});
@@ -24,16 +26,16 @@ export function decodeSpringSave(raw) {
     const saved=JSON.parse(raw);
     if(saved?.format!==1||typeof saved.death!=='boolean')return null;
     const state=saved.state;
-    if(!state||!FREE_TALENTS.includes(state.talent)||state.stage!==0||!validRun(state))return null;
+    if(!state||!FREE_TALENTS.includes(state.talent)||state.stage>MAX_PLAYABLE_STAGE||!validRun(state))return null;
     if(saved.death){
       if(JSON.stringify(state)!==JSON.stringify(newRun(state.rng,state.talent)))return null;
       state.scene='death';
     }
     const enemyId=saved.enemyId||null;
-    if(enemyId&&!['thorn','mushroom','spring'].includes(enemyId))return null;
+    if(enemyId&&!ENEMIES[enemyId])return null;
     if(state.scene==='reward'){
       const node=currentNode(state);
-      if(enemyId!==node.enemy&&!node.alternates?.includes(enemyId))return null;
+      if(enemyId!==node.enemy&&!node.alternates?.includes(enemyId)&&!(state.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(enemyId)))return null;
     }
     return {state,enemyId};
   }catch{return null;}
@@ -57,6 +59,10 @@ const labels={
 // Presentation copy only: effects, prerequisites, flags and route stay in content.js.
 export function springStory(state) {
   const node=currentNode(state);
+  if(state.stage===1){
+    const summer={0:['짙어진 나뭇잎 아래, 돌다리에 짧은 그림자가 드리운다. 봄의 책을 품고 여름의 숲으로 향한다.'],4:['햇살 속에서 마법의 결을 가늠한다. 수호자를 만나기 전에 무엇을 다듬을까.'],5:['숲 너머에서 금빛 깃이 흔들린다. 다음 싸움을 위해 짐을 정리한다.']};
+    return {...node,text:node.random?node.text:summer[state.node]||node.text,choices:node.choices?.map((choice,index)=>({...choice,label:state.node===4&&index===0?SKILLS[primarySkill(state)].name+' 다듬기':choice.label.replaceAll('파이어볼',SKILLS[primarySkill(state)].name)}))};
+  }
   return {
     ...node,
     title:state.node===0?'첫걸음':node.title,
