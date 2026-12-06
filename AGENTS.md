@@ -67,9 +67,12 @@ For the free-talents spring entry (`trial/play.html`), also run
 uses the delivered legacy ZIP, configurable with `LEGACY_BUILD_ZIP`. Do not replace
 the full game's existing entry, stores or account save keys with this preview.
 
-The same entry now continues through summer. Also run
+The same entry now follows all eight seasons to the final threshold. Also run
 `python3 tests/summer_browser_checks.py` for seasonal travel, random enemies,
 replacement, ad unavailability, save restoration and death; run
 `python3 tests/summer_presentation_checks.py` for summer ambience and audio changes.
-The latest scope and evidence live in `docs/TWO_SEASONS.md` and
-`docs/validation/two-seasons.json`. Earlier spring-only reports are historical.
+For later seasons run `python3 tests/seasonal_browser_checks.py`, followed by
+`python3 tests/seasonal_offline_checks.py` (the latter resumes an actual checkpoint
+captured by the former). Do not invent the missing canonical final boss or ending.
+The latest scope and evidence live in `docs/SEASONAL_PLAY.md` and
+`docs/validation/seasonal-play.json`. Earlier spring/summer reports are historical.

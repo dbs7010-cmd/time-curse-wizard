@@ -1,0 +1,652 @@
+{
+  "scope": "Exploratory paired knight comparisons in eight seasons; 50 seeds per group, same seed formula as simulate.mjs; policies import each variant spell damage for matching finisher estimates. No numeric variant was applied.",
+  "sourceHashes": {
+    "src/skills.js": "d7fd28cfe7dc8b11a0e916b5b3c2ba87942a10c666ca63569b9795e39aeb5852",
+    "src/combat-skills.js": "68469600966c086cb26a70d7a44dacdc98fe2418724df4bbe7cacb4b10e5bc04",
+    "src/engine.js": "9dcc60900d73d56cc1416871fd7b003dd3231c3c1d6671c1dd65eb2dc91b9985",
+    "tests/policy.mjs": "41e318cd711fd77113550347e2196a9e535ddc671175de4cfbb61ab823c82b1d"
+  },
+  "damage": {
+    "runs": 1500,
+    "scope": "Eight seasons, seed formula (i+1)*997+23, 50 paired seeds per group. Variant policy uses the same modified spell damage for finisher estimates.",
+    "groups": [
+      {
+        "base": 21,
+        "pair": 15,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 38,
+        "battles": 5704
+      },
+      {
+        "base": 21,
+        "pair": 15,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5463
+      },
+      {
+        "base": 21,
+        "pair": 15,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 42,
+        "battles": 6486
+      },
+      {
+        "base": 21,
+        "pair": 15,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "base": 21,
+        "pair": 15,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 47,
+        "battles": 5726
+      },
+      {
+        "base": 21,
+        "pair": 15,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5853
+      },
+      {
+        "base": 18,
+        "pair": 15,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 44,
+        "wins": 38,
+        "battles": 5547
+      },
+      {
+        "base": 18,
+        "pair": 15,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5462
+      },
+      {
+        "base": 18,
+        "pair": 15,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 48,
+        "wins": 39,
+        "battles": 6330
+      },
+      {
+        "base": 18,
+        "pair": 15,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "base": 18,
+        "pair": 15,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 49,
+        "battles": 6026
+      },
+      {
+        "base": 18,
+        "pair": 15,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 6110
+      },
+      {
+        "base": 16,
+        "pair": 15,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 45,
+        "wins": 37,
+        "battles": 5690
+      },
+      {
+        "base": 16,
+        "pair": 15,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5480
+      },
+      {
+        "base": 16,
+        "pair": 15,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 47,
+        "wins": 41,
+        "battles": 6353
+      },
+      {
+        "base": 16,
+        "pair": 15,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "base": 16,
+        "pair": 15,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 47,
+        "wins": 45,
+        "battles": 5956
+      },
+      {
+        "base": 16,
+        "pair": 15,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 48,
+        "wins": 46,
+        "battles": 6114
+      },
+      {
+        "base": 21,
+        "pair": 10,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 37,
+        "battles": 5763
+      },
+      {
+        "base": 21,
+        "pair": 10,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 37,
+        "battles": 5385
+      },
+      {
+        "base": 21,
+        "pair": 10,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 41,
+        "battles": 6438
+      },
+      {
+        "base": 21,
+        "pair": 10,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 39,
+        "battles": 6229
+      },
+      {
+        "base": 21,
+        "pair": 10,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5929
+      },
+      {
+        "base": 21,
+        "pair": 10,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 47,
+        "battles": 5885
+      },
+      {
+        "base": 18,
+        "pair": 10,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 44,
+        "wins": 37,
+        "battles": 5597
+      },
+      {
+        "base": 18,
+        "pair": 10,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 37,
+        "battles": 5384
+      },
+      {
+        "base": 18,
+        "pair": 10,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 48,
+        "wins": 37,
+        "battles": 6220
+      },
+      {
+        "base": 18,
+        "pair": 10,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 39,
+        "battles": 6229
+      },
+      {
+        "base": 18,
+        "pair": 10,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 49,
+        "battles": 6176
+      },
+      {
+        "base": 18,
+        "pair": 10,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 6174
+      }
+    ]
+  },
+  "cadence": {
+    "runs": 1500,
+    "scope": "Eight seasons, seed formula (i+1)*997+23, 50 paired seeds per group. Variant policy uses the same modified spell damage for finisher estimates.",
+    "groups": [
+      {
+        "cooldown": 1,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 38,
+        "battles": 5704
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5463
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 42,
+        "battles": 6486
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 47,
+        "battles": 5726
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5853
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 5688
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5453
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 43,
+        "battles": 6521
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 49,
+        "battles": 5895
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 3,
+        "linkShield": 5,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5856
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 5,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 5688
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 5,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5453
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 5,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 43,
+        "battles": 6521
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 5,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 5,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5926
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 5,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 47,
+        "battles": 5889
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 38,
+        "battles": 5714
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5463
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 42,
+        "battles": 6486
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 46,
+        "battles": 5778
+      },
+      {
+        "cooldown": 1,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5866
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 0,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 5688
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 0,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 43,
+        "wins": 39,
+        "battles": 5453
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 1,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 43,
+        "battles": 6521
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 1,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 46,
+        "wins": 40,
+        "battles": 6231
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 2,
+        "freeRedraw": false,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 48,
+        "battles": 5942
+      },
+      {
+        "cooldown": 2,
+        "shieldStep": 1,
+        "linkShield": 3,
+        "path": 2,
+        "freeRedraw": true,
+        "seeds": 50,
+        "spring": 49,
+        "wins": 47,
+        "battles": 5890
+      }
+    ]
+  },
+  "decision": "Keep current numbers. Small changes did not resolve policy-specific path advantage; human play and wider strategy comparisons remain needed."
+}

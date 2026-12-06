@@ -39,6 +39,13 @@ body[data-scene="story"] #player-status,body[data-scene="outcome"] #player-statu
 .replace-label select{max-width:70%;padding:9px;border:1px solid #89996c;background:#22382c;color:#eee8d4;border-radius:3px;font:inherit}
 .reward-option .reward-condition{color:#e0c599;font-size:11px}
 body[data-season="summer"]{--forest:#142b23;--deep:#0f211b}
+body[data-season="autumn"]{--forest:#302b21;--deep:#231f1a}
+body[data-season="winter"]{--forest:#1b2c35;--deep:#142128}
+body[data-reverse="true"] .trial-mark{color:#a7b9cb}
+.book-study{margin-top:20px;border-top:1px solid #acb79733;padding-top:12px}
+.book-study summary{font-size:12px;color:#c4cdae;cursor:pointer}
+.book-study-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.book-study-row select{width:48%;min-height:38px;padding:7px;border:1px solid #89996c;background:#22382c;color:#eee8d4;font:inherit;font-size:12px}
 .forecast{flex-wrap:wrap}
 .forecast .status-item{font-size:10px;color:#c4d1a9;gap:3px}
 .forecast .status-item svg{width:13px;height:13px}

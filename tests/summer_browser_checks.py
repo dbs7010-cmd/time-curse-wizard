@@ -115,7 +115,7 @@ with sync_playwright() as api:
             perform(page,page.evaluate(POLICY,state(page)));actions+=1
         final=state(page)
         check(talent+' seed '+str(seed)+': two seasons finish through real UI',final['scene']=='chapter' and final['stage']==1 and final['completed']==[0,1] and final['player']['books']==['spring','summer'])
-        check('Preview stops at its stated summer boundary',page.locator('[data-travel]').count()==0 and '봄과 여름' in page.locator('.preview-boundary').inner_text())
+        check('Summer book opens autumn travel',page.locator('[data-travel]').count()==1 and page.locator('[data-travel]').inner_text()=='가을로')
         resume(page);check('Summer book survives reloading',state(page)==final)
         audio=page.evaluate('trialInspection.audio()')
         # The resumed chapter has not unlocked audio yet; keep the continuous-play evidence below.
@@ -124,7 +124,8 @@ with sync_playwright() as api:
         capture(page,talent+'-'+str(seed)+'-summer-book.png')
         runs.append({'talent':talent,'seed':seed,'actions':actions,'hp':final['player']['hp'],'skills':final['build']['actives'],'summerEnemies':list(seen)})
         if talent=='spellblade':
-            page.locator('#retry').click();ready(page)
+            page.locator('#settings-open').click();page.locator('#back-to-menu').click();ready(page)
+            page.locator('[data-talent="spellblade"]').click();ready(page)
             check('Restart from summer creates a clean first spring',state(page)['stage']==0 and state(page)['build']['actives']=={'arcslash':1} and not state(page)['player']['books'])
             check('Restart reloads spring art and releases summer art',len(page.evaluate('trialInspection.renderer().residentArt'))==5 and not any('Summer' in key for key in page.evaluate('trialInspection.renderer().residentArt')))
             # Reach summer again, then refuse to attack to verify a real late-season death.

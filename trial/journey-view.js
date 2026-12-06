@@ -1,7 +1,7 @@
 import { SKILLS, TALENTS, skillSummary } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS } from '../src/content.js';
-import { MAX_PLAYABLE_STAGE, springStory } from './journey.js';
+import { springStory } from './journey.js';
 
 export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart}) {
   function effects(values={}){
@@ -62,12 +62,24 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
     if(state.scene==='death')view.append(h('span','eyebrow','시간 회귀'),h('h2','','다시, 첫 번째 봄'),h('p','','이 여정의 성장과 선택은 모두 사라졌다.'));
+    else if(state.scene==='threshold')view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 마지막 문 앞에 섰다.'),h('p','preview-boundary','현재 플레이 범위는 여기까지입니다. 최종 장은 준비 중입니다.'));
     else{
-      const season=SEASONS[chapter(state).season];view.append(h('span','eyebrow',season.name+'의 마법서 획득'),h('h2','',season.book),h('p','','책장이 손안에서 조용히 펼쳐진다.'));
-      if(state.stage<MAX_PLAYABLE_STAGE){
-        const next=SEASONS[CHAPTERS[state.stage+1].season],travel=button(next.name+'으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();view.append(travel);panel.append(view);return;
+      const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
+      const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();view.append(travel);
+      const unlearned=state.player.books.filter(id=>!state.build.actives[SEASONS[id].spell]);
+      if(unlearned.length){
+        const books=h('details','book-study');books.append(h('summary','','마법서 펼치기'));
+        for(const id of unlearned){
+          const spell=SEASONS[id].spell,learn=button(SKILLS[spell].name+' 배우기','text-button',()=>dispatch({type:'studyBook',season:id,...(replacement.value?{replace:replacement.value}:{})})),replacement=h('select');
+          replacement.setAttribute('aria-label',SEASONS[id].name+' 마법으로 바꿀 기술');replacement.dataset.bookReplace=id;
+          const blank=h('option','','바꿀 기술');blank.value='';replacement.append(blank);
+          for(const key of Object.keys(state.build.actives).filter(key=>key!==primarySkill(state))){const option=h('option','',SKILLS[key].name);option.value=key;replacement.append(option);}
+          const full=Object.keys(state.build.actives).length>=5;learn.disabled=isBusy()||full;learn.dataset.studyBook=id;
+          replacement.onchange=()=>{learn.disabled=isBusy()||(full&&!replacement.value);};replacement.disabled=isBusy();
+          const row=h('div','book-study-row');if(full)row.append(replacement);row.append(learn);books.append(row);
+        }view.append(books);
       }
-      view.append(h('p','preview-boundary','현재 플레이 범위는 봄과 여름까지입니다.'));
+      panel.append(view);return;
     }
     const again=button(state.scene==='death'?'처음부터 다시 걷기':'새로운 여정','primary',restart);again.id='retry';again.disabled=isBusy();view.append(again);panel.append(view);
   }

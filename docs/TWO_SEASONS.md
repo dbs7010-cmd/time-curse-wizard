@@ -1,5 +1,8 @@
 # 봄 → 여름 플레이 — 2026-12-06
 
+빌드 `7a6150f785c1`의 기록이다. 이후 [사계절과 역순 여정](SEASONAL_PLAY.md)으로
+확장했다. [최신 검증 기록](validation/seasonal-play.json)을 우선한다.
+
 마법사·마법기사로 첫 봄을 시작해 여름 수호자와 두 번째 마법서까지 진행한다.
 관리형 Cloud 경로는 `/game/trial/play.html`, 일반 정적 서버 경로는
 `/trial/play.html`이다. 기존 전체 게임과 단일 수호자 시험은 각각 루트와

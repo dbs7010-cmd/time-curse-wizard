@@ -240,5 +240,137 @@
     "alpha": false,
     "derivation": "WebP format conversion only; original PNG retained",
     "usage": "Summer mage / magic knight encounters; no third-party game extraction"
+  },
+  {
+    "file": "autumn-mage-thorn.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-ae76ea8b-79cd-4037-b416-2aabf39f9e96.png",
+    "source_sha256": "9556cdf8c6e0981ab77a226bf854a7883b0e26b586d4beab4edb2aa9c1c29bab",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "autumn-knight-guardian.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-2b7a0942-689b-4c69-bbec-9ce3e670ebcb.png",
+    "source_sha256": "56f45c4559f5a53f9ed22d6c9ba7229c987f6281e5c5353e3ced21e9035773c7",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "autumn-mage-mushroom.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-0b8a0bce-551c-4ad4-b4cb-652ab989d11b.png",
+    "source_sha256": "6b237d1806fbd1a2d2b2be28288fd4fa9a997f6605dc9ee67bf6973351b672b2",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "autumn-mage-guardian.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-9fe7406a-5720-432e-bd9b-bb0b96a7357c.png",
+    "source_sha256": "fc4dadf79ea639b0196ccedfd05536125b710fc40c6cda118c3839018ed73eb7",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "autumn-knight-mushroom.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-846a5159-5029-4423-b394-f7d2e863fa25.png",
+    "source_sha256": "e0524aa7a7a354a6d8d42df393a492e776b4f0e7d6c7f5d4a91928be605fbc2d",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "autumn-knight-thorn.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-c2cb2c51-6a62-4204-98bc-43b2c0f0dbef.png",
+    "source_sha256": "5b0d2fe81a01c0b9dcd472e757069c351634362a95742321bf786838aa7c77e1",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "winter-mage-mushroom.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-1c10e844-4dac-4b8e-930c-16a8e88cfaf7.png",
+    "source_sha256": "1c7ec1e6243abb8bb75a483ac183b943c16068bae7b672d8072c600c8c8566fc",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "winter-mage-thorn.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-6f5d8080-58a0-4322-99cd-758d543120bd.png",
+    "source_sha256": "53b56ec6f83ad9ff5cf83e76cb2f7c973a89e9728e075994e72680ddbf3c9b74",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "winter-knight-guardian.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-76834b20-f38a-411d-9076-5d380efb1fc1.png",
+    "source_sha256": "b1dbe7533e23bded807223ff1ff17a2e61d3637165abc784d648d0d01df0a232",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "winter-mage-guardian.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-97d8ca12-7d57-4c61-8f2f-d64967623f60.png",
+    "source_sha256": "0826bfee5a33b6f29ccfdc852c31eace371b10bd0108f47766aa7ff6df3c24af",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "winter-knight-thorn.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-6767d1cf-931a-4721-a619-44f333c23533.png",
+    "source_sha256": "eafce913a3c09b6213abcf0f80169fc95e271be80a2cea766d7a0d990b3dc66e",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "winter-knight-mushroom.webp",
+    "source": "Original project artwork generated with OpenAI image generation",
+    "source_file": "exec-0856393d-7baf-474d-a8a7-087acf47ebc6.png",
+    "source_sha256": "1666910571aa07e76ad83c0b62df4e56fc418654554e69ddef461a9ef0b0d07b",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "Format conversion only; original PNG preserved in generated_images",
+    "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
   }
 ]

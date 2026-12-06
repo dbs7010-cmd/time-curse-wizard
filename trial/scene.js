@@ -7,12 +7,13 @@ const POINTS={hand:{x:W*.44,y:H*.64},enemy:{x:W*.76,y:H*.40},player:{x:W*.27,y:H
 
 // Render-only adapter. Damage, turns, cooldowns and death are owned by engine.js.
 export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,initialKeys=[]}={}) {
-  let scene,painting,artKey=journey?'village':'springDuel',storyLayout=journey,season='spring',petals=0;
+  let scene,painting,veil,lastSpell=null,artKey=journey?'village':'springDuel',storyLayout=journey,season='spring',reverse=false,petals=0;
   let retained=new Set(journey?['village',...initialKeys]:['springDuel']);
   const live=new Set();
   let resolveReady,rejectReady;
   const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
   const duration=ms=>motion()?ms/speed():1;
+  const spellColor=spell=>({fireball:0xf6c276,ashBrand:0xdc9f67,comet:0xc8bddd,splitSpark:0xefc780,runeEdge:0xa2cbd7,sunburst:0xf2d58b,gale:0xb5cbb1,frost:0xc0dfe9}[spell]||0xf6c276);
   const keep=object=>{live.add(object);return object;};
   const discard=object=>{live.delete(object);object.destroy();};
   function tween(target,config) {
@@ -40,9 +41,9 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,i
   async function projectile(enemy=false,spell='fireball') {
     if(!motion())return;
     const from=enemy?POINTS.enemy:artKey.startsWith('knight')?{x:W*.50,y:H*.79}:POINTS.hand,to=enemy?POINTS.player:POINTS.enemy;
-    const color=enemy?0xc7b78d:spell==='ashBrand'?0xdc9f67:artKey.startsWith('knight')?0xa2cbd7:0xf6c276;
+    const color=enemy?0xc7b78d:spellColor(spell);
     const glow=keep(scene.add.circle(from.x,from.y,enemy?11:16,color,.28).setDepth(10));
-    const core=keep(scene.add.circle(from.x,from.y,enemy?5:7,enemy?0x4b6150:0xffedba).setDepth(11));
+    const core=keep((!enemy&&spell==='frost'?scene.add.star(from.x,from.y,6,4,12,color):!enemy&&spell==='gale'?scene.add.ellipse(from.x,from.y,22,7,color,.9):scene.add.circle(from.x,from.y,enemy?5:spell==='sunburst'?10:7,enemy?0x4b6150:color)).setDepth(11));
     const trail=keep(scene.add.graphics().setDepth(9));
     const progress={value:0};
     await tween(progress,{value:1,duration:200,ease:'Sine.easeIn',onUpdate:()=>{
@@ -64,11 +65,12 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,i
       stroke.lineStyle(2,0x93b8c4,.7).lineBetween(p.x-96,p.y+79,p.x-96+180*end,p.y+79-150*end);
     }});discard(stroke);
   }
-  function clear(){for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}petals=0;scene?.cameras.main.resetFX();}
+  function clear(){for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}petals=0;lastSpell=null;scene?.cameras.main.resetFX();}
   function fit(key,story){
     const height=story?675:H;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
     const source=scene.textures.get(key).getSourceImage(),scale=Math.max(W/source.width,height/source.height);
     painting.setTexture(key).setDisplaySize(source.width*scale,source.height*scale).setPosition((W-source.width*scale)/2,(height-source.height*scale)/2);
+    veil?.setSize(W,height);
   }
   function prune(){
     for(const key of scene.textures.getTextureKeys())if(ART[key]&&key!==artKey&&!retained.has(key))scene.textures.remove(key);
@@ -85,11 +87,12 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,i
       },
       create(){
         scene=this;painting=this.add.image(0,0,artKey).setOrigin(0);fit(artKey,storyLayout);
+        veil=this.add.rectangle(0,0,W,storyLayout?675:H,0x182b48,0).setOrigin(0).setDepth(1);
         this.time.addEvent({delay:1800,loop:true,callback:()=>{
           if(!motion()||storyLayout||petals>=4)return;
-          const summer=season==='summer';
-          const petal=keep(scene.add.ellipse(W*(.55+Math.random()*.4),summer?H*(.6+Math.random()*.3):15,summer?5:9,5,summer?0xf3dc8b:0xf1dfcb,.55).setDepth(3));petals++;
-          tween(petal,{x:petal.x-(summer?35:150),y:summer?petal.y-160:H*.85,angle:summer?0:145,alpha:summer?0:.55,duration:3800,ease:'Sine.easeInOut'}).then(()=>{if(live.has(petal)){petals--;discard(petal);}});
+          const summer=season==='summer',winter=season==='winter',autumn=season==='autumn';
+          const petal=keep(scene.add.ellipse(W*(.55+Math.random()*.4),summer?H*(.6+Math.random()*.3):15,summer?5:winter?4:9,winter?4:5,winter?0xe4f1f8:summer?0xf3dc8b:autumn?0xd6a05f:0xf1dfcb,.55).setDepth(3));petals++;
+          tween(petal,{x:petal.x-(summer?35:winter?60:150),y:summer?petal.y-160:H*.85,angle:summer||winter?0:autumn?225:145,alpha:summer?0:.55,duration:3800,ease:'Sine.easeInOut'}).then(()=>{if(live.has(petal)){petals--;discard(petal);}});
         }});resolveReady();
       },
     },
@@ -110,28 +113,29 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,i
       });
       retained=next;
     },
-    show(key,{story=false,season:nextSeason='spring'}={}){
+    show(key,{story=false,season:nextSeason='spring',reverse:nextReverse=false}={}){
       if(!scene||!scene.textures.exists(key))throw new Error('이 장면의 원화를 찾지 못했어요.');
-      season=nextSeason;
+      season=nextSeason;reverse=nextReverse;veil.setFillStyle(0x182b48,reverse ? .09 : 0);
       if(key===artKey&&story===storyLayout){prune();return;}
       clear();artKey=key;storyLayout=story;fit(key,story);prune();
     },
     async event(event,onImpact=()=>{}) {
       await ready;
       if(event.type==='cast'){
+        lastSpell=event.spell;
         const skill=SKILLS[event.spell];
         if(skill?.base>0){if(skill.kind==='blade')await slash();else await projectile(false,event.spell);}
-      } else if(event.type==='enemyAttack')await projectile(true);
+      } else if(event.type==='enemyAttack'){lastSpell=null;await projectile(true);}
       else if(event.type==='hit'){
         onImpact();number(event.target,event.amount,event);
         if(motion()&&event.target==='player'&&event.amount>=10)scene.cameras.main.shake(duration(95),.0015);
-        await pulse(event.target,event.amount===0?0xb6d5b3:event.target==='enemy'?0xf9d39d:0xbc6a53);
+        await pulse(event.target,event.amount===0?0xb6d5b3:event.target==='enemy'?spellColor(lastSpell):0xbc6a53);
       } else if(event.type==='heal'||event.type==='enemyHeal'){
         onImpact();const target=event.type==='heal'?'player':'enemy';number(target,event.amount,{heal:true});await pulse(target,0xc9df9d);
       } else if(event.type==='guard'||event.type==='focus')await ward(event.type==='focus');
     },
     clear,
-    inspect(){return {art:artKey,story:storyLayout,season,ambient:season==='summer'?'light':'petals',petals,residentArt:scene?scene.textures.getTextureKeys().filter(key=>ART[key]):[],frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
+    inspect(){return {art:artKey,story:storyLayout,season,reverse,ambient:{spring:'petals',summer:'light',autumn:'leaves',winter:'snow'}[season],petals,residentArt:scene?scene.textures.getTextureKeys().filter(key=>ART[key]):[],frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
     destroy(){game.destroy(true);},
   };
 }

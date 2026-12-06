@@ -299,6 +299,11 @@ export function step(previous, action) {
       state.player.mana = state.player.maxMana;
       state.scene = 'chapter';
     } else { state.node++; beginNode(state, events); }
+  } else if (action.type === 'studyBook') {
+    if(state.scene!=='chapter'||!state.player.books.includes(action.season)||!SEASONS[action.season])throw new Error('쉼터에서 가진 마법서만 펼칠 수 있어요.');
+    const spell=SEASONS[action.season].spell;
+    if(state.build.actives[spell])throw new Error('이미 익힌 마법이에요.');
+    learnSkill(state,spell,action.replace);events.push({type:'upgrade'});
   } else if (action.type === 'travel') {
     if (state.scene !== 'chapter') throw new Error('아직 다음 계절로 갈 수 없어요.');
     if (!CHAPTERS[state.stage + 1]) state.scene = 'threshold';

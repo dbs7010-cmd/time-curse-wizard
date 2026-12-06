@@ -71,7 +71,7 @@ test('summer presentation uses the selected starting skill and only the current 
   assert.deepEqual(springStory(s).choices[0].effect,{fireball:1});
   for(const enemy of NORMAL_ENEMIES)assert.ok(combatArt('mage',enemy,1));
   assert.equal(combatArt('mage','summer',1),'mageSummerGuardian');
-  assert.equal(combatArt('mage','autumn',2),null);
+  assert.equal(combatArt('mage','autumn',8),null);
   assert.equal(episodeArt('mage',1).length,6);
   assert.ok(!episodeArt('mage',1).includes('mageThorn'));
 });

@@ -1,6 +1,6 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary } from '../src/skills.js';
-import { SEASONS } from '../src/content.js';
+import { SEASONS, CHAPTERS } from '../src/content.js';
 import { remainingUses, maxUses } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices } from '../src/services.js';
@@ -34,7 +34,7 @@ const renderer=createRenderer($('#render-host'),{motion:()=>!settings.reducedMot
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0:ms/(settings.fast?2:1)));
 const actionNames={guard:'방어',focus:'집중',potion:'약초'};
 const actionIcons={guard:'shield',focus:'spark',potion:'potion'};
-const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade'};
+const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
 const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart});
 
 function button(label,cls,run){const node=h('button',cls,label);node.type='button';node.onclick=run;return node;}
@@ -66,8 +66,8 @@ function syncPainting(){
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.dataset.art=key;
   const image=stage.querySelector('.painting');if(image.dataset.art!==key){image.src=ART[key];image.dataset.art=key;}
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 같은 숲에서 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+' 햇살이 드리운 '+(key.startsWith('village')?'물레방앗간 마을':'숲길');
-  if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season});
-  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':currentNode(state).location;
+  if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse)});
+  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':currentNode(state).location;
 }
 
 function health(target,hp,max){
@@ -138,7 +138,7 @@ function renderActions(){
   const panel=$('#action-panel');panel.replaceChildren();
   if(menu){journeyViews.menu(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['story','outcome'].includes(state.scene)){journeyViews.story(panel);if(notice)panel.append(h('p','notice',notice));return;}
-  if(journeyMode&&['death','chapter'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
+  if(journeyMode&&['death','chapter','threshold'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
   const skills=h('div','skill-grid');skills.setAttribute('aria-label','장착한 기술');skills.dataset.count=knownSpells(state).length;
   for(const id of knownSpells(state)){
@@ -203,9 +203,9 @@ function render(){
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
   $('.result-strip').hidden=menu||(journeyMode&&state.scene!=='battle');
-  if(journeyMode){$('.trial-mark').textContent=menu?'봄 · 여름':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.stage===0?'첫 번째 봄':SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;}
+  if(journeyMode){$('.trial-mark').textContent=menu?'사계절':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='threshold'?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   renderStatus();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();
-  const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':state.scene==='chapter'?'chapter':chapter(state).season;
+  const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
 }
 function compactResult(events,id,move){
@@ -229,11 +229,10 @@ async function requestReroll(){
 }
 async function act(action){
   if(busy)return;
-  if(journeyMode&&action.type==='travel'&&state.stage>=MAX_PLAYABLE_STAGE){notice='다음 계절은 준비 중입니다.';render();return;}
   busy=true;notice='';void sound.unlock();
   const previous=state,move=intent(state);let result;
   try{
-    if(journeyMode&&action.type==='travel'){notice=SEASONS[['spring','summer'][state.stage+1]].name+'의 길을 준비하는 중…';render();await renderer.prepare(episodeArt(state.talent,state.stage+1));notice='';}
+    if(journeyMode&&action.type==='travel'&&state.stage<MAX_PLAYABLE_STAGE){notice=SEASONS[CHAPTERS[state.stage+1].season].name+'의 길을 준비하는 중…';render();await renderer.prepare(episodeArt(state.talent,state.stage+1));notice='';}
     result=step(previous,action);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
