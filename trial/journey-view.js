@@ -53,6 +53,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
         choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);if(delta.childElementCount)choice.append(delta);
+        if(data.encounter||node.encounters&&!data.effect)choice.append(h('small','route-preview',data.detail));
         if(state.stage===0&&state.node===3)choice.append(h('small','route-preview',data.nextEnemy?'다음 · 가시뿌리':'다음 · 이끼등불 버섯'));
         choices.append(choice);
       });view.append(choices);
@@ -91,7 +92,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · Lv.'+level);detail.append(summary,h('p','',skillSummary(state,id)));list.append(detail);
     }
     for(const [id,level] of Object.entries(state.build.passives)){
-      const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · Lv.'+level);detail.append(summary,h('p','',SKILLS[id].description));list.append(detail);
+      const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · '+level+' / '+SKILLS[id].maxLevel);detail.append(summary,h('p','',SKILLS[id].description));list.append(detail);
     }
     content.append(list);
     if(state.player.books.length)content.append(h('p','',state.player.books.map(id=>SEASONS[id].book).join(' · ')));

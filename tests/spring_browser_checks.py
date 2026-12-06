@@ -64,9 +64,9 @@ with sync_playwright() as api:
                 enemy=s['battle']['enemyId']
                 if enemy not in seen:
                     seen.add(enemy);capture(page,talent+'-'+enemy+'.png')
-                    expected={'mage':{'thorn':'mageThorn','mushroom':'mageMushroom','spring':'springDuel'},'spellblade':{'thorn':'knightThorn','mushroom':'knightMushroom','spring':'knightGuardian'}}[talent][enemy]
+                    expected={'mage':{'thorn':'mageThorn','mushroom':'mageMushroom','spring':'springDuel'},'spellblade':{'thorn':'knightThorn','mushroom':'knightMushroom','spring':'knightGuardian'}}[talent].get(enemy,'mageThorn' if talent=='mage' else 'knightThorn')
                     check(talent+': correct painting for '+enemy,page.locator('#battle-painting').get_attribute('data-art')==expected)
-                    check(talent+': combat canvas keeps portrait proportions '+enemy,page.evaluate('trialInspection.renderer().canvasHeight')==1125)
+                    check(talent+': combat canvas keeps portrait proportions '+enemy,page.evaluate('trialInspection.renderer().canvasHeight')==700)
                     check(talent+': readable layout at '+enemy,page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
                 if initial:
                     initial=False
@@ -98,7 +98,7 @@ with sync_playwright() as api:
                 capture(page,talent+'-reward.png');restored_reward=True
             action=page.evaluate(POLICY,state(page));perform(page,action);actions+=1
         completed=state(page)
-        check(talent+': all three encounter types were played',seen=={'thorn','mushroom','spring'})
+        check(talent+': normal, optional and guardian encounters were played',seen=={'thorn','mushroom','needleRoot','spring'})
         check(talent+': complete spring with real decisions',completed['scene']=='chapter' and completed['completed']==[0] and completed['player']['books']==['spring'])
         check(talent+': spring book opens summer travel',page.locator('[data-travel]').count()==1 and page.locator('[data-travel]').inner_text()=='여름으로')
         check(talent+': learned or improved skills are retained',len(completed['build']['actives'])>=2)

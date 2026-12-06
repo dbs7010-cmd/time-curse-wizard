@@ -1,18 +1,40 @@
-import { newRun, step } from '../src/engine.js';
+import {newRun,step} from '../src/engine.js';
 
-// Actual legal play from the original Fireball-only start to the spring guardian.
-// No fixture-only abilities, state mutation, account rights, or permanent growth.
-export const TRIAL_SEED = 12;
-export const APPROACH = [
-  {type:'choose',index:0},{type:'continue'},
-  {type:'choose',index:1},{type:'continue'},
-  ...['fireball','focus','fireball','guard','fireball','fireball'].map(id=>({type:'battle',id})),
-  {type:'take',index:0},{type:'choose',index:0},{type:'continue'},
-  ...['ashBrand','guard','fireball','ashBrand'].map(id=>({type:'battle',id})),
-  {type:'take',index:0},{type:'choose',index:0},{type:'continue'},
-  {type:'choose',index:0},{type:'continue'},
+// Recorded legal inputs from a one-skill start; no injected growth or rights.
+export const TRIAL_SEED=10;
+export const APPROACH=[
+  {"type":"choose","index":0},
+  {"type":"continue"},
+  {"type":"choose","index":0},
+  {"type":"continue"},
+  {"type":"battle","id":"fireball"},
+  {"type":"battle","id":"focus"},
+  {"type":"battle","id":"fireball"},
+  {"type":"battle","id":"guard"},
+  {"type":"battle","id":"fireball"},
+  {"type":"reroll"},
+  {"type":"take","index":1},
+  {"type":"choose","index":0},
+  {"type":"continue"},
+  {"type":"battle","id":"ashBrand"},
+  {"type":"battle","id":"guard"},
+  {"type":"battle","id":"fireball"},
+  {"type":"battle","id":"ashBrand"},
+  {"type":"take","index":0},
+  {"type":"choose","index":0},
+  {"type":"continue"},
+  {"type":"battle","id":"ashBrand"},
+  {"type":"battle","id":"potion"},
+  {"type":"battle","id":"fireball"},
+  {"type":"reroll"},
+  {"type":"take","index":0},
+  {"type":"choose","index":1},
+  {"type":"continue"},
+  {"type":"choose","index":0},
+  {"type":"continue"},
+  {"type":"choose","index":0},
+  {"type":"continue"},
+  {"type":"choose","index":0},
+  {"type":"continue"}
 ];
-
-export function createTrial() {
-  return APPROACH.reduce((state,action)=>step(state,action).state,newRun(TRIAL_SEED,'mage'));
-}
+export function createTrial(){return APPROACH.reduce((s,a)=>step(s,a).state,newRun(TRIAL_SEED,'mage'));}

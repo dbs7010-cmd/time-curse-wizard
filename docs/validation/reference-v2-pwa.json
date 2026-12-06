@@ -1,0 +1,15 @@
+{
+  "passed": 6,
+  "checks": [
+    "The browser really has the old fixture-only module cached",
+    "Old PWA cache upgrades to the new free-talent opening",
+    "The active worker is the current complete cache",
+    "The updated opening survives an offline reload",
+    "The first fight and its painting also run offline",
+    "A first visit reloads the correct game offline even with URL parameters"
+  ],
+  "legacyBuild": "c1e548138bde",
+  "currentBuild": "c17d01fc9fce",
+  "realMobileHardwareTested": false,
+  "testedBuild": "c17d01fc9fce"
+}

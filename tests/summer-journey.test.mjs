@@ -66,7 +66,7 @@ for(const talent of ['mage','spellblade'])test(talent+': summer travels, random 
 });
 
 test('summer presentation uses the selected starting skill and only the current seasonal art set',()=>{
-  const s=createSpringRun(12,'spellblade');s.stage=1;s.node=4;
+  const s=createSpringRun(12,'spellblade');s.stage=1;s.node=9;
   assert.equal(springStory(s).choices[0].label,'빛결 베기 다듬기');
   assert.deepEqual(springStory(s).choices[0].effect,{fireball:1});
   for(const enemy of NORMAL_ENEMIES)assert.ok(combatArt('mage',enemy,1));

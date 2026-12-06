@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='tcw-season-offline-') as directory:
             page.locator('#resume-journey').click();ready(page)
             check('The saved autumn checkpoint resumes offline',page.evaluate('trialInspection.state()')==save['state'])
             page.locator('[data-travel]').click();ready(page)
-            check('Travel loads all winter art without a network',page.evaluate("trialInspection.state().stage===3&&trialInspection.renderer().art==='villageWinter'&&trialInspection.renderer().residentArt.length===6"))
+            check('Travel loads all winter art without a network',page.evaluate("trialInspection.state().stage===3&&trialInspection.renderer().art==='villageWinter'&&trialInspection.renderer().residentArt.length===7"))
             page.locator('[data-choice="0"]').click();ready(page);page.locator('[data-continue]').click();ready(page)
             check('A real winter encounter starts offline',page.evaluate("trialInspection.state().stage===3&&trialInspection.state().scene==='battle'&&trialInspection.renderer().season==='winter'"))
             before=page.evaluate('trialInspection.state()')

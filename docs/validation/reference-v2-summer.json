@@ -1,0 +1,151 @@
+{
+  "passed": 62,
+  "checks": [
+    "The opening retains just its village painting",
+    "Starting art loads only the selected talent",
+    "Failed summer art leaves spring progress and save intact",
+    "Failed travel offers a retry without a blank painting",
+    "mage: travel preserves spring growth and book",
+    "mage: summer loads seven shared and seasonal textures",
+    "mage: previous combat paintings are released",
+    "mage: summer uses its village and compact story canvas",
+    "mage: correct summer painting for dartSpore",
+    "Summer fights retain portrait proportions",
+    "mage: summer battle reload preserves enemy, cooldowns and growth",
+    "mage: summer reward reload preserves random enemy identity",
+    "Later-season redraw is labelled as an advertisement",
+    "Unavailable ad preserves offers, redraw count and selection",
+    "Unavailable ad explains how to keep playing",
+    "Full skill slots require an explicit replacement",
+    "Starting skill cannot be replaced",
+    "Highlighting a sixth skill does not mutate the run",
+    "Choosing a replacement enables confirmation",
+    "mage: correct summer painting for thorn",
+    "mage: correct summer painting for needleRoot",
+    "mage: correct summer painting for leechSpore",
+    "Forecast exposes drain",
+    "Forecast exposes poison",
+    "mage: correct summer painting for summer",
+    "mage seed 12: two seasons finish through real UI",
+    "Summer book opens autumn travel",
+    "Summer book survives reloading",
+    "Main run and account data stay separate",
+    "No uncaught browser error in mage 12",
+    "Summer layout fits 320",
+    "Summer layout fits 430",
+    "Summer layout fits 1440",
+    "mage: correct summer painting for huskRoot",
+    "Forecast exposes pierce",
+    "mage: correct summer painting for mushroom",
+    "mage seed 14: two seasons finish through real UI",
+    "No uncaught browser error in mage 14",
+    "mage seed 16: two seasons finish through real UI",
+    "No uncaught browser error in mage 16",
+    "spellblade: travel preserves spring growth and book",
+    "spellblade: summer loads seven shared and seasonal textures",
+    "spellblade: previous combat paintings are released",
+    "spellblade: summer uses its village and compact story canvas",
+    "spellblade: correct summer painting for thorn",
+    "spellblade: summer battle reload preserves enemy, cooldowns and growth",
+    "spellblade: summer reward reload preserves random enemy identity",
+    "spellblade: correct summer painting for mushroom",
+    "spellblade: correct summer painting for leechSpore",
+    "spellblade: correct summer painting for needleRoot",
+    "spellblade: correct summer painting for summer",
+    "spellblade seed 7: two seasons finish through real UI",
+    "No uncaught browser error in spellblade 7",
+    "Restart from summer creates a clean first spring",
+    "Restart reloads spring art and releases summer art",
+    "Death scenario reaches the real summer guardian",
+    "A summer death fully resets growth and books",
+    "Summer death reload cannot revive the old run",
+    "Retry after summer death reloads usable spring art",
+    "All six normal enemy roles were played in summer",
+    "Poison, absorption and piercing forecasts were observed",
+    "A real six-skill reward required replacement"
+  ],
+  "runs": [
+    {
+      "talent": "mage",
+      "seed": 12,
+      "actions": 94,
+      "hp": 79,
+      "skills": {
+        "fireball": 1,
+        "bloom": 1,
+        "mend": 1,
+        "ashBrand": 1,
+        "comet": 1
+      },
+      "summerEnemies": [
+        "leechSpore",
+        "summer",
+        "thorn",
+        "dartSpore",
+        "needleRoot"
+      ]
+    },
+    {
+      "talent": "mage",
+      "seed": 14,
+      "actions": 93,
+      "hp": 137,
+      "skills": {
+        "fireball": 1,
+        "ashBrand": 1,
+        "bloom": 1,
+        "splitSpark": 1,
+        "mend": 1
+      },
+      "summerEnemies": [
+        "summer",
+        "mushroom",
+        "huskRoot",
+        "needleRoot"
+      ]
+    },
+    {
+      "talent": "mage",
+      "seed": 16,
+      "actions": 103,
+      "hp": 97,
+      "skills": {
+        "fireball": 2,
+        "wardWeave": 1,
+        "ashBrand": 2,
+        "mend": 1,
+        "bloom": 1
+      },
+      "summerEnemies": [
+        "leechSpore",
+        "mushroom",
+        "summer",
+        "thorn",
+        "needleRoot"
+      ]
+    },
+    {
+      "talent": "spellblade",
+      "seed": 7,
+      "actions": 91,
+      "hp": 118,
+      "skills": {
+        "arcslash": 1,
+        "flurry": 1,
+        "mend": 1,
+        "bloom": 1,
+        "riposte": 1
+      },
+      "summerEnemies": [
+        "leechSpore",
+        "mushroom",
+        "summer",
+        "thorn",
+        "needleRoot"
+      ]
+    }
+  ],
+  "realMobileHardwareTested": false,
+  "realAdSdkTested": false,
+  "testedBuild": "c17d01fc9fce"
+}

@@ -31,7 +31,7 @@ test('whole first spring is winnable through ordinary choices, rewards and the b
       assert.ok(validRun(s),'invalid state in first spring: '+s.scene);
     }
     assert.equal(s.scene,'chapter','spring loss with seed '+seed);
-    assert.equal(battles,3);assert.ok(upgraded);assert.ok(s.player.hp>0);
+    assert.equal(battles,5);assert.ok(upgraded);assert.ok(s.player.hp>0);
     assert.deepEqual(s.player.books,['spring']);assert.ok(knownSpells(s).includes('bloom'));
     assert.deepEqual(s.completed,[0]);
   }

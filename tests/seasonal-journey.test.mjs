@@ -44,8 +44,9 @@ test('an owned book can be learned at a chapter stop through an explicit replace
   assert.throws(()=>step(s,{type:'studyBook',season:'winter',replace:'fireball'}));
   assert.throws(()=>step(s,{type:'studyBook',season:'unknown',replace:'comet'}));
   assert.deepEqual(s,before);
-  s=step(s,{type:'studyBook',season:'winter',replace:'comet'}).state;
-  assert.equal(s.build.actives.frost,1);assert.ok(!s.build.actives.comet);assert.equal(knownSpells(s).length,5);
+  const replaced=knownSpells(s).find(id=>id!=='fireball');
+  s=step(s,{type:'studyBook',season:'winter',replace:replaced}).state;
+  assert.equal(s.build.actives.frost,1);assert.ok(!s.build.actives[replaced]);assert.equal(knownSpells(s).length,5);
   assert.equal(s.build.uses.frost,maxUses(s,'frost'));assert.deepEqual(s.player,before.player);
   assert.throws(()=>step(s,{type:'studyBook',season:'winter',replace:'ashBrand'}));
   s=step(s,{type:'travel'}).state;

@@ -57,6 +57,9 @@ export const ENEMIES = {
   ] },
 };
 
+// Original balance, not a claimed reconstruction of the reference's formulas.
+// Extra growth begins after summer, when the twelve-step route has supplied more loot.
+export const ENCOUNTER_SCALING={normal:{hp:20,hpCurve:4,attack:3,attackCurve:2},guardian:{hp:50,hpCurve:12,attack:3,attackCurve:3}};
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore'];
 Object.assign(ENEMIES,{
  needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:6,description:'가는 가지를 연달아 뻗는다. 작은 타격 여러 번에 대비해야 한다.',pattern:[
@@ -193,4 +196,21 @@ for(let index=1;index<ROUTE.length;index++) {
     ]},
     {type:'battle',enemy:season,background:'forest',location:data.bossPlace,title:SEASONS[season].name+'의 수호자'},
   ]});
+}
+
+// Stable identities let existing saves keep their exact scene after expansion.
+// Only the 12-step structure comes from the reference. These events are original.
+for(const [stage,chapter] of CHAPTERS.entries()){
+  const old=chapter.nodes.map((node,legacyIndex)=>({...node,legacyIndex}));
+  const study={type:'story',background:'forest',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:['표석에 마력이 남아 있다. 손끝을 대면 힘을 얻지만, 몸에 부담이 남는다.'],choices:[
+    {label:'남은 마력을 받아들인다',detail:'체력 −8 · 마력 +1',effect:{damage:8,power:1},result:'손끝이 저렸지만 마법의 결이 선명해졌다.'},
+    {label:'안전한 길로 돌아간다',detail:'체력 8 회복',effect:{heal:8},result:'조용한 길에서 숨을 골랐다.'},
+  ]};
+  const ambush={type:'story',background:'forest',location:'갈라진 숲길',title:'덤불 속의 기척',text:['가지 뒤에서 뿌리가 길을 더듬는다. 싸우면 물품을 얻지만, 옆길은 아직 비어 있다.'],encounters:['needleRoot'],rewardKind:'item',choices:[
+    {label:'정면으로 맞선다',detail:'전투 · 승리 시 물품 선택',encounter:'needleRoot',result:'가지가 숲길을 가로막았다.'},
+    {label:'옆길로 조용히 지나간다',detail:'전투 회피',result:'기척이 멀어질 때까지 걸음을 늦췄다.'},
+  ]};
+  const event={type:'story',random:true,background:'village',location:'숲길의 작은 공터',title:'길 위의 만남',text:[],choices:[]};
+  const extra={type:'battle',enemy:stage===0?'needleRoot':'thorn',background:'forest',location:'얽힌 가지의 길',title:'좁은 길의 그림자',rewardKind:'skill'};
+  chapter.nodes=stage===0?[...old.slice(0,5),study,extra,ambush,event,...old.slice(5)]:[...old.slice(0,4),study,extra,ambush,event,{type:'battle',enemy:'mushroom',background:'forest',location:'수호자의 숲 입구',title:'마지막 숲의 기척',rewardKind:'item'},...old.slice(4)];
 }

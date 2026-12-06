@@ -94,7 +94,7 @@
     {
       "file": "assets/art/caster-talents.webp",
       "category": "talent-portrait-atlas",
-      "usedAt": "Five fixed talent close-ups, face visible, talent selection and battle foreground",
+      "usedAt": "Five fixed talent close-ups in the legacy full game",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "bc8cb270d3855b0a90e081194211b100eee1d4abecda8296b547fac338f05303",
@@ -104,7 +104,7 @@
     {
       "file": "assets/art/spring-duel.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "67fecc4236079486f44adb9b629abd92dd87cade8d40606598ed31f24de253b4",
@@ -114,7 +114,7 @@
     {
       "file": "assets/art/spring-mage-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "308abdf476bc1c49c459fb8761b8493ffe373f4dfbde3800dcac20b08f93d54e",
@@ -124,7 +124,7 @@
     {
       "file": "assets/art/spring-mage-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "35d148f44c9ed94f9bd5addcc822ea36d1cee744cb991c4fdf990e1f0f11b03c",
@@ -134,7 +134,7 @@
     {
       "file": "assets/art/spring-knight-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "316eb259f24f1ac9674fefebeb28111be5adb7f37714ae2ec9e612392ecd2141",
@@ -144,7 +144,7 @@
     {
       "file": "assets/art/spring-knight-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "260ecc775fcdd873d2d2ed8c35401b628080979c523481946de1a7f6949b306e",
@@ -154,7 +154,7 @@
     {
       "file": "assets/art/spring-knight-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "e040ff1a26342436f4ac0ad1356abd7ae17dfb4d2881f3d5ef6e4d6916c92d66",
@@ -164,7 +164,7 @@
     {
       "file": "assets/art/summer-mage-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "0f1639d7f0b0555a36c47a61ec75e521a223acb1ba19788cc6d9ec4ea4d48775",
@@ -174,7 +174,7 @@
     {
       "file": "assets/art/summer-mage-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "b844290c950eaee7061251dc997696a76bebebdeb9b48f49a915a8668f1c44d9",
@@ -184,7 +184,7 @@
     {
       "file": "assets/art/summer-mage-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "e92637fb83ca602969cb19d407d5426eba70a247a7354859dd1151f8684efdc4",
@@ -194,7 +194,7 @@
     {
       "file": "assets/art/summer-knight-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "c2b3ec52be85959dcd4def6e5ccc4df154620c7ac6761645256610558237517c",
@@ -204,7 +204,7 @@
     {
       "file": "assets/art/summer-knight-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "c947ab04e26e14431a4fa6993c817d10a8e25060d96283216f5b31b997ad8192",
@@ -214,7 +214,7 @@
     {
       "file": "assets/art/summer-knight-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "0cb025be15f47886ad415674e93f9a74141e54c19e50ffdcfbf375e32f4e766f",
@@ -224,7 +224,7 @@
     {
       "file": "assets/art/autumn-mage-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "9556cdf8c6e0981ab77a226bf854a7883b0e26b586d4beab4edb2aa9c1c29bab",
@@ -234,7 +234,7 @@
     {
       "file": "assets/art/autumn-knight-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "56f45c4559f5a53f9ed22d6c9ba7229c987f6281e5c5353e3ced21e9035773c7",
@@ -244,7 +244,7 @@
     {
       "file": "assets/art/autumn-mage-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "6b237d1806fbd1a2d2b2be28288fd4fa9a997f6605dc9ee67bf6973351b672b2",
@@ -254,7 +254,7 @@
     {
       "file": "assets/art/autumn-mage-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "fc4dadf79ea639b0196ccedfd05536125b710fc40c6cda118c3839018ed73eb7",
@@ -264,7 +264,7 @@
     {
       "file": "assets/art/autumn-knight-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "e0524aa7a7a354a6d8d42df393a492e776b4f0e7d6c7f5d4a91928be605fbc2d",
@@ -274,7 +274,7 @@
     {
       "file": "assets/art/autumn-knight-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "5b0d2fe81a01c0b9dcd472e757069c351634362a95742321bf786838aa7c77e1",
@@ -284,7 +284,7 @@
     {
       "file": "assets/art/winter-mage-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "1c7ec1e6243abb8bb75a483ac183b943c16068bae7b672d8072c600c8c8566fc",
@@ -294,7 +294,7 @@
     {
       "file": "assets/art/winter-mage-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "53b56ec6f83ad9ff5cf83e76cb2f7c973a89e9728e075994e72680ddbf3c9b74",
@@ -304,7 +304,7 @@
     {
       "file": "assets/art/winter-knight-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "b1dbe7533e23bded807223ff1ff17a2e61d3637165abc784d648d0d01df0a232",
@@ -314,7 +314,7 @@
     {
       "file": "assets/art/winter-mage-guardian.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "0826bfee5a33b6f29ccfdc852c31eace371b10bd0108f47766aa7ff6df3c24af",
@@ -324,7 +324,7 @@
     {
       "file": "assets/art/winter-knight-thorn.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "eafce913a3c09b6213abcf0f80169fc95e271be80a2cea766d7a0d990b3dc66e",
@@ -334,12 +334,92 @@
     {
       "file": "assets/art/winter-knight-mushroom.webp",
       "category": "battle-illustration",
-      "usedAt": "Coherent free mage / magic knight encounters in four seasons; fixed painting and short runtime effects",
+      "usedAt": "Historical composite encounter illustration; retained fixed trial and fallback",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "1666910571aa07e76ad83c0b62df4e56fc418654554e69ddef461a9ef0b0d07b",
       "bytes": 572872,
       "sha256": "4585729ac5b96fc540908718a614bc4c1cbb0321f186bcd2113e104dfd7dc970"
+    },
+    {
+      "file": "assets/art/portrait-mage.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "841071684d5fd85698ee4aeaf784c7bf9029862b6fcd4a40b2a3a7e46cf60b69",
+      "bytes": 1526984,
+      "sha256": "f47a535a808fe4e6438d22eeeb53c93d6c0f86d85c62c16fdc8590426e7997d9"
+    },
+    {
+      "file": "assets/art/portrait-knight.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "b960f19ecb80ac25352e5d8b8edc4ac8cc07d32800192c56a02555a6baa61a38",
+      "bytes": 1454258,
+      "sha256": "c3c23c27b9a18e4ea6fd376b8fab005788f379faab422e6204531a3dea858196"
+    },
+    {
+      "file": "assets/art/portrait-thorn.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "3e3e50176ce4a8060e7cadcfa5c593d45e9af771581fb4cff0967e074c1e7c01",
+      "bytes": 1631326,
+      "sha256": "da42620f956f92596182bb00eb78af3d629520341b2537977bd1aae44ca71ff1"
+    },
+    {
+      "file": "assets/art/portrait-mushroom.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "c8e534b0093e30760d5dba6402c47387c742e807673ca46c1a69b19e6d9204bc",
+      "bytes": 1756756,
+      "sha256": "e34744d87f2d621b2c7686c9e9b5def2a366b6df5579d45f4c24e76aee4ba939"
+    },
+    {
+      "file": "assets/art/portrait-spring.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "1e465cd87c5849751847e7c8ab47981807ab312a610690c597fe84baefb34af5",
+      "bytes": 1446776,
+      "sha256": "bc922852a696f481573bb3c8e7b8baa9b22c29222bcd0d0de3bace806a3df2a8"
+    },
+    {
+      "file": "assets/art/portrait-summer.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "e568ecd4683ef8a813d7460e361dea563fa91d26b47c9dabd231b9d6649c15f1",
+      "bytes": 1631888,
+      "sha256": "d3b2fbc839583ebfdce7e56c8128a5d6a38b4883bcebfd97ea40bdd663520553"
+    },
+    {
+      "file": "assets/art/portrait-autumn.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "da72aff6789038bad94ad178621448b6cbd1a665e1bf5c50e5c3ba1ad1ca04b5",
+      "bytes": 1697842,
+      "sha256": "84d88dcb4491b1e23c3c2a1224184f5e6bd4cb6ac119ef7f3d28c80c00c25325"
+    },
+    {
+      "file": "assets/art/portrait-winter.webp",
+      "category": "actor-portrait",
+      "usedAt": "Layered semi-realistic battle actor: opposing upper-body portrait, local hit/heal flash, short recoil and cast anchors",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "597541fbcc3d000b7966d931315b3b862a980e418a1032beb98d1e7229ac2e16",
+      "bytes": 1761974,
+      "sha256": "79ad0548b33b7540b4dfce5d4376a3ed72e4fd6985eae2642d139dff824c693f"
     },
     {
       "file": "assets/audio/title.mp3",
@@ -728,8 +808,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 3790,
-      "sha256": "b4220ce29a26348bc0e2880a49e7afae3bbcea449d7b5a42f00d75df4da441cd"
+      "bytes": 6259,
+      "sha256": "0230ad899f63e2f5f948567af6d75531ca34f88d84172d747fb12947639ad8d4"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

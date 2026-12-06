@@ -1,0 +1,171 @@
+{
+  "status": {
+    "DONE": [
+      "New original battle portraits and independent hit feedback for two free talents",
+      "Twelve steps per seasonal segment; split two-skill / three-item rewards",
+      "Instant ward, passive cap seven, full travel recovery",
+      "Existing-save migration and run-local reset",
+      "Honest catalog/restore/ad failure flows; no real SDK claims"
+    ],
+    "CURRENT": [
+      "Visual quality against the latest user reference",
+      "Guardian survivability and alchemist difficulty; human play balance"
+    ],
+    "NEXT": [
+      "Advanced skill fusion",
+      "Three paid talents in the new portrait screen",
+      "Painted reward/skill UI detail"
+    ],
+    "BLOCKED": [
+      "Real store, ad SDK and verification backend",
+      "Native packages and physical-device checks",
+      "Missing canonical final boss and ending"
+    ]
+  },
+  "createdUTC": "2026-12-06T18:44:13.303199+00:00",
+  "baselineCommit": "6e6a14b",
+  "branch": "codex/reference-first-trial",
+  "build": "c17d01fc9fce",
+  "preview": "https://18529403eee48191b92447a40c3f64ff--3000--preview.chatgpt.site/game/trial/play.html",
+  "nodeTests": {
+    "passed": 119,
+    "failed": 0
+  },
+  "browserChecks": {
+    "passed": 376,
+    "reports": [
+      {
+        "name": "trial",
+        "passed": 26,
+        "report": "docs/validation/reference-v2-trial.json"
+      },
+      {
+        "name": "spring",
+        "passed": 74,
+        "report": "docs/validation/reference-v2-spring.json"
+      },
+      {
+        "name": "summer",
+        "passed": 62,
+        "report": "docs/validation/reference-v2-summer.json"
+      },
+      {
+        "name": "presentation",
+        "passed": 10,
+        "report": "docs/validation/reference-v2-presentation.json"
+      },
+      {
+        "name": "seasonal",
+        "passed": 169,
+        "report": "docs/validation/reference-v2-seasonal.json"
+      },
+      {
+        "name": "pwa",
+        "passed": 6,
+        "report": "docs/validation/reference-v2-pwa.json"
+      },
+      {
+        "name": "offline",
+        "passed": 9,
+        "report": "docs/validation/reference-v2-offline.json"
+      },
+      {
+        "name": "visual",
+        "passed": 20,
+        "report": "docs/validation/reference-v2-visual.json"
+      }
+    ]
+  },
+  "simulation": {
+    "runs": 1650,
+    "groups": 45,
+    "seedsPerGroup": 30,
+    "humanPlayEvidence": false,
+    "fullCanonicalGameClearance": false,
+    "report": "docs/validation/reference-v2-balance.json"
+  },
+  "legacySnapshots": 16,
+  "newArtAssets": 8,
+  "cataloguedAssetEntries": 82,
+  "artVerification": "docs/validation/reference-v2-art.json",
+  "archive": {
+    "path": "/workspace/game-delivery/time-curse-wizard-reference-v2-c17d01fc9fce.zip",
+    "bytes": 38603637,
+    "sha256": "c5281764aca32b8cf6199d4b3b46f5a8c77bbf5015cf2f906255f7e3fdd9fdb6",
+    "integrity": "ZipFile.testzip passed"
+  },
+  "sourceAudioContinuouslyAuditioned": false,
+  "realAdOrStoreSdkTested": false,
+  "physicalMobileHardwareTested": false,
+  "changedFiles": [
+    "AGENTS.md",
+    "README.md",
+    "assets/art/portrait-autumn.webp",
+    "assets/art/portrait-knight.webp",
+    "assets/art/portrait-mage.webp",
+    "assets/art/portrait-mushroom.webp",
+    "assets/art/portrait-spring.webp",
+    "assets/art/portrait-summer.webp",
+    "assets/art/portrait-thorn.webp",
+    "assets/art/portrait-winter.webp",
+    "assets/art/provenance.json",
+    "assets/manifest.json",
+    "docs/BUILDS.md",
+    "docs/CURRENT.md",
+    "docs/REFERENCE_V2.md",
+    "docs/REFERENCE_V2_WORK.md",
+    "docs/SKILLS.md",
+    "docs/validation/reference-v2-art.json",
+    "docs/validation/reference-v2-balance.json",
+    "docs/validation/reference-v2-offline.json",
+    "docs/validation/reference-v2-presentation.json",
+    "docs/validation/reference-v2-pwa.json",
+    "docs/validation/reference-v2-seasonal.json",
+    "docs/validation/reference-v2-spring.json",
+    "docs/validation/reference-v2-summer.json",
+    "docs/validation/reference-v2-trial.json",
+    "docs/validation/reference-v2-visual.json",
+    "docs/validation/reference-v2.json",
+    "package.json",
+    "scripts/catalog-assets.mjs",
+    "src/builds.js",
+    "src/content.js",
+    "src/engine.js",
+    "src/skills.js",
+    "tests/engine.test.mjs",
+    "tests/fixtures/pre-v2-saves.json",
+    "tests/reference-v2.test.mjs",
+    "tests/reference_v2_browser_checks.py",
+    "tests/resources.test.mjs",
+    "tests/seasonal-journey.test.mjs",
+    "tests/seasonal_browser_checks.py",
+    "tests/seasonal_offline_checks.py",
+    "tests/spring-journey.test.mjs",
+    "tests/spring_browser_checks.py",
+    "tests/summer-journey.test.mjs",
+    "tests/summer_browser_checks.py",
+    "tests/trial_browser_checks.py",
+    "trial/app.js",
+    "trial/commerce-view.js",
+    "trial/fixture.js",
+    "trial/journey-view.js",
+    "trial/journey.css",
+    "trial/journey.js",
+    "trial/portrait-assets.js",
+    "trial/portrait-scene.js"
+  ],
+  "reference": "docs/REFERENCE_V2.md",
+  "visualEvidence": [
+    "/workspace/game-delivery/reference-v2/mage-guardian.png",
+    "/workspace/game-delivery/reference-v2/local-impact.png",
+    "/workspace/game-delivery/spring-play/spellblade-thorn.png",
+    "/workspace/game-delivery/seasonal-play/spellblade-3-winter.png",
+    "/workspace/game-delivery/seasonal-play/mage-2-autumn.png"
+  ],
+  "corrections": [
+    "13.5 seconds is growth cap 60, not success probability 60%. The unsupported probability feature was removed.",
+    "42 seconds proves an instant skill description, not observed use.",
+    "Source frames and motion samples are not continuous audiovisual viewing."
+  ],
+  "buildFileChecksumsVerified": 114
+}

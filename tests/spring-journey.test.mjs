@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, springStory } from '../trial/journey.js';
-import { newRun, step, knownSpells, validRun } from '../src/engine.js';
+import { newRun, step, knownSpells, validRun, actionAvailability } from '../src/engine.js';
 import { createTrial } from '../trial/fixture.js';
 import { choosePolicy } from './policy.mjs';
 
@@ -40,7 +40,7 @@ test('the alternate encounter keeps its actual art identity when reloading a rew
 });
 
 test('death saves only the reset spring and cannot restore the defeated build',()=>{
-  let s=createTrial();for(let i=0;i<30&&s.scene==='battle';i++)s=step(s,{type:'battle',id:'fireball'}).state;
+  let s=createTrial();for(let i=0;i<120&&s.scene==='battle';i++)s=step(s,{type:'battle',id:['focus','guard','potion','wardWeave'].find(id=>!actionAvailability(s,id))||'fireball'}).state;
   assert.equal(s.scene,'death');
   const snapshot=decodeSpringSave(encodeSpringSave(s,{enemyId:'spring'}));
   assert.equal(snapshot.enemyId,null);
@@ -59,7 +59,7 @@ test('invalid, unsupported-season and paid-character saves do not resume through
 });
 
 test('condensed story presentation keeps original choice effects and the knight starting skill',()=>{
-  const s=createSpringRun(12,'spellblade');s.node=5;
+  const s=createSpringRun(12,'spellblade');s.node=9;
   const view=springStory(s);
   assert.equal(view.choices[0].label,'빛결 베기 다듬기');
   assert.deepEqual(view.choices[0].effect,{fireball:1});

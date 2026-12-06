@@ -83,11 +83,12 @@ with sync_playwright() as api:
     check('Reward choice grants the spring book',state(page)['scene']=='chapter' and 'spring' in state(page)['player']['books'])
     page.locator('#retry').click();ready(page)
     check('Retry creates a fresh reproducible trial',state(page)['battle']['turn']==1 and state(page)['battle']['hp']==154)
-    for _ in range(30):
+    for _ in range(120):
         if state(page)['scene']!='battle':break
-        action(page,'fireball')
+        skill=page.evaluate("""async()=>{const s=trialInspection.state(),{actionAvailability}=await import('../src/engine.js');return ['focus','guard','potion','wardWeave'].find(id=>!actionAvailability(s,id))||'fireball';}""")
+        action(page,skill)
     dead=state(page)
-    check('Ignoring forecasts can cause death',dead['scene']=='death')
+    check('Refusing to attack eventually causes death',dead['scene']=='death')
     check('Death resets growth, equipment, choices, chapter and skills',dead['stage']==0 and dead['node']==0 and dead['build']['actives']=={'fireball':1} and not dead['build']['passives'] and not dead['inventory'] and not dead['flags'] and not dead['relations'] and not dead['player']['books'] and dead['player']['fireball']==1)
     check('Trial leaves main run/account storage untouched',page.evaluate('JSON.stringify({...localStorage})')==before_storage)
     page.wait_for_function("trialInspection.audio().state==='running'")

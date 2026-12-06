@@ -1,0 +1,29 @@
+{
+  "passed": 20,
+  "checks": [
+    "Six catalog products wait for live store pricing",
+    "Paid talent rights use three lock icons",
+    "Restore reports the missing service",
+    "Unavailable ad grants no currency or rights",
+    "Shop operations do not start or alter a run",
+    "Enemy health changes at the local impact",
+    "Impact locks the next input",
+    "Local damage flash leaves the background corner unchanged",
+    "Recorded real inputs reach a guardian with three learned skills",
+    "Battle uses independent original portraits",
+    "Both faces and the spell hand remain within the combat frame",
+    "Instant skill identifies its timing concisely",
+    "Instant defense does not advance turn or enemy intent",
+    "Instant defense spends one use, adds shield and causes no enemy damage",
+    "Instant result remains two short lines",
+    "Header and battle fit 320",
+    "Header and battle fit 390",
+    "Header and battle fit 430",
+    "Header and battle fit 1440",
+    "No browser exception"
+  ],
+  "build": "c17d01fc9fce",
+  "realStoreSdk": false,
+  "realMobileHardware": false,
+  "testedBuild": "c17d01fc9fce"
+}

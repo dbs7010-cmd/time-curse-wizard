@@ -61,7 +61,7 @@ with sync_playwright() as api:
         check('The opening retains just its village painting',page.evaluate('trialInspection.renderer().residentArt')==['village'])
         page.evaluate("localStorage.setItem('tcw.account-rights.v1','account-sentinel');localStorage.setItem('tcw.journey.v1','main-sentinel')")
         page.locator('[data-talent="'+talent+'"]').click();ready(page)
-        check('Starting art loads only the selected talent',len(page.evaluate('trialInspection.renderer().residentArt'))==5)
+        check('Starting art loads only the selected talent',len(page.evaluate('trialInspection.renderer().residentArt'))==6)
         seen=set();restored_battle=False;restored_reward=False;actions=0;spring_growth=None
         for _ in range(320):
             s=state(page)
@@ -70,14 +70,14 @@ with sync_playwright() as api:
                 spring_growth=s['build']['actives']
                 if talent=='mage' and seed==12:
                     before=s;stored=page.evaluate('(key)=>localStorage.getItem(key)',SAVE)
-                    page.route('**/assets/art/summer-mage-thorn.webp',lambda route:route.abort())
+                    page.route('**/assets/art/forest-summer.webp',lambda route:route.abort())
                     page.locator('[data-travel]').click();ready(page)
                     check('Failed summer art leaves spring progress and save intact',state(page)==before and page.evaluate('(key)=>localStorage.getItem(key)',SAVE)==stored)
                     check('Failed travel offers a retry without a blank painting','다시 시도' in page.locator('#action-panel').inner_text() and page.evaluate('trialInspection.renderer().art')=='village')
-                    page.unroute('**/assets/art/summer-mage-thorn.webp')
+                    page.unroute('**/assets/art/forest-summer.webp')
                 perform(page,{'type':'travel'});actions+=1
                 check(talent+': travel preserves spring growth and book',state(page)['build']['actives']==spring_growth and state(page)['player']['books']==['spring'])
-                check(talent+': summer loads at most six paintings',len(page.evaluate('trialInspection.renderer().residentArt'))==6)
+                check(talent+': summer loads seven shared and seasonal textures',len(page.evaluate('trialInspection.renderer().residentArt'))==7)
                 check(talent+': previous combat paintings are released',not any(key in ['mageThorn','mageMushroom','springDuel','knightThorn','knightMushroom','knightGuardian','forest'] for key in page.evaluate('trialInspection.renderer().residentArt')))
                 check(talent+': summer uses its village and compact story canvas',page.evaluate("trialInspection.renderer().art==='villageSummer'&&trialInspection.renderer().canvasHeight===675"))
                 if talent=='mage' and seed==12:capture(page,'summer-arrival.png')
@@ -89,7 +89,7 @@ with sync_playwright() as api:
                     seen.add(enemy)
                     expected=page.evaluate("async s=>(await import('./assets.js')).combatArt(s.talent,s.battle.enemyId,s.stage)",s)
                     check(talent+': correct summer painting for '+enemy,page.locator('#battle-painting').get_attribute('data-art')==expected)
-                    check('Summer fights retain portrait proportions',page.evaluate("trialInspection.renderer().canvasHeight===1125&&trialInspection.renderer().season==='summer'&&trialInspection.renderer().ambient==='light'"))
+                    check('Summer fights retain portrait proportions',page.evaluate("trialInspection.renderer().canvasHeight===700&&trialInspection.renderer().season==='summer'&&trialInspection.renderer().ambient==='light'"))
                     capture(page,talent+'-'+str(seed)+'-'+enemy+'.png')
                 move=page.evaluate("async s=>(await import('../src/engine.js')).intent(s)",s)
                 for modifier,label in [('poison','포자독'),('drain','흡수'),('pierce','관통')]:
@@ -127,21 +127,21 @@ with sync_playwright() as api:
             page.locator('#settings-open').click();page.locator('#back-to-menu').click();ready(page)
             page.locator('[data-talent="spellblade"]').click();ready(page)
             check('Restart from summer creates a clean first spring',state(page)['stage']==0 and state(page)['build']['actives']=={'arcslash':1} and not state(page)['player']['books'])
-            check('Restart reloads spring art and releases summer art',len(page.evaluate('trialInspection.renderer().residentArt'))==5 and not any('Summer' in key for key in page.evaluate('trialInspection.renderer().residentArt')))
+            check('Restart reloads spring art and releases summer art',len(page.evaluate('trialInspection.renderer().residentArt'))==6 and not any('Summer' in key for key in page.evaluate('trialInspection.renderer().residentArt')))
             # Reach summer again, then refuse to attack to verify a real late-season death.
             for _ in range(300):
                 s=state(page)
-                if s['stage']==1 and s['scene']=='battle':break
+                if s['stage']==1 and s['scene']=='battle' and s['battle']['enemyId']=='summer':break
                 perform(page,page.evaluate(POLICY,s))
-            check('Death scenario reaches a real summer fight',state(page)['stage']==1 and state(page)['scene']=='battle')
+            check('Death scenario reaches the real summer guardian',state(page)['stage']==1 and state(page)['battle']['enemyId']=='summer')
             for _ in range(100):
                 if state(page)['scene']!='battle':break
-                action=page.evaluate("""async()=>{const s=trialInspection.state(),{actionAvailability,primarySkill}=await import('../src/engine.js');return {type:'battle',id:['focus','potion','guard','wardWeave'].find(id=>!actionAvailability(s,id))||primarySkill(s)};}""")
+                action=page.evaluate("""async()=>{const s=trialInspection.state(),{actionAvailability,primarySkill}=await import('../src/engine.js');return {type:'battle',id:['focus','guard','wardWeave'].find(id=>!actionAvailability(s,id))||primarySkill(s)};}""")
                 perform(page,action)
             check('A summer death fully resets growth and books',state(page)['scene']=='death' and state(page)['stage']==0 and state(page)['build']['actives']=={'arcslash':1} and not state(page)['player']['books'] and not state(page)['flags'] and not state(page)['inventory'])
             dead=state(page);resume(page);check('Summer death reload cannot revive the old run',state(page)==dead)
             page.locator('#retry').click();ready(page)
-            check('Retry after summer death reloads usable spring art',state(page)['scene']=='story' and len(page.evaluate('trialInspection.renderer().residentArt'))==5)
+            check('Retry after summer death reloads usable spring art',state(page)['scene']=='story' and len(page.evaluate('trialInspection.renderer().residentArt'))==6)
         for width,height in [(320,720),(430,932),(1440,1000)]:
             page.set_viewport_size({'width':width,'height':height})
             check('Summer layout fits '+str(width),page.evaluate('document.documentElement.scrollWidth<=innerWidth'))

@@ -27,6 +27,16 @@ limits. Local skill files are not proof that an app plugin is connected.
 
 ## User's visual requirements
 
+Latest user direction (after the eight-season build): use the newly uploaded
+178.466344-second Winter Tower clip to align combat, growth, encounter progression,
+effects, assets and monetization structure. Reading attack strength from the enemy's
+description is a SHARED mechanic, not an invented difference. The latest supplied
+portrait image establishes a more mature semi-realistic painterly fantasy treatment:
+natural faces, dimensional materials and strong light/shadow. Keep our original
+characters and seasonal world; do not copy that image's character or armor design.
+Earlier cute storybook encounter paintings are a historical implementation, not an
+approved final art target. See `docs/REFERENCE_V2_WORK.md` for active evidence/work.
+
 - Fairytale illustration, coherent light and material across hero, enemy and world.
 - Visible face, shoulders and spell hand; no full-body sliding or excessive crop.
 - Actual opposing faces/eyelines. Inspect the image; do not guess facing from names.
@@ -74,5 +84,9 @@ replacement, ad unavailability, save restoration and death; run
 For later seasons run `python3 tests/seasonal_browser_checks.py`, followed by
 `python3 tests/seasonal_offline_checks.py` (the latter resumes an actual checkpoint
 captured by the former). Do not invent the missing canonical final boss or ending.
-The latest scope and evidence live in `docs/SEASONAL_PLAY.md` and
-`docs/validation/seasonal-play.json`. Earlier spring/summer reports are historical.
+For the independent portrait renderer and reference-v2 changes, also run
+`python3 tests/reference_v2_browser_checks.py`. The latest scope and evidence live
+in `docs/REFERENCE_V2.md` and `docs/validation/reference-v2.json`. Earlier seasonal,
+spring and summer reports are historical. New battle actors have visible faces,
+cast anchors and local feedback; never describe an unsupported probability formula
+as a source observation (the text at 13.5 seconds is growth cap 60).

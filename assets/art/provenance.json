@@ -372,5 +372,93 @@
     "alpha": false,
     "derivation": "Format conversion only; original PNG preserved in generated_images",
     "usage": "Coherent seasonal encounter painting for the selected free talent; original reference images are not distributed"
+  },
+  {
+    "file": "portrait-mage.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-fece5acf-d5de-4091-8646-02a4b3462de9.png",
+    "source_sha256": "841071684d5fd85698ee4aeaf784c7bf9029862b6fcd4a40b2a3a7e46cf60b69",
+    "width": 1122,
+    "height": 1402,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-knight.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-8b18ba2b-2ac4-458e-9261-b37f20b416c8.png",
+    "source_sha256": "b960f19ecb80ac25352e5d8b8edc4ac8cc07d32800192c56a02555a6baa61a38",
+    "width": 1122,
+    "height": 1402,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-thorn.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-01733f9b-91a0-410b-8a31-54731f7a972c.png",
+    "source_sha256": "3e3e50176ce4a8060e7cadcfa5c593d45e9af771581fb4cff0967e074c1e7c01",
+    "width": 1122,
+    "height": 1402,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-mushroom.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-2eed6dc7-3334-4bbf-85be-29d3b87b5913.png",
+    "source_sha256": "c8e534b0093e30760d5dba6402c47387c742e807673ca46c1a69b19e6d9204bc",
+    "width": 1122,
+    "height": 1402,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-spring.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-d60b7c01-3554-454d-8e22-2910f5e200d0.png",
+    "source_sha256": "1e465cd87c5849751847e7c8ab47981807ab312a610690c597fe84baefb34af5",
+    "width": 1122,
+    "height": 1402,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-summer.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-94895b49-dd4d-4273-8ba9-04d7d2ce2f32.png",
+    "source_sha256": "e568ecd4683ef8a813d7460e361dea563fa91d26b47c9dabd231b9d6649c15f1",
+    "width": 1122,
+    "height": 1402,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-autumn.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-b349f706-a3ad-4d85-9cd3-687cb84fc629.png",
+    "source_sha256": "da72aff6789038bad94ad178621448b6cbd1a665e1bf5c50e5c3ba1ad1ca04b5",
+    "width": 1116,
+    "height": 1410,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
+  },
+  {
+    "file": "portrait-winter.webp",
+    "source": "Original project character portrait generated using OpenAI image generation",
+    "source_file": "exec-28801612-6322-43bd-af2e-fddd4454abb8.png",
+    "source_sha256": "597541fbcc3d000b7966d931315b3b862a980e418a1032beb98d1e7229ac2e16",
+    "width": 1161,
+    "height": 1355,
+    "alpha": true,
+    "derivation": "Lossless RGBA WebP format conversion only; original PNG retained",
+    "usage": "Semi-realistic original bust; independent actor for runtime hit, guard and heal feedback. No source-game art extracted."
   }
 ]

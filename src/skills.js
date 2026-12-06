@@ -1,4 +1,4 @@
-import { EQUIPMENT,PASSIVE_LIMIT } from './builds.js';
+import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL } from './builds.js';
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
@@ -13,7 +13,7 @@ function active(name,talent,path,icon,base,cost,options={}) {
   return {name,talent,path,icon,type:'active',rarity:'고급',maxLevel:3,base,cost,cooldown:0,kind:'magic',description:'',...options};
 }
 function passive(name,talent,path,icon,description,options={}) {
-  return {name,talent,path,icon,type:'passive',rarity:'일반',maxLevel:3,description,...options};
+  return {name,talent,path,icon,type:'passive',rarity:'일반',maxLevel:PASSIVE_MAX_LEVEL,description,...options};
 }
 export const SKILLS = {
   ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:12,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
@@ -52,7 +52,7 @@ export const SKILLS = {
   blastSalt:passive('붉은 촉매','alchemist','폭발 연계','fire','폭발의 충전당 피해 +3, 화상 +2. 레벨마다 증가한다.'),
   capacitor:passive('깊은 축전지','alchemist','장치 강화','drop','최대 충전 +1, 집중/방어 때 충전 +1. 레벨마다 최대 충전 증가.',{rarity:'희귀'}),
   mend:active('풀잎의 봉합','common','생존','leaf',0,3,{heal:20,cooldown:3,rarity:'일반',description:'체력 20 회복과 해독. 강화할수록 회복량 증가.'}),
-  wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,rarity:'일반',description:'다음 타격들을 막아줄 보호막을 얻는다.'}),
+  wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,quick:true,rarity:'일반',description:'턴을 쓰지 않고 보호막을 얻는다. 사용 횟수와 대기 턴은 적용된다.'}),
   vitality:passive('긴 호흡','common','생존','heart','레벨마다 최대 체력 +12, 체력 12 회복.'),
   ironhide:passive('질긴 여행복','common','생존','shield','레벨마다 타격 피해를 1 줄인다.'),
   renewal:passive('이슬의 순환','common','생존','leaf','턴 종료 시 체력을 레벨당 1 회복한다.'),
@@ -76,7 +76,7 @@ export function skillReadiness(state,id){
 export function skillOfferId(id) { return 'skill:'+id; }
 export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
 export function rewardInfo(state,id) {
-  if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=3)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
+  if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=SKILLS[item.passive].maxLevel)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;
   const level=skillLevel(state,key);
@@ -88,7 +88,7 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   if(data.base>0){const damage=Math.round((data.base*hits+state.player.power+(state.player.fireball-1)*3)*(1+(rank-1)*.2)/hits);parts.push('기본 피해 '+damage+(hits>1?' × '+hits:''));}
   if(data.heal||id==='bloom')parts.push('회복 '+(id==='bloom'?25+Math.floor(state.player.power/2)+(rank-1)*5:data.heal+(rank-1)*5+Math.floor(state.player.power/4)));
   if(data.shield||id==='frost'){const shield=id==='frost'?16+(rank-1)*4:data.shield+(rank-1)*3;parts.push('보호막 '+Math.round(shield*(1+.25*passiveLevel(state,'reservoir'))));}
-  parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
+  parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
   return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);

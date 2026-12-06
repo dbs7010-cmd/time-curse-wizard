@@ -1,0 +1,106 @@
+[
+  {
+    "file": "portrait-mage.webp",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-knight.webp",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-thorn.webp",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-mushroom.webp",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-spring.webp",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-summer.webp",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-autumn.webp",
+    "dimensions": [
+      1116,
+      1410
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  },
+  {
+    "file": "portrait-winter.webp",
+    "dimensions": [
+      1161,
+      1355
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "visiblePixelsIdentical": true,
+    "sourceHashVerified": true
+  }
+]

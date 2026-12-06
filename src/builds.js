@@ -1,6 +1,7 @@
 // Run-local conjunctions. No talent, account entitlement or permanent statistic
 // is granted by completing a build. The conditions are derived from learned skills.
 export const PASSIVE_LIMIT=10;
+export const PASSIVE_MAX_LEVEL=7;
 const branch=(id,talent,path,name,active,passive,icon,effect)=>({id,talent,path,name,requires:[[active,2],[passive,2]],icon,effect});
 export const SYNERGIES=[
  branch('glassFocus','mage','집중 폭발','집광','comet','focusLens','spark','집중한 유리별이 적 보호막을 관통'),
@@ -40,4 +41,4 @@ export const EQUIPMENT=Object.fromEntries([
  equipment('blastSalt','alchemist','폭발 연계','붉은 촉매 주머니','fire',{power:2}),
  equipment('capacitor','alchemist','장치 강화','유리 축전통','clock',{maxHp:6,heal:6}),
 ].map(item=>[item.id,item]));
-export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>item.talent===state.talent&&!state.inventory.includes(item.id)&&(state.build.passives[item.passive]||0)<3&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
+export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>item.talent===state.talent&&!state.inventory.includes(item.id)&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}

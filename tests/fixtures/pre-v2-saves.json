@@ -1,0 +1,1369 @@
+{
+  "sourceCommit": "6e6a14b",
+  "saves": [
+    {
+      "stage": 0,
+      "node": 2,
+      "scene": "battle",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 1,
+          "revision": 4,
+          "talent": "mage",
+          "trial": false,
+          "scene": "battle",
+          "stage": 0,
+          "node": 2,
+          "completed": [],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat"
+          ],
+          "perks": [],
+          "lastResult": "약초사가 여행복을 단단히 여며준다. 작은 가시쯤은 막아줄 것이다.",
+          "player": {
+            "hp": 92,
+            "maxHp": 92,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 1,
+            "power": 0,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 2,
+            "coins": 0,
+            "books": [],
+            "level": 1,
+            "xp": 0
+          },
+          "build": {
+            "actives": {
+              "fireball": 1
+            },
+            "passives": {},
+            "uses": {}
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": {
+            "enemyId": "thorn",
+            "hp": 40,
+            "maxHp": 40,
+            "index": 0,
+            "turn": 1,
+            "shield": 0,
+            "enemyShield": 0,
+            "poison": 0,
+            "burn": 0,
+            "burnTurns": 0,
+            "cooldowns": {},
+            "log": [],
+            "priority": 0,
+            "curse": 0,
+            "summons": 0,
+            "devices": 0,
+            "charges": 0,
+            "deviceBoost": 0,
+            "casts": 0,
+            "bladeStreak": 0,
+            "lastKind": "",
+            "focused": false,
+            "runeBonus": false
+          },
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 12,
+            "focus": 3
+          }
+        },
+        "enemyId": "thorn"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 2,
+      "scene": "reward",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 2657092299,
+          "revision": 10,
+          "talent": "mage",
+          "trial": false,
+          "scene": "reward",
+          "stage": 0,
+          "node": 2,
+          "completed": [],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat"
+          ],
+          "perks": [],
+          "lastResult": "약초사가 여행복을 단단히 여며준다. 작은 가시쯤은 막아줄 것이다.",
+          "player": {
+            "hp": 79,
+            "maxHp": 92,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 1,
+            "power": 0,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 2,
+            "coins": 7,
+            "books": [],
+            "level": 1,
+            "xp": 6
+          },
+          "build": {
+            "actives": {
+              "fireball": 1
+            },
+            "passives": {},
+            "uses": {}
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": null,
+          "reward": {
+            "offers": [
+              "skill:splitSpark",
+              "skill:evasion",
+              "dew"
+            ],
+            "boss": false,
+            "rerolls": 1
+          },
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 11,
+            "focus": 2
+          }
+        },
+        "enemyId": "thorn"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 5,
+      "scene": "story",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 3652395599,
+          "revision": 18,
+          "talent": "mage",
+          "trial": false,
+          "scene": "story",
+          "stage": 0,
+          "node": 5,
+          "completed": [],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune"
+          ],
+          "perks": [],
+          "lastResult": "강둑에서 숨을 고른 뒤 다리를 건넜다. 이끼 사이에서 작은 등불이 흔들린다.",
+          "player": {
+            "hp": 84,
+            "maxHp": 92,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 1,
+            "power": 1,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 2,
+            "coins": 14,
+            "books": [],
+            "level": 1,
+            "xp": 12
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1
+            },
+            "passives": {
+              "echoRune": 1
+            },
+            "uses": {
+              "comet": 2
+            }
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 12,
+            "focus": 3
+          }
+        },
+        "enemyId": "mushroom"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 5,
+      "scene": "outcome",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 3652395599,
+          "revision": 19,
+          "talent": "mage",
+          "trial": false,
+          "scene": "outcome",
+          "stage": 0,
+          "node": 5,
+          "completed": [],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune"
+          ],
+          "perks": [],
+          "lastResult": "동작과 호흡을 다듬었다. 공격 기술의 기본 위력이 높아졌다.",
+          "player": {
+            "hp": 84,
+            "maxHp": 92,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 2,
+            "power": 1,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 2,
+            "coins": 14,
+            "books": [],
+            "level": 1,
+            "xp": 12
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1
+            },
+            "passives": {
+              "echoRune": 1
+            },
+            "uses": {
+              "comet": 2
+            }
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": {
+            "index": 0,
+            "deltas": {
+              "fireball": 1
+            }
+          },
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 12,
+            "focus": 3
+          }
+        },
+        "enemyId": "mushroom"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 7,
+      "scene": "battle",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 3652395599,
+          "revision": 22,
+          "talent": "mage",
+          "trial": false,
+          "scene": "battle",
+          "stage": 0,
+          "node": 7,
+          "completed": [],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune"
+          ],
+          "perks": [],
+          "lastResult": "몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.",
+          "player": {
+            "hp": 92,
+            "maxHp": 92,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 2,
+            "power": 1,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 2,
+            "coins": 14,
+            "books": [],
+            "level": 1,
+            "xp": 12
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1
+            },
+            "passives": {
+              "echoRune": 1
+            },
+            "uses": {
+              "comet": 3
+            }
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": {
+            "enemyId": "spring",
+            "hp": 154,
+            "maxHp": 154,
+            "index": 0,
+            "turn": 1,
+            "shield": 0,
+            "enemyShield": 0,
+            "poison": 0,
+            "burn": 0,
+            "burnTurns": 0,
+            "cooldowns": {},
+            "log": [],
+            "priority": 0,
+            "curse": 0,
+            "summons": 0,
+            "devices": 0,
+            "charges": 0,
+            "deviceBoost": 0,
+            "casts": 0,
+            "bladeStreak": 0,
+            "lastKind": "",
+            "focused": false,
+            "runeBonus": false
+          },
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 12,
+            "focus": 3
+          }
+        },
+        "enemyId": "spring"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 7,
+      "scene": "reward",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 1504982240,
+          "revision": 30,
+          "talent": "mage",
+          "trial": false,
+          "scene": "reward",
+          "stage": 0,
+          "node": 7,
+          "completed": [],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune"
+          ],
+          "perks": [],
+          "lastResult": "몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.",
+          "player": {
+            "hp": 51,
+            "maxHp": 96,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 2,
+            "power": 2,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 34,
+            "books": [],
+            "level": 2,
+            "xp": 10
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1
+            },
+            "passives": {
+              "echoRune": 1
+            },
+            "uses": {
+              "comet": 0
+            }
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": null,
+          "reward": {
+            "offers": [
+              "skill:fireball",
+              "skill:evasion",
+              "cinder"
+            ],
+            "boss": true,
+            "rerolls": 1
+          },
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 10,
+            "focus": 2
+          }
+        },
+        "enemyId": "spring"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 7,
+      "scene": "chapter",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 1149571554,
+          "revision": 32,
+          "talent": "mage",
+          "trial": false,
+          "scene": "chapter",
+          "stage": 0,
+          "node": 7,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune"
+          ],
+          "perks": [],
+          "lastResult": "몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.",
+          "player": {
+            "hp": 82,
+            "maxHp": 96,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 2,
+            "power": 3,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 34,
+            "books": [
+              "spring"
+            ],
+            "level": 2,
+            "xp": 10
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 1
+            },
+            "uses": {
+              "comet": 2,
+              "bloom": 4
+            }
+          },
+          "events": {},
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 13,
+            "focus": 3
+          }
+        },
+        "enemyId": "spring"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 2,
+      "scene": "story",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 3066322605,
+          "revision": 40,
+          "talent": "mage",
+          "trial": false,
+          "scene": "story",
+          "stage": 1,
+          "node": 2,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune"
+          ],
+          "perks": [],
+          "lastResult": "나뭇잎 사이로 열린 길을 따라 걸었다.",
+          "player": {
+            "hp": 85,
+            "maxHp": 96,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 2,
+            "power": 3,
+            "armor": 1,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 41,
+            "books": [
+              "spring"
+            ],
+            "level": 2,
+            "xp": 16
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 2,
+              "bloom": 4
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 13,
+            "focus": 2
+          }
+        },
+        "enemyId": "thorn"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 2,
+      "scene": "outcome",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 3066322605,
+          "revision": 41,
+          "talent": "mage",
+          "trial": false,
+          "scene": "outcome",
+          "stage": 1,
+          "node": 2,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart"
+          ],
+          "perks": [],
+          "lastResult": "수레 주인이 여행복을 손질해주고 음식을 나눠주었다.",
+          "player": {
+            "hp": 96,
+            "maxHp": 96,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 2,
+            "power": 3,
+            "armor": 2,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 41,
+            "books": [
+              "spring"
+            ],
+            "level": 2,
+            "xp": 16
+          },
+          "build": {
+            "actives": {
+              "fireball": 1,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 2,
+              "bloom": 4
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": {
+            "index": 0,
+            "deltas": {
+              "hp": 11,
+              "armor": 1
+            }
+          },
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 13,
+            "focus": 2
+          }
+        },
+        "enemyId": "thorn"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 5,
+      "scene": "story",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 369590227,
+          "revision": 49,
+          "talent": "mage",
+          "trial": false,
+          "scene": "story",
+          "stage": 1,
+          "node": 5,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart"
+          ],
+          "perks": [],
+          "lastResult": "동작을 가다듬자 공격 기술의 기본 위력이 높아졌다.",
+          "player": {
+            "hp": 99,
+            "maxHp": 100,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 3,
+            "power": 4,
+            "armor": 2,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 48,
+            "books": [
+              "spring"
+            ],
+            "level": 3,
+            "xp": 2
+          },
+          "build": {
+            "actives": {
+              "fireball": 2,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 1,
+              "bloom": 4
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 13,
+            "focus": 1
+          }
+        },
+        "enemyId": "huskRoot"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 5,
+      "scene": "outcome",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 369590227,
+          "revision": 50,
+          "talent": "mage",
+          "trial": false,
+          "scene": "outcome",
+          "stage": 1,
+          "node": 5,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart"
+          ],
+          "perks": [],
+          "lastResult": "남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.",
+          "player": {
+            "hp": 100,
+            "maxHp": 100,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 3,
+            "power": 7,
+            "armor": 2,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 28,
+            "books": [
+              "spring"
+            ],
+            "level": 3,
+            "xp": 2
+          },
+          "build": {
+            "actives": {
+              "fireball": 2,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 1,
+              "bloom": 4
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": {
+            "index": 2,
+            "deltas": {
+              "hp": 1,
+              "power": 3,
+              "coins": -20
+            }
+          },
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 13,
+            "focus": 1
+          }
+        },
+        "enemyId": "huskRoot"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 6,
+      "scene": "battle",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 369590227,
+          "revision": 51,
+          "talent": "mage",
+          "trial": false,
+          "scene": "battle",
+          "stage": 1,
+          "node": 6,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart"
+          ],
+          "perks": [],
+          "lastResult": "남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.",
+          "player": {
+            "hp": 100,
+            "maxHp": 100,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 3,
+            "power": 7,
+            "armor": 2,
+            "regen": 0,
+            "burn": 0,
+            "potions": 1,
+            "coins": 28,
+            "books": [
+              "spring"
+            ],
+            "level": 3,
+            "xp": 2
+          },
+          "build": {
+            "actives": {
+              "fireball": 2,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 1,
+              "bloom": 4
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": {
+            "enemyId": "summer",
+            "hp": 206,
+            "maxHp": 206,
+            "index": 0,
+            "turn": 1,
+            "shield": 0,
+            "enemyShield": 0,
+            "poison": 0,
+            "burn": 0,
+            "burnTurns": 0,
+            "cooldowns": {},
+            "log": [],
+            "priority": 0,
+            "curse": 0,
+            "summons": 0,
+            "devices": 0,
+            "charges": 0,
+            "deviceBoost": 0,
+            "casts": 0,
+            "bladeStreak": 0,
+            "lastKind": "",
+            "focused": false,
+            "runeBonus": false
+          },
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 13,
+            "focus": 1
+          }
+        },
+        "enemyId": "summer"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 6,
+      "scene": "reward",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 1485200133,
+          "revision": 68,
+          "talent": "mage",
+          "trial": false,
+          "scene": "reward",
+          "stage": 1,
+          "node": 6,
+          "completed": [
+            0
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart"
+          ],
+          "perks": [],
+          "lastResult": "남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.",
+          "player": {
+            "hp": 30,
+            "maxHp": 100,
+            "mana": 7,
+            "maxMana": 7,
+            "fireball": 3,
+            "power": 7,
+            "armor": 2,
+            "regen": 0,
+            "burn": 0,
+            "potions": 0,
+            "coins": 48,
+            "books": [
+              "spring"
+            ],
+            "level": 3,
+            "xp": 16
+          },
+          "build": {
+            "actives": {
+              "fireball": 2,
+              "comet": 1,
+              "bloom": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 0,
+              "bloom": 1
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": null,
+          "reward": {
+            "offers": [
+              "skill:ashBrand",
+              "skill:renewal",
+              "cinder"
+            ],
+            "boss": true,
+            "rerolls": 1
+          },
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 8,
+            "focus": 0
+          }
+        },
+        "enemyId": "summer"
+      }
+    },
+    {
+      "stage": 1,
+      "node": 6,
+      "scene": "chapter",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 1485200133,
+          "revision": 69,
+          "talent": "mage",
+          "trial": false,
+          "scene": "chapter",
+          "stage": 1,
+          "node": 6,
+          "completed": [
+            0,
+            1
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart"
+          ],
+          "perks": [],
+          "lastResult": "남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.",
+          "player": {
+            "hp": 62,
+            "maxHp": 100,
+            "mana": 8,
+            "maxMana": 8,
+            "fireball": 3,
+            "power": 8,
+            "armor": 2,
+            "regen": 0,
+            "burn": 0,
+            "potions": 0,
+            "coins": 48,
+            "books": [
+              "spring",
+              "summer"
+            ],
+            "level": 3,
+            "xp": 16
+          },
+          "build": {
+            "actives": {
+              "fireball": 2,
+              "comet": 1,
+              "bloom": 1,
+              "ashBrand": 1,
+              "sunburst": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 2
+            },
+            "uses": {
+              "comet": 2,
+              "bloom": 3,
+              "ashBrand": 4,
+              "sunburst": 3
+            }
+          },
+          "events": {
+            "1:2": 2
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 12,
+            "focus": 1
+          }
+        },
+        "enemyId": "summer"
+      }
+    },
+    {
+      "stage": 3,
+      "node": 6,
+      "scene": "chapter",
+      "saved": {
+        "format": 1,
+        "death": false,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-1",
+          "rng": 1617268974,
+          "revision": 127,
+          "talent": "mage",
+          "trial": false,
+          "scene": "chapter",
+          "stage": 3,
+          "node": 6,
+          "completed": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "flags": {
+            "mended-coat": true,
+            "helped-cart": true
+          },
+          "inventory": [
+            "mended-coat",
+            "gear:echoRune",
+            "helped-cart",
+            "gear:embers"
+          ],
+          "perks": [],
+          "lastResult": "따뜻한 차를 마시고 마지막 숲길에 들어섰다.",
+          "player": {
+            "hp": 41,
+            "maxHp": 108,
+            "mana": 11,
+            "maxMana": 11,
+            "fireball": 5,
+            "power": 14,
+            "armor": 3,
+            "regen": 0,
+            "burn": 0,
+            "potions": 0,
+            "coins": 116,
+            "books": [
+              "spring",
+              "summer",
+              "autumn",
+              "winter"
+            ],
+            "level": 5,
+            "xp": 16
+          },
+          "build": {
+            "actives": {
+              "fireball": 3,
+              "comet": 1,
+              "bloom": 1,
+              "ashBrand": 2,
+              "sunburst": 1
+            },
+            "passives": {
+              "echoRune": 1,
+              "recovery": 3,
+              "embers": 1,
+              "ironhide": 1,
+              "evasion": 1
+            },
+            "uses": {
+              "comet": 3,
+              "bloom": 4,
+              "ashBrand": 5,
+              "sunburst": 3
+            }
+          },
+          "events": {
+            "1:2": 2,
+            "2:2": 0,
+            "3:2": 1
+          },
+          "relations": {
+            "mended-coat": 1,
+            "helped-cart": 1
+          },
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 17,
+            "focus": 2
+          }
+        },
+        "enemyId": "winter"
+      }
+    },
+    {
+      "stage": 0,
+      "node": 0,
+      "scene": "death",
+      "saved": {
+        "format": 1,
+        "death": true,
+        "state": {
+          "version": 1,
+          "rulesVersion": 2,
+          "id": "journey-62",
+          "rng": 98,
+          "revision": 0,
+          "talent": "mage",
+          "trial": false,
+          "scene": "story",
+          "stage": 0,
+          "node": 0,
+          "completed": [],
+          "flags": {},
+          "inventory": [],
+          "perks": [],
+          "lastResult": "",
+          "player": {
+            "hp": 92,
+            "maxHp": 92,
+            "mana": 6,
+            "maxMana": 6,
+            "fireball": 1,
+            "power": 0,
+            "armor": 0,
+            "regen": 0,
+            "burn": 0,
+            "potions": 2,
+            "coins": 0,
+            "books": [],
+            "level": 1,
+            "xp": 0
+          },
+          "build": {
+            "actives": {
+              "fireball": 1
+            },
+            "passives": {},
+            "uses": {}
+          },
+          "events": {},
+          "relations": {},
+          "battle": null,
+          "reward": null,
+          "outcome": null,
+          "pendingEnemy": null,
+          "supplies": {
+            "guard": 12,
+            "focus": 3
+          }
+        },
+        "enemyId": null
+      }
+    }
+  ]
+}

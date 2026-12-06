@@ -1,4 +1,17 @@
 .story-painting{aspect-ratio:4/3}
+.portrait-battle{aspect-ratio:9/7;background:#111d23}
+body[data-mode="journey"] .result-strip{min-height:58px;margin:5px 0 8px}
+.quick-mark{color:#d8c79d}
+.reward-options[data-count]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reward-options[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.reward-options[data-count] .reward-option{min-width:0;min-height:175px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:10px 8px 14px;text-align:center;border-radius:2px;border:1px solid #7d806555;background:linear-gradient(160deg,#28382e,#192820);gap:9px}
+.reward-options[data-count] .reward-option>svg{width:35px;height:35px;flex-shrink:0;color:#c4b183}
+.reward-options[data-count] .reward-option strong{font-size:12px;line-height:1.5;font-weight:600;display:block}
+.reward-options[data-count] .reward-option small{font-size:10px;line-height:1.65;display:block;overflow-wrap:anywhere}
+.reward-options[data-count] .reward-option[aria-pressed="true"]{border-color:#d3bf85;background:linear-gradient(160deg,#46553b,#2a3b2b);box-shadow:inset 0 0 0 1px #a4965d66}
+.reward-rarity{color:#b2c4ac;letter-spacing:.06em}
+.reward-option[data-rarity="고급"]{border-top-color:#8caab7!important}
+.reward-option[data-rarity="희귀"]{border-top-color:#b7a0be!important}
 .story-painting .painting{object-fit:cover}
 .story-scene h2,.journey-menu h2{font-size:22px;line-height:1.45;font-weight:600;margin:8px 0 16px}
 .eyebrow{font-size:11px;letter-spacing:.04em;color:#c8b887}
@@ -49,3 +62,17 @@ body[data-reverse="true"] .trial-mark{color:#a7b9cb}
 .forecast{flex-wrap:wrap}
 .forecast .status-item{font-size:10px;color:#c4d1a9;gap:3px}
 .forecast .status-item svg{width:13px;height:13px}
+.shop-wallet{display:flex;align-items:center;gap:9px;padding:5px 0 14px;border-bottom:1px solid #a4b08a44}
+.shop-wallet svg,.shop-talent svg{width:20px;height:20px;flex:none}
+.shop-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.shop-offer{border-bottom:1px solid #a4b08a44;padding-bottom:12px;min-width:0}
+.shop-offer:first-child{grid-column:1/-1}
+.shop-offer h3{font-size:14px;margin:0 0 7px}
+.shop-offer p,.shop-note,.shop-message{font-size:12px;line-height:1.7;color:#c3cbb7}
+.shop-offer button{font-size:11px;min-height:38px;width:100%;padding:7px}
+.shop-actions{display:flex;gap:8px}.shop-actions button{font-size:12px;flex:1}
+.shop-message:empty{display:none}.shop-talents{margin-top:14px}
+.shop-talent{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #a4b08a33;font-size:13px}
+.shop-talent svg:last-child{margin-left:auto;width:15px;color:#b5bc8f}
+body[data-mode="journey"] .chapter-heading{gap:8px}
+@media(max-width:350px){body[data-mode="journey"] .chapter-heading{gap:5px}body[data-mode="journey"] .chapter-heading .icon-button{width:29px;min-width:29px}}

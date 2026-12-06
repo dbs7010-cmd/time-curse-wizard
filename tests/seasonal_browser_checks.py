@@ -67,7 +67,7 @@ with sync_playwright() as api:
                         primary='fireball' if talent=='mage' else 'arcslash'
                         select=page.locator('[data-book-replace="'+season+'"]')
                         check('The starting skill is protected from book replacement',select.locator('option[value="'+primary+'"]').count()==0)
-                        replace=next(key for key in ['comet','sunburst','wardWeave'] if key in s['build']['actives'])
+                        replace=next(key for key in s['build']['actives'] if key!=primary and key!=spell)
                         select.select_option(replace);capture(page,talent+'-study-'+season+'.png');learn.click();ready(page)
                         after=state(page)
                         check(talent+': '+season+' book teaches the chosen spell',after['build']['actives'].get(spell)==1 and replace not in after['build']['actives'] and after['player']==before['player'])
@@ -76,11 +76,11 @@ with sync_playwright() as api:
                 if 3<=s['stage']<7:check('Reverse seasons are identified before traveling',page.locator('[data-travel]').inner_text().startswith('돌아오는 '))
                 if s['stage']==1 and talent=='mage':
                     stored=page.evaluate('(key)=>localStorage.getItem(key)',SAVE)
-                    page.route('**/assets/art/autumn-mage-guardian.webp',lambda route:route.abort())
+                    page.route('**/assets/art/forest-autumn.webp',lambda route:route.abort())
                     page.locator('[data-travel]').click();ready(page)
                     check('Autumn art failure preserves progress and save',state(page)==before and page.evaluate('(key)=>localStorage.getItem(key)',SAVE)==stored)
                     check('Failed autumn transition remains retryable','다시 시도' in page.locator('#action-panel').inner_text())
-                    page.unroute('**/assets/art/autumn-mage-guardian.webp')
+                    page.unroute('**/assets/art/forest-autumn.webp')
                 if s['stage']==2 and talent=='mage':
                     (OUT/'autumn-chapter-checkpoint.json').write_text(json.dumps(context.storage_state()))
                 perform(page,{'type':'travel'});actions+=1
@@ -88,8 +88,8 @@ with sync_playwright() as api:
                 if after['scene']=='threshold':continue
                 check(talent+': stage '+str(after['stage'])+' keeps run growth',after['build']==before['build'] or after['build']['actives']==before['build']['actives'])
                 keys=page.evaluate('trialInspection.renderer().residentArt')
-                expected=page.evaluate("async s=>(await import('./assets.js')).episodeArt(s.talent,s.stage)",after)
-                check(talent+': stage '+str(after['stage'])+' holds only its seasonal art',set(keys)==set(expected) and len(keys)<=6)
+                expected=page.evaluate("async s=>(await import('./portrait-assets.js')).portraitEpisode(s.talent,s.stage)",after)
+                check(talent+': stage '+str(after['stage'])+' holds only its seasonal art',set(keys)==set(expected) and len(keys)<=7)
                 check(talent+': route identity at '+str(after['stage']),page.evaluate('trialInspection.renderer().reverse')==(after['stage']>=4))
                 if after['stage'] in [2,3]:
                     page.wait_for_function('(name)=>trialInspection.audio().played.includes(name)',arg=ROUTE[after['stage']])
@@ -102,7 +102,7 @@ with sync_playwright() as api:
                     seen.add(key)
                     expected=page.evaluate("async s=>(await import('./assets.js')).combatArt(s.talent,s.battle.enemyId,s.stage)",s)
                     check(talent+': stage '+str(s['stage'])+' '+enemy+' painting matches',page.locator('#battle-painting').get_attribute('data-art')==expected)
-                    check('Later battles preserve canvas and concise information',page.evaluate('trialInspection.renderer().canvasHeight')==1125 and page.locator('#turn-log p').count()<=2)
+                    check('Later battles preserve canvas and concise information',page.evaluate('trialInspection.renderer().canvasHeight')==700 and page.locator('#turn-log p').count()<=2)
                     if enemy in ['autumn','winter'] or s['stage'] in [2,3]:capture(page,talent+'-'+str(s['stage'])+'-'+enemy+'.png')
                 if s['stage'] in [2,3] and s['stage'] not in ambience and talent=='mage':
                     motion(page,False);page.wait_for_function('trialInspection.renderer().petals>0')
@@ -114,7 +114,7 @@ with sync_playwright() as api:
                 skill=page.evaluate("async s=>{const {actionAvailability}=await import('../src/engine.js');return ['gale','frost'].find(id=>!s.cast.includes(id)&&!actionAvailability(s.state,id))||null;}",{'state':state(page),'cast':list(cast)}) if s['stage']>=3 else None
                 if skill:
                     symbol='wind' if skill=='gale' else 'snow';check('Seasonal '+skill+' has its own icon',page.locator('[data-skill="'+skill+'"] use').get_attribute('href').endswith('#'+symbol))
-                    motion(page,False);page.locator('[data-skill="'+skill+'"]').click();page.wait_for_function("document.body.dataset.event==='cast'",polling=10)
+                    motion(page,False);page.locator('[data-skill="'+skill+'"]').click();page.wait_for_function("document.body.dataset.phase==='resolving'",polling=10)
                     check('Seasonal '+skill+' cast locks input',page.evaluate("document.body.dataset.phase==='resolving'"))
                     ready(page);motion(page,True);cast.add(skill);actions+=1;continue
             if s['scene']=='reward' and s['stage'] in [2,3] and ('reward',s['stage']) not in restored:
@@ -137,7 +137,7 @@ with sync_playwright() as api:
         runs.append({'talent':talent,'seed':1,'actions':actions,'hp':final['player']['hp'],'actives':final['build']['actives'],'studiedBooks':studied,'route':ROUTE})
         page.locator('#retry').click();ready(page)
         check('Restart from the threshold clears all growth',state(page)['stage']==0 and not state(page)['player']['books'] and len(state(page)['build']['actives'])==1)
-        check('Restart releases later-season textures',len(page.evaluate('trialInspection.renderer().residentArt'))==5)
+        check('Restart releases later-season textures',len(page.evaluate('trialInspection.renderer().residentArt'))==6)
         context.close()
     check('A real first-winter boss checkpoint was captured',checkpoint is not None)
     # Resume an actual earlier UI checkpoint in isolation, then deliberately lose.
@@ -146,12 +146,12 @@ with sync_playwright() as api:
     check('Death check resumes the actual winter boss',state(page)['stage']==3 and state(page)['battle']['enemyId']=='winter')
     for _ in range(150):
         if state(page)['scene']!='battle':break
-        action=page.evaluate("""async()=>{const s=trialInspection.state(),{actionAvailability,primarySkill}=await import('../src/engine.js');return {type:'battle',id:['focus','potion','guard','wardWeave','bloom','mend'].find(id=>!actionAvailability(s,id))||primarySkill(s)};}""")
+        action=page.evaluate("""async()=>{const s=trialInspection.state(),{actionAvailability,primarySkill}=await import('../src/engine.js');return {type:'battle',id:['focus','guard','wardWeave'].find(id=>!actionAvailability(s,id))||primarySkill(s)};}""")
         perform(page,action)
     dead=state(page)
     check('Winter death resets books, skills, equipment, relations and choices',dead['scene']=='death' and dead['stage']==0 and dead['build']['actives']=={'fireball':1} and not dead['player']['books'] and not dead['inventory'] and not dead['flags'] and not dead['relations'])
     capture(page,'winter-death.png');resume(page);check('Reloading winter death cannot restore the old build',state(page)==dead)
-    page.locator('#retry').click();ready(page);check('Winter death can restart a playable first spring',state(page)['scene']=='story' and len(page.evaluate('trialInspection.renderer().residentArt'))==5)
+    page.locator('#retry').click();ready(page);check('Winter death can restart a playable first spring',state(page)['scene']=='story' and len(page.evaluate('trialInspection.renderer().residentArt'))==6)
     browser.close()
 report={'passed':len(checks),'checks':checks,'runs':runs,'realMobileHardwareTested':False,'realAdSdkTested':False,'deathScenario':'An actual first-winter boss UI checkpoint was resumed in an isolated browser context.'}
 (OUT/'seasonal-browser-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')

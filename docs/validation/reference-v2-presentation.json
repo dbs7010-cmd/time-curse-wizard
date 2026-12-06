@@ -1,0 +1,41 @@
+{
+  "passed": 10,
+  "checks": [
+    "Presentation check reaches a summer fight without injected state",
+    "Summer music actually starts through WebAudio",
+    "Summer light motes animate within the four-particle cap",
+    "Magic resolves with locked inputs",
+    "The cast produces a short result and spent use",
+    "Magic and blade have separate playing sound cues",
+    "Reduced motion clears all ambient motes",
+    "The scene reaches the summer guardian",
+    "Guardian entry cue and boss music actually start",
+    "No browser exceptions or audio decoding failures"
+  ],
+  "audio": {
+    "state": "running",
+    "played": [
+      "choice",
+      "spring",
+      "battle",
+      "blade-cast",
+      "enemy-hit",
+      "player-hit",
+      "focus",
+      "guard",
+      "reward",
+      "tap",
+      "cast",
+      "upgrade",
+      "boss-intro",
+      "boss",
+      "chapter",
+      "summer",
+      "heal"
+    ],
+    "error": null
+  },
+  "realMobileHardwareTested": false,
+  "referenceAudioAuditioned": false,
+  "testedBuild": "c17d01fc9fce"
+}

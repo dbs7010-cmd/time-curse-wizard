@@ -1,0 +1,19 @@
+{
+  "passed": 9,
+  "checks": [
+    "A real two-season build is cached before upgrading",
+    "The summer worker updates to the eight-season module graph",
+    "The checkpoint is an actual autumn chapter stop",
+    "The saved autumn checkpoint resumes offline",
+    "Travel loads all winter art without a network",
+    "A real winter encounter starts offline",
+    "Offline combat commits a real turn",
+    "An offline reload preserves the committed winter turn",
+    "All twelve new encounter files exist in the current cache"
+  ],
+  "build": "c17d01fc9fce",
+  "legacyBuild": "7a6150f785c1",
+  "restoredCheckpoint": "Captured by normal UI play, not constructed growth.",
+  "realMobileHardwareTested": false,
+  "testedBuild": "c17d01fc9fce"
+}
