@@ -1,5 +1,10 @@
 # Reference-first encounter trial
 
+The follow-up at `play.html` is a complete first-spring preview for the two free
+talents, with fresh starts, original events, three fights, rewards, book acquisition,
+separate local saves and full death reset. `index.html` retains the fixed encounter
+fixture below. See `docs/SPRING_PLAY.md` and its validation record for current scope.
+
 This is a separate trial at `/game/trial/index.html`; the previous application at `/game/`
 is preserved. It is not a claim that the requested full game is complete.
 

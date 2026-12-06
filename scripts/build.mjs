@@ -26,14 +26,15 @@ async function files(dir) {
 const paths = await files(out);
 const checksums = {};
 for (const path of paths) checksums[relative(out, path)] = createHash('sha256').update(await readFile(path)).digest('hex');
-const version = createHash('sha256').update(JSON.stringify(checksums) + ':full-offline-v1').digest('hex').slice(0, 12);
+const version = createHash('sha256').update(JSON.stringify(checksums)).update(await readFile(resolve(root,'scripts/build.mjs'))).digest('hex').slice(0, 12);
 const shell = Object.keys(checksums);
 const worker = `const CACHE='tcw-${version}';
 const ROOT=new URL('./',self.location.href);
 const CORE=${JSON.stringify(['./', ...shell])}.map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('tcw-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==ROOT.origin||!new URL(e.request.url).pathname.startsWith(ROOT.pathname))return;e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok&&r.type!=='opaque')await c.put(e.request,r.clone());return r;}catch(err){if(e.request.mode==='navigate')return c.match(ROOT.href);throw err;}}));});
+self.addEventListener('message',e=>{if(e.data?.type==='tcw-schema'&&e.ports[0])e.ports[0].postMessage({spring:1,version:'${version}'});});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==ROOT.origin||!new URL(e.request.url).pathname.startsWith(ROOT.pathname))return;e.respondWith(caches.open(CACHE).then(async c=>{const url=new URL(e.request.url),hit=await c.match(e.request)||(e.request.mode==='navigate'&&await c.match(url.origin+url.pathname));if(hit)return hit;try{const r=await fetch(e.request);if(r.ok&&r.type!=='opaque')await c.put(e.request,r.clone());return r;}catch(err){if(e.request.mode==='navigate')return c.match(ROOT.href);throw err;}}));});
 `;
 await writeFile(resolve(out, 'sw.js'), worker);
 await writeFile(resolve(out, 'build-info.json'), JSON.stringify({ version, checksums }, null, 2));

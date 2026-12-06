@@ -104,12 +104,62 @@
     {
       "file": "assets/art/spring-duel.webp",
       "category": "battle-illustration",
-      "usedAt": "Isolated reference-first spring guardian trial; one coherent painting, no character cutout movement",
+      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "67fecc4236079486f44adb9b629abd92dd87cade8d40606598ed31f24de253b4",
       "bytes": 472996,
       "sha256": "7360e7a91bf77c1b67918837e7f29d67a77153d6dbb9327d568206e77bd34f90"
+    },
+    {
+      "file": "assets/art/spring-mage-thorn.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "308abdf476bc1c49c459fb8761b8493ffe373f4dfbde3800dcac20b08f93d54e",
+      "bytes": 402226,
+      "sha256": "d2b5a94d2e7ec98cbc3dc10e14958f94588cd90bf4088b87fab9974c860d1653"
+    },
+    {
+      "file": "assets/art/spring-mage-mushroom.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "35d148f44c9ed94f9bd5addcc822ea36d1cee744cb991c4fdf990e1f0f11b03c",
+      "bytes": 464536,
+      "sha256": "8eff72b6d71ee6de78bf9fda716ae7ce59c7068f6af289a4386f6038b6164654"
+    },
+    {
+      "file": "assets/art/spring-knight-guardian.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "316eb259f24f1ac9674fefebeb28111be5adb7f37714ae2ec9e612392ecd2141",
+      "bytes": 399686,
+      "sha256": "a4b0eac30bc1bdbf780d13c45df9a8fe8232efc4086307351638dea8017cc526"
+    },
+    {
+      "file": "assets/art/spring-knight-thorn.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "260ecc775fcdd873d2d2ed8c35401b628080979c523481946de1a7f6949b306e",
+      "bytes": 375790,
+      "sha256": "b2bcdc176babe414f97638597d1bde1fcfa5f07638ccaf4aab12a15bbbe769e7"
+    },
+    {
+      "file": "assets/art/spring-knight-mushroom.webp",
+      "category": "battle-illustration",
+      "usedAt": "Coherent free mage / magic knight spring encounters; fixed painting and short runtime effects",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "e040ff1a26342436f4ac0ad1356abd7ae17dfb4d2881f3d5ef6e4d6916c92d66",
+      "bytes": 430802,
+      "sha256": "f77895d521234ca3e37252c4372cde4794dd997aa8698ab99779e8e1a549e448"
     },
     {
       "file": "assets/audio/title.mp3",
@@ -365,6 +415,17 @@
       "sha256": "ae5130b704140d3de5e9751cc80c229b16abde27a56cb899442ea61e9b717f7e"
     },
     {
+      "file": "assets/audio/blade-cast.wav",
+      "category": "sound-effect",
+      "usedAt": "blade-cast",
+      "origin": "Original seeded noise and additive synthesis; scripts/make_blade_audio.py; no samples",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.23,
+      "loop": false,
+      "bytes": 14764,
+      "sha256": "8f5c933180a1293b65be52c7123550a8a39739ccabba308a5177c33df28659fd"
+    },
+    {
       "file": "assets/ui/icons.svg",
       "category": "interface-and-effects",
       "usedAt": "24 original SVG symbols used in actions, HUD, inventory and menus",
@@ -471,6 +532,24 @@
       "rights": "Project original design; no extracted game UI",
       "bytes": 470,
       "sha256": "8511ac86fbdf7ca6f38aca72477677679e88d9028c9b03445095407575691f4f"
+    },
+    {
+      "file": "trial/trial.css",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 9210,
+      "sha256": "eb1ac520353b1bba6274302b3bf2ea081e8e7fe09ee11ee419e48130f74c9994"
+    },
+    {
+      "file": "trial/journey.css",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 2720,
+      "sha256": "cab9de445e614bb2146db6ec6f0980a61978733db32084d383b9d9309f373661"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

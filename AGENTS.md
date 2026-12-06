@@ -2,7 +2,7 @@
 
 ## Start here
 
-Read `docs/REFERENCE_TRIAL.md` and `docs/CURRENT.md` before editing. The earlier
+Read `docs/SPRING_PLAY.md`, `docs/REFERENCE_TRIAL.md` and `docs/CURRENT.md` before editing. The earlier
 visuals were rejected by the user. Passing tests does not make those visuals an
 accepted target. Keep the full existing game and the isolated encounter separate.
 
@@ -60,3 +60,9 @@ Run `npm ci` when dependencies are missing, `npm run check`, `npm test`,
 `npm run build`. For trial changes run `python3 tests/trial_browser_checks.py`
 against the served build (override `TRIAL_URL` when needed). Inspect screenshots,
 not only DOM assertions. Offer the managed preview; open it only on request.
+
+For the free-talents spring entry (`trial/play.html`), also run
+`python3 tests/spring_browser_checks.py` (`SPRING_URL` overrides the server) and
+`python3 tests/spring_pwa_checks.py` when changing loading/cache behavior. The latter
+uses the delivered legacy ZIP, configurable with `LEGACY_BUILD_ZIP`. Do not replace
+the full game's existing entry, stores or account save keys with this preview.

@@ -1,0 +1,217 @@
+{
+  "status": "CURRENT: first-spring preview for two free talents, visual and human-play acceptance pending",
+  "branch": "codex/reference-first-trial",
+  "baselineCommit": "7bfe0ec",
+  "build": "fc4af34c141d",
+  "route": "/game/trial/play.html",
+  "checks": {
+    "syntax": "passed",
+    "node": {
+      "passed": 101,
+      "failed": 0
+    },
+    "springBrowser": {
+      "passed": 68,
+      "checks": [
+        "mage: two free talents and three locked icons",
+        "mage: starts from one basic skill",
+        "mage: correct painting for thorn",
+        "mage: combat canvas keeps portrait proportions thorn",
+        "mage: readable layout at thorn",
+        "mage: lightweight petals animate",
+        "mage: selected turn is saved before animation finishes",
+        "mage: closing during casting cannot undo that turn",
+        "mage: reduced motion clears drifting particles",
+        "mage: history survives battle reload",
+        "mage: victory save retains actual opponent",
+        "mage: reloading reward does not duplicate victory",
+        "mage: highlighting a reward is not acquisition",
+        "mage: correct painting for mushroom",
+        "mage: combat canvas keeps portrait proportions mushroom",
+        "mage: readable layout at mushroom",
+        "mage: correct painting for spring",
+        "mage: combat canvas keeps portrait proportions spring",
+        "mage: readable layout at spring",
+        "mage: all three encounter types were played",
+        "mage: complete spring with real decisions",
+        "mage: preview does not invent later-season travel",
+        "mage: learned or improved skills are retained",
+        "mage: matching cast sounds and boss music enter playback",
+        "mage: concise battle details open separately",
+        "mage: book and complete growth survive reload",
+        "mage: account rights and original game remain untouched",
+        "mage: no uncaught browser errors",
+        "mage: art and font requests finish successfully",
+        "spellblade: two free talents and three locked icons",
+        "spellblade: starts from one basic skill",
+        "spellblade: correct painting for thorn",
+        "spellblade: combat canvas keeps portrait proportions thorn",
+        "spellblade: readable layout at thorn",
+        "spellblade: lightweight petals animate",
+        "spellblade: selected turn is saved before animation finishes",
+        "spellblade: closing during casting cannot undo that turn",
+        "spellblade: reduced motion clears drifting particles",
+        "spellblade: history survives battle reload",
+        "spellblade: victory save retains actual opponent",
+        "spellblade: reloading reward does not duplicate victory",
+        "spellblade: highlighting a reward is not acquisition",
+        "spellblade: correct painting for mushroom",
+        "spellblade: combat canvas keeps portrait proportions mushroom",
+        "spellblade: readable layout at mushroom",
+        "spellblade: correct painting for spring",
+        "spellblade: combat canvas keeps portrait proportions spring",
+        "spellblade: readable layout at spring",
+        "spellblade: all three encounter types were played",
+        "spellblade: complete spring with real decisions",
+        "spellblade: preview does not invent later-season travel",
+        "spellblade: learned or improved skills are retained",
+        "spellblade: matching cast sounds and boss music enter playback",
+        "spellblade: concise battle details open separately",
+        "spellblade: book and complete growth survive reload",
+        "spellblade: account rights and original game remain untouched",
+        "spellblade: no uncaught browser errors",
+        "spellblade: art and font requests finish successfully",
+        "Alternate route survives reload before continuing",
+        "Alternate route changes the next visible opponent",
+        "Alternate route reaches the guardian",
+        "A non-attacking strategy can die",
+        "Death removes all run growth and choices",
+        "Reloading after death cannot resurrect the defeated run",
+        "Retry genuinely restarts at the opening story",
+        "Journey layout fits 320x720",
+        "Journey layout fits 430x932",
+        "Journey layout fits 1440x1000"
+      ],
+      "runs": [
+        {
+          "talent": "mage",
+          "seed": 12,
+          "actions": 40,
+          "hp": 81,
+          "skills": {
+            "fireball": 2,
+            "ashBrand": 1,
+            "bloom": 1
+          },
+          "interruptedCastingTested": true
+        },
+        {
+          "talent": "spellblade",
+          "seed": 7,
+          "actions": 43,
+          "hp": 73,
+          "skills": {
+            "arcslash": 1,
+            "runeEdge": 1,
+            "mend": 1,
+            "bloom": 1
+          },
+          "interruptedCastingTested": true
+        }
+      ],
+      "realMobileHardwareTested": false,
+      "sourceAudioAuditioned": false
+    },
+    "legacyEncounterBrowser": {
+      "checks": 26,
+      "passed": [
+        "Phaser renders one canvas with no initial error",
+        "Mobile has no horizontal overflow",
+        "Trial starts at legally reached guardian",
+        "Enemy forecast remains visible beside commands",
+        "Input locks before committing the next simulation state",
+        "HP does not jump before projectile impact",
+        "Rapid second tap cannot submit a second turn",
+        "Uses and cooldown are visible together",
+        "HP bar equals the committed enemy HP",
+        "Next forecast is heavy attack",
+        "Guard resolves the announced heavy attack and updates HP",
+        "Only two concise combat result lines are displayed",
+        "A shield skill consumes its own charges",
+        "Reduced motion and faster combat are selectable",
+        "Visible strategic actions can defeat the guardian",
+        "Free reroll changes rewards once",
+        "Reward choice grants the spring book",
+        "Retry creates a fresh reproducible trial",
+        "Ignoring forecasts can cause death",
+        "Death resets growth, equipment, choices, chapter and skills",
+        "Trial leaves main run/account storage untouched",
+        "Original music and effects decode and enter WebAudio playback",
+        "No browser exceptions or failed asset requests",
+        "Layout fits 320 by 720",
+        "Layout fits 430 by 932",
+        "Layout fits 1440 by 1000"
+      ],
+      "sourceAudioAuditioned": false,
+      "realMobileHardwareTested": false
+    },
+    "pwa": {
+      "passed": 6,
+      "checks": [
+        "The browser really has the old fixture-only module cached",
+        "Old PWA cache upgrades to the new free-talent opening",
+        "The active worker is the current complete cache",
+        "The updated opening survives an offline reload",
+        "The first fight and its painting also run offline",
+        "A first visit reloads the correct game offline even with URL parameters"
+      ],
+      "legacyBuild": "c1e548138bde",
+      "currentBuild": "fc4af34c141d",
+      "realMobileHardwareTested": false
+    },
+    "staticWebBuild": "passed"
+  },
+  "balance": {
+    "runs": 1200,
+    "source": "docs/validation/spring-balance.json",
+    "scope": "First spring only; two free talents; three target paths; existing choosePolicy; 100 identical seeds per group",
+    "remainingConcern": "Magic knight early rewards and hybrid skill access vary; policy outcomes are not human win rates."
+  },
+  "newAssets": {
+    "paintings": 5,
+    "castSound": "blade-cast.wav",
+    "manifest": "assets/manifest.json"
+  },
+  "video": {
+    "silentScreenCapture": true,
+    "actions": [
+      "runeEdge",
+      "arcslash",
+      "guard"
+    ],
+    "webAudio": {
+      "state": "running",
+      "played": [
+        "choice",
+        "spring",
+        "blade-cast",
+        "enemy-hit",
+        "battle",
+        "player-hit",
+        "focus",
+        "guard",
+        "reward",
+        "tap",
+        "cast",
+        "upgrade",
+        "boss"
+      ],
+      "error": null
+    },
+    "file": "/workspace/game-delivery/spring-play/magic-knight-battle-silent.mp4",
+    "seconds": 6.07
+  },
+  "screenshots": "/workspace/game-delivery/spring-play/",
+  "unchanged": [
+    "src/engine.js",
+    "src/content.js",
+    "src/skills.js",
+    "src/services.js",
+    "src/app.js",
+    "src/experience.js"
+  ],
+  "realMobileHardwareTested": false,
+  "nativeMobileBuild": "not produced",
+  "commerceSdk": "not connected",
+  "scopeBoundary": "First spring only, mage and magic knight. Paid talents, later visuals and real-store integrations remain unfinished."
+}

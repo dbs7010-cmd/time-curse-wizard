@@ -1,0 +1,37 @@
+.story-painting{aspect-ratio:4/3}
+.story-painting .painting{object-fit:cover}
+.story-scene h2,.journey-menu h2{font-size:22px;line-height:1.45;font-weight:600;margin:8px 0 16px}
+.eyebrow{font-size:11px;letter-spacing:.04em;color:#c8b887}
+.story-prose{font-size:14px;line-height:1.85;color:#e0e3cf;margin:12px 0}
+.story-choices{display:grid;gap:10px;margin-top:21px}
+.story-choice{width:100%;min-height:67px;text-align:left;display:flex;flex-direction:column;gap:9px;padding:13px 14px;border:1px solid #83916c77;border-left:2px solid #b7bd85;border-radius:2px;background:#20382d;box-shadow:0 2px 0 #102219}
+.choice-label{font-size:14px;color:#ede9d5}
+.choice-effects{display:flex;gap:10px;flex-wrap:wrap;color:#bac5a6;font-size:11px;line-height:1.6}
+.choice-effect{display:inline-flex;align-items:center;gap:4px}
+.choice-effect svg{width:13px;height:13px}
+.story-choice:disabled{opacity:.45}
+.route-preview{font-size:10px;color:#a5b59a}
+.outcome-deltas{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0 25px;color:#d2d8ad;font-size:12px}
+.outcome-delta{display:inline-flex;align-items:center;gap:5px;line-height:1.6}
+.outcome-delta svg{width:15px;height:15px}
+.menu-subtitle{font-size:12px;font-weight:400;color:#b9c3a8;margin:24px 0 10px}
+.talent-choices{display:grid;gap:8px}
+.talent-choice{display:flex;align-items:center;text-align:left;gap:14px;width:100%;min-height:71px;border:1px solid #a5a27b77;background:#2b4030;border-radius:3px;padding:13px 14px}
+.talent-choice[data-talent="spellblade"]{background:#293e43}
+.talent-choice>svg{width:26px;height:26px;flex-shrink:0;color:#cbbb8a}
+.talent-copy{flex:1;display:flex;flex-direction:column;gap:6px}
+.talent-copy strong{font-weight:600;font-size:16px}
+.talent-copy small{font-size:11px;color:#bac7ad}
+.talent-choice:disabled{min-height:49px;background:#1b2e25;border-color:#6b7b5d44;color:#a1ad97;box-shadow:none;opacity:.6}
+.talent-choice:disabled strong{font-size:13px;font-weight:400}
+.talent-choice .talent-lock{width:15px;height:15px;margin-left:auto}
+.menu-save{font-size:11px;color:#b4bfa4;margin:10px 0 0}
+.preview-boundary{font-size:11px!important;color:#a4b298!important}
+.bag-stats{font-variant-numeric:tabular-nums}
+.bag-list{display:grid;gap:10px;margin:20px 0}
+.bag-list details,dialog details{border-bottom:1px solid #9baf7233;padding:8px 0}
+dialog summary{font-size:14px;cursor:pointer;line-height:1.6}
+.journey-menu{padding-top:3px}
+body[data-scene="menu"] .commands{padding-top:22px}
+body[data-scene="story"] #player-status,body[data-scene="outcome"] #player-status{margin-bottom:22px}
+@media(max-width:350px){.story-prose{font-size:13px}.story-scene h2,.journey-menu h2{font-size:20px}.story-choice{padding-inline:11px}.choice-effects{gap:8px}}

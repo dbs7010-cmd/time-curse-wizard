@@ -119,5 +119,60 @@
     "alpha": false,
     "derivation": "WebP format conversion only; original PNG preserved in generated_images",
     "usage": "Isolated spring guardian trial; reference source images are not redistributed"
+  },
+  {
+    "file": "spring-mage-thorn.webp",
+    "source": "Original project encounter variant generated with OpenAI image generation by editing the original spring duel; same composition and shared light",
+    "source_file": "exec-4eef6709-efa5-40e4-b5e3-5251fb8c92f9.png",
+    "source_sha256": "308abdf476bc1c49c459fb8761b8493ffe373f4dfbde3800dcac20b08f93d54e",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG preserved",
+    "usage": "Free mage / magic knight spring chapter encounter; no third-party game assets extracted"
+  },
+  {
+    "file": "spring-mage-mushroom.webp",
+    "source": "Original project encounter variant generated with OpenAI image generation by editing the original spring duel; same composition and shared light",
+    "source_file": "exec-f683ee28-72b9-453f-9d51-1e0dd5c4da8d.png",
+    "source_sha256": "35d148f44c9ed94f9bd5addcc822ea36d1cee744cb991c4fdf990e1f0f11b03c",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG preserved",
+    "usage": "Free mage / magic knight spring chapter encounter; no third-party game assets extracted"
+  },
+  {
+    "file": "spring-knight-guardian.webp",
+    "source": "Original project encounter variant generated with OpenAI image generation by editing the original spring duel; same composition and shared light",
+    "source_file": "exec-d8d68700-2243-4c0c-b532-f5ec70051914.png",
+    "source_sha256": "316eb259f24f1ac9674fefebeb28111be5adb7f37714ae2ec9e612392ecd2141",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG preserved",
+    "usage": "Free mage / magic knight spring chapter encounter; no third-party game assets extracted"
+  },
+  {
+    "file": "spring-knight-thorn.webp",
+    "source": "Original project encounter variant generated with OpenAI image generation by editing the original spring duel; same composition and shared light",
+    "source_file": "exec-20dde507-d46d-4fad-a2cc-38d664a14a1c.png",
+    "source_sha256": "260ecc775fcdd873d2d2ed8c35401b628080979c523481946de1a7f6949b306e",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG preserved",
+    "usage": "Free mage / magic knight spring chapter encounter; no third-party game assets extracted"
+  },
+  {
+    "file": "spring-knight-mushroom.webp",
+    "source": "Original project encounter variant generated with OpenAI image generation by editing the original spring duel; same composition and shared light",
+    "source_file": "exec-a4843a5b-d476-4065-b28b-e93e35c91216.png",
+    "source_sha256": "e040ff1a26342436f4ac0ad1356abd7ae17dfb4d2881f3d5ef6e4d6916c92d66",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG preserved",
+    "usage": "Free mage / magic knight spring chapter encounter; no third-party game assets extracted"
   }
 ]

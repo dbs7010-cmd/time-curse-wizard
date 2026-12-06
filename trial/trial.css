@@ -5,3 +5,13 @@
 @media(min-width:700px){body{padding:20px 0}.game{border:1px solid #7f8b6233}.enemy-status{top:0}}
 @media(max-width:350px){.chapter-heading{padding-inline:12px}.enemy-status,.commands{padding-inline:12px}.skill-name{font-size:12px}.forecast .move-name{font-size:11px}.trial-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+[hidden]{display:none!important}
+.skill-grid[data-count="1"]{grid-template-columns:1fr}
+.skill-grid[data-count="2"],.skill-grid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.skill-grid[data-count="1"] .skill{height:67px;flex-direction:row;gap:12px;padding-inline:15px}
+.skill-grid[data-count="1"] .skill-name{font-size:15px}
+.skill-grid[data-count="1"] .skill-stock{margin-left:auto;font-size:12px;padding-right:8px}
+.skill[data-skill="arcslash"]{background:linear-gradient(145deg,#3c5260,#2a3d48)}
+.identity .turn-count{margin-left:auto}
+.skill[data-linked="true"]{border-color:#dfc58d}
+.combo-mark{color:#e6d4a8;font-size:15px}

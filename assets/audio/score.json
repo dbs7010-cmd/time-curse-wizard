@@ -144,5 +144,11 @@
     "seconds": 0.65,
     "loop": false,
     "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "blade-cast.wav",
+    "seconds": 0.23,
+    "loop": false,
+    "source": "Original seeded noise and additive synthesis; scripts/make_blade_audio.py; no samples"
   }
 ]

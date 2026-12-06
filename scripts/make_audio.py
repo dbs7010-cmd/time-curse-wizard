@@ -159,4 +159,5 @@ for name,duration in [('tap',.13),('choice',.28),('cast',.5),('impact',.35),('en
     seconds=write(name,signal)
     metadata.append({'file':name+'.wav','seconds':seconds,'loop':False,'source':'Original procedural sound design; scripts/make_audio.py'})
 (OUT/'score.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2))
-print('Finished',len(metadata),'original audio assets.',flush=True)
+subprocess.run(['python3',str(ROOT/'scripts/make_blade_audio.py')],check=True)
+print('Finished',len(metadata)+1,'original audio assets.',flush=True)
