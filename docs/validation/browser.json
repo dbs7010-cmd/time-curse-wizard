@@ -17,7 +17,7 @@
       "detail": ""
     },
     {
-      "name": "fireball animation, damage, mana use and rapid double-input protection",
+      "name": "fireball animation, damage, basic unlimited use and rapid double-input protection",
       "result": "PASS",
       "detail": ""
     },
@@ -29,7 +29,7 @@
     {
       "name": "eight-season route and four unique books",
       "result": "PASS",
-      "detail": "253 normal UI interactions"
+      "detail": "220 normal UI interactions"
     },
     {
       "name": "undefined final lore is held at the last chapter without inventing a canonical ending",
@@ -68,6 +68,14 @@
     "compact-battle.png",
     "compact-boss.png",
     "compact-talents.png",
+    "duel-controls-360.png",
+    "duel-controls-390.png",
+    "duel-controls-430.png",
+    "duel-full-loadout-360.png",
+    "duel-full-loadout-390.png",
+    "duel-full-loadout-430.png",
+    "duel-live-damage.png",
+    "duel-reset-first.png",
     "fireball-effect.png",
     "immersive-battle.png",
     "immersive-talents.png",
@@ -98,6 +106,26 @@
     "video-multi-hit.png",
     "video-outcome.png",
     "video-reward.png",
+    "visual-alchemist-autumn.png",
+    "visual-alchemist-spring.png",
+    "visual-alchemist-summer.png",
+    "visual-alchemist-winter.png",
+    "visual-guardian-autumn.png",
+    "visual-guardian-spring.png",
+    "visual-guardian-summer.png",
+    "visual-guardian-winter.png",
+    "visual-mage-autumn.png",
+    "visual-mage-spring.png",
+    "visual-mage-summer.png",
+    "visual-mage-winter.png",
+    "visual-necromancer-autumn.png",
+    "visual-necromancer-spring.png",
+    "visual-necromancer-summer.png",
+    "visual-necromancer-winter.png",
+    "visual-spellblade-autumn.png",
+    "visual-spellblade-spring.png",
+    "visual-spellblade-summer.png",
+    "visual-spellblade-winter.png",
     "winter-story.png"
   ],
   "limitations": [

@@ -54,7 +54,7 @@
     {
       "file": "assets/art/characters.webp",
       "category": "character-atlas",
-      "usedAt": "Title, story, enemies, herbalist, four season guardians",
+      "usedAt": "Enemies, herbalist and four seasonal guardians; legacy full-body hero/hourglass tiles unused",
       "origin": "Original project artwork generated with OpenAI image generation",
       "rights": "Generated project asset; source reference images are not distributed",
       "sourceSha256": "4ec33de947e084a65a076f83997b2432f94c62d1fddaef952c7c10af69bec263",
@@ -364,6 +364,15 @@
       "sha256": "afbca70c47f814615181171e653d179c7e1ca3e412366404d6eb83ad560f1f8c"
     },
     {
+      "file": "assets/ui/battle-glyphs.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 3426,
+      "sha256": "6d06898944c9a024385287c03c786c043e7bc41e58c0d4b561d97920274904ad"
+    },
+    {
       "file": "assets/ui/marks.svg",
       "category": "interface-and-effects",
       "usedAt": "Game interface, app identity and atmospheric foreground",
@@ -441,8 +450,8 @@
       "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 26815,
-      "sha256": "52bce4c6ca940f13f109a7e35d3f19e859ad94b3ee7d802b9c604239c7c566c2"
+      "bytes": 24193,
+      "sha256": "1a078d81f49703a4fafb79775f53c2ee2da15a4265a5fbc470f796ef4904b2c4"
     },
     {
       "file": "src/tokens.css",
@@ -450,8 +459,26 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 223,
-      "sha256": "b8cfe919604c17968fa4ebf9b9bf3043c7ebf8853f10feb0d9cbb44fdaa5f3c6"
+      "bytes": 470,
+      "sha256": "8511ac86fbdf7ca6f38aca72477677679e88d9028c9b03445095407575691f4f"
+    },
+    {
+      "file": "assets/fonts/Pretendard-Regular.woff2",
+      "category": "font",
+      "usedAt": "Locally bundled Korean interface, combat and narrative typography",
+      "origin": "https://github.com/orioncactus/pretendard",
+      "rights": "SIL Open Font License 1.1; unchanged font binaries with assets/fonts/OFL.txt",
+      "bytes": 765892,
+      "sha256": "fad853f7f47c6c8b103171e7193fa095708cdcd70850a71d93aa5379e8a61d63"
+    },
+    {
+      "file": "assets/fonts/Pretendard-SemiBold.woff2",
+      "category": "font",
+      "usedAt": "Locally bundled Korean interface, combat and narrative typography",
+      "origin": "https://github.com/orioncactus/pretendard",
+      "rights": "SIL Open Font License 1.1; unchanged font binaries with assets/fonts/OFL.txt",
+      "bytes": 785856,
+      "sha256": "c863f76a7de5c1ddc1ed8b2fa794964530774592c4f31407a84e2a2ae93f17f0"
     }
   ],
   "atlas": {
@@ -521,5 +548,5 @@
     "originalGameExtraction": false
   },
   "externalRuntimeAssets": [],
-  "fonts": "Device system fonts; no third-party font files bundled"
+  "fonts": "Pretendard Regular and SemiBold, SIL OFL 1.1; local files, no font CDN"
 }

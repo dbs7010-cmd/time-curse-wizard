@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun,step,knownSpells,validRun,normalizeRun,intent} from '../src/engine.js';
+import {newRun,step,knownSpells,validRun,normalizeRun,intent,enemyStats} from '../src/engine.js';
 import {TALENTS,SKILLS,skillPool,rewardInfo} from '../src/skills.js';
 import {learnSkill} from '../src/combat-skills.js';
 import {CommerceServices,emptyProfile,validProfile,normalizeProfile} from '../src/services.js';
 
-function fight(talent,seed=23){let s=newRun(seed,talent);for(const action of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,action).state;s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=142;s.battle.index=1;return s;}
+function fight(talent,seed=23){let s=newRun(seed,talent);for(const action of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,action).state;s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.battle.index=1;return s;}
 const damage=result=>result.events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((sum,e)=>sum+e.amount,0);
 
 for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct start, own and shared pools, three paths, complete death reset',()=>{
@@ -54,7 +54,7 @@ test('a long guardian fight exposes increasing pressure while preparation stays 
   assert.ok(step(late,{type:'battle',id:'focus'}).state.player.hp<step(early,{type:'battle',id:'focus'}).state.player.hp);
   late.battle.index=0;assert.equal(intent(late).damage,0);assert.ok(intent(late).preparing);
 });
-test('mana recovery preserves a sword chain and a magic attack changes its direction',()=>{
+test('a focus action preserves a sword chain and a magic attack changes its direction',()=>{
   let s=fight('spellblade');learnSkill(s,'edgeDrive');learnSkill(s,'runeEdge');s.battle.bladeStreak=2;
   s=step(s,{type:'battle',id:'focus'}).state;assert.equal(s.battle.bladeStreak,2);
   s=step(s,{type:'battle',id:'runeEdge'}).state;assert.equal(s.battle.bladeStreak,0);assert.ok(s.battle.runeBonus);

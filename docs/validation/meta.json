@@ -1,0 +1,17 @@
+{
+  "build": "23cb2dfdc754",
+  "engineTests": 92,
+  "browserChecks": {
+    "browser.json": 12,
+    "storage.json": 4,
+    "reference-ui.json": 7,
+    "v3-browser.json": 10,
+    "build-ui.json": 4
+  },
+  "browserCheckCount": 37,
+  "simulationRuns": 2250,
+  "browserEnvironment": "Chromium/Linux mobile and touch emulation; physical phones unverified",
+  "visualStatus": "PAUSED by user; no final visual approval claimed",
+  "nativeBuild": "BLOCKED: not configured",
+  "finalChapter": "BLOCKED: canonical boss and ending manuscript not provided"
+}

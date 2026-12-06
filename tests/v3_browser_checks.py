@@ -16,6 +16,7 @@ def act_ui(page,action):
     if action['type']=='choose':page.locator('[data-choice="'+str(action['index'])+'"]').click()
     elif action['type']=='continue':page.locator('[data-continue]').click()
     elif action['type']=='battle':page.locator('[data-action="'+action['id']+'"]').click()
+    elif action['type']=='reroll':page.locator('#reroll-reward').click()
     elif action['type']=='take':
         page.locator('.reward-card').nth(action['index']).click()
         if action.get('replace'):page.locator('#replace-skill').select_option(action['replace'])
@@ -110,7 +111,7 @@ with sync_playwright() as p:
             assert page.locator('#game').get_attribute('data-scene')=='death' and saved(page) is None
             assert page.evaluate('key=>JSON.parse(localStorage.getItem(key))',PROFILE)==profile
             page.get_by_role('button',name='첫 번째 봄에서 눈뜨기',exact=True).click();settle(page)
-            reset=saved(page);assert reset['talent']=='guardian' and reset['build']=={'actives':{'shieldbash':1},'passives':{}} and not reset['relations']
+            reset=saved(page);assert reset['talent']=='guardian' and reset['build']=={'actives':{'shieldbash':1},'passives':{},'uses':{}} and not reset['relations']
             assert page.evaluate('key=>JSON.parse(localStorage.getItem(key))',PROFILE)==profile
             passed('fixture: death resets the guardian run while the separate test entitlement profile persists','Not an actual purchase or store-restore test')
         context.close()

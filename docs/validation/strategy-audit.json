@@ -1,0 +1,159 @@
+{
+  "runs": 600,
+  "seedsPerGroup": 40,
+  "seedFormula": "(index + 1) * 997 + 23",
+  "endpoint": "8 seasonal segments, no canonical final boss",
+  "scope": "First growth path per talent. Planned uses free spring refresh only; damage-first has the same planned rewards but ignores incoming attack intent. Unplanned-rewards keeps the planned combat policy and chooses rewards independently. These are heuristic controls, not human enjoyment or causal proof.",
+  "groups": [
+    {
+      "talent": "mage",
+      "mode": "planned",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.725,
+      "deaths": 11,
+      "meanCombatActions": 97.425,
+      "meanDamagePerAction": 35.488067744418785,
+      "meanConjunctions": 0.55
+    },
+    {
+      "talent": "mage",
+      "mode": "damage-first",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.05,
+      "deaths": 38,
+      "meanCombatActions": 23.5,
+      "meanDamagePerAction": 25.811702127659576,
+      "meanConjunctions": 0.125
+    },
+    {
+      "talent": "mage",
+      "mode": "unplanned-rewards",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.325,
+      "deaths": 27,
+      "meanCombatActions": 92.925,
+      "meanDamagePerAction": 25.073715361850955,
+      "meanConjunctions": 0.15
+    },
+    {
+      "talent": "spellblade",
+      "mode": "planned",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.65,
+      "deaths": 14,
+      "meanCombatActions": 101.125,
+      "meanDamagePerAction": 31.902595797280593,
+      "meanConjunctions": 0.575
+    },
+    {
+      "talent": "spellblade",
+      "mode": "damage-first",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.175,
+      "deaths": 33,
+      "meanCombatActions": 37.425,
+      "meanDamagePerAction": 35.4315297261189,
+      "meanConjunctions": 0.2
+    },
+    {
+      "talent": "spellblade",
+      "mode": "unplanned-rewards",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.55,
+      "deaths": 18,
+      "meanCombatActions": 107.525,
+      "meanDamagePerAction": 26.307602883050453,
+      "meanConjunctions": 0.225
+    },
+    {
+      "talent": "guardian",
+      "mode": "planned",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.675,
+      "deaths": 13,
+      "meanCombatActions": 125.925,
+      "meanDamagePerAction": 25.745086360929125,
+      "meanConjunctions": 0.525
+    },
+    {
+      "talent": "guardian",
+      "mode": "damage-first",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.4,
+      "deaths": 24,
+      "meanCombatActions": 64.6,
+      "meanDamagePerAction": 32.7859907120743,
+      "meanConjunctions": 0.3
+    },
+    {
+      "talent": "guardian",
+      "mode": "unplanned-rewards",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.4,
+      "deaths": 24,
+      "meanCombatActions": 100.05,
+      "meanDamagePerAction": 21.106196901549225,
+      "meanConjunctions": 0.125
+    },
+    {
+      "talent": "necromancer",
+      "mode": "planned",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.675,
+      "deaths": 13,
+      "meanCombatActions": 106.7,
+      "meanDamagePerAction": 32.45103092783505,
+      "meanConjunctions": 0.425
+    },
+    {
+      "talent": "necromancer",
+      "mode": "damage-first",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.025,
+      "deaths": 39,
+      "meanCombatActions": 31.45,
+      "meanDamagePerAction": 27.595389507154213,
+      "meanConjunctions": 0.15
+    },
+    {
+      "talent": "necromancer",
+      "mode": "unplanned-rewards",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.3,
+      "deaths": 28,
+      "meanCombatActions": 83.675,
+      "meanDamagePerAction": 23.097400657305048,
+      "meanConjunctions": 0.075
+    },
+    {
+      "talent": "alchemist",
+      "mode": "planned",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.825,
+      "deaths": 7,
+      "meanCombatActions": 131.95,
+      "meanDamagePerAction": 30.22887457370216,
+      "meanConjunctions": 0.75
+    },
+    {
+      "talent": "alchemist",
+      "mode": "damage-first",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.025,
+      "deaths": 39,
+      "meanCombatActions": 26.45,
+      "meanDamagePerAction": 27.777882797731568,
+      "meanConjunctions": 0.1
+    },
+    {
+      "talent": "alchemist",
+      "mode": "unplanned-rewards",
+      "seeds": 40,
+      "eightSegmentCompletionRate": 0.35,
+      "deaths": 26,
+      "meanCombatActions": 106.95,
+      "meanDamagePerAction": 26.013557737260403,
+      "meanConjunctions": 0.075
+    }
+  ]
+}

@@ -40,7 +40,8 @@ with sync_playwright() as p:
     continue_story(page);assert saved(page)['player']['potions']==3
     passed('choice result can be read and reloaded; continue applies each effect exactly once')
     enemy=page.locator('.enemy-fighter').bounding_box();journal=page.locator('#combat-feed').bounding_box();player=page.locator('.player-fighter').bounding_box()
-    assert enemy['y']<page.locator('.encounter-art').bounding_box()['y']<player['y']<journal['y']
+    assert enemy['y']<page.locator('.encounter-art').bounding_box()['y']<journal['y']
+    assert player['y']<page.locator('.encounter-art').bounding_box()['y']
     assert page.locator('.enemy-health').bounding_box()['height']>=14
     assert page.locator('.player-health').bounding_box()['height']>=14
     assert page.locator('[data-action="fireball"]').bounding_box()['height']>=44
@@ -82,7 +83,7 @@ with sync_playwright() as p:
     page.reload(wait_until='networkidle');page.get_by_role('button',name='이어서 걷기',exact=True).click();continue_story(page)
     assert saved(page)['battle']['enemyId']=='thorn'
     passed('the river route changes the next encounter after reloading its result')
-    page.evaluate("""async key=>{const e=await import('./src/engine.js');let s=e.newRun(23);s=e.step(s,{type:'choose',index:0}).state;s=e.step(s,{type:'continue'}).state;s=e.step(s,{type:'choose',index:1}).state;s=e.step(s,{type:'continue'}).state;s.node=7;s.battle.enemyId='spring';s.battle.maxHp=s.battle.hp=142;s.battle.index=2;localStorage.setItem(key,JSON.stringify(s));}""",KEY)
+    page.evaluate("""async key=>{const e=await import('./src/engine.js');let s=e.newRun(23);s=e.step(s,{type:'choose',index:0}).state;s=e.step(s,{type:'continue'}).state;s=e.step(s,{type:'choose',index:1}).state;s=e.step(s,{type:'continue'}).state;s.node=7;s.battle.enemyId='spring';s.battle.maxHp=s.battle.hp=e.enemyStats(s).maxHp;s.battle.index=2;localStorage.setItem(key,JSON.stringify(s));}""",KEY)
     page.reload(wait_until='networkidle');page.get_by_role('button',name='이어서 걷기',exact=True).click()
     page.locator('[data-action="guard"]').click()
     page.wait_for_function("document.querySelectorAll('.player-damage').length>=3",timeout=3000)

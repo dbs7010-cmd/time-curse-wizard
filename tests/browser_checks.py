@@ -10,6 +10,7 @@ from browser_helpers import start_talent, deterministic_seed, POLICY_JS
 parser=argparse.ArgumentParser()
 parser.add_argument('--url',default='http://127.0.0.1:3000/game/')
 parser.add_argument('--all-seasons',action='store_true')
+parser.add_argument('--seed',type=int,default=3014)
 args=parser.parse_args()
 OUT=Path('/workspace/game-delivery');OUT.mkdir(exist_ok=True)
 KEY='tcw.journey.v1'
@@ -48,12 +49,15 @@ def play(page,target_stage=0):
             if season not in captured:
                 page.screenshot(path=str(OUT/(season+'-story.png')),full_page=True,animations='disabled')
                 captured.add(season)
-            click_choice(page,1 if s['stage']==0 and s['node']==1 else 0)
+            decision=page.evaluate(POLICY_JS,s)
+            click_choice(page,decision['index'])
             interactions+=2
         elif scene=='outcome':
             page.locator('[data-continue]').click();settle(page);interactions+=1
         elif scene=='reward':
             action=page.evaluate(POLICY_JS,s)
+            if action['type']=='reroll':
+                page.locator('#reroll-reward').click();settle(page);interactions+=1;continue
             page.locator('.reward-card').nth(action['index']).click()
             if action.get('replace'):page.locator('#replace-skill').select_option(action['replace'])
             page.locator('#confirm-reward').click();settle(page);interactions+=2
@@ -83,7 +87,7 @@ window.__qaRMS=()=>{const context=window.__qaAudio[0];if(!context?.qaAnalyser)re
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
     context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
-    deterministic_seed(context)
+    deterministic_seed(context,args.seed)
     context.add_init_script(audio_probe)
     context.add_init_script("if(!localStorage.getItem('tcw.settings.v1'))localStorage.setItem('tcw.settings.v1',JSON.stringify({music:.45,effects:.5,muted:false,reduced:false,fast:true}));")
     page=context.new_page();errors=[];bad=[];audio_files=set()
@@ -110,7 +114,8 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/'spring-story.png'),full_page=True)
     click_choice(page,0);click_choice(page,1)
     assert page.locator('#game').get_attribute('data-scene')=='battle'
-    assert page.locator('.enemy-fighter').bounding_box()['y'] < page.locator('.encounter-art').bounding_box()['y'] < page.locator('.player-fighter').bounding_box()['y'] < page.locator('#combat-feed').bounding_box()['y']
+    assert page.locator('.enemy-fighter').bounding_box()['y'] < page.locator('.shared-stage').bounding_box()['y'] < page.locator('#combat-feed').bounding_box()['y']
+    assert page.locator('.player-fighter').bounding_box()['y'] < page.locator('.shared-stage').bounding_box()['y']
     assert page.evaluate("document.querySelector('#game').scrollTop===0")
     before=saved(page)
     page.locator('[data-action="fireball"]').evaluate("el=>{el.dispatchEvent(new MouseEvent('click',{bubbles:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}")
@@ -119,7 +124,7 @@ with sync_playwright() as p:
     settle(page);after=saved(page)
     assert after['revision']==before['revision']+1
     assert after['battle']['hp']<before['battle']['hp']
-    record('fireball animation, damage, mana use and rapid double-input protection')
+    record('fireball animation, damage, basic unlimited use and rapid double-input protection')
     page.screenshot(path=str(OUT/'spring-battle.png'),full_page=True)
     expected=json.dumps(after,sort_keys=True)
     page.reload(wait_until='networkidle');page.get_by_role('button',name='이어서 걷기',exact=True).click()

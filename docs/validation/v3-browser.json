@@ -9,22 +9,22 @@
     {
       "name": "ordinary spring UI play: mage",
       "result": "PASS",
-      "detail": "37 interactions; distinct fireball; trial rights unchanged"
+      "detail": "36 interactions; distinct fireball; trial rights unchanged"
     },
     {
       "name": "ordinary spring UI play: spellblade",
       "result": "PASS",
-      "detail": "43 interactions; distinct arcslash; trial rights unchanged"
+      "detail": "47 interactions; distinct arcslash; trial rights unchanged"
     },
     {
       "name": "ordinary spring UI play: guardian",
       "result": "PASS",
-      "detail": "48 interactions; distinct shieldbash; trial rights unchanged"
+      "detail": "54 interactions; distinct shieldbash; trial rights unchanged"
     },
     {
       "name": "ordinary spring UI play: necromancer",
       "result": "PASS",
-      "detail": "38 interactions; distinct wither; trial rights unchanged"
+      "detail": "39 interactions; distinct wither; trial rights unchanged"
     },
     {
       "name": "ordinary spring UI play: alchemist",

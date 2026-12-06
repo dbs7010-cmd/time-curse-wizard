@@ -1,0 +1,21 @@
+{
+  "environment": "Headless Chromium/Linux touch emulation; explicit integration fixtures, not complete runs",
+  "checks": [
+    {
+      "name": "fixture: equipment previews, grants a passive and statistic, and completes a visible Lv.2 conjunction without taking an active slot",
+      "result": "PASS"
+    },
+    {
+      "name": "fixture: a dodge is reported and prevents both incoming damage and counter damage",
+      "result": "PASS"
+    },
+    {
+      "name": "fixture: the winter phase announces piercing and damages health through a remaining barrier",
+      "result": "PASS"
+    },
+    {
+      "name": "fixture: control used during priority remains effective on the next enemy response",
+      "result": "PASS"
+    }
+  ]
+}

@@ -5,28 +5,7 @@ import { rewardInfo } from '../src/skills.js';
 import { choosePolicy } from './policy.mjs';
 import { actionAvailability, currentNode, intent, knownSpells, newRun, step, validRun } from '../src/engine.js';
 
-export function chooseAction(s) {
-  if(s.scene==='outcome')return {type:'continue'};
-  if(s.scene==='story')return {type:'choose',index:s.stage===0&&s.node===1?1:0};
-  if(s.scene==='reward') {
-    const ranking=['ember','dew','heart','bark','cinder','well'];
-    const best=ranking.find(id=>s.reward.offers.includes(id));
-    return {type:'take',index:s.reward.offers.indexOf(best)};
-  }
-  if(s.scene==='chapter')return {type:'travel'};
-  if(s.scene==='battle') {
-    const p=s.player, move=intent(s);
-    if(p.hp<p.maxHp*.45) {
-      if(!actionAvailability(s,'bloom'))return {type:'battle',id:'bloom'};
-      if(!actionAvailability(s,'potion'))return {type:'battle',id:'potion'};
-    }
-    if(move.heavy)return {type:'battle',id:'guard'};
-    if(!actionAvailability(s,'gale')&&move.hits>=3)return {type:'battle',id:'gale'};
-    if(!actionAvailability(s,'sunburst')&&s.battle.hp>45)return {type:'battle',id:'sunburst'};
-    return {type:'battle',id:p.mana>=2?'fireball':'focus'};
-  }
-  throw new Error('No action for '+s.scene);
-}
+export function chooseAction(s) { return choosePolicy(s,1); }
 
 function reachBattle(seed=3) {
   let s=newRun(seed);
@@ -62,7 +41,8 @@ test('death erases books, growth, money, inventory, flags and progress; restart 
   let s=reachBattle(101);
   Object.assign(s.player,{maxHp:180,hp:180,power:38,coins:91,potions:9,fireball:4,books:['spring','summer','autumn','winter']});
   s.inventory=['herbal-gift'];s.flags={'herbal-gift':true};s.perks=['ember','cinder'];
-  for(let i=0;i<200&&s.scene==='battle';i++)s=step(s,{type:'battle',id:'focus'}).state;
+  s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=2;
+  s=step(s,{type:'battle',id:'focus'}).state;
   assert.equal(s.scene,'death');const expected=newRun(1);assert.deepEqual(s.player,expected.player);
   for(const key of ['inventory','perks','completed'])assert.deepEqual(s[key],[]);
   assert.deepEqual(s.flags,{});assert.equal(s.stage,0);assert.equal(s.node,0);assert.equal(s.battle,null);assert.equal(s.reward,null);
@@ -70,12 +50,12 @@ test('death erases books, growth, money, inventory, flags and progress; restart 
   assert.equal(validRun(s),false,'a death screen may never be persisted as a living run');
 });
 
-test('guard makes a telegraphed heavy attack safer and restores mana',()=>{
+test('guard makes a telegraphed heavy attack safer and spends a finite use',()=>{
   let s=reachBattle(42);s.battle.index=2;s.player.mana=0;
   const dangerous=intent(s);assert.ok(dangerous.heavy);
   const guard=step(s,{type:'battle',id:'guard'}).state;
   const focus=step(s,{type:'battle',id:'focus'}).state;
-  assert.ok(guard.player.hp>focus.player.hp);assert.equal(guard.player.mana,2);
+  assert.ok(guard.player.hp>focus.player.hp);assert.equal(guard.supplies.guard,s.supplies.guard-1);assert.equal(guard.player.mana,0);
 });
 
 test('refresh does not reroll attacks, rewards or allow repeated reward claims',()=>{
@@ -90,11 +70,11 @@ test('refresh does not reroll attacks, rewards or allow repeated reward claims',
   assert.ok(rewardInfo(reward,reward.reward.offers[0]));
 });
 
-test('cooldowns, mana and inventory prevent invalid actions without consuming a turn',()=>{
+test('cooldowns, remaining uses and inventory prevent invalid actions without consuming a turn',()=>{
   const s=reachBattle(21);s.player.books=['spring'];s.build.actives.bloom=1;s.player.hp=50;s.player.mana=6;
   const healed=step(s,{type:'battle',id:'bloom'}).state;
   assert.equal(healed.battle.cooldowns.bloom,3);assert.match(actionAvailability(healed,'bloom'),/턴/);
-  const dry=structuredClone(s);dry.player.mana=0;assert.throws(()=>step(dry,{type:'battle',id:'fireball'}));
+  const dry=structuredClone(s);dry.build.uses={bloom:0};assert.throws(()=>step(dry,{type:'battle',id:'bloom'}));assert.doesNotThrow(()=>step(dry,{type:'battle',id:'fireball'}));
   dry.player.potions=0;assert.throws(()=>step(dry,{type:'battle',id:'potion'}));
   assert.equal(dry.battle.turn,1);
 });

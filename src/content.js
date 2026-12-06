@@ -17,22 +17,22 @@ export const REWARDS = {
   heart: { title: '단단한 심장', icon: 'heart', kind: '생존', text: '최대 체력 +14 · 체력 14 회복', effect: { maxHp: 14, heal: 14 } },
   cinder: { title: '남겨진 온기', icon: 'spark', kind: '화상', text: '공격의 화상 피해 +2', effect: { burn: 2 } },
   bark: { title: '숲의 감싸임', icon: 'shield', kind: '방어', text: '받는 타격마다 피해 1 감소', effect: { armor: 1 } },
-  well: { title: '맑은 샘', icon: 'drop', kind: '집중', text: '최대 마나 +2 · 마나 모두 회복', effect: { maxMana: 2, refill: true } },
-  dew: { title: '새벽의 이슬', icon: 'leaf', kind: '재생', text: '전투의 턴 종료 시 체력 2 회복', effect: { regen: 2 } },
+  well: { title: '맑은 샘', icon: 'drop', kind: '집중', text: '방어 한도 +2 · 기술 횟수 +2 · 방어 +4', effect: { maxMana: 2, refill: true } },
+  dew: { title: '새벽의 이슬', icon: 'leaf', kind: '재생', text: '전투의 턴 종료 시 체력 1 회복', effect: { regen: 1 } },
 };
 
 export const RANDOM_EVENTS = [
   {title:'비를 피한 오래된 처마',background:'village',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
-    {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 마나 회복',effect:{heal:24,refill:true},result:'빗소리를 들으며 몸을 쉬었다.'},
+    {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:24,refill:true},result:'빗소리를 들으며 몸을 쉬었다.'},
     {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
   ]},
   {title:'나뭇가지에 걸린 작은 별',background:'forest',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
-    {label:'그늘에서 흐름을 살핀다',detail:'최대 마나 +1 · 마나 회복',effect:{maxMana:1,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
+    {label:'그늘에서 흐름을 살핀다',detail:'방어 한도 +1 · 기술 횟수 +2 · 방어 +4',effect:{maxMana:1,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
     {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 마력 +3 · 은화 +10',effect:{damage:8,power:3,coins:10},result:'작은 상처를 대가로 빛을 머금은 조각을 얻었다.'},
   ]},
   {title:'바람에 뒤집힌 수레',background:'village',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인은 흩어진 짐을 모으며 당신을 바라본다.'],choices:[
     {label:'짐을 함께 들어 올린다',detail:'방어 +1 · 체력 12 회복',effect:{armor:1,heal:12},flag:'helped-cart',result:'수레 주인이 여행복을 손질해주고 음식을 나눠주었다.'},
-    {label:'다음 숲길을 묻는다',detail:'은화 +14 · 마나 회복',effect:{coins:14,refill:true},result:'길을 안내받고, 떨어진 짐을 찾은 답례를 받았다.'},
+    {label:'다음 숲길을 묻는다',detail:'은화 +14 · 기술 횟수 +2 · 방어 +4',effect:{coins:14,refill:true},result:'길을 안내받고, 떨어진 짐을 찾은 답례를 받았다.'},
   ]},
 ];
 
@@ -43,19 +43,57 @@ export const ENEMIES = {
   mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 9, description: '모자 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
     { name: '포자 흩뿌리기', multiplier: 0.7, hits: 1, poison: 2 }, { name: '모자 내려치기', multiplier: 1.35, hits: 1, heavy: true }, { name: '이끼 탄환', multiplier: 0.55, hits: 2 },
   ] },
-  spring: { name: '꽃뿔의 수호자', sprite: 3, hp: 142, attack: 12, boss: true, description: '꽃을 피운 뿔 사이, 보랏빛 저주의 조각이 흔들린다.', pattern: [
+  spring: { name: '꽃뿔의 수호자', sprite: 3, facing: 'right', hp: 154, attack: 14, boss: true, description: '꽃을 피운 뿔 사이, 보랏빛 저주의 조각이 흔들린다.', pattern: [
     { name: '꽃잎의 예고', multiplier: 0, shield: 8, preparing: true }, { name: '꽃뿔 돌진', multiplier: 2, hits: 1, heavy: true }, { name: '흩날리는 가시', multiplier: 0.5, hits: 3 }, { name: '뿌리의 파동', multiplier: 1.1, hits: 1 },
   ] },
-  summer: { name: '햇살깃의 수호자', sprite: 4, hp: 156, attack: 13, boss: true, description: '금빛 날개가 숲의 그림자를 길게 펼친다.', pattern: [
+  summer: { name: '햇살깃의 수호자', sprite: 4, facing: 'right', hp: 156, attack: 13, boss: true, description: '금빛 날개가 숲의 그림자를 길게 펼친다.', pattern: [
     { name: '깃을 세운다', multiplier: 0, shield: 8, preparing: true }, { name: '한낮의 섬광', multiplier: 1.9, hits: 1, heavy: true }, { name: '금빛 깃비', multiplier: 0.65, hits: 3 }, { name: '푸른 바람', multiplier: 1.0, hits: 1 },
   ] },
-  autumn: { name: '낙엽관의 수호자', sprite: 5, hp: 165, attack: 14, boss: true, description: '오래된 낙엽이 망토처럼 숲을 감싼다.', pattern: [
+  autumn: { name: '낙엽관의 수호자', sprite: 5, facing: 'left', hp: 165, attack: 14, boss: true, description: '오래된 낙엽이 망토처럼 숲을 감싼다.', pattern: [
     { name: '낙엽을 모은다', multiplier: 0, shield: 10, preparing: true }, { name: '붉은 바람', multiplier: 2.0, hits: 1, heavy: true }, { name: '마른 잎의 칼날', multiplier: 0.65, hits: 2, poison: 2 }, { name: '가지의 울림', multiplier: 1.0, hits: 1 },
   ] },
-  winter: { name: '서리날개의 수호자', sprite: 6, hp: 175, attack: 15, boss: true, description: '깊은 눈 속에서 푸른 눈동자가 열린다.', pattern: [
+  winter: { name: '서리날개의 수호자', sprite: 6, facing: 'right', hp: 175, attack: 15, boss: true, description: '깊은 눈 속에서 푸른 눈동자가 열린다.', pattern: [
     { name: '눈보라의 전조', multiplier: 0, shield: 10, preparing: true }, { name: '서리날개', multiplier: 2.0, hits: 1, heavy: true }, { name: '얼음 깃털', multiplier: 0.6, hits: 3 }, { name: '고요의 파동', multiplier: 1.1, hits: 1 },
   ] },
 };
+
+export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore'];
+Object.assign(ENEMIES,{
+ needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:6,description:'가는 가지를 연달아 뻗는다. 작은 타격 여러 번에 대비해야 한다.',pattern:[
+  {name:'바늘가지',multiplier:.6,hits:3},{name:'가지를 꼰다',multiplier:0,shield:4,preparing:true},{name:'꼬인 가지 돌진',multiplier:2,hits:1,heavy:true},
+ ]},
+ huskRoot:{name:'수피 감긴 뿌리',sprite:1,hp:42,attack:6,description:'수피를 포개어 보호막을 두른다. 준비하는 동안 힘을 모을 수 있다.',pattern:[
+  {name:'수피를 포갠다',multiplier:0,shield:16,preparing:true},{name:'수피 내려치기',multiplier:1.1,hits:1},{name:'쪼개진 뿌리',multiplier:1.8,hits:1,heavy:true,pierce:.15},
+ ]},
+ leechSpore:{name:'흡수등불 버섯',sprite:2,hp:52,attack:8,description:'체력에 닿은 피해를 흡수한다. 방어와 보호막으로 흡수를 줄일 수 있다.',pattern:[
+  {name:'흡수 포자',multiplier:.9,hits:1,drain:.5},{name:'마른 포자',multiplier:.65,hits:1,poison:2},{name:'등불을 부풀린다',multiplier:0,shield:5,preparing:true},
+ ]},
+ dartSpore:{name:'탄환갓 버섯',sprite:2,hp:44,attack:7,description:'짧은 연사와 큰 일격을 번갈아 쓴다.',pattern:[
+  {name:'포자 연사',multiplier:.6,hits:3},{name:'굵은 이끼 탄환',multiplier:1.8,hits:1,heavy:true},{name:'탄환을 모은다',multiplier:0,shield:4,preparing:true},
+ ]},
+});
+
+// At low health each guardian changes decisions, rather than only inflating damage.
+ENEMIES.spring.phaseTwo=[
+ {name:'꽃잎을 거둔다',multiplier:0,shield:10,preparing:true},
+ {name:'엇갈린 꽃뿔',multiplier:1.45,hits:2,heavy:true},
+ {name:'가시의 물결',multiplier:.65,hits:3},
+];
+ENEMIES.summer.phaseTwo=[
+ {name:'쏟아지는 금빛',multiplier:.75,hits:3},
+ {name:'달아오른 깃',multiplier:2.1,hits:1,heavy:true},
+ {name:'날개를 접는다',multiplier:0,shield:12,preparing:true},
+];
+ENEMIES.autumn.phaseTwo=[
+ {name:'메마른 흡수',multiplier:1.15,hits:1,drain:.5},
+ {name:'가을의 마지막 바람',multiplier:1.8,hits:1,heavy:true,poison:2},
+ {name:'흩어진 잎날',multiplier:.5,hits:3},
+];
+ENEMIES.winter.phaseTwo=[
+ {name:'서리가 맺힌다',multiplier:0,shield:14,preparing:true},
+ {name:'얼음을 뚫는 날개',multiplier:2.2,hits:1,heavy:true,pierce:.25},
+ {name:'쌍서리 깃',multiplier:.7,hits:2},
+];
 
 export const CHAPTERS = [{
   season: 'spring', title: '다시, 처음의 봄', location: '물레방앗간 마을', reverse: false,
@@ -71,8 +109,8 @@ export const CHAPTERS = [{
     ] },
     { type: 'battle', enemy: 'thorn', background: 'forest', location: '숲의 입구', title: '길을 막은 뿌리' },
     { type: 'story', location: '낮은 돌다리', title: '물소리와 꽃잎', background: 'village', text: ['맑은 물 위로 흰 꽃잎이 흘러간다. 다리 건너 이끼숲에서는 포자가 반짝이고, 강기슭의 지름길에는 움직이는 가시뿌리가 보인다.', '따뜻한 강둑에서 쉰 뒤 다리를 건널까. 아니면 시린 물을 건너 지름길로 갈까.'], choices: [
-      { label: '쉬어간 뒤 이끼숲으로 향한다', detail: '체력 16 회복 · 마나 회복 · 다음 적: 이끼등불 버섯', effect: { heal: 16, refill: true }, result: '강둑에서 숨을 고른 뒤 다리를 건넜다. 이끼 사이에서 작은 등불이 흔들린다.' },
-      { label: '물속의 돌을 건져 가시길로 간다', detail: '체력 6 소모 · 은화 +12 · 최대 마나 +1 · 다음 적: 가시뿌리', effect: { damage: 6, coins: 12, maxMana: 1, refill: true }, nextEnemy: 'thorn', result: '발을 헛디뎌 조금 다쳤지만 마나를 머금은 돌과 은화를 건졌다. 강기슭의 가시길로 들어선다.' },
+      { label: '쉬어간 뒤 이끼숲으로 향한다', detail: '체력 16 회복 · 기술 횟수 +2 · 방어 +4 · 다음 적: 이끼등불 버섯', effect: { heal: 16, refill: true }, result: '강둑에서 숨을 고른 뒤 다리를 건넜다. 이끼 사이에서 작은 등불이 흔들린다.' },
+      { label: '물속의 돌을 건져 가시길로 간다', detail: '체력 6 소모 · 은화 +12 · 방어 한도 +1 · 다음 적: 가시뿌리', effect: { damage: 6, coins: 12, maxMana: 1, refill: true }, nextEnemy: 'thorn', result: '발을 헛디뎌 조금 다쳤지만 마력이 스민 돌과 은화를 건졌다. 강기슭의 가시길로 들어선다.' },
     ] },
     { type: 'battle', enemy: 'mushroom', alternates: ['thorn'], background: 'forest', location: '돌다리 너머의 숲', title: '선택한 길의 기척' },
     { type: 'story', location: '꽃잎의 공터', title: '불꽃에 남는 문장', background: 'forest', text: ['불씨가 흩어진 꽃잎 사이로 지나간다. 손목의 움직임을 조금 바꾸자, 불꽃이 전보다 둥글고 선명해진다.', '다가올 싸움을 위해 무엇을 준비할까.'], choices: [
@@ -80,8 +118,8 @@ export const CHAPTERS = [{
       { label: '옷 안에 부드러운 이끼를 덧댄다', detail: '최대 체력 +18 · 체력 18 회복', effect: { maxHp: 18, heal: 18 }, result: '숲의 부드러운 이끼를 여행복 안에 덧댔다. 몸이 한결 든든하다.' },
     ] },
     { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [
-      { label: '따뜻한 차를 마시고 쉰다', detail: '체력 38 회복 · 마나 모두 회복', effect: { heal: 38, refill: true }, result: '몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.' },
-      { label: '은화로 여분의 약초를 구한다', detail: '은화 8 소모 · 회복약 +1 · 체력 20 회복 · 마나 회복', requires: { coins: 8 }, effect: { coins: -8, potions: 1, heal: 20, refill: true }, result: '지나가던 약초꾼에게 여분의 약초를 샀다. 가방을 여미고 일어선다.' },
+      { label: '따뜻한 차를 마시고 쉰다', detail: '체력 38 회복 · 기술 횟수 +2 · 방어 +4', effect: { heal: 38, refill: true }, result: '몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.' },
+      { label: '은화로 여분의 약초를 구한다', detail: '은화 8 소모 · 회복약 +1 · 체력 20 회복 · 기술 횟수 +2 · 방어 +4', requires: { coins: 8 }, effect: { coins: -8, potions: 1, heal: 20, refill: true }, result: '지나가던 약초꾼에게 여분의 약초를 샀다. 가방을 여미고 일어선다.' },
     ] },
     { type: 'battle', enemy: 'spring', background: 'forest', location: '꽃뿔의 정원', title: '봄의 수호자' },
   ],
@@ -136,11 +174,11 @@ for(let index=1;index<ROUTE.length;index++) {
   CHAPTERS.push({season,title:data.arrival,location:data.place,reverse,nodes:[
     {type:'story',location:data.place,title:data.arrival,background:'village',text:reverse?data.returning:data.outward,choices:[
       {label:'불씨를 품고 숲으로 향한다',detail:'체력 10 회복',effect:{heal:10},result:'나뭇잎 사이로 열린 길을 따라 걸었다.'},
-      {label:'책장을 읽으며 잠시 머문다',detail:'최대 마나 +1 · 마나 모두 회복',effect:{maxMana:1,refill:true},result:'책 속의 문장을 읽자 손끝에 새로운 흐름이 느껴졌다.'},
+      {label:'책장을 읽으며 잠시 머문다',detail:'방어 한도 +1 · 기술 횟수 +2 · 방어 +4',effect:{maxMana:1,refill:true},result:'책 속의 문장을 읽자 손끝에 새로운 흐름이 느껴졌다.'},
     ]},
     {type:'battle',enemy:'thorn',background:'forest',location:data.place+'의 숲 입구',title:'계절 속의 가시'},
     {type:'story',random:true,location:data.place,title:data.event,background:'village',text:data.eventText,choices:[
-      {label:data.gift,detail:'체력 28 회복 · 마나 모두 회복',effect:{heal:28,refill:true},result:data.giftResult},
+      {label:data.gift,detail:'체력 28 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:28,refill:true},result:data.giftResult},
       {label:data.risk,detail:'체력 6 소모 · 은화 +12 · 방어 +1',effect:{damage:6,coins:12,armor:1},result:data.riskResult},
     ]},
     {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
@@ -149,8 +187,9 @@ for(let index=1;index<ROUTE.length;index++) {
       {label:'여행복을 손질하고 체력을 다진다',detail:'최대 체력 +18 · 체력 18 회복',effect:{maxHp:18,heal:18},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
     ]},
     {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',text:['숲이 잠깐 고요해진다. 멀리 수호자의 기척이 느껴진다.','다음 싸움에 들어가기 전, 몸과 마음을 정리한다.'],choices:[
-      {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 마나 모두 회복',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
-      {label:'지나가는 약초꾼에게 약초를 구한다',detail:'은화 8 소모 · 회복약 +1 · 체력 24 회복 · 마나 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:24,refill:true},result:'약초를 가방에 넣었다. 준비를 마치고 걸음을 옮긴다.'},
+      {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
+      {label:'지나가는 약초꾼에게 약초를 구한다',detail:'은화 8 소모 · 회복약 +1 · 체력 24 회복 · 기술 횟수 +2 · 방어 +4',requires:{coins:8},effect:{coins:-8,potions:1,heal:24,refill:true},result:'약초를 가방에 넣었다. 준비를 마치고 걸음을 옮긴다.'},
+      {label:'재료를 써서 마력을 다듬는다',detail:'은화 20 소모 · 마력 +3 · 체력 16 회복',requires:{coins:20},effect:{coins:-20,power:3,heal:16},result:'남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.'},
     ]},
     {type:'battle',enemy:season,background:'forest',location:data.bossPlace,title:SEASONS[season].name+'의 수호자'},
   ]});

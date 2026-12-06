@@ -1,11 +1,12 @@
 import { SEASONS } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,rewardInfo,rewardSkill,skillLevel,skillSummary } from './skills.js';
+import { remainingUses,maxUses } from './resources.js';
 import { actionAvailability, chapter, currentNode, enemyStats, fireDamage, intent, knownSpells,primarySkill } from './engine.js';
 
 // Original components informed by the reference's information hierarchy, not its artwork.
 export function createExperience({ getState, h, icon, sprite, emblem, portrait, button, meter, dispatch, redraw, playSound, openModal, requestReroll,refreshFree }) {
   let rewardKey = '', selected = null, replacement='';
-  const statNames = {hp:'체력',maxHp:'최대 체력',mana:'마나',maxMana:'최대 마나',power:'마력',fireball:'파이어볼 레벨',armor:'방어',regen:'재생',burn:'화상',potions:'약초',coins:'은화'};
+  const statNames = {hp:'체력',maxHp:'최대 체력',mana:'마나',maxMana:'방어 한도',power:'마력',fireball:'파이어볼 레벨',armor:'방어',regen:'재생',burn:'화상',potions:'약초',coins:'은화'};
   const statIcons = {hp:'heart',maxHp:'heart',mana:'drop',maxMana:'drop',power:'spark',fireball:'fire',armor:'shield',regen:'leaf',burn:'fire',potions:'potion',coins:'coin'};
   function pill(symbol, text, tone='',label=text) {
     const element=h('span','combat-status '+tone);element.setAttribute('aria-label',label);element.title=label;element.append(icon(symbol),h('span','',text));return element;
@@ -40,7 +41,7 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     line.append(h('span','','계절 '+(state.stage+1)+' / 8'),h('span','',Math.min(state.node+1,data.nodes.length)+' / '+data.nodes.length+' 장면'));
     const track=h('div','journey-progress-track'),fill=h('span');fill.style.width=((state.node+1)/data.nodes.length*100)+'%';track.append(fill);progress.append(line,track);hud.append(progress);
     if(state.scene!=='battle') {
-      const bars=h('div','hud-bars');bars.append(meter('체력','heart',p.hp,p.maxHp,'health','player-hp'),meter('마나','drop',p.mana,p.maxMana,'mana','player-mana'));hud.append(bars);
+      const bars=h('div','hud-bars');bars.append(meter('체력','heart',p.hp,p.maxHp,'health','player-hp'));const stock=h('span','journey-stock');stock.append(icon('shield'),h('span','',String(state.supplies.guard)),icon('spark'),h('span','',String(state.supplies.focus)));bars.append(stock);hud.append(bars);
     }
     return hud;
   }
@@ -64,14 +65,20 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     const feed=document.getElementById('combat-feed');if(!feed)return;
     const line=h('p','combat-line '+tone);if(symbol)line.append(icon(symbol));line.append(h('span','',text));feed.append(line);while(feed.childElementCount>2)feed.firstChild.remove();
   }
-  function actionButton(id) {
-    const state=getState(),p=state.player;
+  function spellEmblem(data) {
+    const key=data.kind==='blade'?'blade':({fire:'ember',shield:'ward',skull:'curse',gear:'coil',leaf:'leaf',snow:'snow',wind:'wind',sun:'star',spark:'star',drop:'leaf',clock:'coil'}[data.icon]||'star');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');svg.setAttribute('class','spell-emblem');svg.setAttribute('viewBox','0 0 48 48');svg.setAttribute('aria-hidden','true');use.setAttribute('href','./assets/ui/battle-glyphs.svg#'+key);svg.append(use);return svg;
+  }
+  function actionButton(id,utility=false) {
+    const state=getState(),p=state.player,b=state.battle;
     const config=SPELLS[id]||{guard:{name:'방어',icon:'shield'},focus:{name:'집중',icon:'spark'},potion:{name:'약초',icon:'potion'}}[id];
-    const action=h('button','action'+(id===primarySkill(state)?' fire-action':''));action.type='button';action.dataset.action=id;
-    const symbol=h('span','action-symbol');symbol.append(icon(config.icon));
+    const action=h('button','action'+(utility?' utility-action':' skill-action')+(id===primarySkill(state)?' fire-action':''));action.type='button';action.dataset.action=id;
+    const symbol=h('span','action-symbol');symbol.append(utility?icon(config.icon):spellEmblem(config));
     const label=h('span','action-copy');label.append(h('span','action-name',config.name));
-    const detail=id==='guard'?'+2':id==='focus'?'+4':id==='potion'?String(p.potions):String(config.cost);
-    const cost=h('span','action-cost');cost.append(icon(state.battle.cooldowns[id]>0?'clock':id==='potion'?'potion':'drop'),h('span','',state.battle.cooldowns[id]>0?String(state.battle.cooldowns[id]):detail));label.append(cost);action.append(symbol,label);
+    const uses=utility?(id==='potion'?p.potions:state.supplies[id]):remainingUses(state,id);
+    const cost=h('span','action-cost',Number.isFinite(uses)?String(uses)+(utility?'':' / '+maxUses(state,id)):'∞');cost.setAttribute('aria-label',Number.isFinite(uses)?'남은 횟수 '+uses:'횟수 무제한');
+    label.append(cost);action.append(symbol,label);
+    if(b.cooldowns[id]>0){const cd=h('span','cooldown-badge');cd.append(icon('clock'),h('span','',String(b.cooldowns[id])));cd.setAttribute('aria-label',b.cooldowns[id]+'턴 후 사용 가능');action.append(cd);}
     const reason=actionAvailability(state,id);action.disabled=Boolean(reason);action.title=reason||config.description||config.name;
     let timer=null,longPressed=false;
     action.onpointerdown=()=>{longPressed=false;timer=setTimeout(()=>{longPressed=true;showAction(id);},450);};
@@ -82,23 +89,28 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
   }
   function battleView() {
     const state=getState(),p=state.player,b=state.battle,enemy=enemyStats(state),move=intent(state);
-    const arena=h('section','duel-layout pov-layout'+(knownSpells(state).length>1?' has-spells':''));arena.id='arena';arena.setAttribute('aria-label',enemy.name+'와 전투');
-    const top=h('div','duel-meta');top.append(h('span','',currentNode(state).location),h('span','duel-turn','T'+b.turn));arena.append(top);
+    const arena=h('section','duel-layout illustrated-duel');arena.id='arena';arena.setAttribute('aria-label',enemy.name+'와 전투');arena.dataset.enemy=b.enemyId;
+    const top=h('div','duel-meta');top.append(h('span','',currentNode(state).location),h('span','duel-turn',(b.priority?'우선권 · ':'')+'T'+b.turn));arena.append(top);
+    const enemyStage=h('div','encounter-art shared-stage');enemyStage.id='encounter-art';enemyStage.dataset.enemy=b.enemyId;
+    const enemyPortrait=h('div','fighter-portrait enemy-portrait');enemyPortrait.style.setProperty('--facing',enemy.facing==='right'?'-1':'1');enemyPortrait.dataset.facing='left';enemyPortrait.append(sprite(enemy.sprite,'enemy'+(enemy.boss?' boss':'')));enemyStage.append(enemyPortrait);
     const enemyBox=h('div','fighter enemy-fighter'),enemyName=h('div','fighter-label');enemyName.append(h('h2','enemy-name',enemy.name));
     const enemyStates=h('div','fighter-statuses');
     if(b.burn)enemyStates.append(pill('fire',b.burn+' / '+b.burnTurns,'burn','화상 '+b.burn+' · '+b.burnTurns+'턴'));
     if(b.curse)enemyStates.append(pill('skull',String(b.curse),'poison','저주 '+b.curse));
     if(b.enemyShield)enemyStates.append(pill('shield',String(b.enemyShield),'shield','적 보호막 '+b.enemyShield));
+    if(move.enraged)enemyStates.append(pill('fire','↑','burn','수호자 격노 · 공격 강화'));
     enemyName.append(enemyStates);enemyBox.append(enemyName,health('enemy',b.hp,b.maxHp));
-    const enemyPortrait=h('div','fighter-portrait enemy-portrait');enemyPortrait.append(sprite(enemy.sprite,'enemy'+(enemy.boss?' boss':'')));arena.append(enemyBox);
-    const forecast=h('button','intent'+(move.heavy?' heavy':''));forecast.type='button';forecast.setAttribute('aria-label','다음 행동: '+move.name);forecast.title=move.name;forecast.onclick=()=>{const inner=openModal(move.name);inner.append(h('p','chapter-copy',move.preparing?'다음 공격을 준비합니다. 공격하거나 자원을 회복할 틈입니다.':move.damage+' 피해'+(move.hits>1?' × '+move.hits:'')+' · 방어 전 수치'+(move.poison?' · 포자독':'')),h('p','account-note',move.pressure?'장기전 압박 +'+move.pressure:'적의 준비와 큰 공격을 살피세요.'));};
-    forecast.append(icon(move.preparing?'clock':move.heavy?'fire':'sword'),h('span','intent-detail',move.tier+(move.preparing?'':' · '+move.damage+(move.hits>1?' × '+move.hits:''))));
-    if(move.poison)forecast.append(icon('leaf'));if(move.pressure)forecast.append(pill('clock','+'+move.pressure,'','장기전 압박 +'+move.pressure));enemyName.append(forecast);
-    const caster=portrait(state.talent,'caster-foreground hero'),art=h('div','encounter-art');art.id='encounter-art';art.dataset.enemy=b.enemyId;art.append(enemyPortrait,caster);arena.append(art);
+    const forecast=h('button','intent'+(move.heavy?' heavy':''));forecast.type='button';forecast.setAttribute('aria-label','다음 행동: '+move.name);forecast.title=move.name;forecast.onclick=()=>{const inner=openModal(move.name);inner.append(h('p','chapter-copy',move.preparing?'힘을 모읍니다. 집중하면 다음 행동 우선권을 얻습니다.':move.damage+' 피해'+(move.hits>1?' × '+move.hits:'')+' · 방어 전'+(move.pierce?' · 보호막 '+Math.round(move.pierce*100)+'% 관통':'')+(move.drain?' · 준 피해의 '+Math.round(move.drain*100)+'% 흡수':'')+(move.poison?' · 포자독':'')),h('p','account-note',move.pressure?'장기전 압박 +'+move.pressure:'방어는 받는 피해를 70% 줄입니다.'));};
+    forecast.append(icon(move.preparing?'clock':move.heavy?'fire':'sword'),h('span','intent-detail',move.tier+(move.preparing?'':' · '+move.damage+(move.hits>1?' × '+move.hits:''))),h('span','intent-move',move.name));
+    if(move.pierce)forecast.append(pill('shield','관통','','보호막 '+Math.round(move.pierce*100)+'% 관통'));if(move.drain)forecast.append(pill('heart','흡수'));
+    if(move.poison)forecast.append(pill('leaf','독','poison'));if(move.pressure)forecast.append(pill('clock','+'+move.pressure,'','장기전 압박 +'+move.pressure));
     const journal=h('section','duel-journal'),feed=h('div','combat-feed battle-log');feed.id='combat-feed';feed.setAttribute('role','log');feed.setAttribute('aria-live','polite');feed.setAttribute('aria-label','직전 전투 결과');
-    for(const entry of b.turnLog||[]){const line=h('p','combat-line '+entry.side);line.append(icon(entry.icon),h('span','',entry.text));feed.append(line);}journal.append(feed);
-    const playerBox=h('div','fighter player-fighter pov-player'),label=h('div','fighter-label'),badges=h('div','fighter-statuses');
-    const playerName=h('span','fighter-player-name');playerName.append(icon('heart'),h('span','',talentOf(state).name));label.append(playerName);
+    for(const entry of b.turnLog||[]){const line=h('p','combat-line '+entry.side);line.append(icon(entry.icon),h('span','',entry.text));feed.append(line);}
+    if(!feed.childElementCount)feed.append(h('p','combat-placeholder','행동을 선택하세요'));
+    const history=button('','combat-link',showHistory,'clock');history.setAttribute('aria-label','기록');journal.append(feed,history);
+    const caster=portrait(state.talent,'caster-foreground hero');caster.dataset.facing='right';enemyStage.append(caster);
+    const playerBox=h('div','fighter player-fighter'),label=h('div','fighter-label'),badges=h('div','fighter-statuses');
+    const playerName=h('span','fighter-player-name',talentOf(state).name);label.append(playerName);
     if(b.summons)badges.append(pill('skull',String(b.summons),'','소환된 망령 '+b.summons));
     if(b.devices)badges.append(pill('gear',b.devices+' / '+b.charges,'','장치 '+b.devices+' · 충전 '+b.charges));
     if(b.deviceBoost)badges.append(pill('clock',String(b.deviceBoost),'','강화된 장치 공격 '+b.deviceBoost+'회'));
@@ -108,14 +120,16 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     if(b.poison)badges.append(pill('leaf',String(b.poison),'poison','포자독 '+b.poison+'턴'));
     if(state.talent==='mage')badges.append(pill('spark',(b.casts%3)+'/3','','세 번째 시전 공명'));
     if(state.talent==='spellblade'&&b.bladeStreak)badges.append(pill('sword',String(b.bladeStreak),'','검술 연계 '+b.bladeStreak));
-    if(b.focused&&state.build.passives.focusLens)badges.append(pill('spark','↑','','집중 피해 강화'));
+    if(b.focused)badges.append(pill('spark','↑','','다음 공격 강화'));
     if(b.runeBonus)badges.append(pill('spark','↑','','다음 검술 강화'));
-    label.append(badges);playerBox.append(label,health('player',p.hp,p.maxHp));arena.append(playerBox,journal);
-    const panel=h('section','battle-panel compact-actions'),toolbar=h('div','combat-toolbar'),mana=h('span','combat-mana');mana.append(icon('drop'),h('span','',p.mana+' / '+p.maxMana));toolbar.append(mana);
-    const history=button('','combat-link',showHistory,'clock');history.setAttribute('aria-label','기록');const guide=button('','combat-link',()=>showAction(primarySkill(state)),'book');guide.setAttribute('aria-label','행동 설명');toolbar.append(history,guide);panel.append(toolbar);
-    const actions=h('div','actions');for(const id of [primarySkill(state),'guard','focus','potion'])actions.append(actionButton(id));panel.append(actions);
-    const learned=knownSpells(state).filter(id=>id!==primarySkill(state));if(learned.length){const spells=h('div','learned-actions');for(const id of learned)spells.append(actionButton(id));panel.append(spells);}
-    const fragment=document.createDocumentFragment();fragment.append(arena,panel);return fragment;
+    label.append(badges);playerBox.append(label,health('player',p.hp,p.maxHp));const overview=h('div','combat-overview');overview.append(playerBox,enemyBox,forecast);arena.append(overview,enemyStage,journal);
+    const panel=h('section','battle-panel compact-actions');
+    const slots=h('div','skill-slots');slots.setAttribute('aria-label','장착한 기술');slots.dataset.count=String(knownSpells(state).length);slots.style.setProperty('--skill-count',String(knownSpells(state).length));
+    for(const id of knownSpells(state))slots.append(actionButton(id));
+    for(let i=knownSpells(state).length;i<5;i++){const empty=h('div','empty-skill','·');empty.setAttribute('aria-label','빈 기술 칸');slots.append(empty);}panel.append(slots);
+    const utility=h('div','utility-actions');for(const id of ['guard','focus','potion'])utility.append(actionButton(id,true));
+    const guide=button('','combat-link',()=>showAction(primarySkill(state)),'book');guide.setAttribute('aria-label','행동 설명');utility.append(guide);panel.append(utility);
+    const fragment=document.createDocumentFragment();arena.append(panel);fragment.append(arena);return fragment;
   }
   function rewardView() {
     const state=getState(),key=[state.id,state.stage,state.node,...state.reward.offers].join(':');
@@ -136,16 +150,17 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     if(needsSlot){const label=h('label','replacement-label','바꿀 기술'),select=h('select');select.id='replace-skill';const blank=h('option','','교체할 기술 선택');blank.value='';select.append(blank);for(const id of Object.keys(state.build.actives).filter(id=>id!==primarySkill(state))){const option=h('option','',SPELLS[id].name);option.value=id;select.append(option);}select.value=replacement;select.onchange=()=>{replacement=select.value;confirm.disabled=!replacement;};label.append(select);view.append(label);}
     confirm.disabled=selected===null||(needsSlot&&!replacement);view.append(confirm);
     const alternatives=h('div','reward-alternatives'),reroll=button((state.reward.rerolls??1)?(state.stage===0?'새로고침 · 무료 1':refreshFree()?'새로고침 · 광고 면제':'광고 · 새로고침'):'새로고침 · 0','small-button',requestReroll,'spark');reroll.id='reroll-reward';reroll.disabled=(state.reward.rerolls??1)===0;
-    alternatives.append(reroll,button('쉬기 · 체력 +18','small-button',()=>dispatch({type:'restReward'}),'heart'));view.append(alternatives);return view;
+    alternatives.append(reroll,button('호흡 · 최대 체력 +10','small-button',()=>dispatch({type:'restReward'}),'heart'));view.append(alternatives);return view;
   }
   function showBoss() {
     const state=getState();if(!state)return;const data=enemyStats(state,chapter(state).season),inner=openModal('이 계절의 수호자');
     const portrait=h('div','boss-preview');portrait.append(sprite(data.sprite));inner.append(portrait,h('h3','',data.name),h('p','chapter-copy',data.description),h('p','boss-numbers','체력 '+data.maxHp+' · 기본 공격 '+data.attack));
+    inner.append(h('p','account-note','체력 35% 이하에서 패턴이 바뀝니다. 방어력은 한 타격의 최대 55%까지 줄입니다.'));
     inner.append(h('p','muted-note','큰 공격의 예고를 살피고 몸을 낮춰 버텨보세요. 12턴부터 4턴마다 타격 피해가 1씩, 최대 6 증가합니다. 공격할 틈도 놓치지 마세요. 수호자를 지나면 다음 계절로 향할 수 있습니다.'));
   }
   function showAction(id) {
     const state=getState();if(!state)return;const inner=openModal('전투 행동');
-    const descriptions={guard:'이번 적 행동의 피해를 70% 줄이고 마나 2를 회복합니다. 포자독 부여도 막습니다. 마법이 아닌 일반 행동입니다.',focus:'마나 4와 보호막 3을 얻습니다. 적의 행동은 그대로 이어지므로 큰 공격 전에 조심하세요.',potion:'약초 하나를 써서 체력 34를 회복하고 포자독을 없앱니다. 이번 여정의 소모품입니다.'};
+    const descriptions={guard:'받는 피해 −70% · 포자독 방지. 계절마다 정해진 횟수를 사용합니다.',focus:'다음 공격 +20% · 보호막 3. 적이 준비 중이면 다음 행동 우선권을 얻습니다. 우선권 행동에는 적의 행동·지속 피해·대기 턴이 진행되지 않습니다.',potion:'약초 하나를 써서 체력 34를 회복하고 포자독을 없앱니다. 이번 여정의 소모품입니다.'};
     for(const key of [id,...[primarySkill(state),'guard','focus','potion',...knownSpells(state)].filter(value=>value!==id)].filter((value,index,list)=>list.indexOf(value)===index)) {
       const data=SPELLS[key],row=h('div','action-guide');row.append(h('h3','',data?.name||{guard:'몸을 낮추기',focus:'불씨에 집중',potion:'약초 쓰기'}[key]));
       row.append(h('p','',data?skillSummary(state,key):descriptions[key]));inner.append(row);

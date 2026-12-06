@@ -4,6 +4,7 @@ import { Soundscape } from './audio.js';
 import { createExperience } from './experience.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,rewardInfo } from './skills.js';
 import { CommerceServices,PROFILE_KEY,FREE_TALENTS,emptyProfile,validProfile,normalizeProfile,refreshWithoutAd } from './services.js';
+import { SYNERGIES,synergyProgress,hasSynergy,EQUIPMENT } from './builds.js';
 import { PRODUCTS,DAILY_GEMS } from './catalog.js';
 
 const $ = id => document.getElementById(id);
@@ -180,14 +181,17 @@ function render() {
   if(changed){$('game').scrollTop=0;$('game').scrollLeft=0;window.scrollTo({top:0,left:0,behavior:'instant'});}
 }
 const pause=duration=>new Promise(resolve=>setTimeout(resolve,settings.reduced?Math.min(duration,35):settings.fast?duration*.55:duration));
-function flash(target,cls='hit-flash') { const element=document.querySelector('#arena .'+target);if(!element)return;element.classList.remove(cls);void element.offsetWidth;element.classList.add(cls);setTimeout(()=>element.classList.remove(cls),650); }
+function flash(target,cls='hit-flash') { const element=document.querySelector(target==='enemy'?'#arena .enemy-portrait .sprite':'#arena .caster-foreground');if(!element)return;element.classList.remove(cls);void element.offsetWidth;element.classList.add(cls);setTimeout(()=>element.classList.remove(cls),650); }
 function placeBattleEffect(element,target,vertical=.45){
   const arena=$('arena'),actor=document.querySelector('#arena .'+(target==='enemy'?'enemy':'caster-foreground'));if(!arena||!actor)return;
-  const r=actor.getBoundingClientRect(),a=arena.getBoundingClientRect();element.style.left=(r.x-a.x+r.width*(target==='enemy'?.5:.46))+'px';element.style.top=(r.y-a.y+r.height*vertical)+'px';
+  let frame=target==='enemy'?actor.parentElement:actor,r=frame.getBoundingClientRect(),x=target==='enemy'?.72:.48,y=.38;
+  if(r.y+r.height*y<90||r.y+r.height*y>innerHeight-30){frame=document.querySelector('.'+(target==='enemy'?'enemy':'player')+'-health');if(frame){r=frame.getBoundingClientRect();x=.5;y=.5;}}
+  const a=arena.getBoundingClientRect();element.style.left=(r.x-a.x+r.width*x)+'px';element.style.top=(r.y-a.y+r.height*y)+'px';
+
 }
 function floating(amount,target,heal=false,details={}) {
   const arena=$('arena');if(!arena)return;
-  const number=h('span','damage-float'+(target==='player'?' player-damage':'')+(heal?' heal-float':'')+(details.critical?' critical':''),amount===0?'막음':(heal?'+':'−')+amount);
+  const number=h('span','damage-float'+(target==='player'?' player-damage':'')+(heal?' heal-float':'')+(details.critical?' critical':''),details.dodge?'회피':amount===0?'막음':(heal?'+':'−')+amount);
   if(details.hit)number.style.marginLeft=(details.hit*25-20)+'px';
   if(details.critical)number.append(h('small','critical-label','치명'));
   number.dataset.started=String(performance.now());arena.append(number);placeBattleEffect(number,target,.35);setTimeout(()=>number.remove(),settings.reduced?250:850);
@@ -208,10 +212,13 @@ async function animate(events,before) {
       line((event.absorbed?'막음 '+event.absorbed+' · ':'')+(event.critical?'치명 ':'')+'−'+event.amount,event.target==='enemy'?'hero':'enemy',event.absorbed?'shield':event.target==='enemy'?'sword':'heart');
       await pause(event.hits>1?85:110);
     } else if(event.type==='enemyAttack') {line(event.text,'enemy','sword');flash('enemy','enemy-intent-flash');sound.effect('impact');await pause(110);}
+    else if(event.type==='enemyHeal'){line('흡수 +'+event.amount,'enemy','heart');floating(event.amount,'enemy',true);experience.updateHealth('enemy',event.hp,before.battle.maxHp);sound.effect('heal');await pause(80);}
+    else if(event.type==='dodge'){line('회피','hero','wind');floating(0,'player',false,{dodge:true});sound.effect('guard');await pause(80);}
     else if(event.type==='enemyPrepare')line('준비','enemy','clock');
+    else if(event.type==='priority')line('우선권 · 적 행동 전','hero','clock');
     else if(event.type==='stun')line('행동 저지','hero','wind');
     else if(event.type==='guard') {line(event.spellShield?'보호막':'방어','hero','shield');flash('hero','guard-glow');sound.effect('guard');await pause(75);}
-    else if(event.type==='focus') {line('+4','heal','drop');flash('hero','guard-glow');sound.effect('focus');await pause(85);}
+    else if(event.type==='focus') {line(event.priority?'집중 · 우선권':'다음 공격 ↑','hero','spark');flash('hero','guard-glow');sound.effect('focus');await pause(85);}
     else if(event.type==='heal') {line('+'+event.amount,'heal','heart');floating(event.amount,'player',true);experience.updateHealth('player',event.hp,before.player.maxHp);flash('hero','heal-glow');sound.effect('heal');await pause(80);}
     else if(event.type==='choice')sound.effect('choice');
     else if(event.type==='reward'||event.type==='victory')sound.effect('reward');
@@ -273,10 +280,13 @@ function showBooks() {
 function showBag() {
   if(!state)return;const p=state.player,inner=openModal('빌드와 여행 가방'),grid=h('div','stats-grid');
   inner.append(h('h3','',talentOf(state).name+' · Lv.'+(p.level||1)),h('p','account-note',talentOf(state).signature));
+  inner.append(h('h3','skill-list-heading','조합 연구'));
+  for(const synergy of SYNERGIES.filter(s=>s.talent===state.talent)){const done=hasSynergy(state,synergy.id),row=h('div','build-skill');row.append(icon(done?'check':synergy.icon),h('strong','',synergy.name+(done?' · 완성':'')),h('p','',synergyProgress(state,synergy).map(p=>SPELLS[p.id].name+' '+p.level+'/'+p.need).join(' · ')),h('p','',synergy.effect));inner.append(row);}
+  const equipment=state.inventory.filter(id=>EQUIPMENT[id]);if(equipment.length)inner.append(h('p','account-note','장비 · '+equipment.map(id=>EQUIPMENT[id].title).join(', ')));
   for(const [kind,title] of [['actives','사용 중인 기술'],['passives','함께하는 패시브']]){inner.append(h('h3','skill-list-heading',title));for(const [id,level] of Object.entries(state.build?.[kind]||{})){const row=h('div','build-skill');row.append(icon(SPELLS[id].icon),h('strong','',SPELLS[id].name+' Lv.'+level),h('p','',SPELLS[id].description));inner.append(row);}}
-  for(const [symbol,text] of [['fire','공격 숙련 '+p.fireball],['spark','마력 '+p.power],['shield','방어 '+p.armor],['heart','최대 체력 '+p.maxHp],['drop','최대 마나 '+p.maxMana],['potion','약초 '+p.potions+'묶음'],['coin','은화 '+p.coins+'개'],['leaf','턴당 재생 '+p.regen],['spark','화상 피해 '+p.burn]]){const cell=h('div','stat-item');cell.append(icon(symbol),document.createTextNode(text));grid.append(cell);}inner.append(grid);
+  for(const [symbol,text] of [['fire','공격 숙련 '+p.fireball],['spark','마력 '+p.power],['shield','방어 '+p.armor],['heart','최대 체력 '+p.maxHp],['shield','남은 방어 '+state.supplies.guard],['potion','약초 '+p.potions+'묶음'],['coin','은화 '+p.coins+'개'],['leaf','턴당 재생 '+p.regen],['spark','화상 피해 '+p.burn]]){const cell=h('div','stat-item');cell.append(icon(symbol),document.createTextNode(text));grid.append(cell);}inner.append(grid);
   if(state.perks.length)inner.append(h('p','muted-note','함께하는 힘 · '+state.perks.map(id=>REWARDS[id].title).join(', ')));
-  const list=h('ul','rule-list');for(const text of ['선택한 재능의 기본 기술 하나로 시작합니다.','공격 기술은 다섯 개까지 장착합니다. 새로운 기술을 배울 때 교체할 수 있습니다.','큰 공격 앞에서는 방어로 피해를 줄일 수 있습니다.','집중과 방어는 마나를 회복하는 일반 행동입니다.','약초와 회복 마법은 포자독도 치료합니다.','사망하면 회차 성장과 소지품이 사라집니다. 재능 해금 권한은 별도로 유지됩니다.'])list.append(h('li','',text));inner.append(list);
+  const list=h('ul','rule-list');for(const text of ['선택한 재능의 기본 기술 하나로 시작합니다.','기술은 다섯 개, 패시브는 열 종까지. 기술과 패시브를 함께 Lv.2로 올려 조합을 완성합니다.','강공 앞에서는 방어로 피해를 줄이고, 준비 중에는 집중으로 우선권을 얻으세요.','기술 횟수와 대기 턴을 살피세요. 쉼터는 횟수를 보충하고 다음 계절은 모두 채웁니다.','약초와 회복 마법은 포자독도 치료합니다.','사망하면 회차 성장과 소지품이 사라집니다. 재능 해금 권한은 별도로 유지됩니다.'])list.append(h('li','',text));inner.append(list);
 }
 function exportSave() {
   if(!state||state.scene==='death'){toast('아직 보관할 여정이 없어요.');return;}
