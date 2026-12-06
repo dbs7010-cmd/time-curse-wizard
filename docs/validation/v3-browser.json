@@ -1,0 +1,60 @@
+{
+  "environment": "Chromium/Linux, touch-enabled mobile emulation; no physical handset",
+  "checks": [
+    {
+      "name": "shop follows the observed 30-day redraw pass, gemstone bundles and rewarded-gem structure",
+      "result": "PASS",
+      "detail": "No SDK: disabled checkout, failed ad grants no gems"
+    },
+    {
+      "name": "ordinary spring UI play: mage",
+      "result": "PASS",
+      "detail": "36 interactions; distinct fireball; trial rights unchanged"
+    },
+    {
+      "name": "ordinary spring UI play: spellblade",
+      "result": "PASS",
+      "detail": "47 interactions; distinct arcslash; trial rights unchanged"
+    },
+    {
+      "name": "ordinary spring UI play: guardian",
+      "result": "PASS",
+      "detail": "54 interactions; distinct shieldbash; trial rights unchanged"
+    },
+    {
+      "name": "ordinary spring UI play: necromancer",
+      "result": "PASS",
+      "detail": "39 interactions; distinct wither; trial rights unchanged"
+    },
+    {
+      "name": "ordinary spring UI play: alchemist",
+      "result": "PASS",
+      "detail": "41 interactions; distinct sparkcoil; trial rights unchanged"
+    },
+    {
+      "name": "fixture: ad unavailability preserves rewards; five-slot replacement is explicit and protects the starter",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "fixture: the ad-removal entitlement skips an ad while keeping the one-redraw limit",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "fixture: real-store restore is clearly unavailable without granting rights",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "fixture: death resets the guardian run while the separate test entitlement profile persists",
+      "result": "PASS",
+      "detail": "Not an actual purchase or store-restore test"
+    }
+  ],
+  "limitations": [
+    "Test profile injection is not a purchase",
+    "No real SDK ads, receipts or store restore",
+    "Human enjoyment is not established by automated play"
+  ]
+}

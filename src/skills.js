@@ -1,0 +1,94 @@
+import { EQUIPMENT,PASSIVE_LIMIT } from './builds.js';
+import { REWARDS, SPELLS } from './content.js';
+
+export const TALENTS = {
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:92,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'세 번째 공격 마법마다 공명 피해 +5'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:100,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'검술과 마법을 번갈아 쓰면 다음 피해 +20%'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:110,mana:5,armor:1,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'몸을 낮추면 보호막 +2, 타격마다 1 반격'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:84,mana:7,armor:0,tag:'흑마법 재능',summary:'저주·흡수·소환 사이의 위험 관리',paths:['저주 축적','생명력 흡수','망령 소환'],signature:'저주가 피해를 줄 때 체력 1 회복'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:94,mana:6,armor:0,tag:'기계의 재능',summary:'장치를 설치하고 충전을 폭발로 전환',paths:['자동 장치','폭발 연계','장치 강화'],signature:'기본 장치 1개. 충전 1을 써서 턴마다 장치 피해'},
+};
+
+function active(name,talent,path,icon,base,cost,options={}) {
+  return {name,talent,path,icon,type:'active',rarity:'고급',maxLevel:3,base,cost,cooldown:0,kind:'magic',description:'',...options};
+}
+function passive(name,talent,path,icon,description,options={}) {
+  return {name,talent,path,icon,type:'passive',rarity:'일반',maxLevel:3,description,...options};
+}
+export const SKILLS = {
+  ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:12,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
+  comet:active('유리별 낙하','mage','집중 폭발','spark',32,4,{cooldown:2,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다.'}),
+  splitSpark:active('세 갈래 불씨','mage','연속 시전','fire',8,3,{hits:3,cooldown:1,description:'작은 불씨 세 개를 연달아 명중시킨다.'}),
+  ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 3턴의 강한 화상을 남긴다.'}),
+  focusLens:passive('고요한 초점','mage','집중 폭발','spark','집중 다음의 공격 마법 피해가 레벨당 25% 증가한다.'),
+  echoRune:passive('되울림의 룬','mage','연속 시전','wind','세 번째 공격 마법마다 레벨당 22%의 추가 타격이 발생한다.',{rarity:'희귀'}),
+  embers:passive('오래 남는 온기','mage','잔불 축적','fire','공격 마법이 화상을 남기고, 화상 피해가 레벨당 2 증가한다.'),
+  arcslash:active('빛결 베기','spellblade','연속 검격','sword',6,2,{hits:2,kind:'blade',rarity:'일반',description:'검 끝의 빛으로 두 번 베어낸다.'}),
+  runeEdge:active('새김의 검광','spellblade','검술·마법 연계','spark',21,3,{kind:'magic',shield:4,cooldown:1,description:'보호막 4를 얻는 검광. 다음 검술 피해 +25%.'}),
+  riposte:active('되돌림의 자세','spellblade','방어 반격','shield',9,3,{kind:'blade',shield:8,counter:7,cooldown:2,description:'약하게 베고 보호막과 이번 행동의 반격을 준비한다.'}),
+  flurry:active('바람잎 연격','spellblade','연속 검격','sword',7,3,{hits:3,kind:'blade',cooldown:1,description:'세 번의 빠른 검격을 이어간다.'}),
+  edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','공격을 검술로 이어가면 피해 +8%씩, 최대 3회. 일반 행동에는 유지되고 마법 공격 시 초기화. 레벨마다 효과가 커진다.'),
+  mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 3 증가한다.'),
+  pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
+  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',9,2,{shield:3,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
+  bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
+  returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
+  bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
+  denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','레벨마다 모든 타격의 피해를 1 더 줄인다.'),
+  reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 25% 증가한다.'),
+  thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 2 반격. 보호막이 전부 막으면 발동하지 않는다.',{rarity:'희귀'}),
+  wither:active('시드는 매듭','necromancer','저주 축적','skull',11,2,{curse:1,rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
+  drainThread:active('생명의 실','necromancer','생명력 흡수','drop',22,3,{drain:.4,cooldown:1,description:'피해의 40%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
+  boneWisp:active('작은 망령','necromancer','망령 소환','skull',3,3,{summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
+  bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:6,curse:3,cooldown:2,rarity:'희귀',description:'체력 6을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
+  graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
+  siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
+  wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
+  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',12,2,{charge:2,rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다.'}),
+  deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
+  detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',18,3,{detonate:7,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해.'}),
+  overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
+  gearTrain:passive('맞물린 톱니','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 2 증가한다.'),
+  blastSalt:passive('붉은 촉매','alchemist','폭발 연계','fire','폭발의 충전당 피해 +3, 화상 +2. 레벨마다 증가한다.'),
+  capacitor:passive('깊은 축전지','alchemist','장치 강화','drop','최대 충전 +1, 집중/방어 때 충전 +1. 레벨마다 최대 충전 증가.',{rarity:'희귀'}),
+  mend:active('풀잎의 봉합','common','생존','leaf',0,3,{heal:20,cooldown:3,rarity:'일반',description:'체력 20 회복과 해독. 강화할수록 회복량 증가.'}),
+  wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,rarity:'일반',description:'다음 타격들을 막아줄 보호막을 얻는다.'}),
+  vitality:passive('긴 호흡','common','생존','heart','레벨마다 최대 체력 +12, 체력 12 회복.'),
+  ironhide:passive('질긴 여행복','common','생존','shield','레벨마다 타격 피해를 1 줄인다.'),
+  renewal:passive('이슬의 순환','common','생존','leaf','턴 종료 시 체력을 레벨당 1 회복한다.'),
+  evasion:passive('한 걸음 비켜서기','common','회피','wind','타격마다 레벨당 6% 확률로 회피. 피한 타격에는 반격이 발동하지 않는다.'),
+  runeLeech:passive('마력의 순환','common','흡수','drop','직접 공격으로 실제 깎은 적 체력의 레벨당 4%를 회복한다. 지속 피해와 반격에는 발동하지 않는다.'),
+  recovery:passive('숨 고르는 걸음','common','생존','leaf','일반 전투 승리 시 최대 체력의 레벨당 2%를 회복한다.'),
+  precision:passive('흔들리지 않는 눈','common','정밀','spark','선명한 일격 확률이 레벨당 7% 증가한다.'),
+};
+
+export const SKILL_USES={comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4};
+
+export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
+export function skillLevel(state,id) { return state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
+export function passiveLevel(state,id) { return state.build?.passives?.[id] || 0; }
+export function skillOfferId(id) { return 'skill:'+id; }
+export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
+export function rewardInfo(state,id) {
+  if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=3)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
+  if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
+  const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;
+  const level=skillLevel(state,key);
+  return {...data,title:data.name,kind:data.type==='passive'?'패시브':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
+}
+export function skillSummary(state,id,rank=skillLevel(state,id)||1){
+  const data=SKILLS[id];if(data.type==='passive')return data.description;
+  const parts=[],hits=data.hits||1;
+  if(data.base>0){const damage=Math.round((data.base*hits+state.player.power+(state.player.fireball-1)*3)*(1+(rank-1)*.2)/hits);parts.push('기본 피해 '+damage+(hits>1?' × '+hits:''));}
+  if(data.heal||id==='bloom')parts.push('회복 '+(id==='bloom'?25+Math.floor(state.player.power/2)+(rank-1)*5:data.heal+(rank-1)*5+Math.floor(state.player.power/4)));
+  if(data.shield||id==='frost'){const shield=id==='frost'?16+(rank-1)*4:data.shield+(rank-1)*3;parts.push('보호막 '+Math.round(shield*(1+.25*passiveLevel(state,'reservoir'))));}
+  parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
+}
+export function skillPool(state,type) {
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+}
+
+export function passiveBrief(id,level=1){
+ const notes={focusLens:`집중 후 피해 +${25*level}%`,echoRune:`세 번째 시전 · ${22*level}% 추가 타격`,embers:`화상 +${2*level}`,edgeDrive:`검술 연계 · 피해 +${8*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${3*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${15*level}%`,denseArmor:`받는 타격 -${level}`,reservoir:`보호막 +${25*level}%`,thorns:`피격 시 ${2*level} 반격`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${10*level}% 흡수`,wispChorus:`망령 피해 +${2*level}`,gearTrain:`장치 피해 +${2*level}`,blastSalt:`충전당 폭발 +${3*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${12*level}`,ironhide:`받는 타격 -${level}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${6*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${7*level}%`};
+ return notes[id]||SKILLS[id].description;
+}

@@ -1,0 +1,3 @@
+@font-face{font-family:Pretendard;src:url('../assets/fonts/Pretendard-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:Pretendard;src:url('../assets/fonts/Pretendard-SemiBold.woff2') format('woff2');font-style:normal;font-weight:500 900;font-display:swap;}
+:root{--cream:#eee4c8;--gold:#d0b57e;--forest:#142e24;--sans:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--serif:var(--sans);}

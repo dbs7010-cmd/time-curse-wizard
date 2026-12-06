@@ -1,0 +1,68 @@
+import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
+import { SKILLS,TALENTS,rewardInfo,skillLevel } from '../src/skills.js';
+
+export function rewardScore(s,id,path,ban=''){
+  const data=rewardInfo(s,id);if(!data)return -100;
+  if(data.skill===ban)return -100;
+  let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
+  if(data.talent===s.talent)score+=1;
+  if(data.path===path)score+=8;
+  if(data.skill&&skillLevel(s,data.skill))score+=1;
+  if(data.skill===primarySkill(s))score+=4;
+  if(data.type==='active'&&data.base>0&&knownSpells(s).length===1)score+=3;
+  if(data.skill==='mend'&&s.player.hp<s.player.maxHp*.65&&!knownSpells(s).some(id=>['mend','bloom','drainThread'].includes(id)))score+=12;
+  if(['vitality','renewal','ironhide','runeLeech','recovery'].includes(data.skill))score+=2;
+  if(['heart','dew','bark'].includes(id))score+=2;
+  if(id==='heart'&&s.player.hp<s.player.maxHp*.5)score+=5;
+  return score;
+}
+export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
+  const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
+  if(s.scene==='story'){const choices=currentNode(s).choices;const research=choices.findIndex(c=>c.effect?.power===3&&c.requires?.coins===20);return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
+  if(s.scene==='outcome')return {type:'continue'};
+  if(s.scene==='chapter')return {type:'travel'};
+  if(s.scene==='reward'){
+    const scores=s.reward.offers.map(id=>rewardScore(s,id,path,ban));
+    if(rerolls&&(rerolls===true||s.stage===0)&&(s.reward.rerolls??1)>0&&Math.max(...scores)<11)return {type:'reroll',adRewarded:s.stage>0};
+    const index=scores.indexOf(Math.max(...scores)),data=rewardInfo(s,s.reward.offers[index]);
+    let replace;
+    if(data.type==='active'&&!skillLevel(s,data.skill)&&knownSpells(s).length>=5){
+      replace=knownSpells(s).filter(id=>id!==primary).sort((a,b)=>rewardScore(s,'skill:'+a,path,ban)-rewardScore(s,'skill:'+b,path,ban))[0];
+    }
+    return {type:'take',index,replace};
+  }
+  if(s.scene!=='battle')throw new Error('No policy for '+s.scene);
+  const p=s.player,b=s.battle,move=intent(s),ready=id=>id!==ban&&!actionAvailability(s,id),act=id=>({type:'battle',id});
+  const finishers=knownSpells(s).filter(ready).filter(id=>SKILLS[id].base>0).map(id=>{
+    const d=SKILLS[id],hits=d.hits||1,rank=skillLevel(s,id)||1;
+    let damage=(d.base*hits+p.power+(p.fireball-1)*3)*(1+.2*(rank-1));
+    if(b.focused)damage*=1.2+.25*(s.build.passives.focusLens||0);
+    if(d.detonate)damage+=b.charges*(d.detonate+3*(s.build.passives.blastSalt||0));
+    return {id,damage:Math.floor(damage-hits*2-b.enemyShield)};
+  }).filter(x=>x.damage>=b.hp);
+  if(finishers.length)return act(finishers.some(x=>x.id===primary)?primary:finishers[0].id);
+  const healing=()=>{for(const id of ['bloom','mend','drainThread'])if(ready(id))return act(id);if(ready('potion')&&p.hp<p.maxHp-28)return act('potion');};
+  const urgent=move.hits*Math.ceil(Math.max(1,move.damage-Math.min(p.armor,Math.floor(move.damage*.55)))*.3);
+  if(p.hp<urgent+3){const a=healing();if(a)return a;}
+  if(!move.heavy||b.priority)if(p.hp<p.maxHp*.58){const a=healing();if(a)return a;}
+  if(move.preparing&&!b.focused&&ready('focus')&&!b.priority)return act('focus');
+  if((move.heavy||move.hits>=3&&(s.build.passives.thorns||s.build.passives.mirrorEdge))&&!b.priority){for(const id of ['bastion','gale'])if(ready(id))return act(id);if(ready('guard'))return act('guard');}
+  if(move.hits>=3&&ready('gale'))return act('gale');
+  const sequences={
+    mage:pathIndex===0?(b.focused?['comet']:s.build.passives.focusLens&&move.preparing?['focus','comet']:['comet']):pathIndex===1?['splitSpark']:b.burnTurns<2?['ashBrand']:[],
+    spellblade:pathIndex===0?['flurry']:pathIndex===1?['riposte']:b.lastKind==='blade'?['runeEdge']:['flurry',primary],
+    guardian:b.turn%3===0?[]:pathIndex===0?(b.shield<10&&p.hp<p.maxHp*.7?['bulwark']:[]):pathIndex===1?(b.shield>12?['returnStrike']:b.shield<10?['bulwark']:[]):['bastion'],
+    necromancer:pathIndex===0?(b.curse<10&&p.hp>20?['bloodPact']:[]):pathIndex===1?(p.hp<p.maxHp-12?['drainThread']:[]):b.summons<(b.maxHp>200?3:b.maxHp>90?2:1)?['boneWisp']:[],
+    alchemist:pathIndex===0?(b.devices<3?['deployTurret']:[]):pathIndex===1?(b.charges>=2?['detonate']:[]):b.devices<2?['deployTurret']:b.deviceBoost<1?['overclock']:[],
+  };
+  for(const id of sequences[s.talent||'mage'])if(ready(id))return act(id);
+  if(ready('ashBrand')&&b.burnTurns<2)return act('ashBrand');
+  if(ready('drainThread')&&p.hp<p.maxHp-15)return act('drainThread');
+  if(ready('sunburst')&&b.hp>60)return act('sunburst');
+  const alternatives=knownSpells(s).filter(id=>ready(id)&&SKILLS[id].base>0&&id!==primary&&!SKILLS[id].summon&&!SKILLS[id].device&&!SKILLS[id].detonate);
+  alternatives.sort((a,b)=>(SKILLS[b].base*(SKILLS[b].hits||1))/(SKILLS[b].cost||1)-(SKILLS[a].base*(SKILLS[a].hits||1))/(SKILLS[a].cost||1));
+  if(alternatives.length&&SKILLS[alternatives[0]].base*(SKILLS[alternatives[0]].hits||1)>SKILLS[primary].base*(SKILLS[primary].hits||1))return act(alternatives[0]);
+  if(ready(primary))return act(primary);
+  for(const id of knownSpells(s))if(ready(id)&&SKILLS[id].base>0)return act(id);
+  return act(primary);
+}

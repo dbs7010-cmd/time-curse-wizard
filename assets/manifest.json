@@ -1,0 +1,552 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "file": "assets/art/spring.webp",
+      "category": "background",
+      "usedAt": "Season concept, title, village, event and chapter screens",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "a87e5b9fbf24647ddf6ccffa21b2270a2f5ffc334724011b828933d2429c1471",
+      "bytes": 808084,
+      "sha256": "b085ed4dc16465da6c2cc894da53156b3f3d32c611fbb15eda3c06bd00f7fc9a"
+    },
+    {
+      "file": "assets/art/summer.webp",
+      "category": "background",
+      "usedAt": "Season concept, title, village, event and chapter screens",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "b34cb82b47cb8c6536844b9900750657cc27212ccdf292e4b76a985a28bc8554",
+      "bytes": 842302,
+      "sha256": "b39c14cf95788921b6a7fae96d29bc3ced42f92d2b2da9312d3e216de85abd11"
+    },
+    {
+      "file": "assets/art/autumn.webp",
+      "category": "background",
+      "usedAt": "Season concept, title, village, event and chapter screens",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "2b9ca1f6bde862cb4d969b2d3c39ee3c8e9f85d2faa8ac7552ec41204771d781",
+      "bytes": 810296,
+      "sha256": "523ac0fa1f94b9e09c73d85a1af1cdc47c4a10a42f0b96128bc0677b857532c6"
+    },
+    {
+      "file": "assets/art/winter.webp",
+      "category": "background",
+      "usedAt": "Season concept, title, village, event and chapter screens",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "3d56e8096d2a386a8f0c2fd318ceaba91da858f2f5b2496bd5605524bcfdcdff",
+      "bytes": 675578,
+      "sha256": "65bd8c515866769ed50226b5d63845318d538244f6966c4e96c3e1fed5898a3f"
+    },
+    {
+      "file": "assets/art/forest.webp",
+      "category": "background",
+      "usedAt": "Battle and boss arena",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "e233f6dd5ff5989bcb9c6a72d4ec0d960c6822c7ca6abe206f7a31a361defc59",
+      "bytes": 721258,
+      "sha256": "38cec97f220570d74963bc62a291a5a405a94ffc485056c03214e178440f05fe"
+    },
+    {
+      "file": "assets/art/characters.webp",
+      "category": "character-atlas",
+      "usedAt": "Enemies, herbalist and four seasonal guardians; legacy full-body hero/hourglass tiles unused",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "4ec33de947e084a65a076f83997b2432f94c62d1fddaef952c7c10af69bec263",
+      "bytes": 749882,
+      "sha256": "37c13aaf0a22c1a54d0abc11f364cf13428b93923d5494d0a4e9edd89eaadbdc"
+    },
+    {
+      "file": "assets/art/forest-summer.webp",
+      "category": "background",
+      "usedAt": "Battle and boss arena",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "a29cccba677b580f927daa4aa15f1315924159222746ab80330843795fc5f994",
+      "bytes": 822968,
+      "sha256": "5b032bf31561971f663791f7847c2a4cc15c7fbafec67a408d78727f7d2e7c27"
+    },
+    {
+      "file": "assets/art/forest-autumn.webp",
+      "category": "background",
+      "usedAt": "Battle and boss arena",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "36d52b0c250df5ac53af923b51a6920a89e6cf9e37d0f985474f3ac1e27c7e53",
+      "bytes": 757142,
+      "sha256": "edf3dc4923a7e1a317a42c3a301c22388be06c8609f60cbec000e6e4bf8c6c98"
+    },
+    {
+      "file": "assets/art/forest-winter.webp",
+      "category": "background",
+      "usedAt": "Battle and boss arena",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "c76e6fb70e3f17b48a8336382aca22bdf4433f7d871ff32d6622fdaafa413ba7",
+      "bytes": 594460,
+      "sha256": "6309035c3d68d63912f2c79f924255e31ba004dd2654f682c013b1c356f66d83"
+    },
+    {
+      "file": "assets/art/caster-talents.webp",
+      "category": "talent-portrait-atlas",
+      "usedAt": "Five fixed talent close-ups, face visible, talent selection and battle foreground",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "bc8cb270d3855b0a90e081194211b100eee1d4abecda8296b547fac338f05303",
+      "bytes": 494742,
+      "sha256": "731fb980dfce8604ab85577019700a48ffcbef6abe1eacb354b43f693a82c213"
+    },
+    {
+      "file": "assets/audio/title.mp3",
+      "category": "music",
+      "usedAt": "title",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 26.667,
+      "loop": true,
+      "bytes": 374516,
+      "sha256": "eef24f97ac000bef7718e0e2cb978c4ac25c79c7237912af03b04efba92f7e56"
+    },
+    {
+      "file": "assets/audio/spring.mp3",
+      "category": "music",
+      "usedAt": "spring",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 22.326,
+      "loop": true,
+      "bytes": 314036,
+      "sha256": "e58140922dd44f3f0e49ef7e652c78281cb0a4ef2562445ef538cd57398ac36d"
+    },
+    {
+      "file": "assets/audio/summer.mp3",
+      "category": "music",
+      "usedAt": "summer",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 18.824,
+      "loop": true,
+      "bytes": 264644,
+      "sha256": "702a2c45d62200a2428bbb477abc646c357635b8161332d2b663299b91d65844"
+    },
+    {
+      "file": "assets/audio/autumn.mp3",
+      "category": "music",
+      "usedAt": "autumn",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 27.429,
+      "loop": true,
+      "bytes": 385100,
+      "sha256": "055bd3da6f8c60d4372217aa4f4fe535303efccddc50819142b0a244d5d7a6cd"
+    },
+    {
+      "file": "assets/audio/winter.mp3",
+      "category": "music",
+      "usedAt": "winter",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 29.091,
+      "loop": true,
+      "bytes": 408788,
+      "sha256": "8f6ef7fe8c92aca594cdfc664a86a7d88e4c26554e88122e40bba39b56b36d8c"
+    },
+    {
+      "file": "assets/audio/battle.mp3",
+      "category": "music",
+      "usedAt": "battle",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 17.143,
+      "loop": true,
+      "bytes": 241460,
+      "sha256": "c30929b0a6826e5122bb6fb9d7d568872fbcfb138d2fa0f255c53c6b5837017b"
+    },
+    {
+      "file": "assets/audio/boss.mp3",
+      "category": "music",
+      "usedAt": "boss",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 15.238,
+      "loop": true,
+      "bytes": 214748,
+      "sha256": "037764f1fcace1ae18eb527bdfd4271e515c04533ecfdb5798dce5b2fab53023"
+    },
+    {
+      "file": "assets/audio/chapter.mp3",
+      "category": "music",
+      "usedAt": "chapter",
+      "origin": "Original composition and additive synthesis; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 25.263,
+      "loop": true,
+      "bytes": 354860,
+      "sha256": "aabb5dbf55c7bbbad1c2adca45754c9b131df677ffa690ef55f929fbc0255582"
+    },
+    {
+      "file": "assets/audio/death.mp3",
+      "category": "music",
+      "usedAt": "death",
+      "origin": "Original four-note descending coda and additive synthesis",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 5.6,
+      "loop": false,
+      "bytes": 79676,
+      "sha256": "8d25baa16a357a1dd7cb8c6f80feb548bc0fe50dfe752710cbc60f96b2cd5f18"
+    },
+    {
+      "file": "assets/audio/tap.wav",
+      "category": "sound-effect",
+      "usedAt": "tap",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.13,
+      "loop": false,
+      "bytes": 16684,
+      "sha256": "c0549f67043e20f976e9197491f9a741422a92ca10c1b5759fb43d2208a3bb5e"
+    },
+    {
+      "file": "assets/audio/choice.wav",
+      "category": "sound-effect",
+      "usedAt": "choice",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.28,
+      "loop": false,
+      "bytes": 35884,
+      "sha256": "1d96ba66df419ecfdcd28d34b97e489f449b944182ae817ef182506830734667"
+    },
+    {
+      "file": "assets/audio/cast.wav",
+      "category": "sound-effect",
+      "usedAt": "cast",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.5,
+      "loop": false,
+      "bytes": 64044,
+      "sha256": "8d5dc70aa28ec758d751a486cf62d12202602fc673b3ee4dc57358cabbc1692c"
+    },
+    {
+      "file": "assets/audio/impact.wav",
+      "category": "sound-effect",
+      "usedAt": "impact",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.35,
+      "loop": false,
+      "bytes": 44844,
+      "sha256": "d9ef9e21c2cf299f9d2ad5404c05bf593da2758eb078e6ac2a386b327a46ff9a"
+    },
+    {
+      "file": "assets/audio/enemy-hit.wav",
+      "category": "sound-effect",
+      "usedAt": "enemy-hit",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.24,
+      "loop": false,
+      "bytes": 30764,
+      "sha256": "c044732e925f887211643b620db62086d15179b23ccdbe67e8c3fdd6be091f18"
+    },
+    {
+      "file": "assets/audio/player-hit.wav",
+      "category": "sound-effect",
+      "usedAt": "player-hit",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.35,
+      "loop": false,
+      "bytes": 44844,
+      "sha256": "4daade35e88143919d7466778d89f5c32f22436127b428c284c568976bb161a8"
+    },
+    {
+      "file": "assets/audio/reward.wav",
+      "category": "sound-effect",
+      "usedAt": "reward",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.9,
+      "loop": false,
+      "bytes": 115244,
+      "sha256": "0b5fa516734466418c1ca1051a9add3f813e074ea329017d1edf61d2642176d3"
+    },
+    {
+      "file": "assets/audio/upgrade.wav",
+      "category": "sound-effect",
+      "usedAt": "upgrade",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.1,
+      "loop": false,
+      "bytes": 140844,
+      "sha256": "026876c850d06c2e49de16392ef064864e457865ff7cfe918c6dd4b544c14f4d"
+    },
+    {
+      "file": "assets/audio/boss-intro.wav",
+      "category": "sound-effect",
+      "usedAt": "boss-intro",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.5,
+      "loop": false,
+      "bytes": 192044,
+      "sha256": "3c25fdbdc3b66982dd64896280e7eb74c999675b5156362c4f094c1a9d0d723d"
+    },
+    {
+      "file": "assets/audio/death-sfx.wav",
+      "category": "sound-effect",
+      "usedAt": "death-sfx",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.5,
+      "loop": false,
+      "bytes": 192044,
+      "sha256": "83f0ce2f007e22e778d8035cc68aca4acfd051665ae7a37987720c4816289fb1"
+    },
+    {
+      "file": "assets/audio/rewind.wav",
+      "category": "sound-effect",
+      "usedAt": "rewind",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.8,
+      "loop": false,
+      "bytes": 230444,
+      "sha256": "b76e037f3da0527cf4bd840578a19d13702fcac51ab9862e20ec2261ae9fcbad"
+    },
+    {
+      "file": "assets/audio/heal.wav",
+      "category": "sound-effect",
+      "usedAt": "heal",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.9,
+      "loop": false,
+      "bytes": 115244,
+      "sha256": "07297e37d661be18ff9e254b473892363640a2914d8925ff4ff704931dd1802f"
+    },
+    {
+      "file": "assets/audio/guard.wav",
+      "category": "sound-effect",
+      "usedAt": "guard",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.32,
+      "loop": false,
+      "bytes": 41004,
+      "sha256": "cc46b28232c44491d319236ecf418bb78d60e2fa2ee0cb9c3a7f56aeddaf4664"
+    },
+    {
+      "file": "assets/audio/focus.wav",
+      "category": "sound-effect",
+      "usedAt": "focus",
+      "origin": "Original procedural sound design; scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.65,
+      "loop": false,
+      "bytes": 83244,
+      "sha256": "ae5130b704140d3de5e9751cc80c229b16abde27a56cb899442ea61e9b717f7e"
+    },
+    {
+      "file": "assets/ui/icons.svg",
+      "category": "interface-and-effects",
+      "usedAt": "24 original SVG symbols used in actions, HUD, inventory and menus",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 3248,
+      "sha256": "afbca70c47f814615181171e653d179c7e1ca3e412366404d6eb83ad560f1f8c"
+    },
+    {
+      "file": "assets/ui/battle-glyphs.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 3426,
+      "sha256": "6d06898944c9a024385287c03c786c043e7bc41e58c0d4b561d97920274904ad"
+    },
+    {
+      "file": "assets/ui/marks.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 1333,
+      "sha256": "1697ba8e75e6586c404353ecac65e8c11303cf3d58c71b1349e43a0a121b3677"
+    },
+    {
+      "file": "assets/ui/logo.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 456,
+      "sha256": "8259d5895ff8fa1b1e913f0a2da614e84822bc143ba492694929f75429605e86"
+    },
+    {
+      "file": "assets/ui/app-icon.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 889,
+      "sha256": "2ac18dd7736e62f8f202681f832fbde7e7e6558c5536a73a84d5647e89be5b18"
+    },
+    {
+      "file": "assets/ui/icon-192.png",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 25707,
+      "sha256": "27196f0ab2497fcea728a8f9df4c415a516eec83d9e153afd40d0afe6a355e02"
+    },
+    {
+      "file": "assets/ui/icon-512.png",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 133848,
+      "sha256": "c439a553ac859b893ab94c543d1771a45f00dd89829ce3e47f213ca928e935b2"
+    },
+    {
+      "file": "assets/ui/leaf-canopy.svg",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 697,
+      "sha256": "a306b439dc3c728ca034a0e2b1c092eb4c1dc4baa040238a30a848fc0622197c"
+    },
+    {
+      "file": "src/style.css",
+      "category": "interface-and-effects",
+      "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 24076,
+      "sha256": "d9c05d26ffabbaa1262169f3450572352a2dbf88aa56d486640de6f3d878cc63"
+    },
+    {
+      "file": "src/experience.css",
+      "category": "interface-and-effects",
+      "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 15428,
+      "sha256": "3384dba680315fabece183a9a036c607b91ce1ddddcfd92a480ddacc82ff5bac"
+    },
+    {
+      "file": "src/storybook.css",
+      "category": "interface-and-effects",
+      "usedAt": "Original buttons, choice results, cards, health bars, particles, casting, impacts, death and rewind",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 24193,
+      "sha256": "1a078d81f49703a4fafb79775f53c2ee2da15a4265a5fbc470f796ef4904b2c4"
+    },
+    {
+      "file": "src/tokens.css",
+      "category": "interface-and-effects",
+      "usedAt": "Game interface, app identity and atmospheric foreground",
+      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
+      "rights": "Project original design; no extracted game UI",
+      "bytes": 470,
+      "sha256": "8511ac86fbdf7ca6f38aca72477677679e88d9028c9b03445095407575691f4f"
+    },
+    {
+      "file": "assets/fonts/Pretendard-Regular.woff2",
+      "category": "font",
+      "usedAt": "Locally bundled Korean interface, combat and narrative typography",
+      "origin": "https://github.com/orioncactus/pretendard",
+      "rights": "SIL Open Font License 1.1; unchanged font binaries with assets/fonts/OFL.txt",
+      "bytes": 765892,
+      "sha256": "fad853f7f47c6c8b103171e7193fa095708cdcd70850a71d93aa5379e8a61d63"
+    },
+    {
+      "file": "assets/fonts/Pretendard-SemiBold.woff2",
+      "category": "font",
+      "usedAt": "Locally bundled Korean interface, combat and narrative typography",
+      "origin": "https://github.com/orioncactus/pretendard",
+      "rights": "SIL Open Font License 1.1; unchanged font binaries with assets/fonts/OFL.txt",
+      "bytes": 785856,
+      "sha256": "c863f76a7de5c1ddc1ed8b2fa794964530774592c4f31407a84e2a2ae93f17f0"
+    }
+  ],
+  "atlas": {
+    "file": "assets/art/characters.webp",
+    "columns": 3,
+    "rows": 3,
+    "sprites": [
+      {
+        "name": "23-year-old wizard",
+        "index": 0,
+        "column": 0,
+        "row": 0
+      },
+      {
+        "name": "thorn root",
+        "index": 1,
+        "column": 1,
+        "row": 0
+      },
+      {
+        "name": "mushroom sprite",
+        "index": 2,
+        "column": 2,
+        "row": 0
+      },
+      {
+        "name": "spring guardian",
+        "index": 3,
+        "column": 0,
+        "row": 1
+      },
+      {
+        "name": "summer guardian",
+        "index": 4,
+        "column": 1,
+        "row": 1
+      },
+      {
+        "name": "autumn guardian",
+        "index": 5,
+        "column": 2,
+        "row": 1
+      },
+      {
+        "name": "winter guardian",
+        "index": 6,
+        "column": 0,
+        "row": 2
+      },
+      {
+        "name": "herbalist",
+        "index": 7,
+        "column": 1,
+        "row": 2
+      },
+      {
+        "name": "hourglass concept (unused; not canonical final boss)",
+        "index": 8,
+        "column": 2,
+        "row": 2
+      }
+    ]
+  },
+  "references": {
+    "distributed": false,
+    "guide": "docs/PRODUCTION.md",
+    "originalGameExtraction": false
+  },
+  "externalRuntimeAssets": [],
+  "fonts": "Pretendard Regular and SemiBold, SIL OFL 1.1; local files, no font CDN"
+}

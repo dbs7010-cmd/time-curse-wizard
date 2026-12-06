@@ -1,0 +1,136 @@
+{
+  "environment": "Headless Chromium / Linux; touch-enabled mobile emulation, not a physical handset",
+  "checks": [
+    {
+      "name": "responsive title at five viewport sizes",
+      "result": "PASS",
+      "detail": "360, 390, 430, 768, 1440 px; no horizontal overflow"
+    },
+    {
+      "name": "BGM produces a nonzero audio signal after a real user gesture",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "master mute silences the output and unmute restores playback",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "fireball animation, damage, basic unlimited use and rapid double-input protection",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "reload resumes the exact battle without rerolling or restoring HP",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "eight-season route and four unique books",
+      "result": "PASS",
+      "detail": "220 normal UI interactions"
+    },
+    {
+      "name": "undefined final lore is held at the last chapter without inventing a canonical ending",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "music volume and reduced-motion settings persist",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "death immediately deletes the save; rebirth has no permanent growth or memories",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "installed service worker opens the saved journey offline",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "actual music and SFX files are decoded and requested in gameplay",
+      "result": "PASS",
+      "detail": "autumn.mp3, battle.mp3, boss-intro.wav, boss.mp3, cast.wav, chapter.mp3, choice.wav, death-sfx.wav, death.mp3, enemy-hit.wav, focus.wav, guard.wav, heal.wav, impact.wav, player-hit.wav, reward.wav, rewind.wav, spring.mp3, summer.mp3, tap.wav, title.mp3, upgrade.wav, winter.mp3"
+    },
+    {
+      "name": "no browser script errors or failed game asset requests",
+      "result": "PASS",
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "all-seasons-complete.png",
+    "autumn-story.png",
+    "compact-battle.png",
+    "compact-boss.png",
+    "compact-talents.png",
+    "duel-controls-360.png",
+    "duel-controls-390.png",
+    "duel-controls-430.png",
+    "duel-full-loadout-360.png",
+    "duel-full-loadout-390.png",
+    "duel-full-loadout-430.png",
+    "duel-live-damage.png",
+    "duel-reset-first.png",
+    "fireball-effect.png",
+    "immersive-battle.png",
+    "immersive-talents.png",
+    "polished-battle.png",
+    "polished-shop.png",
+    "polished-story.png",
+    "polished-talents.png",
+    "spring-battle.png",
+    "spring-boss.png",
+    "spring-complete.png",
+    "spring-death.png",
+    "spring-story.png",
+    "summer-story.png",
+    "title-desktop.png",
+    "title-mobile.png",
+    "v3-alchemist-battle.png",
+    "v3-alchemist-boss.png",
+    "v3-guardian-battle.png",
+    "v3-guardian-boss.png",
+    "v3-mage-battle.png",
+    "v3-mage-boss.png",
+    "v3-necromancer-battle.png",
+    "v3-necromancer-boss.png",
+    "v3-spellblade-battle.png",
+    "v3-spellblade-boss.png",
+    "v3-talents.png",
+    "video-battle.png",
+    "video-multi-hit.png",
+    "video-outcome.png",
+    "video-reward.png",
+    "visual-alchemist-autumn.png",
+    "visual-alchemist-spring.png",
+    "visual-alchemist-summer.png",
+    "visual-alchemist-winter.png",
+    "visual-guardian-autumn.png",
+    "visual-guardian-spring.png",
+    "visual-guardian-summer.png",
+    "visual-guardian-winter.png",
+    "visual-mage-autumn.png",
+    "visual-mage-spring.png",
+    "visual-mage-summer.png",
+    "visual-mage-winter.png",
+    "visual-necromancer-autumn.png",
+    "visual-necromancer-spring.png",
+    "visual-necromancer-summer.png",
+    "visual-necromancer-winter.png",
+    "visual-spellblade-autumn.png",
+    "visual-spellblade-spring.png",
+    "visual-spellblade-summer.png",
+    "visual-spellblade-winter.png",
+    "winter-story.png"
+  ],
+  "limitations": [
+    "Physical Android/iOS device installation and audio route not tested",
+    "Native APK/IPA signing and store publication not tested",
+    "Production Google/Apple authentication and remote save restoration not connected"
+  ]
+}

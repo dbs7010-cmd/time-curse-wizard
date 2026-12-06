@@ -1,0 +1,37 @@
+{
+  "status": "PAUSED",
+  "reason": "Historical composition checks; user rejected visual direction and stopped further visual work",
+  "currentBuildVerification": false,
+  "historicalReport": {
+    "environment": "Chromium/Linux mobile emulation",
+    "checks": [
+      {
+        "name": "mage: fixed talent portrait reused in four seasons; central art, health, telegraph, no horizontal overflow",
+        "result": "PASS"
+      },
+      {
+        "name": "spellblade: fixed talent portrait reused in four seasons; central art, health, telegraph, no horizontal overflow",
+        "result": "PASS"
+      },
+      {
+        "name": "guardian: fixed talent portrait reused in four seasons; central art, health, telegraph, no horizontal overflow",
+        "result": "PASS"
+      },
+      {
+        "name": "necromancer: fixed talent portrait reused in four seasons; central art, health, telegraph, no horizontal overflow",
+        "result": "PASS"
+      },
+      {
+        "name": "alchemist: fixed talent portrait reused in four seasons; central art, health, telegraph, no horizontal overflow",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy battle resumes through normalization without losing progress",
+        "result": "PASS"
+      }
+    ],
+    "limitations": [
+      "Human art direction and physical devices are not validated by these assertions"
+    ]
+  }
+}

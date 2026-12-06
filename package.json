@@ -1,0 +1,16 @@
+{
+  "name": "time-curse-wizard",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 scripts/serve.py",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/catalog-assets.mjs && node scripts/build.mjs",
+    "check": "node --check src/engine.js && node --check src/app.js && node --check src/experience.js && node --check src/content.js && node --check src/skills.js && node --check src/combat-skills.js && node --check src/services.js && node --check src/catalog.js && node --check src/resources.js && node --check src/builds.js && node --check src/audio.js",
+    "simulate": "node scripts/simulate.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

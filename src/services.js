@@ -1,0 +1,39 @@
+export const PROFILE_KEY='tcw.account-rights.v1';
+export const FREE_TALENTS=['mage','spellblade'];
+export function emptyProfile(){return {version:1,gems:0,unlockedTalents:[...FREE_TALENTS],removeAds:false,monthlyPass:null};}
+export function normalizeProfile(value){return {...value,unlockedTalents:[...new Set([...FREE_TALENTS,...value.unlockedTalents])]};}
+export function refreshWithoutAd(profile,now=Date.now()){return profile.removeAds||Boolean(profile.monthlyPass?.expiresAt>now);}
+export function validProfile(value){return Boolean(value&&value.version===1&&Number.isSafeInteger(value.gems)&&value.gems>=0&&Array.isArray(value.unlockedTalents)&&value.unlockedTalents.includes('mage')&&value.unlockedTalents.every(id=>['mage','spellblade','guardian','necromancer','alchemist'].includes(id))&&typeof value.removeAds==='boolean'&&(value.monthlyPass==null||(Number.isSafeInteger(value.monthlyPass.expiresAt)&&value.monthlyPass.expiresAt>=0)));}
+export class CommerceServices {
+  constructor({ads=null,store=null,ledger=null}={}){this.ads=ads;this.store=store;this.ledger=ledger;}
+  async products(){
+    if(!this.store?.products)return [];
+    try{return (await this.store.products()).filter(item=>typeof item.id==='string'&&typeof item.localizedPrice==='string');}catch(_){return [];}
+  }
+  async purchase(id){
+    if(!this.store?.purchaseVerified)return {status:'unavailable',message:'상점 결제를 준비하고 있습니다. 결제되거나 보석이 차감되지 않습니다.'};
+    try{const result=await this.store.purchaseVerified({id});if(result?.cancelled)return {status:'cancelled',message:'구매를 취소했습니다.'};if(!result?.verified||!validProfile(result?.profile))return {status:'failed',message:'구매를 확인하지 못했습니다. 권한을 임의로 지급하지 않았습니다.'};return {status:'purchased',profile:normalizeProfile(result.profile)};}
+    catch(_){return {status:'failed',message:'상점 연결에 실패했습니다. 구매 복원으로 다시 확인할 수 있습니다.'};}
+  }
+  async unlockTalent(talent){
+    if(!['guardian','necromancer','alchemist'].includes(talent))return {status:'invalid',message:'유료 해금 대상 재능이 아닙니다.'};
+    if(!this.ledger?.unlockTalent)return {status:'unavailable',message:'재능 해금 가격과 상점 연결을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
+    try{const result=await this.ledger.unlockTalent({talent});if(!validProfile(result))return {status:'failed',message:'해금 권한을 확인하지 못했습니다.'};return {status:'unlocked',profile:normalizeProfile(result)};}
+    catch(_){return {status:'failed',message:'재능 해금을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
+  }
+  async dailyGems(){
+    if(!this.ads||!this.ledger?.claimAdReward)return {status:'unavailable',message:'보석 광고를 준비하고 있습니다. 현재 여정은 그대로 계속할 수 있습니다.'};
+    try{const reward=await this.ads.showRewarded({placement:'daily-gems'});if(!reward?.completed||!reward?.verified)return {status:'cancelled',message:'광고 시청이 완료되지 않았습니다.'};const profile=await this.ledger.claimAdReward({proof:reward.proof,placement:'daily-gems'});if(!validProfile(profile))throw new Error('Invalid reward');return {status:'earned',profile:normalizeProfile(profile)};}
+    catch(_){return {status:'failed',message:'광고 보상을 확인하지 못했습니다. 보석은 임의로 변경하지 않았습니다.'};}
+  }
+  async rewardedRefresh(){
+    if(!this.ads)return {status:'unavailable',message:'광고를 불러올 수 없어요. 현재 선물은 그대로 선택할 수 있습니다.'};
+    try{const result=await this.ads.showRewarded({placement:'reward-redraw'});return result?.completed===true&&result?.verified===true?{status:'earned',proof:result.proof}:{status:'cancelled',message:'시청이 완료되지 않아 보상은 바뀌지 않았습니다.'};}
+    catch(_){return {status:'failed',message:'광고 연결에 실패했어요. 현재 선물로 계속할 수 있습니다.'};}
+  }
+  async restore(){
+    if(!this.store)return {status:'unavailable',message:'구매 복원 서비스가 아직 연결되지 않았습니다. 실제 결제는 진행되지 않습니다.'};
+    try{const result=await this.store.restoreVerifiedEntitlements();if(!validProfile(result))return {status:'failed',message:'검증된 구매 권한을 받지 못했습니다.'};return {status:'restored',profile:normalizeProfile(result)};}
+    catch(_){return {status:'failed',message:'구매 내역을 확인하지 못했습니다. 기존 권한은 유지됩니다.'};}
+  }
+}

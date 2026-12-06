@@ -1,0 +1,21 @@
+{
+  "environment": "Headless Chromium / Linux",
+  "checks": [
+    {
+      "name": "export contains the exact current journey and no account credentials",
+      "result": "PASS"
+    },
+    {
+      "name": "another window cannot overwrite the newer journey; continuing reloads the latest save",
+      "result": "PASS"
+    },
+    {
+      "name": "a never-visited winter scene and winter BGM decode offline after installation",
+      "result": "PASS"
+    },
+    {
+      "name": "reduced motion keeps combat usable without a persistent skill effect",
+      "result": "PASS"
+    }
+  ]
+}

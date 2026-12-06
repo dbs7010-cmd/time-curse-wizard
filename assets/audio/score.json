@@ -1,0 +1,148 @@
+[
+  {
+    "file": "title.mp3",
+    "seconds": 26.667,
+    "bpm": 72,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "spring.mp3",
+    "seconds": 22.326,
+    "bpm": 86,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "summer.mp3",
+    "seconds": 18.824,
+    "bpm": 102,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "autumn.mp3",
+    "seconds": 27.429,
+    "bpm": 70,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "winter.mp3",
+    "seconds": 29.091,
+    "bpm": 66,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "battle.mp3",
+    "seconds": 17.143,
+    "bpm": 112,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "boss.mp3",
+    "seconds": 15.238,
+    "bpm": 126,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "chapter.mp3",
+    "seconds": 25.263,
+    "bpm": 76,
+    "loop": true,
+    "source": "Original composition and additive synthesis; scripts/make_audio.py"
+  },
+  {
+    "file": "death.mp3",
+    "seconds": 5.6,
+    "loop": false,
+    "source": "Original four-note descending coda and additive synthesis"
+  },
+  {
+    "file": "tap.wav",
+    "seconds": 0.13,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "choice.wav",
+    "seconds": 0.28,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "cast.wav",
+    "seconds": 0.5,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "impact.wav",
+    "seconds": 0.35,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "enemy-hit.wav",
+    "seconds": 0.24,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "player-hit.wav",
+    "seconds": 0.35,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "reward.wav",
+    "seconds": 0.9,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "upgrade.wav",
+    "seconds": 1.1,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "boss-intro.wav",
+    "seconds": 1.5,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "death-sfx.wav",
+    "seconds": 1.5,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "rewind.wav",
+    "seconds": 1.8,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "heal.wav",
+    "seconds": 0.9,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "guard.wav",
+    "seconds": 0.32,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  },
+  {
+    "file": "focus.wav",
+    "seconds": 0.65,
+    "loop": false,
+    "source": "Original procedural sound design; scripts/make_audio.py"
+  }
+]
