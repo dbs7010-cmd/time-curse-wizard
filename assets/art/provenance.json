@@ -108,5 +108,16 @@
     "alpha": true,
     "derivation": "Format conversion only; original PNG preserved in generated_images",
     "usage": "2 columns x 3 rows; mage, magic knight, guardian, necromancer, alchemist, empty; fixed appearances, same 23-year-old protagonist"
+  },
+  {
+    "file": "spring-duel.webp",
+    "source": "Original coherent spring guardian encounter generated with OpenAI image generation; existing original wizard and creature artwork plus supplied fairytale style reference",
+    "source_file": "exec-df428351-9ea3-45fd-94ad-466299c1be14.png",
+    "source_sha256": "67fecc4236079486f44adb9b629abd92dd87cade8d40606598ed31f24de253b4",
+    "width": 1122,
+    "height": 1402,
+    "alpha": false,
+    "derivation": "WebP format conversion only; original PNG preserved in generated_images",
+    "usage": "Isolated spring guardian trial; reference source images are not redistributed"
   }
 ]

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172824">
+  <title>첫 번째 봄 · 시간과 저주와 마법사</title>
+  <link rel="stylesheet" href="./trial.css">
+</head>
+<body data-phase="loading">
+  <main class="game" id="game">
+    <header class="chapter-heading">
+      <div><span class="game-name">시간과 저주와 마법사</span><h1>첫 번째 봄</h1></div>
+      <span class="trial-mark">전투 시험</span>
+      <button id="settings-open" class="icon-button" type="button" aria-label="설정">⚙</button>
+    </header>
+    <section id="enemy-status" class="enemy-status" aria-label="적의 상태"></section>
+    <figure class="battle-painting" id="battle-painting">
+      <img class="painting" src="../assets/art/spring-duel.webp" width="1122" height="1402" alt="오른쪽을 바라보는 청년 마법사와 왼쪽을 바라보는 꽃뿔의 수호자가 같은 숲에서 마주한다.">
+      <div id="render-host" aria-hidden="true"></div>
+      <span id="scene-label" class="scene-label">꽃뿔의 정원</span>
+      <span id="floating-feedback" class="sr-only" role="status"></span>
+    </figure>
+    <section class="commands" id="commands" aria-label="전투 행동">
+      <div id="player-status"></div>
+      <div class="result-strip"><div id="turn-log" role="log" aria-live="polite"></div><button id="history-open" class="icon-button" type="button" aria-label="전투 기록">↶</button></div>
+      <div id="action-panel"><p class="loading-note">숲으로 들어가는 중…</p></div>
+    </section>
+    <footer class="trial-footer"><span>성장 후 수호자 전투 · 별도 저장 없음</span><a href="../">기존 게임</a></footer>
+  </main>
+  <dialog id="details"><header><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" type="button" aria-label="닫기">×</button></header><div id="dialog-content"></div></dialog>
+  <noscript>게임을 실행하려면 JavaScript를 켜주세요.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

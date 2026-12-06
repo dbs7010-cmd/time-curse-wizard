@@ -9,6 +9,11 @@ await mkdir(out, { recursive: true });
 for (const name of ['index.html', 'manifest.webmanifest', 'src', 'assets']) {
   await cp(resolve(root, name), resolve(out, name), { recursive: true });
 }
+// Isolated reference-first encounter. The original game remains at the root.
+await cp(resolve(root, 'trial'), resolve(out, 'trial'), { recursive: true });
+await mkdir(resolve(out, 'trial/vendor'), { recursive: true });
+await cp(resolve(root, 'node_modules/phaser/dist/phaser.esm.min.js'), resolve(out, 'trial/vendor/phaser.esm.js'));
+await cp(resolve(root, 'node_modules/phaser/LICENSE.md'), resolve(out, 'trial/vendor/PHASER-LICENSE.md'));
 async function files(dir) {
   const found = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {

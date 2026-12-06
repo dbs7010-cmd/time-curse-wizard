@@ -102,6 +102,16 @@
       "sha256": "731fb980dfce8604ab85577019700a48ffcbef6abe1eacb354b43f693a82c213"
     },
     {
+      "file": "assets/art/spring-duel.webp",
+      "category": "battle-illustration",
+      "usedAt": "Isolated reference-first spring guardian trial; one coherent painting, no character cutout movement",
+      "origin": "Original project artwork generated with OpenAI image generation",
+      "rights": "Generated project asset; source reference images are not distributed",
+      "sourceSha256": "67fecc4236079486f44adb9b629abd92dd87cade8d40606598ed31f24de253b4",
+      "bytes": 472996,
+      "sha256": "7360e7a91bf77c1b67918837e7f29d67a77153d6dbb9327d568206e77bd34f90"
+    },
+    {
       "file": "assets/audio/title.mp3",
       "category": "music",
       "usedAt": "title",

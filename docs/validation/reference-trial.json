@@ -1,0 +1,66 @@
+{
+  "status": "CURRENT: reference-first encounter, visual acceptance pending",
+  "baselineCommit": "a9d79ef9a401258df91c32379bd576b92bea9e03",
+  "build": "c1e548138bde",
+  "route": "/game/trial/index.html",
+  "nodeTests": {
+    "passed": 93,
+    "failed": 0
+  },
+  "browserChecks": {
+    "checks": 26,
+    "passed": [
+      "Phaser renders one canvas with no initial error",
+      "Mobile has no horizontal overflow",
+      "Trial starts at legally reached guardian",
+      "Enemy forecast remains visible beside commands",
+      "Input locks before committing the next simulation state",
+      "HP does not jump before projectile impact",
+      "Rapid second tap cannot submit a second turn",
+      "Uses and cooldown are visible together",
+      "HP bar equals the committed enemy HP",
+      "Next forecast is heavy attack",
+      "Guard resolves the announced heavy attack and updates HP",
+      "Only two concise combat result lines are displayed",
+      "A shield skill consumes its own charges",
+      "Reduced motion and faster combat are selectable",
+      "Visible strategic actions can defeat the guardian",
+      "Free reroll changes rewards once",
+      "Reward choice grants the spring book",
+      "Retry creates a fresh reproducible trial",
+      "Ignoring forecasts can cause death",
+      "Death resets growth, equipment, choices, chapter and skills",
+      "Trial leaves main run/account storage untouched",
+      "Original music and effects decode and enter WebAudio playback",
+      "No browser exceptions or failed asset requests",
+      "Layout fits 320 by 720",
+      "Layout fits 430 by 932",
+      "Layout fits 1440 by 1000"
+    ],
+    "sourceAudioAuditioned": false,
+    "realMobileHardwareTested": false
+  },
+  "syntax": "passed",
+  "buildResult": "passed",
+  "asset": {
+    "file": "assets/art/spring-duel.webp",
+    "sha256": "7360e7a91bf77c1b67918837e7f29d67a77153d6dbb9327d568206e77bd34f90"
+  },
+  "pluginConnections": {
+    "gameStudioProjectSkills": "installed from official version 0.1.2",
+    "gameStudioApp": "BLOCKED: native catalog returned 451 no_biscuit_no_service",
+    "productDesignApp": "not installed, last verified 2026-12-06"
+  },
+  "unchanged": [
+    "src/engine.js",
+    "src/skills.js",
+    "src/content.js",
+    "src/app.js",
+    "src/experience.js",
+    "src/services.js"
+  ],
+  "screenshots": "/workspace/game-delivery/reference-trial/",
+  "realMobileHardware": "not tested",
+  "nativeMobileBuild": "not produced",
+  "storeSdk": "not connected"
+}

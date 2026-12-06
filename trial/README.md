@@ -1,0 +1,34 @@
+# Reference-first encounter trial
+
+This is a separate trial at `/game/trial/index.html`; the previous application at `/game/`
+is preserved. It is not a claim that the requested full game is complete.
+
+## Brief fixed before implementation
+
+- Fantasy: a young wizard faces a cursed spring guardian in one painted forest.
+- View: locked, opposing diagonal eyelines; visible face and hands, no animated
+  cutout bodies. One coherent painting avoids the rejected atlas/background seams.
+- Materials: restrained dark forest HUD, warm paper-colored type, thin brass edges.
+- Typography: local Pretendard. No paragraphs or development terms in battle.
+- Verbs: read the forecast; cast, guard, focus or heal; inspect details only on demand.
+- Information order: enemy HP and next move, painting, player HP, two result lines,
+  skills with uses/cooldowns, utility actions. Scroll is allowed; the forecast
+  remains visible when the player reaches the commands.
+- Motion: short projectiles, local impacts, separate damage numbers; no full-body
+  sliding. Respect reduced motion and provide a faster combat option.
+- State: reuse the existing pure engine. Animation consumes returned events;
+  each impact updates its own HP bar. Inputs are locked until resolution finishes.
+- Save boundary: the trial does not read or write the main game's run or account.
+
+`fixture.js` reaches the guardian by replaying legal actions from a new seed-12
+mage run. It does not inject skills or stats. Starting with Fireball is preserved.
+
+The reference's 01:52–02:10 sequence was examined at two-second intervals, alongside
+the prior 125ms timing sample at 01:57–01:59. This establishes visual/action
+boundaries, not every frame or the source's audio. See `docs/REFERENCE_TRIAL.md`.
+
+## Run
+
+`npm ci && npm run build`, then serve `dist/`. The managed port-3000 server serves
+this page at `/game/trial/index.html`. Phaser 3.90.0 is bundled locally by the build;
+no runtime CDN is used. Main application and its service worker are unchanged.
