@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENEMIES, SEASON_ROSTERS, ROUTE, MOVE_TELLS } from '../src/content.js';
-import { newRun, step, enemyStats, validRun, chapter } from '../src/engine.js';
+import { newRun, step, enemyStats, validRun, chapter, normalizeRun } from '../src/engine.js';
 import INDEX from '../art-runtime/index.js';
 
 test('every season has ten distinct ordinary creatures, each with its own drawing and returned form',()=>{
@@ -27,4 +27,12 @@ test('battles of a returning season use that season\'s creatures, stronger, unde
     assert.ok(enemyStats(s).name.startsWith('세월 묵은 '));assert.ok(validRun(s));
     const first={...s,stage:3};assert.ok(enemyStats(s).maxHp>enemyStats(first).maxHp);
   }
+});
+
+test('a save paused at a later ambush outcome from before the bestiary still loads and meets the season\'s creature',()=>{
+  let s=newRun(41,'mage');s.stage=2;s.node=chapter(s).nodes.findIndex(n=>n.encounters);s.battle=null;s.scene='story';
+  s=step(s,{type:'choose',index:0}).state;assert.equal(s.scene,'outcome');
+  const old=structuredClone(s);old.outcome.encounter='needleRoot';
+  const migrated=normalizeRun(old);assert.ok(validRun(migrated));
+  const next=step(migrated,{type:'continue'}).state;assert.equal(next.battle.enemyId,'leafMantis');
 });

@@ -10,7 +10,11 @@ import { ART,combatArt,episodeArt,villageArt,forestArt } from '../trial/assets.j
 for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep legal art and round-trip saves, ending before an invented finale',()=>{
   // Enemies now pick seeded, readable actions instead of fixed loops, so a run can be lost;
   // this checks art/save legality over a full eight-season run, not the win rate.
-  let s=newRun({mage:2,spellblade:1}[talent],talent),enemyId=null,seen=[];
+  // Every attempted run is checked step by step; the first seed the bot carries through all
+  // eight seasons also checks the threshold, so retuning enemies does not need a new seed.
+  let s,enemyId=null,seen=[];
+  for(let seed=1;seed<=40&&s?.scene!=='threshold';seed++){
+  s=newRun(seed,talent);enemyId=null;seen=[];
   for(let n=0;n<900&&s.scene!=='threshold'&&s.scene!=='death';n++){
     assert.ok(validRun(s));
     const saved=decodeSpringSave(encodeSpringSave(s,{enemyId}));assert.deepEqual(saved.state,s);
@@ -24,6 +28,7 @@ for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep 
       if(s.stage>=4&&s.node===0)assert.equal(copy.text[0],currentNode(s).text[0]);
     }
     s=step(s,choosePolicy(s,2,{rerolls:'free'})).state;
+  }
   }
   assert.deepEqual(seen,ROUTE);assert.equal(s.scene,'threshold');
   assert.deepEqual(s.player.books,['spring','summer','autumn','winter']);

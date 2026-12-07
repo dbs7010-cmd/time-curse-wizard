@@ -102,3 +102,12 @@ body[data-scene="battle"] .forecast .tell{font-size:13px}
 @media (prefers-reduced-motion:reduce){.bar .bar-lag,.bar .bar-fill{transition:none}.health-line.hp-hit .hp-value{animation:none}}
 
 .reward-option[data-upgrade="true"] .reward-rarity{color:#e6c98a}
+
+/* Supporting cast bust over a story painting: right side, facing the hero's side of the frame. */
+.npc-portrait{position:absolute;right:0;bottom:0;height:86%;width:auto;max-width:58%;object-fit:contain;object-position:right bottom;pointer-events:none;z-index:2;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.npc-portrait[hidden]{display:none}
+.portrait-battle .npc-portrait{display:none}
+.battle-painting .scene-label{z-index:3}
+.skill-art.skill-emblem{width:40px;height:40px;border-radius:6px;opacity:1}
+.skill:disabled .skill-art{filter:grayscale(.85) brightness(.7)}
+.reward-option .reward-art{width:46px;height:46px;border-radius:6px;flex:none}

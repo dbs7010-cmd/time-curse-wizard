@@ -57,6 +57,8 @@ export function normalizeRun(input){
     const b=s.battle,previous=balanceV3MaxHp(s),current=enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }
+  // Before the bestiary every ambush fork hid the spring needleRoot; later seasons now hide their own.
+  if(s.stage>0&&s.outcome?.encounter==='needleRoot'){const e=currentNode(s)?.choices?.[s.outcome.index]?.encounter;if(e)s.outcome.encounter=e;}
   s.rulesVersion??=2;s.balanceVersion=4;
   if(s.battle)normalizeCombat(s.battle,s.talent);
   return s;

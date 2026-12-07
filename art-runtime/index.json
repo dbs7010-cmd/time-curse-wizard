@@ -1845,6 +1845,206 @@
    }
   }
  ],
+ "illustrations": {
+  "death-backdrop": {
+   "file": "illus/death-backdrop.webp",
+   "w": 800,
+   "h": 1200
+  },
+  "title-backdrop": {
+   "file": "illus/title-backdrop.webp",
+   "w": 800,
+   "h": 1200
+  },
+  "vignette-cache": {
+   "file": "illus/vignette-cache.webp",
+   "w": 1200,
+   "h": 800
+  },
+  "vignette-rest": {
+   "file": "illus/vignette-rest.webp",
+   "w": 1200,
+   "h": 800
+  },
+  "vignette-study": {
+   "file": "illus/vignette-study.webp",
+   "w": 1200,
+   "h": 800
+  },
+  "vignette-workshop": {
+   "file": "illus/vignette-workshop.webp",
+   "w": 1200,
+   "h": 800
+  }
+ },
+ "portraits": {
+  "travelling-merchant": {
+   "file": "portrait/travelling-merchant.webp",
+   "w": 640,
+   "h": 560
+  },
+  "herbalist": {
+   "file": "portrait/herbalist.webp",
+   "w": 632,
+   "h": 595
+  },
+  "archive-keeper": {
+   "file": "portrait/archive-keeper.webp",
+   "w": 640,
+   "h": 592
+  },
+  "road-warden": {
+   "file": "portrait/road-warden.webp",
+   "w": 640,
+   "h": 587
+  }
+ },
+ "skillIcons": {
+  "fireball": {
+   "file": "skill/fireball.webp"
+  },
+  "comet": {
+   "file": "skill/comet.webp"
+  },
+  "splitSpark": {
+   "file": "skill/splitSpark.webp"
+  },
+  "ashBrand": {
+   "file": "skill/ashBrand.webp"
+  },
+  "focusLens": {
+   "file": "skill/focusLens.webp"
+  },
+  "echoRune": {
+   "file": "skill/echoRune.webp"
+  },
+  "embers": {
+   "file": "skill/embers.webp"
+  },
+  "arcslash": {
+   "file": "skill/arcslash.webp"
+  },
+  "runeEdge": {
+   "file": "skill/runeEdge.webp"
+  },
+  "riposte": {
+   "file": "skill/riposte.webp"
+  },
+  "flurry": {
+   "file": "skill/flurry.webp"
+  },
+  "edgeDrive": {
+   "file": "skill/edgeDrive.webp"
+  },
+  "mirrorEdge": {
+   "file": "skill/mirrorEdge.webp"
+  },
+  "pairedRunes": {
+   "file": "skill/pairedRunes.webp"
+  },
+  "bloom": {
+   "file": "skill/bloom.webp"
+  },
+  "sunburst": {
+   "file": "skill/sunburst.webp"
+  },
+  "shieldbash": {
+   "file": "skill/shieldbash.webp"
+  },
+  "bulwark": {
+   "file": "skill/bulwark.webp"
+  },
+  "returnStrike": {
+   "file": "skill/returnStrike.webp"
+  },
+  "bastion": {
+   "file": "skill/bastion.webp"
+  },
+  "denseArmor": {
+   "file": "skill/denseArmor.webp"
+  },
+  "reservoir": {
+   "file": "skill/reservoir.webp"
+  },
+  "thorns": {
+   "file": "skill/thorns.webp"
+  },
+  "wither": {
+   "file": "skill/wither.webp"
+  },
+  "drainThread": {
+   "file": "skill/drainThread.webp"
+  },
+  "boneWisp": {
+   "file": "skill/boneWisp.webp"
+  },
+  "bloodPact": {
+   "file": "skill/bloodPact.webp"
+  },
+  "graveInk": {
+   "file": "skill/graveInk.webp"
+  },
+  "siphonSeal": {
+   "file": "skill/siphonSeal.webp"
+  },
+  "wispChorus": {
+   "file": "skill/wispChorus.webp"
+  },
+  "gale": {
+   "file": "skill/gale.webp"
+  },
+  "frost": {
+   "file": "skill/frost.webp"
+  },
+  "sparkcoil": {
+   "file": "skill/sparkcoil.webp"
+  },
+  "deployTurret": {
+   "file": "skill/deployTurret.webp"
+  },
+  "detonate": {
+   "file": "skill/detonate.webp"
+  },
+  "overclock": {
+   "file": "skill/overclock.webp"
+  },
+  "gearTrain": {
+   "file": "skill/gearTrain.webp"
+  },
+  "blastSalt": {
+   "file": "skill/blastSalt.webp"
+  },
+  "capacitor": {
+   "file": "skill/capacitor.webp"
+  },
+  "mend": {
+   "file": "skill/mend.webp"
+  },
+  "wardWeave": {
+   "file": "skill/wardWeave.webp"
+  },
+  "vitality": {
+   "file": "skill/vitality.webp"
+  },
+  "ironhide": {
+   "file": "skill/ironhide.webp"
+  },
+  "renewal": {
+   "file": "skill/renewal.webp"
+  },
+  "evasion": {
+   "file": "skill/evasion.webp"
+  },
+  "runeLeech": {
+   "file": "skill/runeLeech.webp"
+  },
+  "recovery": {
+   "file": "skill/recovery.webp"
+  },
+  "precision": {
+   "file": "skill/precision.webp"
+  }
+ },
  "skillFx": {
   "fireball": "fire-impact",
   "bloom": "heal",

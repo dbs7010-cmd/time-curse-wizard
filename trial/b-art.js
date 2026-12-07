@@ -15,6 +15,14 @@ for (const [id, data] of Object.entries(INDEX.backgrounds)) B_MANIFEST['b:bg:' +
 for (const [id, data] of Object.entries(INDEX.heroes)) B_MANIFEST['b:hero:' + id] = url(data.file);
 for (const [id, data] of Object.entries(INDEX.monsters)) B_MANIFEST['b:monster:' + id] = url(data.file);
 for (const [id, data] of Object.entries(INDEX.fx)) B_MANIFEST['b:fx:' + id] = url(data.file);
+for (const [id, data] of Object.entries(INDEX.illustrations || {})) B_MANIFEST['b:illus:' + id] = url(data.file);
+
+// Title and death paintings, and the close-up vignettes shown above between-battle events.
+export const illustrationKey = name => INDEX.illustrations?.[name] ? 'b:illus:' + name : null;
+export const vignetteKey = kind => kind ? illustrationKey('vignette-' + kind) : null;
+// Supporting-cast busts and skill icons are plain <img> in the page, not Phaser textures.
+export const portraitUrl = id => INDEX.portraits?.[id] ? url(INDEX.portraits[id].file) : null;
+export const skillIconUrl = id => INDEX.skillIcons?.[id] ? url(INDEX.skillIcons[id].file) : null;
 
 const chapterArt = stage => INDEX.chapters[Math.max(0, Math.min(stage, INDEX.chapters.length - 1))];
 
@@ -48,8 +56,9 @@ export const fxFrames = family => INDEX.fx[family]?.frames || [];
 
 // Everything one chapter of one talent can need, so travel can preload it in one step.
 export function episodeKeys(talent, stage = 0, enemies = []) {
-  const keys = new Set([backgroundKey(0, 'event')]);
-  if (!talent) return [...keys];
+  const keys = new Set([backgroundKey(0, 'event'), illustrationKey('title-backdrop')]);
+  if (!talent) return [...keys].filter(Boolean);
+  for (const name of ['death-backdrop', 'vignette-rest', 'vignette-cache', 'vignette-study', 'vignette-workshop']) keys.add(illustrationKey(name));
   for (const kind of ['combat', 'event', 'boss']) keys.add(backgroundKey(stage, kind));
   keys.add(heroKey(talent));
   keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true));

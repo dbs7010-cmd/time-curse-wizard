@@ -24,15 +24,15 @@ export const REWARDS = {
 };
 
 export const RANDOM_EVENTS = [
-  {title:'비를 피한 오래된 처마',background:'village',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
+  {title:'비를 피한 오래된 처마',background:'village',vignette:'rest',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
     {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:24,refill:true},result:'빗소리를 들으며 몸을 쉬었다.'},
     {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
   ]},
-  {title:'나뭇가지에 걸린 작은 별',background:'forest',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
+  {title:'나뭇가지에 걸린 작은 별',background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
     {label:'그늘에서 흐름을 살핀다',detail:'방어 한도 +1 · 기술 횟수 +2 · 방어 +4',effect:{maxMana:1,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
     {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 마력 +3 · 은화 +10',effect:{damage:8,power:3,coins:10},result:'작은 상처를 대가로 빛을 머금은 조각을 얻었다.'},
   ]},
-  {title:'바람에 뒤집힌 수레',background:'village',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인은 흩어진 짐을 모으며 당신을 바라본다.'],choices:[
+  {title:'바람에 뒤집힌 수레',background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인은 흩어진 짐을 모으며 당신을 바라본다.'],choices:[
     {label:'짐을 함께 들어 올린다',detail:'방어 +1 · 체력 12 회복',effect:{armor:1,heal:12},flag:'helped-cart',result:'수레 주인이 여행복을 손질해주고 음식을 나눠주었다.'},
     {label:'다음 숲길을 묻는다',detail:'은화 +14 · 기술 횟수 +2 · 방어 +4',effect:{coins:14,refill:true},result:'길을 안내받고, 떨어진 짐을 찾은 답례를 받았다.'},
   ]},
@@ -109,7 +109,7 @@ export const CHAPTERS = [{
       { label: '숲으로 가는 길을 묻는다', detail: '약초사와 이야기한다', result: '물레방앗간 앞에서 약초사가 당신을 부른다.' },
       { label: '불씨를 품고 천천히 걸어간다', detail: '서두르지 않는 첫걸음', result: '손안의 따뜻한 불씨가 낯선 길을 밝힌다.' },
     ] },
-    { type: 'story', location: '약초사의 뜰', title: '길을 떠나는 사람에게', background: 'village', npc: 7, text: ['“숲이 조금 예민해졌어. 가시가 움직이고, 꽃사슴이 길을 막는단다.” 약초사는 말린 풀을 고르며 고개를 든다.', '그녀의 바구니 옆에는 작은 천 주머니와 튼튼한 나무 단추가 놓여 있다.'], choices: [
+    { type: 'story', location: '약초사의 뜰', title: '길을 떠나는 사람에게', background: 'village', npc: 7, portrait: 'herbalist', text: ['“숲이 조금 예민해졌어. 가시가 움직이고, 꽃사슴이 길을 막는단다.” 약초사는 말린 풀을 고르며 고개를 든다.', '그녀의 바구니 옆에는 작은 천 주머니와 튼튼한 나무 단추가 놓여 있다.'], choices: [
       { label: '약초를 받아 챙긴다', detail: '회복약 +1', effect: { potions: 1 }, flag: 'herbal-gift', result: '쓴 향이 나는 약초를 가방 깊숙이 넣었다. 체력이 줄었을 때 쓸 수 있다.' },
       { label: '여행복의 단추를 고쳐 단다', detail: '방어 +1', effect: { armor: 1 }, flag: 'mended-coat', result: '약초사가 여행복을 단단히 여며준다. 작은 가시쯤은 막아줄 것이다.' },
     ] },
@@ -119,11 +119,11 @@ export const CHAPTERS = [{
       { label: '물속의 돌을 건져 가시길로 간다', detail: '체력 6 소모 · 은화 +12 · 방어 한도 +1 · 다음 적: 가시뿌리', effect: { damage: 6, coins: 12, maxMana: 1, refill: true }, nextEnemy: 'thorn', result: '발을 헛디뎌 조금 다쳤지만 마력이 스민 돌과 은화를 건졌다. 강기슭의 가시길로 들어선다.' },
     ] },
     { type: 'battle', enemy: 'mushroom', alternates: ['thorn'], background: 'forest', location: '돌다리 너머의 숲', title: '선택한 길의 기척' },
-    { type: 'story', location: '꽃잎의 공터', title: '불꽃에 남는 문장', background: 'forest', text: ['불씨가 흩어진 꽃잎 사이로 지나간다. 손목의 움직임을 조금 바꾸자, 불꽃이 전보다 둥글고 선명해진다.', '다가올 싸움을 위해 무엇을 준비할까.'], choices: [
+    { type: 'story', location: '꽃잎의 공터', title: '불꽃에 남는 문장', background: 'forest', vignette: 'study', text: ['불씨가 흩어진 꽃잎 사이로 지나간다. 손목의 움직임을 조금 바꾸자, 불꽃이 전보다 둥글고 선명해진다.', '다가올 싸움을 위해 무엇을 준비할까.'], choices: [
       { label: '파이어볼을 연습한다', detail: '공격 숙련 +1 · 기본 피해 +3', effect: { fireball: 1 }, result: '동작과 호흡을 다듬었다. 공격 기술의 기본 위력이 높아졌다.' },
       { label: '옷 안에 부드러운 이끼를 덧댄다', detail: '최대 체력 +18 · 체력 18 회복', effect: { maxHp: 18, heal: 18 }, result: '숲의 부드러운 이끼를 여행복 안에 덧댔다. 몸이 한결 든든하다.' },
     ] },
-    { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [
+    { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', vignette: 'rest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [
       { label: '따뜻한 차를 마시고 쉰다', detail: '체력 38 회복 · 기술 횟수 +2 · 방어 +4', effect: { heal: 38, refill: true }, result: '몸 안쪽까지 따뜻해졌다. 이제 숲의 수호자를 만날 준비가 됐다.' },
       { label: '은화로 여분의 약초를 구한다', detail: '은화 8 소모 · 회복약 +1 · 체력 20 회복 · 기술 횟수 +2 · 방어 +4', requires: { coins: 8 }, effect: { coins: -8, potions: 1, heal: 20, refill: true }, result: '지나가던 약초꾼에게 여분의 약초를 샀다. 가방을 여미고 일어선다.' },
     ] },
@@ -182,17 +182,17 @@ for(let index=1;index<ROUTE.length;index++) {
       {label:'불씨를 품고 숲으로 향한다',detail:'체력 10 회복',effect:{heal:10},result:'나뭇잎 사이로 열린 길을 따라 걸었다.'},
       {label:'책장을 읽으며 잠시 머문다',detail:'방어 한도 +1 · 기술 횟수 +2 · 방어 +4',effect:{maxMana:1,refill:true},result:'책 속의 문장을 읽자 손끝에 새로운 흐름이 느껴졌다.'},
     ]},
-    {type:'battle',enemy:'thorn',background:'forest',location:data.place+'의 숲 입구',title:'계절 속의 가시'},
-    {type:'story',random:true,location:data.place,title:data.event,background:'village',text:data.eventText,choices:[
+    {type:'battle',enemy:'thorn',background:'forest',location:data.place+'의 숲 입구',title:'계절 속의 기척'},
+    {type:'story',random:true,location:data.place,title:data.event,background:'village',vignette:'cache',text:data.eventText,choices:[
       {label:data.gift,detail:'체력 28 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:28,refill:true},result:data.giftResult},
       {label:data.risk,detail:'체력 6 소모 · 은화 +12 · 방어 +1',effect:{damage:6,coins:12,armor:1},result:data.riskResult},
     ]},
     {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
-    {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',text:[data.trainingText],choices:[
+    {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',vignette:'study',text:[data.trainingText],choices:[
       {label:'파이어볼을 더욱 선명하게 한다',detail:'공격 숙련 +1 · 기본 피해 +3',effect:{fireball:1},result:'동작을 가다듬자 공격 기술의 기본 위력이 높아졌다.'},
       {label:'여행복을 손질하고 체력을 다진다',detail:'최대 체력 +18 · 체력 18 회복',effect:{maxHp:18,heal:18},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
     ]},
-    {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',text:['숲이 잠깐 고요해진다. 멀리 수호자의 기척이 느껴진다.','다음 싸움에 들어가기 전, 몸과 마음을 정리한다.'],choices:[
+    {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',vignette:'rest',text:['숲이 잠깐 고요해진다. 멀리 수호자의 기척이 느껴진다.','다음 싸움에 들어가기 전, 몸과 마음을 정리한다.'],choices:[
       {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
       {label:'지나가는 약초꾼에게 약초를 구한다',detail:'은화 8 소모 · 회복약 +1 · 체력 24 회복 · 기술 횟수 +2 · 방어 +4',requires:{coins:8},effect:{coins:-8,potions:1,heal:24,refill:true},result:'약초를 가방에 넣었다. 준비를 마치고 걸음을 옮긴다.'},
       {label:'재료를 써서 마력을 다듬는다',detail:'은화 20 소모 · 마력 +3 · 체력 16 회복',requires:{coins:20},effect:{coins:-20,power:3,heal:16},result:'남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.'},
@@ -201,16 +201,21 @@ for(let index=1;index<ROUTE.length;index++) {
   ]});
 }
 
+// Who waits in the bushes at the ambush fork, by stage (index 0 is the scripted first spring).
+const AMBUSHERS=['needleRoot','reedSerpent','leafMantis','snowLynx','shardHare','lanternFox','thunderMacaque','vineMantis'];
 // Stable identities let existing saves keep their exact scene after expansion.
 // Only the 12-step structure comes from the reference. These events are original.
 for(const [stage,chapter] of CHAPTERS.entries()){
   const old=chapter.nodes.map((node,legacyIndex)=>({...node,legacyIndex}));
-  const study={type:'story',background:'forest',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:['표석에 마력이 남아 있다. 손끝을 대면 힘을 얻지만, 몸에 부담이 남는다.'],choices:[
+  const study={type:'story',background:'forest',vignette:'study',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:['표석에 마력이 남아 있다. 손끝을 대면 힘을 얻지만, 몸에 부담이 남는다.'],choices:[
     {label:'남은 마력을 받아들인다',detail:'체력 −8 · 마력 +1',effect:{damage:8,power:1},result:'손끝이 저렸지만 마법의 결이 선명해졌다.'},
     {label:'안전한 길로 돌아간다',detail:'체력 8 회복',effect:{heal:8},result:'조용한 길에서 숨을 골랐다.'},
   ]};
-  const ambush={type:'story',background:'forest',location:'갈라진 숲길',title:'덤불 속의 기척',text:['가지 뒤에서 뿌리가 길을 더듬는다. 싸우면 물품을 얻지만, 옆길은 아직 비어 있다.'],encounters:['needleRoot'],rewardKind:'item',choices:[
-    {label:'정면으로 맞선다',detail:'전투 · 승리 시 물품 선택',encounter:'needleRoot',result:'가지가 숲길을 가로막았다.'},
+  // The first spring keeps its scripted root; later seasons hide one of their own creatures.
+  // needleRoot stays allowed so a save made at this fork before the bestiary still loads.
+  const lurker=AMBUSHERS[stage]||'needleRoot',lurkerName=stage===0?'뿌리':BESTIARY[lurker].name;
+  const ambush={type:'story',background:'forest',location:'갈라진 숲길',title:'덤불 속의 기척',text:[stage===0?'가지 뒤에서 뿌리가 길을 더듬는다. 싸우면 물품을 얻지만, 옆길은 아직 비어 있다.':'덤불 뒤에서 '+lurkerName+'의 기척이 길을 더듬는다. 싸우면 물품을 얻지만, 옆길은 아직 비어 있다.'],encounters:[...new Set(['needleRoot',lurker])],rewardKind:'item',choices:[
+    {label:'정면으로 맞선다',detail:'전투 · 승리 시 물품 선택',encounter:lurker,result:stage===0?'가지가 숲길을 가로막았다.':lurkerName+((lurkerName.charCodeAt(lurkerName.length-1)-0xac00)%28?'이':'가')+' 숲길을 가로막았다.'},
     {label:'옆길로 조용히 지나간다',detail:'전투 회피',result:'기척이 멀어질 때까지 걸음을 늦췄다.'},
   ]};
   const event={type:'story',random:true,background:'village',location:'숲길의 작은 공터',title:'길 위의 만남',text:[],choices:[]};

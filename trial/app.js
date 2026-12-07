@@ -8,7 +8,7 @@ import { createCommerceView } from './commerce-view.js';
 import { createTrial } from './fixture.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
-import { B_MANIFEST, backgroundKey, episodeKeys } from './b-art.js';
+import { B_MANIFEST, backgroundKey, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
 import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews } from './journey-view.js';
@@ -17,6 +17,8 @@ const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,stage===0?['tho
 const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
 const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;};
+// B skill icons carry their own brass frame; fall back to the line icon when a skill has none.
+function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
 function icon(name,glyph=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS(svg.namespaceURI,'use');
   svg.setAttribute('viewBox',glyph?'0 0 48 48':'0 0 24 24');svg.setAttribute('aria-hidden','true');
@@ -71,10 +73,15 @@ function syncPainting(){
   const stageIndex=state?.stage||0;
   // B art: chapter backgrounds (combat field, event courtyard, guardian arena) and portraits.
   const boss=combat&&['spring','summer','autumn','winter'].includes(id);
-  const key=menu||!state?backgroundKey(0,'event'):combat?backgroundKey(stageIndex,boss?'boss':'combat'):state.scene==='death'?backgroundKey(0,'event'):currentNode(state)?.background==='forest'&&state.scene!=='chapter'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event');
+  // Story steps with a vignette (camp, cache, study, workshop) show that close-up instead of the
+  // courtyard; title and death have their own paintings. Battles always keep the field.
+  const node=!menu&&state&&!combat&&['story','outcome'].includes(state.scene)?currentNode(state):null;
+  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?backgroundKey(stageIndex,boss?'boss':'combat'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.classList.toggle('portrait-battle',combat);stage.dataset.art=key;
   const image=stage.querySelector('.painting');if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
+  const bust=stage.querySelector('.npc-portrait'),face=node?.portrait?portraitUrl(node.portrait):null;
+  bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
   if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':currentNode(state).location;
 }
@@ -156,7 +163,7 @@ function renderActions(){
     action.dataset.linked=String(Boolean(linked));
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||data.name;
     action.setAttribute('aria-label',data.name+' · '+(cd?cd+'턴 대기':Number.isFinite(remaining)?remaining+'회 남음':'무제한'));
-    const emblem=icon(symbols[data.icon]||'star',true);emblem.classList.add('skill-emblem');
+    const emblem=skillArt(id,icon(symbols[data.icon]||'star',true));emblem.classList.add('skill-emblem');
     const stock=h('span','skill-stock');stock.append(h('span','',Number.isFinite(remaining)?remaining+' / '+maxUses(state,id):'∞'));
     if(cd)stock.append(h('span','cooldown',' · '+cd+'턴'));
     if(data.quick)stock.append(h('span','quick-mark',' · 즉시'));
@@ -189,7 +196,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       const tag=data.level?'강화 Lv.'+data.level+' → '+(data.level+1):data.type==='active'?'새 기술 · '+data.rarity:data.type==='passive'?'새 패시브 · '+data.rarity:data.rarity;
       if(data.level)choice.dataset.upgrade='true';
-      choice.append(h('small','reward-rarity',tag),icon(data.icon),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),data.type==='active'||data.type==='passive'?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate){const detail=button('효과 자세히','text-button',()=>{dialog(candidate.title).append(h('p','',candidate.text));});detail.disabled=busy;view.append(detail);}
