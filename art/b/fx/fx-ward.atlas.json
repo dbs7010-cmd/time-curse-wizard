@@ -1,0 +1,267 @@
+{
+  "frames": {
+    "ward-01": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        144,
+        149,
+        353,
+        360
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "보호막 · 1/6",
+      "descriptionKo": "청록 마법 방벽과 원형 파동의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ward/ward-01"
+    },
+    "ward-02": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        97,
+        98,
+        419,
+        404
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "보호막 · 2/6",
+      "descriptionKo": "청록 마법 방벽과 원형 파동의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ward/ward-02"
+    },
+    "ward-03": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        73,
+        70,
+        442,
+        420
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "보호막 · 3/6",
+      "descriptionKo": "청록 마법 방벽과 원형 파동의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ward/ward-03"
+    },
+    "ward-04": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        67,
+        69,
+        446,
+        417
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "보호막 · 4/6",
+      "descriptionKo": "청록 마법 방벽과 원형 파동의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ward/ward-04"
+    },
+    "ward-05": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        91,
+        86,
+        428,
+        395
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "보호막 · 5/6",
+      "descriptionKo": "청록 마법 방벽과 원형 파동의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ward/ward-05"
+    },
+    "ward-06": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        0,
+        0,
+        340,
+        314
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "보호막 · 6/6",
+      "descriptionKo": "청록 마법 방벽과 원형 파동의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ward/ward-06"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "fx-ward.webp",
+    "pngAlternative": "fx-ward.png",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 3,
+      "rows": 2,
+      "x": "fixed-source-grid",
+      "y": "fixed-source-grid",
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

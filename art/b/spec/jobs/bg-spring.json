@@ -1,0 +1,27 @@
+{
+  "id": "bg-spring",
+  "destination": "backgrounds/bg-spring.png",
+  "prompt": "EDIT the attached original production background, keeping the exact 1536x1024 3:2 landscape canvas, camera, composition, stone path entering bottom center, huge tree at far left, low bridge in the central distance and small broken stone arch at upper right. Preserve the same confident dark variable-width ink contours, crisp graphic cel shading and matte cartoon-fantasy materials. Change the SEASON only as specified below. Keep quiet low-contrast middle/lower center for combat illustrations. No characters, monsters, UI, particles or grids. IMPORTANT: REMOVE the stray letter B on the far upper-left tree. The final image must contain absolutely NO letters, numbers, labels, signatures or watermarks anywhere. Do not add any such label. SPRING. Fresh light-green buds and new leaves across the canopy, clusters of pale pink cherry-like blossoms at the upper edges and tiny white wildflowers along the path. Soft clear warm morning daylight, visible fresh moss and grass. The whole scene must clearly read as young green spring, not brown autumn or sunset.",
+  "refs": [
+    "/workspace/generated_images/exec-ed4026c2-7dd8-4ad4-ae2c-f366c748f232.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-459aa7c9-2ff8-47c2-96f3-37377a813aa0.png",
+  "sourceSha256": "5d27dbe760b946cec17c25c51691974ee85180a98872736bec8ee5be03340829",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3257748,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-ed4026c2-7dd8-4ad4-ae2c-f366c748f232.png",
+      "sourceSha256": "6808d0493431321d428649f6599a3b2fa297246bd40e1470846afcd3b0371d33",
+      "reason": "Make seasons visually distinct and remove inherited B label at upper left."
+    }
+  ],
+  "revision": 2
+}

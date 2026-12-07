@@ -1,0 +1,21 @@
+{
+  "id": "scene-spring-event",
+  "destination": "backgrounds/scene-spring-event.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. a small timber-and-stone village gate, fresh flowering orchard and a low footbridge; no inhabitants. Seasonal colors fresh yellow-green, ivory blossom, warm soft daylight. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-spring.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "spring",
+  "role": "event",
+  "source": "/workspace/generated_images/exec-d60589fd-015c-4658-836d-01000e412217.png",
+  "sourceSha256": "d3fa3794f993dde4a1e2d29759f230be03ce670e33d09820f70a84b1a276d3a5",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3189640
+}

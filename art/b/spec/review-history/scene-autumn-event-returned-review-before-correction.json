@@ -1,0 +1,27 @@
+{
+  "id": "scene-autumn-event-returned",
+  "destination": "backgrounds/scene-autumn-event-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. Retain the same windmill/granary placement, archive walls/window, or sunken cog circle. Centuries of sagging timber, deeply weathered stone, exposed old gears and heavy knotted orchard branches. Grain terraces still recognizable; archive shelves partly collapsed along the walls but floor stays clear. Material time passage, not merely extra falling leaves. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-autumn-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-autumn-event"
+  ],
+  "status": "complete",
+  "season": "autumn",
+  "role": "event",
+  "variant": "returned",
+  "nameKo": "낙엽 든 옛 기록실 · 긴 세월 후",
+  "visualActual": "Retain the same windmill/granary placement, archive walls/window, or sunken cog circle. Centuries of sagging timber, deeply weathered stone, exposed old gears and heavy knotted orchard branches. Grain terraces still recognizable; archive shelves partly collapsed along the walls but floor stays clear. Material time passage, not merely extra falling leaves.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-1eeb26bc-7475-45ff-8065-10de02558058.png",
+  "sourceSha256": "5303e180769ad59dacb278f5748d38ca4d3f1cbda2e85fb404fb94f30b78d99d",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3466223
+}

@@ -1,0 +1,232 @@
+{
+  "frames": {
+    "fx-heavy-claw-1": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        202,
+        207,
+        313,
+        310
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "큰 발톱 피격 · 1/6",
+      "descriptionKo": "굵게 겹치는 주황빛 세 갈래 발톱 자국의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-heavy-claw/fx-heavy-claw-1"
+    },
+    "fx-heavy-claw-2": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        122,
+        123,
+        361,
+        367
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "큰 발톱 피격 · 2/6",
+      "descriptionKo": "굵게 겹치는 주황빛 세 갈래 발톱 자국의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-heavy-claw/fx-heavy-claw-2"
+    },
+    "fx-heavy-claw-3": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        44,
+        75,
+        420,
+        425
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "큰 발톱 피격 · 3/6",
+      "descriptionKo": "굵게 겹치는 주황빛 세 갈래 발톱 자국의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-heavy-claw/fx-heavy-claw-3"
+    },
+    "fx-heavy-claw-4": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        94,
+        75,
+        422,
+        398
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "큰 발톱 피격 · 4/6",
+      "descriptionKo": "굵게 겹치는 주황빛 세 갈래 발톱 자국의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-heavy-claw/fx-heavy-claw-4"
+    },
+    "fx-heavy-claw-5": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        120,
+        110,
+        363,
+        367
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "큰 발톱 피격 · 5/6",
+      "descriptionKo": "굵게 겹치는 주황빛 세 갈래 발톱 자국의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-heavy-claw/fx-heavy-claw-5"
+    },
+    "fx-heavy-claw-6": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        153,
+        142,
+        338,
+        336
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "큰 발톱 피격 · 6/6",
+      "descriptionKo": "굵게 겹치는 주황빛 세 갈래 발톱 자국의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-heavy-claw/fx-heavy-claw-6"
+    }
+  },
+  "meta": {
+    "image": "fx-heavy-claw.webp",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          512,
+          1024,
+          1536
+        ],
+        [
+          0,
+          512,
+          1024,
+          1536
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

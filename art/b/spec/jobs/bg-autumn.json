@@ -1,0 +1,27 @@
+{
+  "id": "bg-autumn",
+  "destination": "backgrounds/bg-autumn.png",
+  "prompt": "EDIT the attached original production background, keeping the exact 1536x1024 3:2 landscape canvas, camera, composition, stone path entering bottom center, huge tree at far left, low bridge in the central distance and small broken stone arch at upper right. Preserve the same confident dark variable-width ink contours, crisp graphic cel shading and matte cartoon-fantasy materials. Change the SEASON only as specified below. Keep quiet low-contrast middle/lower center for combat illustrations. No characters, monsters, UI, particles or grids. IMPORTANT: REMOVE the stray letter B on the far upper-left tree. The final image must contain absolutely NO letters, numbers, labels, signatures or watermarks anywhere. Do not add any such label. AUTUMN. Dominant ochre, copper, orange and muted crimson foliage on the existing trees, a distinct carpet of fallen leaves along the path sides and bridge. Quiet golden afternoon light from upper left, cool slate shadows. Avoid green foliage or white flowers. Keep atmosphere wistful and the middle low contrast.",
+  "refs": [
+    "/workspace/generated_images/exec-90083392-d1fc-48ae-b25c-44ff96a9d8d2.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-03311f96-17b1-4d9f-b604-a6bb88564a15.png",
+  "sourceSha256": "4640aa8abce2cb3e67cac29e7ec50ddfed1b55220a47eca88b0303f8ac404dc9",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2712032,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-90083392-d1fc-48ae-b25c-44ff96a9d8d2.png",
+      "sourceSha256": "27483c0d46f450c8701de4ded5582ff8383bf988e56440bd510a1da2b7f2bcf2",
+      "reason": "Make seasons visually distinct and remove inherited B label at upper left."
+    }
+  ],
+  "revision": 2
+}

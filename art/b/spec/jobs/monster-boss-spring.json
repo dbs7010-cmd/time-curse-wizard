@@ -1,0 +1,22 @@
+{
+  "id": "monster-boss-spring",
+  "destination": "monsters/monster-boss-spring.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. SPRING guardian: a powerful deer-shaped woodland spirit with a carved bark mask, large but simple branching antlers with sparse pale spring blossoms, moss-green plated neck and an amber eye. Noble and dangerous, facing left, sharp sculpted shapes. No fluffy white fur, friendly doe, excessive vines or pink fairy decorations. All antler tips inside canvas.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-ddfbd681-a9f7-48a8-8a3f-f2322d07df76.png",
+  "sourceSha256": "bc84dd3997efa8ce565ebb1822f559fadb13fc218f21ba63d81fb716a0ee201f",
+  "width": 1296,
+  "height": 1213,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1932970
+}

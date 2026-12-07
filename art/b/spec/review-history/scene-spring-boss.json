@@ -1,0 +1,21 @@
+{
+  "id": "scene-spring-boss",
+  "destination": "backgrounds/scene-spring-boss.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. an old woodland shrine, stone ring, living central tree roots and pale blossom branches. Seasonal colors fresh yellow-green, ivory blossom, warm soft daylight. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-spring.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "spring",
+  "role": "boss",
+  "source": "/workspace/generated_images/exec-8959d1cb-fa3b-4ffc-94b9-756e96914d03.png",
+  "sourceSha256": "7ec198d7a0d883e4561af0d3b33e1b0e315ea0b864af58e0c3c2fb61e6c1ed08",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2949713
+}

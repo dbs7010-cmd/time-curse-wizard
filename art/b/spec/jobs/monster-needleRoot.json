@@ -1,0 +1,22 @@
+{
+  "id": "monster-needleRoot",
+  "destination": "monsters/monster-needleRoot.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. A related but unmistakably THIN, fast needle-root beast: long narrow pointed wooden face, two swept-back twig horns, three long needle claws extended toward the LEFT. More skeletal and forked silhouette than the heavy thorn beast, amber eyes.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-8478b81b-9d39-4c2b-89e2-5b8389aae5dc.png",
+  "sourceSha256": "4ad44853b7387c635c572285ed634c24307534c20688f245d8c855a31b7d0386",
+  "width": 1437,
+  "height": 1095,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1467799
+}

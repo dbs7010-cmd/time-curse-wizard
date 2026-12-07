@@ -1,0 +1,21 @@
+{
+  "id": "scene-summer-boss",
+  "destination": "backgrounds/scene-summer-boss.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. a broken stone storm bridge over a deep river gorge, huge weathered pylons. Seasonal colors deep emerald, storm teal, sunlit amber. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-summer.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "summer",
+  "role": "boss",
+  "source": "/workspace/generated_images/exec-a3188d3a-02e1-41a7-b99c-1aa8d0254b7a.png",
+  "sourceSha256": "64ae56fce8aa5e2721229c8f05a5eb994a866ccc6e9c774175aef0a879dbff5e",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2722957
+}

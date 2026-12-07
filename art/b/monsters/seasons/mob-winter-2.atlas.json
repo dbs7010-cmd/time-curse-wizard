@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "winter-frostWight": {
+      "frame": {
+        "x": 14,
+        "y": 16,
+        "w": 610,
+        "h": 603
+      },
+      "visibleBounds": [
+        0,
+        0,
+        610,
+        603
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 610,
+        "h": 603
+      },
+      "nameKo": "눈보라망령",
+      "descriptionKo": "얼음 가면과 찢어진 망토의 눈보라 망령.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2/winter-frostWight"
+    },
+    "winter-glacierWorm": {
+      "frame": {
+        "x": 674,
+        "y": 52,
+        "w": 560,
+        "h": 555
+      },
+      "visibleBounds": [
+        0,
+        0,
+        560,
+        555
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 560,
+        "h": 555
+      },
+      "nameKo": "빙하굴벌레",
+      "descriptionKo": "고리 모양 수정 턱을 벌린 얼음 굴벌레.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2/winter-glacierWorm"
+    },
+    "winter-paleElk": {
+      "frame": {
+        "x": 16,
+        "y": 637,
+        "w": 596,
+        "h": 596
+      },
+      "visibleBounds": [
+        0,
+        0,
+        596,
+        596
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 596,
+        "h": 596
+      },
+      "nameKo": "빙각설수",
+      "descriptionKo": "수정 가지뿔이 달린 곰 체형의 설수. 파일 ID에 Elk가 있어도 사슴으로 해석하지 않는다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2/winter-paleElk"
+    },
+    "winter-crystalTortoise": {
+      "frame": {
+        "x": 645,
+        "y": 717,
+        "w": 600,
+        "h": 495
+      },
+      "visibleBounds": [
+        0,
+        0,
+        600,
+        495
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 600,
+        "h": 495
+      },
+      "nameKo": "수정등거북",
+      "descriptionKo": "평평한 수정 등껍질과 어두운 부리의 거북.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2/winter-crystalTortoise"
+    }
+  },
+  "meta": {
+    "image": "mob-winter-2.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        634,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        628,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          649,
+          1254
+        ],
+        [
+          0,
+          628,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

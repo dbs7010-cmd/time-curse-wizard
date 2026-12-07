@@ -1,0 +1,37 @@
+{
+  "id": "mob-summer-2-returned",
+  "destination": "monsters/seasons/mob-summer-2-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EDIT the second reference, preserving EXACTLY the SAME 4 monsters in the SAME 2 by 2 slot positions, same face, anatomy identity and LEFT direction. This is their appearance after centuries: MUCH STRONGER, mature, imposing apex forms, never elderly/frail/decaying. Increase muscular mass, layered defensive material and attack organs while preserving species. The same creatures must be recognizable one-to-one; do not change the species or number of heads/limbs. No palette-swap-only variants. Preserve the transparent grid, clear gutters and margins. Seasonal palette: deep emerald, storm teal, sunlit amber. Cell 1 SAME creature evolves with thick horned head, huge ribbed armored sails and large gripping talons. Cell 2 SAME creature evolves with massive crushing claw with layered riverstone armor, thick reinforced legs. Cell 3 SAME creature evolves with tall serrated dorsal plates, heavy stone-like jaw armor and huge teeth. Cell 4 SAME creature evolves with broad powerful shoulders, long fork whiskers, charged forearm bracers of dense fur.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/monsters/seasons/mob-summer-2.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "summer-sailfinBat-returned",
+      "summer-riverCrab-returned",
+      "summer-mireCrocodile-returned",
+      "summer-thunderMacaque-returned"
+    ]
+  },
+  "dependsOn": [
+    "mob-summer-2"
+  ],
+  "status": "complete",
+  "facing": "left",
+  "season": "summer",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-b4432df6-2524-4e7e-9cb8-22d276adefe8.png",
+  "sourceSha256": "4fd231a589dee8c17858ac27fcda97a14a876c09e69a270d07974140b27d0ffc",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2861409
+}

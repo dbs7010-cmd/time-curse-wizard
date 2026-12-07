@@ -1,0 +1,14 @@
+@font-face{font-family:TCWFallback;src:url('../fonts/Pretendard-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:TCWFallback;src:url('../fonts/Pretendard-SemiBold.woff2') format('woff2');font-weight:600 900;font-display:swap}
+:root{
+  --tcw-ink:#171c25;--tcw-slate:#252e3b;--tcw-ivory:#f1e6cd;
+  --tcw-brass:#a78053;--tcw-brass-light:#d0ab76;
+  --tcw-primary:#713d36;--tcw-secondary:#28545b;
+  --tcw-hp-enemy:#bd4946;--tcw-hp-player:#89a799;
+  --tcw-fire:#ec914b;--tcw-ward:#78c5c4;--tcw-frost:#a8cfef;
+  --tcw-curse:#aa83bd;--tcw-heal:#99b66c;
+  --tcw-font:'SUIT Variable','SUIT',TCWFallback,sans-serif;
+}
+@font-face{font-family:'SUIT Variable';src:url('../fonts/SUIT-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+.tcw-ui-text{font-family:var(--tcw-font);color:var(--tcw-ivory);font-weight:700;line-height:1.4}
+.tcw-number{font-family:var(--tcw-font);font-variant-numeric:tabular-nums;font-weight:900}

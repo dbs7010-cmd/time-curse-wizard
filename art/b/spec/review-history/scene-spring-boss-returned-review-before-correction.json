@@ -1,0 +1,27 @@
+{
+  "id": "scene-spring-boss-returned",
+  "destination": "backgrounds/scene-spring-boss-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. The same terrace, greenhouse frame or standing-stone arrangement remains identifiable. Centuries of mature branching roots, split terrace masonry, thick moss and natural blossom growth. Greenhouse glass partly missing but the curved ribs still stand. Add age through material and secondary shapes; do not demolish the central usable floor or invent a new disaster. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-spring-boss.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-spring-boss"
+  ],
+  "status": "complete",
+  "season": "spring",
+  "role": "boss",
+  "variant": "returned",
+  "nameKo": "새순의 돌고리 · 긴 세월 후",
+  "visualActual": "The same terrace, greenhouse frame or standing-stone arrangement remains identifiable. Centuries of mature branching roots, split terrace masonry, thick moss and natural blossom growth. Greenhouse glass partly missing but the curved ribs still stand. Add age through material and secondary shapes; do not demolish the central usable floor or invent a new disaster.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-36c13158-31c6-4b74-bbf2-0098d1c5a23a.png",
+  "sourceSha256": "a644b0d584146f3dca461f5473933c93ff3ae0a9b14f9adc74b39f5c85831a94",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3702046
+}

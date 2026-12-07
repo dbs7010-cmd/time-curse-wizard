@@ -1,0 +1,129 @@
+{
+  "frames": {
+    "autumn-hollowCrow": {
+      "frame": {
+        "x": 91,
+        "y": 121,
+        "w": 501,
+        "h": 492
+      },
+      "visibleBounds": [
+        0,
+        0,
+        501,
+        492
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 501,
+        "h": 492
+      },
+      "nameKo": "빈눈까마귀",
+      "descriptionKo": "상아색 눈 고리와 붉은 날개 끝의 검은 까마귀.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-2/autumn-hollowCrow"
+    },
+    "autumn-seedCrab": {
+      "frame": {
+        "x": 825,
+        "y": 151,
+        "w": 498,
+        "h": 447
+      },
+      "visibleBounds": [
+        0,
+        0,
+        498,
+        447
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 498,
+        "h": 447
+      },
+      "nameKo": "밤송이집게",
+      "descriptionKo": "밤송이 가시 갑각과 잎 집게를 가진 게.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-2/autumn-seedCrab"
+    },
+    "autumn-myceliumBear": {
+      "frame": {
+        "x": 1575,
+        "y": 118,
+        "w": 514,
+        "h": 498
+      },
+      "visibleBounds": [
+        0,
+        0,
+        514,
+        498
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 514,
+        "h": 498
+      },
+      "nameKo": "균사등곰",
+      "descriptionKo": "어깨에 선반버섯이 돋은 검은 곰.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-2/autumn-myceliumBear"
+    }
+  },
+  "meta": {
+    "image": "mob-autumn-2.webp",
+    "size": {
+      "w": 2172,
+      "h": 724
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        708,
+        1449,
+        2172
+      ],
+      "rowBounds": [
+        0,
+        724
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          708,
+          1449,
+          2172
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

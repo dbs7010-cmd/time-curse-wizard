@@ -1,0 +1,25 @@
+{
+  "id": "bg-spring",
+  "destination": "backgrounds/bg-spring.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. An open terraced orchard valley in SPRING. Broad pale stone garden terrace across the lower half; diagonal low terrace walls descend toward a small brook at LEFT, rows of low blossoming fruit trees lead into the middle distance, rounded glass greenhouse roofs and small cream-plaster timber houses in the upper RIGHT valley. Soft yellow-green shoots, peach-white blossoms, gentle amber sun. A graceful rural garden, no giant framing tree, no bridge or ruined arch. Strong distinctive horizontal stepped terraces and curved greenhouse roofs.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "spring",
+  "role": "combat",
+  "variant": "first",
+  "nameKo": "꽃단 마을의 계단식 정원",
+  "visualActual": "An open terraced orchard valley in SPRING. Broad pale stone garden terrace across the lower half; diagonal low terrace walls descend toward a small brook at LEFT, rows of low blossoming fruit trees lead into the middle distance, rounded glass greenhouse roofs and small cream-plaster timber houses in the upper RIGHT valley. Soft yellow-green shoots, peach-white blossoms, gentle amber sun. A graceful rural garden, no giant framing tree, no bridge or ruined arch. Strong distinctive horizontal stepped terraces and curved greenhouse roofs.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-0baa8ea9-1ab3-405b-b24b-9e24f26bd777.png",
+  "sourceSha256": "7c01f9f2e55712087fd7f4fa2f7d53708f0e6b21c49c759916d0b5e774d56235",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3150292
+}

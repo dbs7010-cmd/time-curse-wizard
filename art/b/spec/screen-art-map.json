@@ -1,0 +1,128 @@
+{
+  "rules": {
+    "backgroundIdentity": "봄=과수원/온실/돌고리, 여름=협곡/수로/수차, 가을=수확 들판/기록실/시계 유적, 겨울=빙하 산길/관측소/탑 관문. 다른 계절로 넘어갈 때 파일 자체를 바꾼다.",
+    "scale9Units": "scale9 인셋은 원본 픽셀이다. 표시 크기가 원본보다 작으면 인셋도 같은 UI 배율로 줄인다. 검수 예시는 min(1, 표시폭/원본폭, 표시높이/원본높이)를 사용한다. 인셋을 고정 CSS 픽셀로 쓰면 작은 버튼/카드의 테두리가 찌그러진다.",
+    "composition": "주인공 왼쪽·오른쪽 응시 / 적 오른쪽·왼쪽 응시. 얼굴·시전 손·뿔·공격 부위가 전부 보이게 contain. 배경의 조명과 그림자 방향에 맞춘다. 큰 보스의 실루엣은 일반 적보다 크게.",
+    "battleInformation": "전투는 적 행동의 짧은 묘사, 양측 HP, 선택 스킬, 한 줄 공격 결과와 상태 아이콘 중심. 강/중/약을 정답 라벨로 노출할지는 현재 게임 규칙을 확인하며, 그림이 이를 임의로 확정하지 않는다.",
+    "atlasSafety": "시트 전체 표시·균일 격자 재분할·다른 시트 좌표 재사용 금지. 실측 frame 좌표 사용. 같은 frost라도 skills/status는 별도 qualified key.",
+    "motion": "정적 초상과 짧은 FX. 시전자를 그림에 구워 넣지 않는다. 피해가 적용되는 순간과 타격 FX·숫자를 맞춘다. 모션 감소 설정에서 화면 흔들림/파티클/긴 이동을 줄인다.",
+    "rights": "원본 게임 에셋 추출 없음. 생성 이미지·자체 SVG와 포함된 OFL 글꼴. ASSET_LICENSES.md 참조.",
+    "scope": "에셋 및 조립 예시만 제공. 게임 로직·결제·SDK·BGM·수치 밸런스·모바일 빌드를 구현/검증한 자료가 아니다."
+  },
+  "screens": {
+    "battle": {
+      "background": "spec/chapter-art-map.json -> backgrounds.combat/boss",
+      "hero": "entry:hero-{talent}",
+      "enemies": "spec/monster-assets.json",
+      "components": [
+        "frame:ui-01/hp-player-frame",
+        "frame:ui-01/hp-enemy-frame",
+        "vector:hp-fill-player",
+        "vector:hp-fill-enemy",
+        "vector:hp-fill-lag",
+        "entry:status-01",
+        "entry:skills-01",
+        "entry:skills-02",
+        "entry:skills-03",
+        "vector:ui-skill-unavailable"
+      ],
+      "note": "기술 결과 한 줄·적 행동 묘사 한 줄. 전투 중앙은 그림 공간. 전체 스토리 패널을 덮지 않는다."
+    },
+    "story-choice": {
+      "background": "spec/chapter-art-map.json -> backgrounds.event",
+      "components": [
+        "frame:ui-panels/event-panel",
+        "frame:ui-01/choice",
+        "frame:ui-01/choice-selected",
+        "frame:ui-overlays/dialogue-panel"
+      ],
+      "note": "선택 문구는 한두 줄, 결과 상세는 필요 시만. 인물 대화는 별도 초상."
+    },
+    "reward": {
+      "illustration": "entry:vignette-cache",
+      "components": [
+        "frame:ui-panels/reward-card",
+        "frame:ui-panels/reward-selected",
+        "frame:system-01/refresh",
+        "frame:event-props/reward-pouch",
+        "entry:fx-reward"
+      ],
+      "note": "새로고침 버튼 그림은 광고 시청 완료를 뜻하지 않는다. 무료/유료 정책과 SDK 결과는 게임에서 처리."
+    },
+    "rest": {
+      "illustration": "entry:vignette-rest",
+      "components": [
+        "frame:event-props/campfire",
+        "frame:ui-01/button-primary"
+      ],
+      "note": "근접 삽화/투명 소품 중 하나를 선택. 같은 불을 중복해서 올리지 않는다."
+    },
+    "upgrade": {
+      "illustration": "entry:vignette-study",
+      "components": [
+        "frame:event-props/upgrade-orb",
+        "frame:ui-panels/reward-card",
+        "entry:fx-ascend"
+      ],
+      "note": "레벨·비용·강화 수치는 실제 게임 상태를 별도 텍스트로 표시."
+    },
+    "merchant": {
+      "illustration": "entry:vignette-workshop",
+      "components": [
+        "frame:supporting-portraits/travelling-merchant",
+        "frame:system-01/coin",
+        "frame:ui-panels/reward-card"
+      ],
+      "note": "배경 없는 초상과 불투명 작업대 삽화의 레이어를 구분."
+    },
+    "chapter-transition": {
+      "background": "spec/chapter-art-map.json",
+      "components": [
+        "frame:ui-overlays/chapter-banner",
+        "entry:fx-chapter"
+      ],
+      "note": "8개 계절 챕터와 마지막 탑 아이콘을 경로표대로 선택."
+    },
+    "death": {
+      "illustration": "entry:death-backdrop",
+      "components": [
+        "frame:ui-overlays/death-panel",
+        "frame:ui-01/button-primary",
+        "entry:fx-rewind"
+      ],
+      "note": "사망은 첫 봄으로 완전 초기화. 계정의 해금/구매 권한만 별도 보존. 재시작 버튼은 문구만 따로 얹는다."
+    },
+    "settings": {
+      "components": [
+        "frame:ui-panels/settings-panel",
+        "vector:ui-modal-backdrop",
+        "vector:ui-toggle-off",
+        "vector:ui-toggle-on",
+        "vector:ui-toggle-disabled",
+        "vector:ui-checkbox-off",
+        "vector:ui-checkbox-on",
+        "vector:ui-checkbox-disabled",
+        "vector:ui-slider-track",
+        "vector:ui-slider-fill",
+        "vector:ui-slider-thumb",
+        "frame:system-01/close"
+      ],
+      "note": "음악/효과음/모션 감소의 실제 값은 앱에 연결. 토글 그림이 설정 저장을 구현하지 않는다."
+    },
+    "talent-select": {
+      "components": [
+        "frame:ui-panels/talent-card",
+        "frame:ui-panels/talent-selected",
+        "frame:system-01/lock"
+      ],
+      "note": "마법사·마법기사 무료, 수호자·네크로맨서·연금술사 유료 해금 대상. 잠금은 오른쪽 작은 아이콘. 임의 가격/해금 재화량 확정 금지."
+    },
+    "ending": {
+      "illustration": "entry:reunion-illustration",
+      "components": [
+        "entry:portrait-former-lover"
+      ],
+      "note": "외형만 위임받아 제작. 세부 결말 내용은 기존 기획 우선."
+    }
+  }
+}

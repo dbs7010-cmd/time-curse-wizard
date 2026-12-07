@@ -1,0 +1,562 @@
+{
+  "approvedDirection": "B",
+  "jobs": [
+    {
+      "id": "bg-autumn-returned",
+      "destination": "backgrounds/bg-autumn-returned.png",
+      "dependsOn": [
+        "bg-autumn"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "bg-autumn",
+      "destination": "backgrounds/bg-autumn.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "bg-spring-returned",
+      "destination": "backgrounds/bg-spring-returned.png",
+      "dependsOn": [
+        "bg-spring"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "bg-spring",
+      "destination": "backgrounds/bg-spring.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "bg-summer-returned",
+      "destination": "backgrounds/bg-summer-returned.png",
+      "dependsOn": [
+        "bg-summer"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "bg-summer",
+      "destination": "backgrounds/bg-summer.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "bg-winter-returned",
+      "destination": "backgrounds/bg-winter-returned.png",
+      "dependsOn": [
+        "bg-winter"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "bg-winter",
+      "destination": "backgrounds/bg-winter.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "boss-autumn-returned",
+      "destination": "monsters/seasons/boss-autumn-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "boss-spring-returned",
+      "destination": "monsters/seasons/boss-spring-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "boss-summer-returned",
+      "destination": "monsters/seasons/boss-summer-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "boss-winter-returned",
+      "destination": "monsters/seasons/boss-winter-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "death-backdrop",
+      "destination": "illustrations/death-backdrop.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "event-props",
+      "destination": "props/event-props.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "final-arena",
+      "destination": "backgrounds/final-arena.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "final-boss",
+      "destination": "monsters/final-boss.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "fx-ascend",
+      "destination": "fx/fx-ascend.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "fx-chapter",
+      "destination": "fx/fx-chapter.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "fx-heavy-claw",
+      "destination": "fx/fx-heavy-claw.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "fx-pierce",
+      "destination": "fx/fx-pierce.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "fx-spore",
+      "destination": "fx/fx-spore.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "fx-vine",
+      "destination": "fx/fx-vine.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "hero-alchemist",
+      "destination": "characters/hero-alchemist.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "hero-guardian",
+      "destination": "characters/hero-guardian.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "hero-necromancer",
+      "destination": "characters/hero-necromancer.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "hero-spellblade",
+      "destination": "characters/hero-spellblade.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "items-01",
+      "destination": "items/items-01.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-autumn-1-returned",
+      "destination": "monsters/seasons/mob-autumn-1-returned.png",
+      "dependsOn": [
+        "mob-autumn-1"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-autumn-1",
+      "destination": "monsters/seasons/mob-autumn-1.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-autumn-2-returned",
+      "destination": "monsters/seasons/mob-autumn-2-returned.png",
+      "dependsOn": [
+        "mob-autumn-2"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-autumn-2",
+      "destination": "monsters/seasons/mob-autumn-2.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-autumn-legacy-returned",
+      "destination": "monsters/seasons/mob-autumn-legacy-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-spring-1-returned",
+      "destination": "monsters/seasons/mob-spring-1-returned.png",
+      "dependsOn": [
+        "mob-spring-1"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-spring-1",
+      "destination": "monsters/seasons/mob-spring-1.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-spring-2-returned",
+      "destination": "monsters/seasons/mob-spring-2-returned.png",
+      "dependsOn": [
+        "mob-spring-2"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-spring-2",
+      "destination": "monsters/seasons/mob-spring-2.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-spring-legacy-returned",
+      "destination": "monsters/seasons/mob-spring-legacy-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-1-returned",
+      "destination": "monsters/seasons/mob-summer-1-returned.png",
+      "dependsOn": [
+        "mob-summer-1"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-1",
+      "destination": "monsters/seasons/mob-summer-1.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-2-returned",
+      "destination": "monsters/seasons/mob-summer-2-returned.png",
+      "dependsOn": [
+        "mob-summer-2"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-2",
+      "destination": "monsters/seasons/mob-summer-2.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-3-returned",
+      "destination": "monsters/seasons/mob-summer-3-returned.png",
+      "dependsOn": [
+        "mob-summer-3"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-3",
+      "destination": "monsters/seasons/mob-summer-3.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-summer-legacy-returned",
+      "destination": "monsters/seasons/mob-summer-legacy-returned.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-winter-1-returned",
+      "destination": "monsters/seasons/mob-winter-1-returned.png",
+      "dependsOn": [
+        "mob-winter-1"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-winter-1",
+      "destination": "monsters/seasons/mob-winter-1.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-winter-2-returned",
+      "destination": "monsters/seasons/mob-winter-2-returned.png",
+      "dependsOn": [
+        "mob-winter-2"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-winter-2",
+      "destination": "monsters/seasons/mob-winter-2.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "mob-winter-3-returned",
+      "destination": "monsters/seasons/mob-winter-3-returned.png",
+      "dependsOn": [
+        "mob-winter-3"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "mob-winter-3",
+      "destination": "monsters/seasons/mob-winter-3.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "portrait-former-lover",
+      "destination": "portraits/former-lover.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "portrait-mentor",
+      "destination": "portraits/mentor.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "reunion-illustration",
+      "destination": "illustrations/reunion.png",
+      "dependsOn": [
+        "portrait-former-lover"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-autumn-boss-returned",
+      "destination": "backgrounds/scene-autumn-boss-returned.png",
+      "dependsOn": [
+        "scene-autumn-boss"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-autumn-boss",
+      "destination": "backgrounds/scene-autumn-boss.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-autumn-event-returned",
+      "destination": "backgrounds/scene-autumn-event-returned.png",
+      "dependsOn": [
+        "scene-autumn-event"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-autumn-event",
+      "destination": "backgrounds/scene-autumn-event.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-spring-boss-returned",
+      "destination": "backgrounds/scene-spring-boss-returned.png",
+      "dependsOn": [
+        "scene-spring-boss"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-spring-boss",
+      "destination": "backgrounds/scene-spring-boss.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-spring-event-returned",
+      "destination": "backgrounds/scene-spring-event-returned.png",
+      "dependsOn": [
+        "scene-spring-event"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-spring-event",
+      "destination": "backgrounds/scene-spring-event.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-summer-boss-returned",
+      "destination": "backgrounds/scene-summer-boss-returned.png",
+      "dependsOn": [
+        "scene-summer-boss"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-summer-boss",
+      "destination": "backgrounds/scene-summer-boss.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-summer-event-returned",
+      "destination": "backgrounds/scene-summer-event-returned.png",
+      "dependsOn": [
+        "scene-summer-event"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-summer-event",
+      "destination": "backgrounds/scene-summer-event.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-winter-boss-returned",
+      "destination": "backgrounds/scene-winter-boss-returned.png",
+      "dependsOn": [
+        "scene-winter-boss"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-winter-boss",
+      "destination": "backgrounds/scene-winter-boss.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "scene-winter-event-returned",
+      "destination": "backgrounds/scene-winter-event-returned.png",
+      "dependsOn": [
+        "scene-winter-event"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "scene-winter-event",
+      "destination": "backgrounds/scene-winter-event.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "seasonal-books",
+      "destination": "items/seasonal-books.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "seasonal-particles",
+      "destination": "particles/seasonal-particles.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "supporting-portraits",
+      "destination": "portraits/supporting-portraits.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "title-backdrop",
+      "destination": "illustrations/title-backdrop.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "ui-overlays",
+      "destination": "ui/ui-overlays.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "ui-panels",
+      "destination": "ui/ui-panels.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "vignette-cache",
+      "destination": "illustrations/vignette-cache.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "vignette-rest",
+      "destination": "illustrations/vignette-rest.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "vignette-study",
+      "destination": "illustrations/vignette-study.png",
+      "dependsOn": [],
+      "status": "complete"
+    },
+    {
+      "id": "vignette-workshop",
+      "destination": "illustrations/vignette-workshop.png",
+      "dependsOn": [],
+      "status": "complete"
+    }
+  ],
+  "generations": 67,
+  "gameCodeChanges": false,
+  "blocked": [],
+  "supportPortraits": "Optional unnamed role art; no canonical characters or plot established.",
+  "userAppearanceAuthorization": "알아서 만들어",
+  "additionalJobs": [
+    {
+      "id": "portrait-mentor",
+      "destination": "portraits/mentor.png",
+      "dependsOn": []
+    },
+    {
+      "id": "portrait-former-lover",
+      "destination": "portraits/former-lover.png",
+      "dependsOn": []
+    },
+    {
+      "id": "final-boss",
+      "destination": "monsters/final-boss.png",
+      "dependsOn": []
+    },
+    {
+      "id": "final-arena",
+      "destination": "backgrounds/final-arena.png",
+      "dependsOn": []
+    },
+    {
+      "id": "reunion-illustration",
+      "destination": "illustrations/reunion.png",
+      "dependsOn": [
+        "portrait-former-lover"
+      ]
+    }
+  ],
+  "storyScope": "User authorized appearance design. No new identity reveal, name or curse resolution established.",
+  "visualReviewPlan": "spec/visual-review-plan.json",
+  "talentVisualGuide": "spec/talent-visual-guide.json"
+}

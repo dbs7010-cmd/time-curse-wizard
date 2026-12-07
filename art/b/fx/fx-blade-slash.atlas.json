@@ -1,0 +1,267 @@
+{
+  "frames": {
+    "blade-slash-01": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        184,
+        200,
+        358,
+        332
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "검격 · 1/6",
+      "descriptionKo": "짧게 휘어 지나가는 밝은 참격의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-blade-slash/blade-slash-01"
+    },
+    "blade-slash-02": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        109,
+        151,
+        412,
+        370
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "검격 · 2/6",
+      "descriptionKo": "짧게 휘어 지나가는 밝은 참격의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-blade-slash/blade-slash-02"
+    },
+    "blade-slash-03": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        66,
+        99,
+        442,
+        416
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "검격 · 3/6",
+      "descriptionKo": "짧게 휘어 지나가는 밝은 참격의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-blade-slash/blade-slash-03"
+    },
+    "blade-slash-04": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        71,
+        87,
+        470,
+        419
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "검격 · 4/6",
+      "descriptionKo": "짧게 휘어 지나가는 밝은 참격의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-blade-slash/blade-slash-04"
+    },
+    "blade-slash-05": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        80,
+        89,
+        449,
+        387
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "검격 · 5/6",
+      "descriptionKo": "짧게 휘어 지나가는 밝은 참격의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-blade-slash/blade-slash-05"
+    },
+    "blade-slash-06": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        106,
+        98,
+        413,
+        398
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "검격 · 6/6",
+      "descriptionKo": "짧게 휘어 지나가는 밝은 참격의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-blade-slash/blade-slash-06"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "fx-blade-slash.webp",
+    "pngAlternative": "fx-blade-slash.png",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 3,
+      "rows": 2,
+      "x": "fixed-source-grid",
+      "y": "fixed-source-grid",
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

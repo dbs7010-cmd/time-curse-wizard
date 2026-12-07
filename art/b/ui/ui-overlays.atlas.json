@@ -1,0 +1,301 @@
+{
+  "frames": {
+    "chapter-banner": {
+      "frame": {
+        "x": 46,
+        "y": 123,
+        "w": 663,
+        "h": 144
+      },
+      "visibleBounds": [
+        0,
+        0,
+        663,
+        144
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 663,
+        "h": 144
+      },
+      "scale9": {
+        "left": 60,
+        "right": 60,
+        "top": 13,
+        "bottom": 13
+      },
+      "nameKo": "챕터 배너",
+      "descriptionKo": "양끝 황동 장식이 있는 얇은 띠. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "계절 아이콘과 짧은 장 제목. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-overlays/chapter-banner"
+    },
+    "toast-panel": {
+      "frame": {
+        "x": 835,
+        "y": 77,
+        "w": 618,
+        "h": 235
+      },
+      "visibleBounds": [
+        0,
+        0,
+        618,
+        235
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 618,
+        "h": 235
+      },
+      "scale9": {
+        "left": 56,
+        "right": 56,
+        "top": 21,
+        "bottom": 21
+      },
+      "nameKo": "짧은 알림 띠",
+      "descriptionKo": "작은 마름모 장식이 있는 가로 패널. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "보상·오류 등 한 줄 알림. 긴 설명은 금지. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-overlays/toast-panel"
+    },
+    "tooltip-panel": {
+      "frame": {
+        "x": 65,
+        "y": 411,
+        "w": 623,
+        "h": 220
+      },
+      "visibleBounds": [
+        0,
+        0,
+        623,
+        220
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 623,
+        "h": 220
+      },
+      "scale9": {
+        "left": 56,
+        "right": 56,
+        "top": 20,
+        "bottom": 20
+      },
+      "nameKo": "도움말 말풍선",
+      "descriptionKo": "장식이 적은 어두운 작은 패널. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "길게 누른 스킬·상태의 짧은 설명. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-overlays/tooltip-panel"
+    },
+    "death-panel": {
+      "frame": {
+        "x": 770,
+        "y": 409,
+        "w": 730,
+        "h": 223
+      },
+      "visibleBounds": [
+        0,
+        0,
+        730,
+        223
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 730,
+        "h": 223
+      },
+      "scale9": {
+        "left": 66,
+        "right": 66,
+        "top": 20,
+        "bottom": 20
+      },
+      "nameKo": "사망 안내 패널",
+      "descriptionKo": "깨진 모래시계가 붙은 어두운 패널. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "시간 회귀 안내와 재시작. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-overlays/death-panel"
+    },
+    "dialogue-panel": {
+      "frame": {
+        "x": 43,
+        "y": 741,
+        "w": 676,
+        "h": 217
+      },
+      "visibleBounds": [
+        0,
+        0,
+        676,
+        217
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 676,
+        "h": 217
+      },
+      "scale9": {
+        "left": 61,
+        "right": 61,
+        "top": 20,
+        "bottom": 20
+      },
+      "nameKo": "인물 대화 패널",
+      "descriptionKo": "황동 모서리의 낮은 가로 패널. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "대화 이름·짧은 본문. NPC 얼굴은 별도 초상. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-overlays/dialogue-panel"
+    },
+    "confirm-panel": {
+      "frame": {
+        "x": 801,
+        "y": 722,
+        "w": 689,
+        "h": 248
+      },
+      "visibleBounds": [
+        0,
+        0,
+        689,
+        248
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 689,
+        "h": 248
+      },
+      "scale9": {
+        "left": 62,
+        "right": 62,
+        "top": 22,
+        "bottom": 22
+      },
+      "nameKo": "확인 창 패널",
+      "descriptionKo": "가운데 마름모 장식이 있는 가로 패널. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "확인·취소 버튼은 이 그림에 별도 겹친다. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-overlays/confirm-panel"
+    }
+  },
+  "meta": {
+    "image": "ui-overlays.webp",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        744,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        360,
+        676,
+        1024
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          772,
+          1536
+        ],
+        [
+          0,
+          729,
+          1536
+        ],
+        [
+          0,
+          760,
+          1536
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

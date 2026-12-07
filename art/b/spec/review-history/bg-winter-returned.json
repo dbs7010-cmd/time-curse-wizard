@@ -1,0 +1,22 @@
+{
+  "id": "bg-winter-returned",
+  "destination": "backgrounds/bg-winter-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT this SAME forest clearing after centuries have passed. Keep exact path, giant tree left, bridge center and broken stone arch upper right. Much larger roots and season-specific natural materials, thick old stone weathering, slight structural erosion. Preserve original place and camera. pale blue, slate, cold white, cyan cores. Thick snow and compressed blue ice, impressive icicles. Quiet combat center. No letters, monsters, characters, UI or particles. 3:2 full bleed B cartoon fantasy background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-winter.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "winter",
+  "role": "combat",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-43bcbf52-aa35-48f2-b782-261b9b330beb.png",
+  "sourceSha256": "a132c5e11874f5aba8dd56a2bcba485ced79857104eda6d16907b44b33d301ad",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3091825
+}

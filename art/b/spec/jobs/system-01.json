@@ -1,0 +1,43 @@
+{
+  "id": "system-01",
+  "destination": "system/system-01.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE SQUARE production SYSTEM ICON ATLAS, EXACTLY 4 columns by 4 rows equal square cells. Sixteen isolated symbols on fully transparent background, NO square backing or frames, no labels or extra letters beyond requested symbols. Same ink outline and restrained ivory/brass/teal B materials, readable at 24px. Exact row-major subjects:\n1. compact brass settings gear\n2. simple leather travel bag\n3. closed original hourglass spellbook\n4. folded parchment map\n5. small clock with returning arrow\n6. simple ivory question mark on dark small medallion\n7. brass padlock\n8. one faceted teal gem\n9. one worn gold coin with tiny hourglass\n10. speaker with two ivory sound arcs\n11. speaker with one clear diagonal cross\n12. one ivory left arrow\n13. one ivory checkmark\n14. one ivory diagonal X\n15. one curved brass refresh arrow\n16. two ivory pause bars",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "ids": [
+      "settings",
+      "bag",
+      "book",
+      "map",
+      "history",
+      "help",
+      "lock",
+      "gem",
+      "coin",
+      "sound-on",
+      "sound-off",
+      "back",
+      "confirm",
+      "close",
+      "refresh",
+      "pause"
+    ]
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-c70be8b7-69d8-4faf-8c1b-00c9ee28436a.png",
+  "sourceSha256": "f0d2020a694c0b9cff297152e009e81d80b5e759a17bc23ea24fff3c3cb36524",
+  "width": 1261,
+  "height": 1247,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1767100
+}

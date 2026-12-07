@@ -1,0 +1,21 @@
+{
+  "id": "scene-winter-event",
+  "destination": "backgrounds/scene-winter-event.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. exterior approach to an ancient TIME TOWER, original simple slender stone silhouette, snow-covered stairs and blue ice. Seasonal colors pale blue, slate, cold white, cyan cores. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-winter.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "winter",
+  "role": "event",
+  "source": "/workspace/generated_images/exec-ca2f745b-692f-4c39-a462-27cb440a63e7.png",
+  "sourceSha256": "35e24795ca8c70bc2ce09d017e6824cf56e03efed1bbc0b2ffec57c869fae6d7",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2529523
+}

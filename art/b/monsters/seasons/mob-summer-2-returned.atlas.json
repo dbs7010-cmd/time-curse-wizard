@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "summer-sailfinBat-returned": {
+      "frame": {
+        "x": 0,
+        "y": 5,
+        "w": 623,
+        "h": 605
+      },
+      "visibleBounds": [
+        0,
+        0,
+        623,
+        605
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 623,
+        "h": 605
+      },
+      "nameKo": "돛날개박쥐 · 강화형",
+      "descriptionKo": "짙은 청록 돛날개와 호박색 눈의 박쥐의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-2-returned/summer-sailfinBat-returned"
+    },
+    "summer-riverCrab-returned": {
+      "frame": {
+        "x": 623,
+        "y": 47,
+        "w": 631,
+        "h": 532
+      },
+      "visibleBounds": [
+        0,
+        0,
+        631,
+        532
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 631,
+        "h": 532
+      },
+      "nameKo": "여울집게 · 강화형",
+      "descriptionKo": "둥근 돌 갑각과 큰 청록 집게의 게의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-2-returned/summer-riverCrab-returned"
+    },
+    "summer-mireCrocodile-returned": {
+      "frame": {
+        "x": 0,
+        "y": 620,
+        "w": 630,
+        "h": 627
+      },
+      "visibleBounds": [
+        0,
+        0,
+        630,
+        627
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 630,
+        "h": 627
+      },
+      "nameKo": "늪가시악어 · 강화형",
+      "descriptionKo": "이끼 낀 등능선과 쐐기 모양 턱의 악어의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-2-returned/summer-mireCrocodile-returned"
+    },
+    "summer-thunderMacaque-returned": {
+      "frame": {
+        "x": 635,
+        "y": 611,
+        "w": 619,
+        "h": 643
+      },
+      "visibleBounds": [
+        0,
+        0,
+        619,
+        643
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 619,
+        "h": 643
+      },
+      "nameKo": "번개원숭이 · 강화형",
+      "descriptionKo": "노란 갈래 수염과 짙은 털의 원숭이의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-2-returned/summer-thunderMacaque-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-summer-2-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        626,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        610,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          623,
+          1254
+        ],
+        [
+          0,
+          632,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

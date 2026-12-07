@@ -1,0 +1,35 @@
+{
+  "id": "fx-rewind",
+  "destination": "fx/fx-rewind.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE landscape 3:2 production ANIMATION SHEET, EXACTLY 3 columns by 2 rows of equal SQUARE cells, SIX sequential frames in left-to-right top-to-bottom order. TRUE transparent background and gutters. This is ONE effect evolving over time, not six unrelated effects. Keep a SINGLE shared origin at the CENTER of EVERY cell, consistent scale family, no camera motion, no labels, no characters, floor or scene. Keep all pixels inside each cell with at least 10 percent margin; no overlap between cells. B comic effects: crisp inky-edged hand-drawn flame/energy shapes, broad controlled values and small bright centers, no photographic smoke or bloom fog. The six frames show: Blue-grey and brass time return effect at fixed center: thin small arc, two opposite curled arcs, a simple open spiral, strongest broad circular sweep, breaking curved segments, a few fading blue sparks. No clock, digits, character or background.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "rewind-01",
+      "rewind-02",
+      "rewind-03",
+      "rewind-04",
+      "rewind-05",
+      "rewind-06"
+    ],
+    "mode": "once",
+    "frameMs": 64
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-734ccbe2-d5fc-4689-bea7-08539114c457.png",
+  "sourceSha256": "73c4b9e210f290255e8cf5f0b8ee01c9133d3c71934a797e8f045982926d6860",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1686050
+}

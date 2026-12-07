@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "root": "tcw-art-b-expanded",
+      "check": "qa-expansion.py",
+      "exitCode": 0,
+      "log": "validation/master-qa-expansion.log"
+    },
+    {
+      "root": "tcw-art-b-expanded",
+      "check": "qa-visual-review.py",
+      "exitCode": 0,
+      "log": "validation/master-qa-visual-review.log"
+    },
+    {
+      "root": "tcw-art-b-expanded",
+      "check": "qa-presentation.py",
+      "exitCode": 0,
+      "log": "validation/master-qa-presentation.log"
+    },
+    {
+      "root": "tcw-art-b-mobile",
+      "check": "qa-expansion.py",
+      "exitCode": 1,
+      "log": "validation/runtime-qa-expansion.log"
+    },
+    {
+      "root": "tcw-art-b-mobile",
+      "check": "qa-expansion.py",
+      "exitCode": 0,
+      "log": "validation/runtime-qa-expansion.log",
+      "retry": true
+    },
+    {
+      "root": "tcw-art-b-mobile",
+      "check": "qa-visual-review.py",
+      "exitCode": 0,
+      "log": "validation/runtime-qa-visual-review.log",
+      "retry": false
+    },
+    {
+      "root": "tcw-art-b-mobile",
+      "check": "qa-presentation.py",
+      "exitCode": 0,
+      "log": "validation/runtime-qa-presentation.log",
+      "retry": false
+    }
+  ],
+  "retryNote": "Runtime PNG comparison initially used runtime as master. Retried with TCW_ART_MASTER_ROOT set to the actual immutable PNG master; no asset changes were necessary."
+}

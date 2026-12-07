@@ -1,0 +1,25 @@
+{
+  "id": "scene-spring-boss-returned",
+  "destination": "backgrounds/scene-spring-boss-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT the SAME place in the second image after centuries have passed. Keep exact camera, landmark architecture, paths and large tree positions so the location is recognizable. Larger mature growth, heavy weathering, partly collapsed secondary structures, denser season-specific natural material. The world is older and more formidable. fresh yellow-green, ivory blossom, warm soft daylight. Maintain readable quiet middle; no monsters, characters or letters. 3:2 full bleed landscape B cartoon game background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-spring-boss.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-spring-boss"
+  ],
+  "status": "complete",
+  "season": "spring",
+  "role": "boss",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-140ec569-be5e-4d83-a9e4-b05e3a309d3c.png",
+  "sourceSha256": "2b3590ce55c1e29019bf7cdcebe5875f4d4814a8c5d2a7cbe1b93969d3a9b3cc",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3361520
+}

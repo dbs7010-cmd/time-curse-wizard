@@ -1,0 +1,18 @@
+{
+  "status": "DONE",
+  "passed": 9,
+  "checks": [
+    "mage cast point intersects visible source art",
+    "spellblade cast point intersects visible source art",
+    "guardian cast point intersects visible source art",
+    "necromancer cast point intersects visible source art",
+    "alchemist cast point intersects visible source art",
+    "Five hero anchor examples render",
+    "No script errors",
+    "390 fits",
+    "430 fits"
+  ],
+  "sourceRastersModified": false,
+  "liveGameProjectileTimingTested": false,
+  "manualReviewEvidence": "preview/review-screenshots/cast-anchor-five.jpg"
+}

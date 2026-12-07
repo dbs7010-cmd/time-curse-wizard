@@ -1,0 +1,22 @@
+{
+  "id": "monster-boss-winter",
+  "destination": "monsters/monster-boss-winter.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. WINTER guardian: a great owl-like forest spirit with a sharply defined facial disk turned LEFT, deep icy blue watchful eye, layered slate/ivory feather-plates, a few big pale ice facets on the shoulders. Severe expression, crisp comic line, no soft fluffy pet owl. Complete head and wing-shoulder silhouette inside canvas.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-f2037b9d-379f-4dda-a0ea-381b4a81357c.png",
+  "sourceSha256": "0c1ab737a17635c5bfd8a200785179bff2b76613348025cba5edf7a842af2074",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2048556
+}

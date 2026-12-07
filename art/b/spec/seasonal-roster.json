@@ -1,0 +1,747 @@
+{
+  "ordinaryPerSeason": 10,
+  "normalCount": 40,
+  "returnCount": 40,
+  "bossCountIncludingReturns": 8,
+  "returnRule": "The SAME monster is much stronger after centuries, not frail ageing or a palette swap. Stats and battle implementation belong to Claude.",
+  "monsters": [
+    {
+      "id": "spring-thorn",
+      "season": "spring",
+      "name": "가시뿌리",
+      "visual": "thorned angular wolf-shaped living root, amber eye",
+      "powerChange": "thicker iron-hard root armor, massive recurved thorns, larger blazing amber core",
+      "legacy": "monster-thorn",
+      "base": {
+        "entry": "monster-thorn",
+        "frame": null
+      },
+      "returned": {
+        "entry": "mob-spring-legacy-returned",
+        "frame": "spring-thorn-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-needleRoot",
+      "season": "spring",
+      "name": "바늘가지 뿌리",
+      "visual": "lean root predator with needle-like forward limbs",
+      "powerChange": "interlocking spear arms, denser muscular trunk, long reinforced spear tips",
+      "legacy": "monster-needleRoot",
+      "base": {
+        "entry": "monster-needleRoot",
+        "frame": null
+      },
+      "returned": {
+        "entry": "mob-spring-legacy-returned",
+        "frame": "spring-needleRoot-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-briarHare",
+      "season": "spring",
+      "name": "가시산토끼",
+      "visual": "lean dangerous hare, long leaf-shaped ears, bramble collar, two incisors",
+      "powerChange": "heavy thorn crown on the SAME long ears, muscular neck, interlocking root cuirass",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-1",
+        "frame": "spring-briarHare"
+      },
+      "returned": {
+        "entry": "mob-spring-1-returned",
+        "frame": "spring-briarHare-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-petalMoth",
+      "season": "spring",
+      "name": "꽃가루나방",
+      "visual": "predatory moth, four pale green petal wings, amber compound eyes, curled proboscis",
+      "powerChange": "larger layered blade-petal wings, dense pollen sacs and reinforced thorax",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-1",
+        "frame": "spring-petalMoth"
+      },
+      "returned": {
+        "entry": "mob-spring-1-returned",
+        "frame": "spring-petalMoth-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-brookToad",
+      "season": "spring",
+      "name": "개울독두꺼비",
+      "visual": "broad squat toad, ivory flower-shaped poison glands, moss green skin",
+      "powerChange": "thick shield-like dorsal glands, swollen venom reservoirs and powerful jaw",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-1",
+        "frame": "spring-brookToad"
+      },
+      "returned": {
+        "entry": "mob-spring-1-returned",
+        "frame": "spring-brookToad-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-mossBoar",
+      "season": "spring",
+      "name": "새싹멧돼지",
+      "visual": "stocky moss-backed wild boar, two short ivory tusks and fern neck ridge",
+      "powerChange": "huge upward double tusks, dense bark shoulder shields and powerful heavy neck",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-1",
+        "frame": "spring-mossBoar"
+      },
+      "returned": {
+        "entry": "mob-spring-1-returned",
+        "frame": "spring-mossBoar-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-seedBeetle",
+      "season": "spring",
+      "name": "씨앗투구벌레",
+      "visual": "compact beetle with seed-pod shell, split wooden horn and ivory seams",
+      "powerChange": "giant serrated split horn, overlapping seed armor and muscular foreclaws",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-2",
+        "frame": "spring-seedBeetle"
+      },
+      "returned": {
+        "entry": "mob-spring-2-returned",
+        "frame": "spring-seedBeetle-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-willowOwl",
+      "season": "spring",
+      "name": "버들올빼미",
+      "visual": "sharp-eyed owl with hanging willow-leaf ear tufts and layered green-grey wings",
+      "powerChange": "sweeping long blade-leaf tufts, dense laminated wing armor and larger talons",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-2",
+        "frame": "spring-willowOwl"
+      },
+      "returned": {
+        "entry": "mob-spring-2-returned",
+        "frame": "spring-willowOwl-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-vineMantis",
+      "season": "spring",
+      "name": "덩굴사마귀",
+      "visual": "slim green mantis, curled tendril antennae and broad hooked foreblades",
+      "powerChange": "thick segmented vine carapace, oversized hooked saw foreblades and glowing pollen joints",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-2",
+        "frame": "spring-vineMantis"
+      },
+      "returned": {
+        "entry": "mob-spring-2-returned",
+        "frame": "spring-vineMantis-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "spring-budTortoise",
+      "season": "spring",
+      "name": "꽃봉오리거북",
+      "visual": "short-necked aggressive tortoise, closed ivory bud shapes on green shell",
+      "powerChange": "towering armored bud carapace, root-plated neck and powerful jagged beak",
+      "legacy": null,
+      "base": {
+        "entry": "mob-spring-2",
+        "frame": "spring-budTortoise"
+      },
+      "returned": {
+        "entry": "mob-spring-2-returned",
+        "frame": "spring-budTortoise-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "monster-boss-spring",
+      "season": "spring",
+      "name": "봄 수호자",
+      "kind": "boss",
+      "base": {
+        "entry": "monster-boss-spring",
+        "frame": null
+      },
+      "returned": {
+        "entry": "boss-spring-returned",
+        "frame": null
+      }
+    },
+    {
+      "id": "summer-leechSpore",
+      "season": "summer",
+      "name": "흡수 포자",
+      "visual": "red-capped parasitic mushroom beast with long sucking tendrils",
+      "powerChange": "thick plated red cap, massive grasping tendrils and swollen luminous feeding core",
+      "legacy": "monster-leechSpore",
+      "base": {
+        "entry": "monster-leechSpore",
+        "frame": null
+      },
+      "returned": {
+        "entry": "mob-summer-legacy-returned",
+        "frame": "summer-leechSpore-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-sunscaleLizard",
+      "season": "summer",
+      "name": "해비늘도마뱀",
+      "visual": "angular emerald lizard with bright amber dorsal sail and narrow jaw",
+      "powerChange": "wide rigid solar sail, thick armored jaw and large hooked foreclaws",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-1",
+        "frame": "summer-sunscaleLizard"
+      },
+      "returned": {
+        "entry": "mob-summer-1-returned",
+        "frame": "summer-sunscaleLizard-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-stormBeetle",
+      "season": "summer",
+      "name": "뇌우장수벌레",
+      "visual": "dark teal rhinoceros beetle, forked horn with small cyan energy nodes",
+      "powerChange": "enormous forked lightning horn, layered black carapace and enlarged charged nodes",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-1",
+        "frame": "summer-stormBeetle"
+      },
+      "returned": {
+        "entry": "mob-summer-1-returned",
+        "frame": "summer-stormBeetle-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-emberWasp",
+      "season": "summer",
+      "name": "불씨말벌",
+      "visual": "thin-waisted amber wasp, smoke-grey wings, hot orange abdomen",
+      "powerChange": "heavy segmented amber armor, twin spear stingers and enlarged blazing abdomen",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-1",
+        "frame": "summer-emberWasp"
+      },
+      "returned": {
+        "entry": "mob-summer-1-returned",
+        "frame": "summer-emberWasp-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-reedSerpent",
+      "season": "summer",
+      "name": "갈대독사",
+      "visual": "long snake coiled compactly, split reed crest and green striped scales",
+      "powerChange": "broad cobra-like reed hood, thick overlapping scales and huge venom fangs",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-1",
+        "frame": "summer-reedSerpent"
+      },
+      "returned": {
+        "entry": "mob-summer-1-returned",
+        "frame": "summer-reedSerpent-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-sailfinBat",
+      "season": "summer",
+      "name": "돛날개박쥐",
+      "visual": "predatory wetland bat with deep teal membrane sails and amber eyes",
+      "powerChange": "thick horned head, huge ribbed armored sails and large gripping talons",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-2",
+        "frame": "summer-sailfinBat"
+      },
+      "returned": {
+        "entry": "mob-summer-2-returned",
+        "frame": "summer-sailfinBat-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-riverCrab",
+      "season": "summer",
+      "name": "여울집게",
+      "visual": "large river crab, rounded stone shell and one oversized dark teal claw",
+      "powerChange": "massive crushing claw with layered riverstone armor, thick reinforced legs",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-2",
+        "frame": "summer-riverCrab"
+      },
+      "returned": {
+        "entry": "mob-summer-2-returned",
+        "frame": "summer-riverCrab-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-mireCrocodile",
+      "season": "summer",
+      "name": "늪가시악어",
+      "visual": "compact crocodile portrait, mossy ridged back, long wedge-shaped jaw",
+      "powerChange": "tall serrated dorsal plates, heavy stone-like jaw armor and huge teeth",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-2",
+        "frame": "summer-mireCrocodile"
+      },
+      "returned": {
+        "entry": "mob-summer-2-returned",
+        "frame": "summer-mireCrocodile-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-thunderMacaque",
+      "season": "summer",
+      "name": "번개원숭이",
+      "visual": "fierce small ape, dark fur and yellow fork-shaped cheek whiskers",
+      "powerChange": "broad powerful shoulders, long fork whiskers, charged forearm bracers of dense fur",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-2",
+        "frame": "summer-thunderMacaque"
+      },
+      "returned": {
+        "entry": "mob-summer-2-returned",
+        "frame": "summer-thunderMacaque-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "summer-lotusHydra",
+      "season": "summer",
+      "name": "연꽃히드라",
+      "visual": "two-headed aquatic reptile sharing one compact rooted body, lotus-like neck fins",
+      "powerChange": "same TWO heads with broad plated neck fins, heavy overlapping scale armor and larger jaws",
+      "legacy": null,
+      "base": {
+        "entry": "mob-summer-3",
+        "frame": "summer-lotusHydra"
+      },
+      "returned": {
+        "entry": "mob-summer-3-returned",
+        "frame": "summer-lotusHydra-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "monster-boss-summer",
+      "season": "summer",
+      "name": "여름 수호자",
+      "kind": "boss",
+      "base": {
+        "entry": "monster-boss-summer",
+        "frame": null
+      },
+      "returned": {
+        "entry": "boss-summer-returned",
+        "frame": null
+      }
+    },
+    {
+      "id": "autumn-huskRoot",
+      "season": "autumn",
+      "name": "수피 감긴 뿌리",
+      "visual": "low heavily layered hollow-bark root beast",
+      "powerChange": "massive petrified trunk plates, jagged old-wood jaw and thick hooked root limbs",
+      "legacy": "monster-huskRoot",
+      "base": {
+        "entry": "monster-huskRoot",
+        "frame": null
+      },
+      "returned": {
+        "entry": "mob-autumn-legacy-returned",
+        "frame": "autumn-huskRoot-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-mushroom",
+      "season": "autumn",
+      "name": "이끼등불 버섯",
+      "visual": "teal angular mushroom predator with tiny amber eye-like lights",
+      "powerChange": "huge layered mineralized cap, bright old amber core, thick gripping fungal arms",
+      "legacy": "monster-mushroom",
+      "base": {
+        "entry": "monster-mushroom",
+        "frame": null
+      },
+      "returned": {
+        "entry": "mob-autumn-legacy-returned",
+        "frame": "autumn-mushroom-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-dartSpore",
+      "season": "autumn",
+      "name": "탄환갓 버섯",
+      "visual": "wide purple-brown layered mushroom with protruding seed-spike launchers",
+      "powerChange": "dense armored cap, larger reinforced launch tubes, glowing high-pressure seed chambers",
+      "legacy": "monster-dartSpore",
+      "base": {
+        "entry": "monster-dartSpore",
+        "frame": null
+      },
+      "returned": {
+        "entry": "mob-autumn-legacy-returned",
+        "frame": "autumn-dartSpore-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-leafMantis",
+      "season": "autumn",
+      "name": "낙엽칼사마귀",
+      "visual": "rust-red mantis, jagged dry leaf foreblades and curled leaf antennae",
+      "powerChange": "massive laminated copper leaf blades, broad armored thorax and longer hooked antennae",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-1",
+        "frame": "autumn-leafMantis"
+      },
+      "returned": {
+        "entry": "mob-autumn-1-returned",
+        "frame": "autumn-leafMantis-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-lanternFox",
+      "season": "autumn",
+      "name": "등불여우",
+      "visual": "lean russet fox, a lantern-shaped amber throat sac and dark leaf ears",
+      "powerChange": "powerful neck, dense ember-red mane, larger blazing lantern sac and long armored tail",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-1",
+        "frame": "autumn-lanternFox"
+      },
+      "returned": {
+        "entry": "mob-autumn-1-returned",
+        "frame": "autumn-lanternFox-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-harvestScarecrow",
+      "season": "autumn",
+      "name": "수확허수아비",
+      "visual": "sinister compact straw scarecrow with seed-sack head, two amber eyes, wooden sickle arm",
+      "powerChange": "thick bundled straw muscle, heavy blackened wooden armor, huge hooked sickle arm",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-1",
+        "frame": "autumn-harvestScarecrow"
+      },
+      "returned": {
+        "entry": "mob-autumn-1-returned",
+        "frame": "autumn-harvestScarecrow-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-rustBoar",
+      "season": "autumn",
+      "name": "단풍엄니멧돼지",
+      "visual": "copper armored boar, broad maple-shaped forehead plate and two long tusks",
+      "powerChange": "massive layered copper plates, double-curved huge tusks and dense thick neck",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-1",
+        "frame": "autumn-rustBoar"
+      },
+      "returned": {
+        "entry": "mob-autumn-1-returned",
+        "frame": "autumn-rustBoar-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-hollowCrow",
+      "season": "autumn",
+      "name": "빈눈까마귀",
+      "visual": "large black crow, ivory hollow eye ring and ragged russet wing tips",
+      "powerChange": "broad layered obsidian wing armor, huge sharp beak and enlarged ivory eye ring",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-2",
+        "frame": "autumn-hollowCrow"
+      },
+      "returned": {
+        "entry": "mob-autumn-2-returned",
+        "frame": "autumn-hollowCrow-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-seedCrab",
+      "season": "autumn",
+      "name": "밤송이집게",
+      "visual": "spiny chestnut-husk crab, split ochre seed shell and two leaf claws",
+      "powerChange": "dense heavy spike shell, huge serrated seed-pod claws and muscular joint armor",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-2",
+        "frame": "autumn-seedCrab"
+      },
+      "returned": {
+        "entry": "mob-autumn-2-returned",
+        "frame": "autumn-seedCrab-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "autumn-myceliumBear",
+      "season": "autumn",
+      "name": "균사등곰",
+      "visual": "large dark bear, cream shelf-fungi shoulder ridge, one luminous amber eye",
+      "powerChange": "massive mineralized shelf-fungus shoulder shields, broad muscular head and heavy hooked claws",
+      "legacy": null,
+      "base": {
+        "entry": "mob-autumn-2",
+        "frame": "autumn-myceliumBear"
+      },
+      "returned": {
+        "entry": "mob-autumn-2-returned",
+        "frame": "autumn-myceliumBear-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "monster-boss-autumn",
+      "season": "autumn",
+      "name": "가을 수호자",
+      "kind": "boss",
+      "base": {
+        "entry": "monster-boss-autumn",
+        "frame": null
+      },
+      "returned": {
+        "entry": "boss-autumn-returned",
+        "frame": null
+      }
+    },
+    {
+      "id": "winter-rimeWolf",
+      "season": "winter",
+      "name": "서리갈기늑대",
+      "visual": "lean white-grey wolf with short blue ice mane and dark muzzle",
+      "powerChange": "heavy layered black-blue ice mane, broad powerful jaw and enlarged crystal fangs",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-1",
+        "frame": "winter-rimeWolf"
+      },
+      "returned": {
+        "entry": "mob-winter-1-returned",
+        "frame": "winter-rimeWolf-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-snowLynx",
+      "season": "winter",
+      "name": "설원스라소니",
+      "visual": "slate-white lynx, long black ear tufts and crystalline cheek fur",
+      "powerChange": "dense armored crystal cheek ruff, long spear-like ear tufts and powerful shoulders",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-1",
+        "frame": "winter-snowLynx"
+      },
+      "returned": {
+        "entry": "mob-winter-1-returned",
+        "frame": "winter-snowLynx-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-iceGolem",
+      "season": "winter",
+      "name": "빙핵골렘",
+      "visual": "angular squat ice golem, dark stone shoulder plates and cyan chest core",
+      "powerChange": "huge compressed black-ice plates, large blazing cyan core and massive stone forearms",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-1",
+        "frame": "winter-iceGolem"
+      },
+      "returned": {
+        "entry": "mob-winter-1-returned",
+        "frame": "winter-iceGolem-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-blackIceSpider",
+      "season": "winter",
+      "name": "흑빙거미",
+      "visual": "compact dark blue spider, eight sharply jointed crystal legs and cyan eye cluster",
+      "powerChange": "heavy faceted body armor, long harpoon legs, larger luminous eye cluster and huge fangs",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-1",
+        "frame": "winter-blackIceSpider"
+      },
+      "returned": {
+        "entry": "mob-winter-1-returned",
+        "frame": "winter-blackIceSpider-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-frostWight",
+      "season": "winter",
+      "name": "눈보라망령",
+      "visual": "faceless frost apparition with a visible angular ice mask and torn slate mantle",
+      "powerChange": "heavy frozen mantle plates, crown of ice shards and stronger bright cyan mask core",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-2",
+        "frame": "winter-frostWight"
+      },
+      "returned": {
+        "entry": "mob-winter-2-returned",
+        "frame": "winter-frostWight-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-glacierWorm",
+      "season": "winter",
+      "name": "빙하굴벌레",
+      "visual": "short coiled armored ice worm, circular jagged crystalline jaws",
+      "powerChange": "massive reinforced ring jaws, dense black-ice body bands and large dorsal crystal spines",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-2",
+        "frame": "winter-glacierWorm"
+      },
+      "returned": {
+        "entry": "mob-winter-2-returned",
+        "frame": "winter-glacierWorm-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-paleElk",
+      "season": "winter",
+      "name": "빙각설수",
+      "visual": "aggressive pale elk, small branching crystal antlers and dark ice forehead",
+      "powerChange": "wide towering same branching antlers with massive crystal armor and broad powerful neck",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-2",
+        "frame": "winter-paleElk"
+      },
+      "returned": {
+        "entry": "mob-winter-2-returned",
+        "frame": "winter-paleElk-returned"
+      },
+      "kind": "ordinary",
+      "visualActual": "horned bear-like snow beast with branching crystal antlers",
+      "conceptAdjustedAfterVisualReview": "Keep the generated original fantasy snow-beast anatomy; descriptive display name corrected to match the art. Internal asset ID retained."
+    },
+    {
+      "id": "winter-crystalTortoise",
+      "season": "winter",
+      "name": "수정등거북",
+      "visual": "ice-plated tortoise, flat crystal shell and dark hooked beak",
+      "powerChange": "huge layered prism shell, reinforced neck plates and large chisel-like beak",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-2",
+        "frame": "winter-crystalTortoise"
+      },
+      "returned": {
+        "entry": "mob-winter-2-returned",
+        "frame": "winter-crystalTortoise-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-snowOwl",
+      "season": "winter",
+      "name": "눈칼올빼미",
+      "visual": "white angular owl, dark eye mask and narrow ice feather wing tips",
+      "powerChange": "broad layered ice feather shields, reinforced dark mask and larger curved talons",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-3",
+        "frame": "winter-snowOwl"
+      },
+      "returned": {
+        "entry": "mob-winter-3-returned",
+        "frame": "winter-snowOwl-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "winter-shardHare",
+      "season": "winter",
+      "name": "얼음귀산토끼",
+      "visual": "dangerous small hare, long split crystal ears and sharp slate face",
+      "powerChange": "massive reinforced split crystal ears, thick icy shoulder armor and long glass fangs",
+      "legacy": null,
+      "base": {
+        "entry": "mob-winter-3",
+        "frame": "winter-shardHare"
+      },
+      "returned": {
+        "entry": "mob-winter-3-returned",
+        "frame": "winter-shardHare-returned"
+      },
+      "kind": "ordinary"
+    },
+    {
+      "id": "monster-boss-winter",
+      "season": "winter",
+      "name": "겨울 수호자",
+      "kind": "boss",
+      "base": {
+        "entry": "monster-boss-winter",
+        "frame": null
+      },
+      "returned": {
+        "entry": "boss-winter-returned",
+        "frame": null
+      }
+    }
+  ]
+}

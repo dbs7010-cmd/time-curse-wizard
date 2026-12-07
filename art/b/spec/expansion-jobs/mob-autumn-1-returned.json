@@ -1,0 +1,49 @@
+{
+  "id": "mob-autumn-1-returned",
+  "destination": "monsters/seasons/mob-autumn-1-returned.png",
+  "prompt": "EDIT ONLY background transparency on this four-monster production atlas. Preserve EXACTLY the same FOUR strengthened monsters, faces, shapes, details, palette, LEFT direction, current poses, sizes, slot positions and wide empty gutters. Keep the same 2 columns by 2 rows layout and canvas aspect ratio. Remove EVERY checkerboard/checkered grey pixel pattern and all grey backdrop residue around the creatures, especially around the lower-left scarecrow head and its scythe. Outside the actual creature silhouettes every pixel must be fully TRANSPARENT. No glow, haze, ground shadow, grey patch, grid, panel, frame or background texture. Do not redraw the creatures into a new design, enlarge them, close the gutters, reorder them or add extra limbs/text. Preserve every complete horn, wing, leaf, scythe and attack limb. Same original B cartoon/cel art. Only fix the transparency contamination.",
+  "refs": [
+    "/workspace/generated_images/exec-5b2756b2-8536-4c57-8013-984b5a937d59.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "autumn-leafMantis-returned",
+      "autumn-lanternFox-returned",
+      "autumn-harvestScarecrow-returned",
+      "autumn-rustBoar-returned"
+    ]
+  },
+  "dependsOn": [
+    "mob-autumn-1"
+  ],
+  "status": "complete",
+  "facing": "left",
+  "season": "autumn",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-78d46001-cdc3-406e-90aa-d88ac49428aa.png",
+  "sourceSha256": "707734bb453cf24df6edcd59bb34978001a33d7ae56f409d51b16cceb82f6b1b",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1855460,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-35282d9b-436a-49f6-b036-1d62c74d2fc2.png",
+      "sourceSha256": "e8449f924ebbd42fc46673bcfdf1c9b47175c7a904d2f9b029d85103dd537ee6",
+      "reason": "Silhouette projections cross slot boundaries; increase transparent separation and preserve full monster contours."
+    },
+    {
+      "source": "/workspace/generated_images/exec-5b2756b2-8536-4c57-8013-984b5a937d59.png",
+      "sourceSha256": "a4ae038c773d34ad2dea00a637599f45806998fd186b6cf4cf7160d0edf01c33",
+      "reason": "Remove a faint checkerboard alpha artifact around the lower-left scarecrow visible in the real comparison rendering."
+    }
+  ],
+  "revision": 3
+}

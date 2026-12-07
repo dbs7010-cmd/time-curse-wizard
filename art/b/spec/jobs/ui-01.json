@@ -1,0 +1,39 @@
+{
+  "id": "ui-01",
+  "destination": "ui/ui-01.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE portrait 2:3 production UI SPRITE SHEET, EXACTLY 2 columns by 6 rows, twelve equal landscape cells. Fully TRANSPARENT background and gutters, no text, icons, numbers or baked lettering anywhere. Each cell is centered with padding and separate from neighbors. Use the approved B's clipped-corner shapes, thin worn brass edging and restrained matte surface wear; sophisticated hand-illustrated enamel, not glossy gold gacha, not generic rounded app buttons. Cell contents reading order: 1) wide BURGUNDY primary button idle, 2) matching primary pressed darker and slightly inset, 3) matching disabled charcoal low contrast, 4) wide TEAL secondary button idle, 5) matching secondary pressed, 6) matching secondary disabled, 7) wide DARK SLATE choice panel idle with simple thin brass edge, 8) same choice panel selected with clean ivory inset edge, 9) very SLIM EMPTY enemy HP bar frame, inside transparent and NO colored fill, 10) matching very slim player HP bar frame, inside transparent and NO fill, 11) EMPTY square skill-slot frame centered in its landscape cell with transparent interior, 12) smaller EMPTY square status-slot frame centered in cell with transparent interior. Buttons width about 85 percent of cell, height about 38 percent; HP frames height about 18 percent. Square frames fit entirely in cell height. Do not draw comparison boards, labels or sample text.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 6,
+    "ids": [
+      "button-primary",
+      "button-primary-pressed",
+      "button-primary-disabled",
+      "button-secondary",
+      "button-secondary-pressed",
+      "button-secondary-disabled",
+      "choice",
+      "choice-selected",
+      "hp-enemy-frame",
+      "hp-player-frame",
+      "skill-slot-frame",
+      "status-slot-frame"
+    ]
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-2110dfda-25fc-4ebb-bd09-4ece9b11edb3.png",
+  "sourceSha256": "c2f8fa3e15378acc80aa7842ab69e4b650dc62cde73852b4de59c5a0cd8d9f2c",
+  "width": 1024,
+  "height": 1536,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1741421
+}

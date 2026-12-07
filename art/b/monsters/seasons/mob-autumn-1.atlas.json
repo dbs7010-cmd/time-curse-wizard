@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "autumn-leafMantis": {
+      "frame": {
+        "x": 9,
+        "y": 13,
+        "w": 613,
+        "h": 602
+      },
+      "visibleBounds": [
+        0,
+        0,
+        613,
+        602
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 613,
+        "h": 602
+      },
+      "nameKo": "낙엽칼사마귀",
+      "descriptionKo": "마른 붉은 낙엽 칼날을 세운 사마귀.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1/autumn-leafMantis"
+    },
+    "autumn-lanternFox": {
+      "frame": {
+        "x": 659,
+        "y": 15,
+        "w": 582,
+        "h": 596
+      },
+      "visibleBounds": [
+        0,
+        0,
+        582,
+        596
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 582,
+        "h": 596
+      },
+      "nameKo": "등불여우",
+      "descriptionKo": "호박색 등불 목주머니와 검은 잎귀의 적갈색 여우.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1/autumn-lanternFox"
+    },
+    "autumn-harvestScarecrow": {
+      "frame": {
+        "x": 13,
+        "y": 643,
+        "w": 588,
+        "h": 595
+      },
+      "visibleBounds": [
+        0,
+        0,
+        588,
+        595
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 588,
+        "h": 595
+      },
+      "nameKo": "수확허수아비",
+      "descriptionKo": "씨앗자루 머리와 굽은 낫팔을 가진 짚 허수아비.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1/autumn-harvestScarecrow"
+    },
+    "autumn-rustBoar": {
+      "frame": {
+        "x": 624,
+        "y": 654,
+        "w": 630,
+        "h": 571
+      },
+      "visibleBounds": [
+        0,
+        0,
+        630,
+        571
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 630,
+        "h": 571
+      },
+      "nameKo": "단풍엄니멧돼지",
+      "descriptionKo": "단풍 모양 이마 판과 긴 엄니의 구릿빛 멧돼지.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1/autumn-rustBoar"
+    }
+  },
+  "meta": {
+    "image": "mob-autumn-1.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        622,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        630,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          640,
+          1254
+        ],
+        [
+          0,
+          612,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

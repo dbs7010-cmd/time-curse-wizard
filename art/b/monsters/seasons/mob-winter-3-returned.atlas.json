@@ -1,0 +1,95 @@
+{
+  "frames": {
+    "winter-snowOwl-returned": {
+      "frame": {
+        "x": 157,
+        "y": 151,
+        "w": 633,
+        "h": 525
+      },
+      "visibleBounds": [
+        0,
+        0,
+        633,
+        525
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 633,
+        "h": 525
+      },
+      "nameKo": "눈칼올빼미 · 강화형",
+      "descriptionKo": "검은 눈가와 얼음 날개깃의 흰 올빼미의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-3-returned/winter-snowOwl-returned"
+    },
+    "winter-shardHare-returned": {
+      "frame": {
+        "x": 1108,
+        "y": 150,
+        "w": 582,
+        "h": 529
+      },
+      "visibleBounds": [
+        0,
+        0,
+        582,
+        529
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 582,
+        "h": 529
+      },
+      "nameKo": "얼음귀산토끼 · 강화형",
+      "descriptionKo": "갈라진 수정 귀와 날카로운 얼굴의 산토끼의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-3-returned/winter-shardHare-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-winter-3-returned.webp",
+    "size": {
+      "w": 1894,
+      "h": 830
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        949,
+        1894
+      ],
+      "rowBounds": [
+        0,
+        830
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          949,
+          1894
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "runs": [
+    {
+      "name": "syntax",
+      "exitCode": 0,
+      "log": "validation/syntax.log"
+    },
+    {
+      "name": "node-tests",
+      "exitCode": 0,
+      "log": "validation/node-tests.log"
+    },
+    {
+      "name": "web-build",
+      "exitCode": 0,
+      "log": "validation/web-build.log"
+    }
+  ],
+  "sourceCommit": "63e0ff69b85d59a208eeace41fac47371df92d91",
+  "dependencies": "Existing locked Phaser installation linked for this verification; package-lock.json supplied for npm ci.",
+  "nativeDeviceTested": false,
+  "newArtIntegratedIntoGame": false
+}

@@ -1,0 +1,20 @@
+{
+  "status": "DONE",
+  "baselineCommit": "63e0ff69b85d59a208eeace41fac47371df92d91",
+  "baselineFiles": 240,
+  "changedBaselineFiles": [
+    "AGENTS.md",
+    "README.md"
+  ],
+  "allGameplaySourceHashesUnchanged": true,
+  "selectedRuntimeAndPngHashChecks": 212,
+  "selectedRasterFiles": 106,
+  "sourcePngFiles": 106,
+  "privateOriginalReferencesPublished": false,
+  "sourceTests": 119,
+  "presentationChecks": 13,
+  "castAnchorChecks": 9,
+  "newBArtGameIntegration": false,
+  "nativeBuildVerified": false,
+  "note": "GitHub main publication contains game plus art; metadata does not claim gameplay integration."
+}

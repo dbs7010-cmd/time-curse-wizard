@@ -1,0 +1,619 @@
+{
+  "frames": {
+    "heal-tonic": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 326,
+        "h": 319
+      },
+      "visibleBounds": [
+        40,
+        34,
+        312,
+        305
+      ],
+      "pivot": {
+        "x": 0.539877,
+        "y": 0.956113
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 319
+      },
+      "nameKo": "회복 물약",
+      "descriptionKo": "붉은 액체가 든 마개 유리병 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/heal-tonic"
+    },
+    "mana-tonic": {
+      "frame": {
+        "x": 326,
+        "y": 0,
+        "w": 300,
+        "h": 319
+      },
+      "visibleBounds": [
+        14,
+        34,
+        285,
+        305
+      ],
+      "pivot": {
+        "x": 0.498333,
+        "y": 0.956113
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 300,
+        "h": 319
+      },
+      "nameKo": "마력 물약",
+      "descriptionKo": "푸른 액체가 든 마개 유리병 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/mana-tonic"
+    },
+    "antidote": {
+      "frame": {
+        "x": 626,
+        "y": 0,
+        "w": 302,
+        "h": 319
+      },
+      "visibleBounds": [
+        16,
+        34,
+        288,
+        305
+      ],
+      "pivot": {
+        "x": 0.503311,
+        "y": 0.956113
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 302,
+        "h": 319
+      },
+      "nameKo": "해독제",
+      "descriptionKo": "초록 액체가 든 약병 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/antidote"
+    },
+    "bandage": {
+      "frame": {
+        "x": 928,
+        "y": 0,
+        "w": 326,
+        "h": 319
+      },
+      "visibleBounds": [
+        14,
+        34,
+        286,
+        305
+      ],
+      "pivot": {
+        "x": 0.460123,
+        "y": 0.956113
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 319
+      },
+      "nameKo": "붕대",
+      "descriptionKo": "흰 천 붕대 묶음 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/bandage"
+    },
+    "herb": {
+      "frame": {
+        "x": 0,
+        "y": 319,
+        "w": 326,
+        "h": 301
+      },
+      "visibleBounds": [
+        40,
+        14,
+        312,
+        286
+      ],
+      "pivot": {
+        "x": 0.539877,
+        "y": 0.950166
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 301
+      },
+      "nameKo": "약초",
+      "descriptionKo": "초록 약초 잎 묶음 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/herb"
+    },
+    "ration": {
+      "frame": {
+        "x": 326,
+        "y": 319,
+        "w": 301,
+        "h": 301
+      },
+      "visibleBounds": [
+        14,
+        16,
+        286,
+        286
+      ],
+      "pivot": {
+        "x": 0.498339,
+        "y": 0.950166
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 301,
+        "h": 301
+      },
+      "nameKo": "휴대 식량",
+      "descriptionKo": "작은 빵과 식량 꾸러미 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/ration"
+    },
+    "ember-crystal": {
+      "frame": {
+        "x": 627,
+        "y": 319,
+        "w": 301,
+        "h": 301
+      },
+      "visibleBounds": [
+        15,
+        16,
+        287,
+        286
+      ],
+      "pivot": {
+        "x": 0.501661,
+        "y": 0.950166
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 301,
+        "h": 301
+      },
+      "nameKo": "불씨 결정",
+      "descriptionKo": "붉은 주황 결정 조각 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/ember-crystal"
+    },
+    "frost-crystal": {
+      "frame": {
+        "x": 928,
+        "y": 319,
+        "w": 326,
+        "h": 301
+      },
+      "visibleBounds": [
+        14,
+        15,
+        286,
+        286
+      ],
+      "pivot": {
+        "x": 0.460123,
+        "y": 0.950166
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 301
+      },
+      "nameKo": "서리 결정",
+      "descriptionKo": "푸른 얼음 결정 조각 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/frost-crystal"
+    },
+    "copper-ring": {
+      "frame": {
+        "x": 0,
+        "y": 620,
+        "w": 326,
+        "h": 293
+      },
+      "visibleBounds": [
+        40,
+        16,
+        312,
+        278
+      ],
+      "pivot": {
+        "x": 0.539877,
+        "y": 0.948805
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 293
+      },
+      "nameKo": "구리 반지",
+      "descriptionKo": "작은 구리 반지 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/copper-ring"
+    },
+    "hourglass-charm": {
+      "frame": {
+        "x": 326,
+        "y": 620,
+        "w": 301,
+        "h": 293
+      },
+      "visibleBounds": [
+        14,
+        16,
+        286,
+        279
+      ],
+      "pivot": {
+        "x": 0.498339,
+        "y": 0.952218
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 301,
+        "h": 293
+      },
+      "nameKo": "모래시계 부적",
+      "descriptionKo": "황동 모래시계 목걸이 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/hourglass-charm"
+    },
+    "rune-stone": {
+      "frame": {
+        "x": 627,
+        "y": 620,
+        "w": 300,
+        "h": 293
+      },
+      "visibleBounds": [
+        15,
+        16,
+        286,
+        278
+      ],
+      "pivot": {
+        "x": 0.501667,
+        "y": 0.948805
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 300,
+        "h": 293
+      },
+      "nameKo": "룬석",
+      "descriptionKo": "기하 문장이 있는 작은 돌 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/rune-stone"
+    },
+    "scroll": {
+      "frame": {
+        "x": 927,
+        "y": 620,
+        "w": 327,
+        "h": 293
+      },
+      "visibleBounds": [
+        15,
+        17,
+        287,
+        278
+      ],
+      "pivot": {
+        "x": 0.461774,
+        "y": 0.948805
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 327,
+        "h": 293
+      },
+      "nameKo": "두루마리",
+      "descriptionKo": "끈으로 묶은 종이 두루마리 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/scroll"
+    },
+    "leather-bracer": {
+      "frame": {
+        "x": 0,
+        "y": 913,
+        "w": 326,
+        "h": 341
+      },
+      "visibleBounds": [
+        40,
+        14,
+        312,
+        288
+      ],
+      "pivot": {
+        "x": 0.539877,
+        "y": 0.844575
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 341
+      },
+      "nameKo": "가죽 손목 보호대",
+      "descriptionKo": "버클이 있는 갈색 보호대 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/leather-bracer"
+    },
+    "travel-coat": {
+      "frame": {
+        "x": 326,
+        "y": 913,
+        "w": 301,
+        "h": 341
+      },
+      "visibleBounds": [
+        14,
+        15,
+        286,
+        288
+      ],
+      "pivot": {
+        "x": 0.498339,
+        "y": 0.844575
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 301,
+        "h": 341
+      },
+      "nameKo": "여행 외투",
+      "descriptionKo": "접힌 어두운 천 외투 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/travel-coat"
+    },
+    "iron-amulet": {
+      "frame": {
+        "x": 627,
+        "y": 913,
+        "w": 301,
+        "h": 341
+      },
+      "visibleBounds": [
+        15,
+        14,
+        287,
+        288
+      ],
+      "pivot": {
+        "x": 0.501661,
+        "y": 0.844575
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 301,
+        "h": 341
+      },
+      "nameKo": "철제 부적",
+      "descriptionKo": "어두운 금속 목걸이 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/iron-amulet"
+    },
+    "tool-kit": {
+      "frame": {
+        "x": 928,
+        "y": 913,
+        "w": 326,
+        "h": 341
+      },
+      "visibleBounds": [
+        14,
+        14,
+        286,
+        288
+      ],
+      "pivot": {
+        "x": 0.460123,
+        "y": 0.844575
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 326,
+        "h": 341
+      },
+      "nameKo": "도구 묶음",
+      "descriptionKo": "작은 금속 도구와 가죽 묶음 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:items-01/tool-kit"
+    }
+  },
+  "meta": {
+    "image": "items-01.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        326,
+        627,
+        928,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        319,
+        620,
+        913,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          326,
+          626,
+          928,
+          1254
+        ],
+        [
+          0,
+          326,
+          627,
+          928,
+          1254
+        ],
+        [
+          0,
+          326,
+          627,
+          927,
+          1254
+        ],
+        [
+          0,
+          326,
+          627,
+          928,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

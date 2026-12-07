@@ -1,0 +1,232 @@
+{
+  "frames": {
+    "fx-spore-1": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        200,
+        196,
+        315,
+        294
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "포자 폭발 · 1/6",
+      "descriptionKo": "황록색·갈색 포자 구름과 흩어지는 알갱이의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-spore/fx-spore-1"
+    },
+    "fx-spore-2": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        137,
+        144,
+        377,
+        342
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "포자 폭발 · 2/6",
+      "descriptionKo": "황록색·갈색 포자 구름과 흩어지는 알갱이의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-spore/fx-spore-2"
+    },
+    "fx-spore-3": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        39,
+        93,
+        428,
+        396
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "포자 폭발 · 3/6",
+      "descriptionKo": "황록색·갈색 포자 구름과 흩어지는 알갱이의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-spore/fx-spore-3"
+    },
+    "fx-spore-4": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        53,
+        80,
+        443,
+        401
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "포자 폭발 · 4/6",
+      "descriptionKo": "황록색·갈색 포자 구름과 흩어지는 알갱이의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-spore/fx-spore-4"
+    },
+    "fx-spore-5": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        81,
+        106,
+        410,
+        379
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "포자 폭발 · 5/6",
+      "descriptionKo": "황록색·갈색 포자 구름과 흩어지는 알갱이의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-spore/fx-spore-5"
+    },
+    "fx-spore-6": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        98,
+        129,
+        363,
+        356
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "포자 폭발 · 6/6",
+      "descriptionKo": "황록색·갈색 포자 구름과 흩어지는 알갱이의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-spore/fx-spore-6"
+    }
+  },
+  "meta": {
+    "image": "fx-spore.webp",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          512,
+          1024,
+          1536
+        ],
+        [
+          0,
+          512,
+          1024,
+          1536
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

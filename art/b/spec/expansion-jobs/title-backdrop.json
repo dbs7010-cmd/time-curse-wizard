@@ -1,0 +1,19 @@
+{
+  "id": "title-backdrop",
+  "destination": "illustrations/title-backdrop.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Full bleed portrait 2:3 original B cartoon fantasy game illustration, ancient slender TIME TOWER far in the distance beyond a wooded stone path, warm upper-left light, foreground dark leaves frame an open quiet middle for separate title lettering. No characters, monsters, labels or lettering. Keep shapes clean and restrained, original game title art not a UI screenshot.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-f16ce278-5d87-47ad-88fb-b80e88ead25e.png",
+  "sourceSha256": "e8e34051ecd3a34eb4bcb1758c92a1bdc33f2ee2d5def742b288edde1d9c94ce",
+  "width": 1024,
+  "height": 1536,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 1906570
+}

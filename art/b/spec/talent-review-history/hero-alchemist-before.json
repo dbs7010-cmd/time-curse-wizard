@@ -1,0 +1,59 @@
+{
+  "selectedEntry": {
+    "id": "hero-alchemist",
+    "file": "characters/hero-alchemist.webp",
+    "png": "characters/hero-alchemist.png",
+    "category": "characters",
+    "width": 1312,
+    "height": 1199,
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "visibleBounds": [
+      25,
+      51,
+      1260,
+      1172
+    ],
+    "sha256": "b9e7f2430becf8a1642462d38b313ce625bf05db7dad370015ded8e8909918fa",
+    "pngSha256": "87a13fc70c66ce87d0382f2e4fdb0c46d958bd1598ba0d776aa44b9d320897cc",
+    "source": "/workspace/generated_images/exec-cd1832a7-756a-4f70-b951-a01c71823057.png",
+    "sourceSha256": "87a13fc70c66ce87d0382f2e4fdb0c46d958bd1598ba0d776aa44b9d320897cc",
+    "origin": "OpenAI image generation from user-approved original B direction",
+    "originalGameExtraction": false,
+    "facing": "right",
+    "nameKo": "연금술사 · 주인공",
+    "descriptionKo": "작업용 장비·고글·기계 도구로 구분되는 같은 청년. 23세의 같은 얼굴·머리색을 공유하는 재능별 고정 초상.",
+    "layer": "actor",
+    "screens": [
+      "battle",
+      "talent-select"
+    ],
+    "usageNote": "오른쪽을 향한 주인공. 얼굴·시전 손을 자르지 않는 contain 배치. 재능마다 새 인물을 만들거나 회차 성장에 따라 초상을 교체하지 않는다.",
+    "annotationKey": "entry:hero-alchemist"
+  },
+  "oldJob": {
+    "id": "hero-alchemist",
+    "destination": "characters/hero-alchemist.png",
+    "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nThe SAME clearly 23-year-old human male as the attached wizard: identical youthful clean-shaven face, short unruly dark brown hair, alert dark eyes, adult but softly full cheeks, smooth eyes and forehead, natural adult proportions. NOT a different man, older face, wrinkles, stubble, gaunt jaw, child or giant anime eyes. Single waist-up battle cutout, complete head, shoulders, elbows and BOTH HANDS inside generous transparent margins. Three-quarter profile FACING RIGHT, gaze slightly up, five natural fingers. Same warm upper-left key light and cool blue-grey ambient light. A small brass hourglass clasp ties the identities together. No background, ground shadow or baked spell particles. Pose is stable and compact, no full-body movement. Alchemist outfit: desaturated ochre leather apron over cream linen, slate short cape, compact leather bracers with two small brass instruments. Small goggles rest ABOVE the forehead and never hide eyes. One hand holds one triangular glass vial, free right hand operating a small brass mechanical bird. Clearly different equipment silhouette, same young human face, not a bearded steampunk inventor.",
+    "refs": [
+      "/workspace/tcw-art-b/style/approved-B.png",
+      "/workspace/tcw-art-b/characters/hero-mage.png"
+    ],
+    "transparent": true,
+    "grid": null,
+    "facing": "right",
+    "status": "complete",
+    "source": "/workspace/generated_images/exec-cd1832a7-756a-4f70-b951-a01c71823057.png",
+    "sourceSha256": "87a13fc70c66ce87d0382f2e4fdb0c46d958bd1598ba0d776aa44b9d320897cc",
+    "width": 1312,
+    "height": 1199,
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "bytes": 1702171
+  }
+}

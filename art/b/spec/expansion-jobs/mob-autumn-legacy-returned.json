@@ -1,0 +1,35 @@
+{
+  "id": "mob-autumn-legacy-returned",
+  "destination": "monsters/seasons/mob-autumn-legacy-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. Create EXACTLY 3 much stronger time-matured forms of the 3 provided monster references, in the same input order LEFT TO RIGHT, 3 columns by 1 row. These are the SAME individuals after centuries, recognizable identical face and key anatomy, much more powerful and armored, never frail. No labels. Cell 1: same low heavily layered hollow-bark root beast, now with massive petrified trunk plates, jagged old-wood jaw and thick hooked root limbs. Cell 2: same teal angular mushroom predator with tiny amber eye-like lights, now with huge layered mineralized cap, bright old amber core, thick gripping fungal arms. Cell 3: same wide purple-brown layered mushroom with protruding seed-spike launchers, now with dense armored cap, larger reinforced launch tubes, glowing high-pressure seed chambers.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/monsters/monster-huskRoot.png",
+    "/workspace/tcw-art-b-expanded/monsters/monster-mushroom.png",
+    "/workspace/tcw-art-b-expanded/monsters/monster-dartSpore.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 1,
+    "ids": [
+      "autumn-huskRoot-returned",
+      "autumn-mushroom-returned",
+      "autumn-dartSpore-returned"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "autumn",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-95dc4bf8-dec2-401d-9505-efa78a2d5992.png",
+  "sourceSha256": "85ecf76b277c816d9c7593aaf8d484f56cde3368d5b32987b6a21e6bcc8e6d36",
+  "width": 2152,
+  "height": 731,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2832553
+}

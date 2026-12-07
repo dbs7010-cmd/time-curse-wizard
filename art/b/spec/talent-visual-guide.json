@@ -1,0 +1,88 @@
+{
+  "status": "DONE",
+  "identity": "같은 세계선의 다른 재능을 가진 동일한 23세 주인공. 짙은 갈색 머리·얼굴 골격 유지.",
+  "scope": "표정·자세 수정 3종과 헤어 수정 4종. 다섯 재능은 같은 얼굴·머리색을 공유하되 머리 형태가 다름.",
+  "jobs": [
+    "hero-spellblade",
+    "hero-necromancer",
+    "hero-guardian",
+    "hero-alchemist"
+  ],
+  "talents": {
+    "spellblade": {
+      "nameKo": "마법기사",
+      "visualFeelingKo": "단단하고 날카로운 결의",
+      "silhouetteKo": "각진 흉갑·짧은 목갑·단단한 어깨판·대각선 검의 전방 경계 자세",
+      "expressionKo": "입을 다문 결의, 낮춘 턱과 오른쪽을 보는 날카로운 눈빛",
+      "hairStyleKo": "짧게 뒤로 넘긴 머리",
+      "castAnchorHintKo": "검끝 또는 검을 쥔 손에서 검광·마법을 시작한다. 이전의 펼친 손 위치를 재사용하지 않는다.",
+      "file": "characters/hero-spellblade.webp",
+      "selectedPng": "characters/hero-spellblade.png",
+      "sourceSha256": "e4b4ae6a33d74249e65bed217cd3245ed927b9ce993f0a8ef9ab3ff11affc6f4",
+      "beforeFile": "preview/talent-before/hero-spellblade.webp",
+      "beforeFileSha256": "b7ea54901fae795f34567c7d7620a75f4d4322a666c7272d99ac85fdfea26527",
+      "manualSourceImageReview": true
+    },
+    "necromancer": {
+      "nameKo": "네크로맨서",
+      "visualFeelingKo": "음침하고 가라앉은 침묵",
+      "silhouetteKo": "안으로 모은 어깨·높은 옷깃·아래로 길게 떨어지는 로브 주름과 낮은 손",
+      "expressionKo": "아래로 낮춘 눈꺼풀·닫힌 입·숙인 턱, 음침하고 조용한 표정",
+      "hairStyleKo": "무겁게 내려오는 긴 앞머리",
+      "castAnchorHintKo": "아래로 내린 오른손 끝에서 저주·흡수를 시작한다. 이전 높은 손 위치를 재사용하지 않는다.",
+      "file": "characters/hero-necromancer.webp",
+      "selectedPng": "characters/hero-necromancer.png",
+      "sourceSha256": "da770e66aac1ab3769adb1d28ba60c78ee8a58e7e9250c133348e34cab225a7f",
+      "beforeFile": "preview/talent-before/hero-necromancer.webp",
+      "beforeFileSha256": "f77fee8e79c850b5f5b916016a4aba4613384d86a5ad1f34358ff6a8366dce05",
+      "manualSourceImageReview": true
+    },
+    "guardian": {
+      "nameKo": "수호자",
+      "visualFeelingKo": "넓고 든든한 안정감",
+      "silhouetteKo": "둥글고 두꺼운 어깨 갑주·넓은 흉갑·전면 큰 방패의 안정된 사다리꼴 형태",
+      "expressionKo": "펴진 눈과 차분한 눈썹·닫힌 입, 지켜줄 것 같은 안정된 표정",
+      "hairStyleKo": "단정한 짧은 옆가르마",
+      "castAnchorHintKo": "방패 앞면 중앙에서 보호막·밀치기 피드백을 시작한다.",
+      "file": "characters/hero-guardian.webp",
+      "selectedPng": "characters/hero-guardian.png",
+      "sourceSha256": "d8284282b995751a4971d31d82a4aca5df521befccea48424d65aa8b2dfd9e40",
+      "beforeFile": "preview/talent-before/hero-guardian.webp",
+      "beforeFileSha256": "ed3b169b0d63457e3e1005001f05022cd7feb879f186c6418934896b43dd7369",
+      "manualSourceImageReview": true
+    },
+    "alchemist": {
+      "nameKo": "연금술사",
+      "visualFeelingKo": "호기심과 작업에 집중한 인상",
+      "silhouetteKo": "고글·가죽 앞치마·기계 도구·약병을 갖춘 실용적인 작업자",
+      "expressionKo": "기존의 호기심과 집중이 드러나는 표정",
+      "hairStyleKo": "고글과 작은 반묶음",
+      "castAnchorHintKo": "약병 입구 또는 황동 기계 새를 장치 효과의 기준점으로 삼는다.",
+      "file": "characters/hero-alchemist.webp",
+      "selectedPng": "characters/hero-alchemist.png",
+      "sourceSha256": "d0b7538e5a9cad37cd92101c336be40e843da01d74ea3555e006a0658c2c1691",
+      "beforeFile": "preview/talent-before/hero-alchemist.webp",
+      "beforeFileSha256": "f428a678d4ee2cd975e3e8132966c3d75dd6b3c4fe2e7c03cbc94c3d5b6c130a",
+      "manualSourceImageReview": true
+    },
+    "mage": {
+      "nameKo": "마법사",
+      "hairStyleKo": "자연스럽고 헝클어진 짧은 웨이브",
+      "visualFeelingKo": "기본 마법사의 활기와 호기심",
+      "unchangedBaseline": true,
+      "castAnchorHintKo": "펼친 오른손 끝에서 시전. 얼굴을 가리지 않도록 한다."
+    }
+  },
+  "beforePreviewDirectory": "preview/talent-before",
+  "existingGameCodeModified": false,
+  "reviewEvidence": "TALENT_VISUAL_REVIEW.md",
+  "manualReview": {
+    "color": true,
+    "grayscale": true,
+    "small150px": true,
+    "lightAndDarkMatte": true,
+    "seasonalComposite": true,
+    "existingOtherRasterSourcesPreserved": 102,
+    "gameIntegrationTested": false
+  }
+}

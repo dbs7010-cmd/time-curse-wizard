@@ -1,0 +1,43 @@
+{
+  "id": "skills-02",
+  "destination": "skills/skills-02.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE SQUARE production icon ATLAS, EXACTLY 4 columns by 4 rows of equal square cells, sixteen icons in reading order. Transparent gutters and no labels or layout lines. Each cell contains one finished illustrated skill icon on its OWN quiet dark slate square backing with a thin clipped-corner aged brass frame, matching the icons in approved B. Every icon has a distinct large readable central subject, controlled 3-tone color and strong ink silhouette at 48px. Do not merge cells or repeat the same flame in multiple cells. Keep generous padding inside each cell. The exact 16 subjects ROW BY ROW are:\n1. a steel shield making a compact orange impact\n2. a wall of three broad bark plates\n3. a shield releasing one cyan wave\n4. a firm shield on a horizontal ground line\n5. three overlapping bark armor plates\n6. a dark glass bottle holding one bright cyan drop\n7. a coiled set of three bold thorns\n8. one purple knot of withering roots\n9. one crimson life thread curling into a hand\n10. a small angular spectral skull in cold violet fire\n11. a quill writing a single red seal\n12. a dark violet ink bottle with one falling drop\n13. a broken red circular seal drawing a drop inward\n14. three separated small violet wisps\n15. a broad pale green wind crescent with two leaves\n16. three sharp blue-white ice shards",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "ids": [
+      "shieldbash",
+      "bulwark",
+      "returnStrike",
+      "bastion",
+      "denseArmor",
+      "reservoir",
+      "thorns",
+      "wither",
+      "drainThread",
+      "boneWisp",
+      "bloodPact",
+      "graveInk",
+      "siphonSeal",
+      "wispChorus",
+      "gale",
+      "frost"
+    ]
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-9cb67409-3945-43c5-914d-f8f7c301832d.png",
+  "sourceSha256": "b0fae9d0f869c092d9b247d5db216c51410687dbc0ccfe2e55ab257bd74c7dc7",
+  "width": 1261,
+  "height": 1247,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 3037293
+}

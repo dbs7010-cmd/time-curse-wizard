@@ -1,0 +1,43 @@
+{
+  "id": "items-01",
+  "destination": "items/items-01.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 16 separate original game assets on transparent canvas in a 4 columns by 4 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. Square dark slate inset faces and thin worn brass cut-corner borders matching existing skill icons. Simple singular readable forms. Cell 1: red healing potion in squat brass-capped glass. Cell 2: slender blue magic tonic. Cell 3: green leaf antidote vial. Cell 4: neatly rolled linen bandage. Cell 5: bundle of three fresh medicinal herbs. Cell 6: wrapped travel bread and cheese. Cell 7: dark red faceted ember crystal. Cell 8: blue ice crystal cluster. Cell 9: plain worn copper finger ring. Cell 10: tiny brass hourglass pendant. Cell 11: round engraved original geometric glyph stone, no letters. Cell 12: rolled blank parchment with red wax seal. Cell 13: single worn leather forearm bracer. Cell 14: folded dark teal travel coat. Cell 15: simple protective iron amulet. Cell 16: small alchemy tool roll.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "ids": [
+      "heal-tonic",
+      "mana-tonic",
+      "antidote",
+      "bandage",
+      "herb",
+      "ration",
+      "ember-crystal",
+      "frost-crystal",
+      "copper-ring",
+      "hourglass-charm",
+      "rune-stone",
+      "scroll",
+      "leather-bracer",
+      "travel-coat",
+      "iron-amulet",
+      "tool-kit"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-8a58e23f-7bc3-4329-9356-816d8a4418cc.png",
+  "sourceSha256": "975ba3163899df865414fd8df2981c8d155b40fbfce0d6355ef0d0af6f8d8a64",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2392780
+}

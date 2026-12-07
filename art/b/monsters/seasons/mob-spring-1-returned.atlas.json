@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "spring-briarHare-returned": {
+      "frame": {
+        "x": 131,
+        "y": 123,
+        "w": 417,
+        "h": 412
+      },
+      "visibleBounds": [
+        0,
+        0,
+        417,
+        412
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 417,
+        "h": 412
+      },
+      "nameKo": "가시산토끼 · 강화형",
+      "descriptionKo": "긴 잎 모양 귀와 가시 목깃을 가진 산토끼의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-1-returned/spring-briarHare-returned"
+    },
+    "spring-petalMoth-returned": {
+      "frame": {
+        "x": 724,
+        "y": 137,
+        "w": 418,
+        "h": 389
+      },
+      "visibleBounds": [
+        0,
+        0,
+        418,
+        389
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 418,
+        "h": 389
+      },
+      "nameKo": "꽃가루나방 · 강화형",
+      "descriptionKo": "네 장의 연초록 꽃잎 날개와 말린 주둥이의 나방의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-1-returned/spring-petalMoth-returned"
+    },
+    "spring-brookToad-returned": {
+      "frame": {
+        "x": 127,
+        "y": 709,
+        "w": 408,
+        "h": 399
+      },
+      "visibleBounds": [
+        0,
+        0,
+        408,
+        399
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 408,
+        "h": 399
+      },
+      "nameKo": "개울독두꺼비 · 강화형",
+      "descriptionKo": "상아색 꽃 모양 독샘이 솟은 납작한 두꺼비의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-1-returned/spring-brookToad-returned"
+    },
+    "spring-mossBoar-returned": {
+      "frame": {
+        "x": 723,
+        "y": 722,
+        "w": 423,
+        "h": 380
+      },
+      "visibleBounds": [
+        0,
+        0,
+        423,
+        380
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 423,
+        "h": 380
+      },
+      "nameKo": "새싹멧돼지 · 강화형",
+      "descriptionKo": "이끼 등과 양옆 엄니를 가진 멧돼지의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-1-returned/spring-mossBoar-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-spring-1-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        636,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        623,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          636,
+          1254
+        ],
+        [
+          0,
+          630,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

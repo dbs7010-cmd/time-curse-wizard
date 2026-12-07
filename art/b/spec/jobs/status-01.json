@@ -1,0 +1,51 @@
+{
+  "id": "status-01",
+  "destination": "status/status-01.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE production STATUS ICON ATLAS, EXACTLY 6 columns by 4 rows of equal square cells. Twenty-four isolated icons, no square backing or frames; truly transparent background and gutters. Heavy clear B ink outline, one dominant color per condition, read at 24–32px. No labels, letters, numbers or interface. Keep each symbol centered with margins and physically separate. Exact reading order:\n1. orange three-tongued flame\n2. green poison drop with tiny skull silhouette\n3. steel protective shield\n4. ivory focused star\n5. violet twisted knot\n6. blue ice crystal\n7. yellow three small circling stars\n8. green leaf and small plus\n9. red cracked target ring\n10. grey broken sword\n11. crimson single blood drop\n12. cyan curved sidestep arrow\n13. ivory sharp four-point impact star\n14. brass clock with one small forward arrow\n15. steel returning blade arrow\n16. red drop wrapped by a pale inward curve\n17. violet angular small ghost\n18. brass compact mechanical bird\n19. yellow lightning bolt inside brass ring\n20. steel shield with check mark\n21. muted violet crossed speech shape\n22. two interlocking cyan runes\n23. red severe creature eye\n24. small brass hourglass",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 6,
+    "rows": 4,
+    "ids": [
+      "burn",
+      "poison",
+      "shield",
+      "focus",
+      "curse",
+      "frost",
+      "stun",
+      "regen",
+      "vulnerable",
+      "weakness",
+      "bleed",
+      "evasion",
+      "critical",
+      "priority",
+      "counter",
+      "lifesteal",
+      "summon",
+      "device",
+      "charge",
+      "guard",
+      "silence",
+      "rune-link",
+      "boss-rage",
+      "cooldown"
+    ]
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-57a613ca-5a18-456a-8bc9-23234b4a8c1b.png",
+  "sourceSha256": "2512b295a53e048bcb65e5aa609966571cad1464acf0cd651d5f830440872490",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 2485475
+}

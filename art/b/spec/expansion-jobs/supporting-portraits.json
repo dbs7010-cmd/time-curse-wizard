@@ -1,0 +1,31 @@
+{
+  "id": "supporting-portraits",
+  "destination": "portraits/supporting-portraits.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 4 separate original game assets on transparent canvas in a 2 columns by 2 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. Bust portraits facing slightly RIGHT, complete visible faces, shoulders and prop hands. These are original unnamed generic support art, no story canon is assigned. Same ink and value balance as the young hero, clearly different faces and ages. Cell 1: middle-aged human travelling merchant, short wavy greying hair, weathered friendly face, brown travel coat, simple pack strap, no hat covering eyes. Cell 2: adult human woman herbalist, short dark auburn hair, freckles, olive cloak and small herb bundle, practical calm expression. Cell 3: older human archive keeper with white tied-back hair, narrow spectacles, slate robe, holding one closed plain book. Cell 4: adult human woman road warden, short black hair, worn leather shoulder armor, steady guarded expression.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "travelling-merchant",
+      "herbalist",
+      "archive-keeper",
+      "road-warden"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-857d1e62-cb57-40a5-a88c-99dbe5d5cbe7.png",
+  "sourceSha256": "361e824380f88f3cd10a202fafc34bd507b830c076616a7c82a60655046a6c12",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2022633
+}

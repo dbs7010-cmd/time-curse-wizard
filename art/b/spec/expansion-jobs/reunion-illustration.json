@@ -1,0 +1,24 @@
+{
+  "id": "reunion-illustration",
+  "destination": "illustrations/reunion.png",
+  "prompt": "Original B cartoon fantasy: confident ink contours, crisp three-tone cel shading, warm upper-left copper light, cool slate shadows, matte materials and clean large shapes. No photorealism, 3D, watercolor, glossy gacha, writing, numerals, watermark or UI. Full bleed PORTRAIT 2:3 B game illustration for a reunion. EXACT SAME male hero from reference one: clean-shaven 23-year-old, short tousled dark-brown hair, slate cape, at lower LEFT facing RIGHT. EXACT SAME adult human woman from reference two: auburn tied hair, ivory ribbon, green cloak, glass leaf pendant, at lower RIGHT facing LEFT. Complete visible faces, shoulders and relaxed reaching hands, emotionally restrained recognition, not a kiss or marriage. Old overgrown stone path, distant slender time tower, warm dawn, fresh pale spring blossoms at edges and quiet clear upper-middle space for separate text. Preserve young male face, do not age him or copy it onto the woman. Same crisp ink/cel shading, no text, labels, new characters, victory symbols or implied resolution of the curse. Illustrate the known return without inventing the final plot.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/portraits/former-lover.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "portrait-former-lover"
+  ],
+  "facing": null,
+  "status": "complete",
+  "userAuthorizedAppearanceDesign": true,
+  "source": "/workspace/generated_images/exec-d2ccd95c-ad88-43e4-b5ef-2f932112d7a3.png",
+  "sourceSha256": "b7f648624aebfce9edf49d50419f29eb906f643ed6443df842b2823ad5eb946e",
+  "width": 1024,
+  "height": 1536,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2679737
+}

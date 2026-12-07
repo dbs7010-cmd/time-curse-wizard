@@ -1,0 +1,25 @@
+{
+  "id": "scene-spring-boss",
+  "destination": "backgrounds/scene-spring-boss.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. SPRING hilltop ritual meadow. A broad quiet circular flagstone ring fills the lower half. Uneven upright menhirs form an open crescent at the far edge; behind them a low rounded ridge with white blossoms, young roots gripping the stones, narrow raised mound at the center BACK only. Open sky and gentle hill silhouette; no forest tunnel, no bridge, no clock machinery. Clear circular arena geometry and spring grass.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "spring",
+  "role": "boss",
+  "variant": "first",
+  "nameKo": "새순의 돌고리",
+  "visualActual": "SPRING hilltop ritual meadow. A broad quiet circular flagstone ring fills the lower half. Uneven upright menhirs form an open crescent at the far edge; behind them a low rounded ridge with white blossoms, young roots gripping the stones, narrow raised mound at the center BACK only. Open sky and gentle hill silhouette; no forest tunnel, no bridge, no clock machinery. Clear circular arena geometry and spring grass.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-742686c0-e0f2-48f0-aa1f-adc1a809b3ae.png",
+  "sourceSha256": "d090e24d883f0f458bca9b01ce3858374a1f131fa20d98ef2310ebedda9073ba",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2933214
+}

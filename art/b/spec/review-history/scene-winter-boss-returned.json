@@ -1,0 +1,25 @@
+{
+  "id": "scene-winter-boss-returned",
+  "destination": "backgrounds/scene-winter-boss-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT the SAME place in the second image after centuries have passed. Keep exact camera, landmark architecture, paths and large tree positions so the location is recognizable. Larger mature growth, heavy weathering, partly collapsed secondary structures, denser season-specific natural material. The world is older and more formidable. pale blue, slate, cold white, cyan cores. Maintain readable quiet middle; no monsters, characters or letters. 3:2 full bleed landscape B cartoon game background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-winter-boss.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-winter-boss"
+  ],
+  "status": "complete",
+  "season": "winter",
+  "role": "boss",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-0124bc0f-b16c-490d-9e8d-9f7276f2ce39.png",
+  "sourceSha256": "ddd70b7c8970a7893669f3eab59481fbb77645350a2276c150e8fe092c3f9bea",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3216926
+}

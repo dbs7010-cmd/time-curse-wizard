@@ -1,0 +1,25 @@
+{
+  "id": "boss-spring-returned",
+  "destination": "monsters/seasons/boss-spring-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EDIT the provided seasonal boss into its MUCH STRONGER appearance after centuries. Preserve EXACT same face, species, eye, silhouette family, original key antlers/beak/wings and left-facing direction. Add imposing mature layered armor, much greater attack organs and a brighter controlled internal magic core. NOT elderly, withered, palette swap or a different creature. Preserve fresh yellow-green, ivory blossom, warm soft daylight. One isolated boss, full silhouette with at least 8 percent empty margin. No large exterior glow.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/monsters/monster-boss-spring.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "spring",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-5cad8ca5-2ee8-4083-b04f-d9cfbf7c2c4f.png",
+  "sourceSha256": "44813282ab72884f7aef1f856f57c3304d712e16e7fff59536cff0f0f322d5cb",
+  "width": 1296,
+  "height": 1213,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2444063
+}

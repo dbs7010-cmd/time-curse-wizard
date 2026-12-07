@@ -1,0 +1,61 @@
+{
+  "frames": {
+    "summer-leechSpore-returned": {
+      "frame": {
+        "x": 6,
+        "y": 0,
+        "w": 1306,
+        "h": 1195
+      },
+      "visibleBounds": [
+        0,
+        0,
+        1306,
+        1195
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 1306,
+        "h": 1195
+      },
+      "nameKo": "흡수 포자 · 강화형",
+      "descriptionKo": "흡수 촉수를 늘어뜨린 붉은 갓의 기생 버섯의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-legacy-returned/summer-leechSpore-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-summer-legacy-returned.webp",
+    "size": {
+      "w": 1312,
+      "h": 1199
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        1312
+      ],
+      "rowBounds": [
+        0,
+        1199
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          1312
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

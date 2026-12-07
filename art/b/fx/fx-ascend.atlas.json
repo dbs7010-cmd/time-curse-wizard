@@ -1,0 +1,232 @@
+{
+  "frames": {
+    "fx-ascend-1": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        205,
+        167,
+        323,
+        310
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "강화 · 1/6",
+      "descriptionKo": "황동 고리·끊어진 청록 원호와 위아래로 솟은 마름모 빛의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ascend/fx-ascend-1"
+    },
+    "fx-ascend-2": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        124,
+        97,
+        355,
+        366
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "강화 · 2/6",
+      "descriptionKo": "황동 고리·끊어진 청록 원호와 위아래로 솟은 마름모 빛의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ascend/fx-ascend-2"
+    },
+    "fx-ascend-3": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        23,
+        33,
+        415,
+        423
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "강화 · 3/6",
+      "descriptionKo": "황동 고리·끊어진 청록 원호와 위아래로 솟은 마름모 빛의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ascend/fx-ascend-3"
+    },
+    "fx-ascend-4": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        75,
+        31,
+        444,
+        420
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "강화 · 4/6",
+      "descriptionKo": "황동 고리·끊어진 청록 원호와 위아래로 솟은 마름모 빛의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ascend/fx-ascend-4"
+    },
+    "fx-ascend-5": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        82,
+        65,
+        401,
+        394
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "강화 · 5/6",
+      "descriptionKo": "황동 고리·끊어진 청록 원호와 위아래로 솟은 마름모 빛의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ascend/fx-ascend-5"
+    },
+    "fx-ascend-6": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        90,
+        80,
+        340,
+        374
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "강화 · 6/6",
+      "descriptionKo": "황동 고리·끊어진 청록 원호와 위아래로 솟은 마름모 빛의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-ascend/fx-ascend-6"
+    }
+  },
+  "meta": {
+    "image": "fx-ascend.webp",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          512,
+          1024,
+          1536
+        ],
+        [
+          0,
+          512,
+          1024,
+          1536
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

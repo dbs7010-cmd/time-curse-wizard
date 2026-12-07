@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "autumn-leafMantis-returned": {
+      "frame": {
+        "x": 69,
+        "y": 95,
+        "w": 494,
+        "h": 476
+      },
+      "visibleBounds": [
+        0,
+        0,
+        494,
+        476
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 494,
+        "h": 476
+      },
+      "nameKo": "낙엽칼사마귀 · 강화형",
+      "descriptionKo": "마른 붉은 낙엽 칼날을 세운 사마귀의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1-returned/autumn-leafMantis-returned"
+    },
+    "autumn-lanternFox-returned": {
+      "frame": {
+        "x": 704,
+        "y": 103,
+        "w": 485,
+        "h": 466
+      },
+      "visibleBounds": [
+        0,
+        0,
+        485,
+        466
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 485,
+        "h": 466
+      },
+      "nameKo": "등불여우 · 강화형",
+      "descriptionKo": "호박색 등불 목주머니와 검은 잎귀의 적갈색 여우의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1-returned/autumn-lanternFox-returned"
+    },
+    "autumn-harvestScarecrow-returned": {
+      "frame": {
+        "x": 78,
+        "y": 712,
+        "w": 464,
+        "h": 454
+      },
+      "visibleBounds": [
+        0,
+        0,
+        464,
+        454
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 464,
+        "h": 454
+      },
+      "nameKo": "수확허수아비 · 강화형",
+      "descriptionKo": "씨앗자루 머리와 굽은 낫팔을 가진 짚 허수아비의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1-returned/autumn-harvestScarecrow-returned"
+    },
+    "autumn-rustBoar-returned": {
+      "frame": {
+        "x": 671,
+        "y": 727,
+        "w": 509,
+        "h": 430
+      },
+      "visibleBounds": [
+        0,
+        0,
+        509,
+        430
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 509,
+        "h": 430
+      },
+      "nameKo": "단풍엄니멧돼지 · 강화형",
+      "descriptionKo": "단풍 모양 이마 판과 긴 엄니의 구릿빛 멧돼지의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-1-returned/autumn-rustBoar-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-autumn-1-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        616,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        642,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          633,
+          1254
+        ],
+        [
+          0,
+          606,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

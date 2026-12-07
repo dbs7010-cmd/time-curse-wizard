@@ -1,0 +1,25 @@
+{
+  "id": "scene-summer-event",
+  "destination": "backgrounds/scene-summer-event.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. SUMMER raised stilt workshop over a green canyon waterway. Broad clear weathered wooden dock foreground, enormous simple wooden waterwheel at LEFT attached to a timber stilt workshop behind; RIGHT has a low toolbench, coils of rope, empty ceramic jars. Distant vertical basalt cliffs, reeds, bright humid sun. The dock is safely broad and still, no people or boat characters, no forest clearing composition.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "summer",
+  "role": "event",
+  "variant": "first",
+  "nameKo": "수차 작업장의 부두",
+  "visualActual": "SUMMER raised stilt workshop over a green canyon waterway. Broad clear weathered wooden dock foreground, enormous simple wooden waterwheel at LEFT attached to a timber stilt workshop behind; RIGHT has a low toolbench, coils of rope, empty ceramic jars. Distant vertical basalt cliffs, reeds, bright humid sun. The dock is safely broad and still, no people or boat characters, no forest clearing composition.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-7d1b459c-9f16-44ef-a24c-ec2030496c62.png",
+  "sourceSha256": "14f5e96181bfdbc40c6244460a2988791c15dabdb2f1763d885fbb5ed8ca33b0",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2992254
+}

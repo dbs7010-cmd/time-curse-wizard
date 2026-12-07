@@ -1,0 +1,35 @@
+{
+  "id": "fx-spore",
+  "destination": "fx/fx-spore.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Transparent production VFX sheet, EXACTLY SIX frames in a 3 columns by 2 rows grid on 1536x1024 canvas. SAME fixed center and SAME pixel scale in every cell. Sequence: onset, grow, peak, break, fade, near-empty. small olive spore puff swells into a compact jagged cluster then disperses. No frames, boxes, circles around cells, background, labels, ground, characters or UI. At least 48px clear margin per cell. Crisp B ink/cel energy, no blurry rectangle or huge haze. One full animation strip produced together.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "fx-spore-1",
+      "fx-spore-2",
+      "fx-spore-3",
+      "fx-spore-4",
+      "fx-spore-5",
+      "fx-spore-6"
+    ],
+    "frameMs": 40,
+    "mode": "once"
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-21d75e22-71f4-4876-b1ac-865ea11460fd.png",
+  "sourceSha256": "333d941121dff7ebfb41b91bf9fe813044345d3cb00861b6442430983c5e2681",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1549647
+}

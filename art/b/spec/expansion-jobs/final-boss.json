@@ -1,0 +1,25 @@
+{
+  "id": "final-boss",
+  "destination": "monsters/final-boss.png",
+  "prompt": "Original B cartoon fantasy: confident ink contours, crisp three-tone cel shading, warm upper-left copper light, cool slate shadows, matte materials and clean large shapes. No photorealism, 3D, watercolor, glossy gacha, writing, numerals, watermark or UI. ONE original FINAL BOSS battle cutout facing LEFT. Imposing ageless humanoid upper body, full head, both attack hands and complete protrusions inside generous empty margin. Dark slate fractured armor with matte copper edges. Fully visible angular ivory mask, narrow amber eye slits and one clean cyan fracture; no human likeness underneath. Broken hourglass-shaped sternum core, three LARGE asymmetrical suspended clock-blade plates behind shoulders, long clawed gauntlets. One readable face, one core, few large sharp shapes. Restrained geometric time motifs, no clock numerals or clutter. Embody the time curse visually; do NOT resemble hero or master or imply their identity. Same B ink/cel shading, no floor or giant aura. Truly transparent background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/monsters/seasons/boss-winter-returned.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "facing": "left",
+  "status": "complete",
+  "userAuthorizedAppearanceDesign": true,
+  "source": "/workspace/generated_images/exec-23661f02-e3cb-4bcd-bf00-c1dc5c198e27.png",
+  "sourceSha256": "81709e986ad999dafdb15e575f1e7ac56454b02175aa2318b6332284f1641fce",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1987022
+}

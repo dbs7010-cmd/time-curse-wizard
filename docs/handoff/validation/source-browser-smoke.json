@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "checks": [
+    "Latest journey entry loads five talent buttons",
+    "Mage and spellblade free",
+    "Paid talents visibly disabled in current UI",
+    "Mage run starts at first spring",
+    "Story choices reach actual combat",
+    "Fireball advances engine turn",
+    "Phaser canvas renders",
+    "390px has no horizontal overflow",
+    "WebAudio actually starts after input",
+    "No JS errors"
+  ],
+  "count": 10,
+  "sourceCommit": "63e0ff69b85d59a208eeace41fac47371df92d91",
+  "viewport": [
+    390,
+    844
+  ],
+  "audio": {
+    "state": "running",
+    "played": [
+      "choice",
+      "spring",
+      "cast",
+      "battle",
+      "enemy-hit",
+      "player-hit"
+    ],
+    "error": null
+  },
+  "errors": [],
+  "preActionAnswerLabelsStillPresent": true,
+  "newBArtIntegrated": false,
+  "physicalDeviceTested": false,
+  "scope": "Baseline source browser smoke, not completed new art game."
+}

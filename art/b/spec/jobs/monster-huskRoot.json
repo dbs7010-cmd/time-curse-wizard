@@ -1,0 +1,22 @@
+{
+  "id": "monster-huskRoot",
+  "destination": "monsters/monster-huskRoot.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. A related HEAVY armored bark-root beast: broad blunt wooden mask, stacked dark bark plates across shoulders, one massive root forearm held toward the LEFT as a shield. Wide low silhouette, teal cracks and amber eye, visually armored rather than needle-like.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-ceb61752-57f1-4c59-89ae-327f72525226.png",
+  "sourceSha256": "e68a96cfebbd9c770d809afb140e34849fafc161594a3cef387949ee39912f65",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 2755456
+}

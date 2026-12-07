@@ -1,0 +1,109 @@
+{
+  "id": "season-geography-and-ui-annotation",
+  "reason": "User asked for terrain/architecture identity beyond palette and weather; old forest bridge geometry repeated.",
+  "backgrounds": 24,
+  "newVignettes": 4,
+  "jobs": [
+    "bg-spring",
+    "bg-spring-returned",
+    "scene-spring-event",
+    "scene-spring-event-returned",
+    "scene-spring-boss",
+    "scene-spring-boss-returned",
+    "bg-summer",
+    "bg-summer-returned",
+    "scene-summer-event",
+    "scene-summer-event-returned",
+    "scene-summer-boss",
+    "scene-summer-boss-returned",
+    "bg-autumn",
+    "bg-autumn-returned",
+    "scene-autumn-event",
+    "scene-autumn-event-returned",
+    "scene-autumn-boss",
+    "scene-autumn-boss-returned",
+    "bg-winter",
+    "bg-winter-returned",
+    "scene-winter-event",
+    "scene-winter-event-returned",
+    "scene-winter-boss",
+    "scene-winter-boss-returned",
+    "vignette-rest",
+    "vignette-cache",
+    "vignette-study",
+    "vignette-workshop"
+  ],
+  "seasons": {
+    "spring": {
+      "name": "봄",
+      "combat": [
+        "꽃단 마을의 계단식 정원",
+        "An open terraced orchard valley in SPRING. Broad pale stone garden terrace across the lower half; diagonal low terrace walls descend toward a small brook at LEFT, rows of low blossoming fruit trees lead into the middle distance, rounded glass greenhouse roofs and small cream-plaster timber houses in the upper RIGHT valley. Soft yellow-green shoots, peach-white blossoms, gentle amber sun. A graceful rural garden, no giant framing tree, no bridge or ruined arch. Strong distinctive horizontal stepped terraces and curved greenhouse roofs."
+      ],
+      "event": [
+        "온실 안뜰",
+        "SPRING greenhouse courtyard, an intimate garden location. Wide tranquil terracotta-paved foreground, curved iron-and-glass greenhouse spanning the upper LEFT, low brick planting beds and trellises on the RIGHT, wooden potting bench near the far wall, blooming seedling trays. Light passes through the glass into geometric soft shadows. Rounded greenhouse architecture is the main landmark. No village gate, no woodland bridge, no giant framing tree."
+      ],
+      "boss": [
+        "새순의 돌고리",
+        "SPRING hilltop ritual meadow. A broad quiet circular flagstone ring fills the lower half. Uneven upright menhirs form an open crescent at the far edge; behind them a low rounded ridge with white blossoms, young roots gripping the stones, narrow raised mound at the center BACK only. Open sky and gentle hill silhouette; no forest tunnel, no bridge, no clock machinery. Clear circular arena geometry and spring grass."
+      ],
+      "return": "The same terrace, greenhouse frame or standing-stone arrangement remains identifiable. Centuries of mature branching roots, split terrace masonry, thick moss and natural blossom growth. Greenhouse glass partly missing but the curved ribs still stand. Add age through material and secondary shapes; do not demolish the central usable floor or invent a new disaster."
+    },
+    "summer": {
+      "name": "여름",
+      "combat": [
+        "녹음의 현무암 수로",
+        "SUMMER basalt canyon wetland. Broad quiet dark wet-rock ledge across the lower half, a narrow shallow side channel glints at RIGHT. Tall vertical black basalt cliffs and multiple distant thin braided waterfalls in the upper half; lush reed beds and broad tropical leaves on the perimeter, warm strong sunlight and cool emerald water. Far water drops down the canyon behind the combat ledge. Strong vertical rock columns and water ribbons, NO trees arching over the scene, NO little stone bridge."
+      ],
+      "event": [
+        "수차 작업장의 부두",
+        "SUMMER raised stilt workshop over a green canyon waterway. Broad clear weathered wooden dock foreground, enormous simple wooden waterwheel at LEFT attached to a timber stilt workshop behind; RIGHT has a low toolbench, coils of rope, empty ceramic jars. Distant vertical basalt cliffs, reeds, bright humid sun. The dock is safely broad and still, no people or boat characters, no forest clearing composition."
+      ],
+      "boss": [
+        "천둥의 수로 분지",
+        "SUMMER high aqueduct gorge arena. Broad quiet flat dark basalt platform in the lower half; steep canyon beyond, huge broken aqueduct pylons rise high at left and right in the BACK plane with an open overhead span. Water falls far behind the platform, dense leaves on distant cliff edges, dramatic clouds with a clear warm side light. Monumental vertical canyon scale; not a low bridge in a forest, no giant tree."
+      ],
+      "return": "Keep the same canyon walls, waterfall channels, dock footprint or aqueduct pylon positions. Centuries of thick lianas, mineral streaks and scarred basalt. The waterwheel is partly broken but still clearly a waterwheel; extra roots grip stilt supports. Quiet usable foreground remains safe and open. More forceful summer growth and material erosion, not a recolor."
+    },
+    "autumn": {
+      "name": "가을",
+      "combat": [
+        "수확 들판의 단층길",
+        "AUTUMN dry terraced harvest countryside. A broad quiet ochre earth-and-stone foreground path, low orchard rows and golden cut barley terraces descending diagonally toward a low horizon. A modest weathered windmill far LEFT and a low timber granary far RIGHT, warm late afternoon sun, copper leaf clusters only at the margins. WIDE OPEN sky and low fields, no enclosed forest, no giant left tree, no bridge. Strong horizontal harvest bands and windmill silhouette."
+      ],
+      "event": [
+        "낙엽 든 옛 기록실",
+        "AUTUMN roofless archive INTERIOR. Broad quiet stone floor in the lower half, tall blank book spines and wooden shelf bays along the LEFT rear wall, a huge rectangular window with broken plain stone mullions on RIGHT. Copper leaves drift into piles at far edges, low stack of closed books and folded blank parchments on a rear desk. Warm slanted afternoon light crosses the interior floor. No readable lettering, no forest outside replacing the room. Distinct indoor architectural composition."
+      ],
+      "boss": [
+        "가라앉은 시계 과수원",
+        "AUTUMN sunken clock-orchard arena. Broad quiet circular sunken stone floor in the lower half, a massive partially buried brass cog assembly and BLANK unnumbered circular dial embedded in the BACK embankment, old low iron fence and twisted apple orchard rows behind. Sparse copper foliage, dry pale grass, late afternoon amber light. Clearly mechanical circular ruin surrounded by orchard; no bridge, no big left framing tree."
+      ],
+      "return": "Retain the same windmill/granary placement, archive walls/window, or sunken cog circle. Centuries of sagging timber, deeply weathered stone, exposed old gears and heavy knotted orchard branches. Grain terraces still recognizable; archive shelves partly collapsed along the walls but floor stays clear. Material time passage, not merely extra falling leaves."
+    },
+    "winter": {
+      "name": "겨울",
+      "combat": [
+        "빙하 고개의 검은 암반",
+        "WINTER high glacial mountain pass. Broad quiet black basalt ledge with a thin uneven snow covering in the lower half; tall BLUE ICE ribs on LEFT, a huge sloping fractured glacier on RIGHT, distant angular snowy mountain horizon and a SMALL solitary Time Tower silhouette far away. Clear cold air with warm rim light from upper left and blue slate shadows. No forest, no bridge or arch. Strong diagonal mountain/glacier forms. Keep foreground low contrast for combat actors."
+      ],
+      "event": [
+        "묻힌 관측소 입구",
+        "WINTER mountain observation outpost threshold. Broad quiet cut-stone landing in foreground, steps cut into blue ice on LEFT lead to a squat polygonal stone observatory with an exposed brass lens frame at BACK LEFT; RIGHT opens onto a glacier valley and distant mountain peaks. Heavy snow rests on buttresses, no trees or forest bridge. The observatory is a small side outpost, not a second Time Tower. No letters or constellations with symbols."
+      ],
+      "boss": [
+        "시간의 탑 외곽 관문",
+        "WINTER Time Tower outer-gate courtyard. A single tall severe stone gate facade with deep vertical buttresses dominates the BACK center. Broad quiet cracked courtyard floor across the lower half, high crystalline ice pillars at both sides, a glimpse of the same single tower structure above the gate, deep cool winter shadows and thin warm upper-left light. Monumental vertical architecture; no forest, no bridge, no second tower."
+      ],
+      "return": "Preserve the exact ice-rib/glacier outline, observation outpost footprint and lens frame, or tower gate buttress arrangement. Centuries of deep glacier accretion, enlarged ice fissures, mineral-stained stone and partially buried lower steps. Structural landmarks remain readable and the combat ledge stays visible. Ancient immense winter weight, no new tower, no color-only swap."
+    }
+  },
+  "sourceGameModified": false,
+  "status": "DONE",
+  "evidence": "VISUAL_REVIEW_UPDATE.md",
+  "automatedResults": [
+    "QA.json",
+    "VISUAL_REVIEW_QA.json"
+  ]
+}

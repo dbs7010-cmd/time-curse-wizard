@@ -1,0 +1,35 @@
+{
+  "id": "event-props",
+  "destination": "props/event-props.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 8 separate original game assets on transparent canvas in a 4 columns by 2 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. Isolated three-quarter game props with no ground, text or UI frames. Cell 1: small stone-ring campfire with bedroll. Cell 2: compact worn stone magic altar with empty hand-sized bowl. Cell 3: closed iron-banded wood supply chest. Cell 4: same supply chest open with warm inner light but no coins outside. Cell 5: large travel merchant pack, folded cloth and small bottles. Cell 6: folded blank old research letter with broken red seal. Cell 7: small brass cradle holding a faceted luminous magic orb. Cell 8: open leather reward pouch with three brass coins, no numerals.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 2,
+    "ids": [
+      "campfire",
+      "altar",
+      "chest-closed",
+      "chest-open",
+      "merchant-pack",
+      "research-letter",
+      "upgrade-orb",
+      "reward-pouch"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-9d16b9b1-7d0a-4be7-8031-bb7bb242eb29.png",
+  "sourceSha256": "78373989f14b6202f18a652beb7f0fabdfc8a7e211c859c3082572b1c89241b9",
+  "width": 1774,
+  "height": 887,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1863697
+}

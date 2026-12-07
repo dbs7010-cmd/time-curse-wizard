@@ -1,0 +1,44 @@
+{
+  "id": "fx-reward",
+  "destination": "fx/fx-reward.png",
+  "prompt": "EDIT the SECOND attached image, an existing six-frame VFX sheet. Keep EXACTLY its 1536x1024 canvas, 3 columns by 2 rows, six effects in the SAME cell positions and SAME frame order. The FIRST image is ONLY the approved B ink/cel art-style reference; do not draw a person. Remove EVERY rectangular border, card frame, cell outline, tile line, golden trim, dark panel and divider. Remove ALL grey/brown/black backplates, blurry glows, bloom haze and noise around the energy. The result must be ONLY six ISOLATED energy shapes on a genuinely transparent and EMPTY canvas. There must be NO visible panel or cell boundary in ANY frame, absolutely NO rectangles, NO UI, NO lines dividing cells. Preserve the existing effect type, color family, sharp hand-drawn ink contours and animation progression, but keep the energy compact inside each original 512x512 cell with at least 45px empty margin. All frames share the SAME origin at each cell center. Use hard-edged three-tone cel shading with a small bright core; no airbrushed lighting or photographic fog. No text or digits. This is a standalone runtime particle sprite sheet, NOT skill icons, NOT a presentation board. Do not fill empty space. For this effect the original production brief was: Restrained gold reward light at fixed center: tiny warm star, small diamond-shaped rays, crisp open ring with four short rays, largest clear star peak, a few descending gold motes, one faded tiny star. No gem or currency baked in.",
+  "refs": [
+    "/workspace/tcw-art-b/characters/hero-mage.png",
+    "/workspace/generated_images/exec-a4445ce8-5cc5-4673-aa53-fd52a331ef9c.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "reward-01",
+      "reward-02",
+      "reward-03",
+      "reward-04",
+      "reward-05",
+      "reward-06"
+    ],
+    "mode": "once",
+    "frameMs": 50
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-28b578a1-fbbd-4ed5-8d52-81fa9844f915.png",
+  "sourceSha256": "eda5c9528f21a32b937cd47da84b1175e358dfcd136ab9afcb3c53dfd1c4e6be",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1307442,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-a4445ce8-5cc5-4673-aa53-fd52a331ef9c.png",
+      "sha256": "d085d6b135b225e8d8516f3e2f8c11e0e8a74afa01c759f4c7f8ab08fd288310",
+      "reason": "Unwanted panel/border traces or diffuse grey halo visible in actual transparent runtime preview."
+    }
+  ],
+  "revision": 2
+}

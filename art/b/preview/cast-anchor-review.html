@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시전 시작점 검수</title>
+<style>@font-face{font-family:SUIT;src:url('../fonts/SUIT-Variable.woff2')}*{box-sizing:border-box}body{margin:16px;background:#17232e;color:#e4ddc8;font-family:SUIT,sans-serif}h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}article{padding:12px;background:#263541}h2{font-size:17px}canvas{width:100%;height:auto}p{font-size:14px;line-height:1.6}@media(max-width:650px){.grid{grid-template-columns:1fr}}</style>
+<h1>재능별 시전 시작점</h1><p>원화 전체 좌표 기준. 작은 황동 십자선은 이펙트의 시작점이며 실제 전투 애니메이션은 아닙니다. 검끝·방패·낮은 손·약병의 위치를 각각 사용합니다.</p><div class="grid"></div>
+<script src="expansion-data.js"></script><script type="module">
+import {createBattlePresentation,actorAnchor} from '../runtime/battle-presentation.mjs';
+const layout=await(await fetch('../spec/battle-layout.json')).json(),manifest=window.TCW_EXPANSION.manifest,renderer=createBattlePresentation({pixelRatio:1});
+for(const id of ['mage','spellblade','guardian','necromancer','alchemist']){
+ const e=manifest.entries.find(e=>e.id==='hero-'+id),anchor=layout.anchors[id],im=new Image();im.src='../'+e.file;await im.decode();
+ const a=document.createElement('article'),title=document.createElement('h2'),c=document.createElement('canvas'),p=document.createElement('p');title.textContent=e.nameKo||id;c.width=360;c.height=380;const ctx=c.getContext('2d');
+ const rect=renderer.drawActor(ctx,im,null,{x:8,y:8,w:344,h:360});const q=actorAnchor(rect,anchor.cast);ctx.strokeStyle='#ffe7a7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,8,0,Math.PI*2);ctx.moveTo(q.x-13,q.y);ctx.lineTo(q.x+13,q.y);ctx.moveTo(q.x,q.y-13);ctx.lineTo(q.x,q.y+13);ctx.stroke();
+ p.textContent=anchor.noteKo+' ['+anchor.cast.join(', ')+']';a.append(title,c,p);document.querySelector('.grid').append(a);
+}document.body.dataset.ready='true';
+</script></html>

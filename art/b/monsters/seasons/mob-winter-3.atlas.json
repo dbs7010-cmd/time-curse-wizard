@@ -1,0 +1,95 @@
+{
+  "frames": {
+    "winter-snowOwl": {
+      "frame": {
+        "x": 13,
+        "y": 12,
+        "w": 982,
+        "h": 808
+      },
+      "visibleBounds": [
+        0,
+        0,
+        982,
+        808
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 982,
+        "h": 808
+      },
+      "nameKo": "눈칼올빼미",
+      "descriptionKo": "검은 눈가와 얼음 날개깃의 흰 올빼미.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-3/winter-snowOwl"
+    },
+    "winter-shardHare": {
+      "frame": {
+        "x": 1083,
+        "y": 8,
+        "w": 778,
+        "h": 818
+      },
+      "visibleBounds": [
+        0,
+        0,
+        778,
+        818
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 778,
+        "h": 818
+      },
+      "nameKo": "얼음귀산토끼",
+      "descriptionKo": "갈라진 수정 귀와 날카로운 얼굴의 산토끼.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-3/winter-shardHare"
+    }
+  },
+  "meta": {
+    "image": "mob-winter-3.webp",
+    "size": {
+      "w": 1894,
+      "h": 830
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        1040,
+        1894
+      ],
+      "rowBounds": [
+        0,
+        830
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          1040,
+          1894
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

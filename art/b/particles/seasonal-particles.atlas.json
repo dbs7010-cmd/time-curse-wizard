@@ -1,0 +1,587 @@
+{
+  "frames": {
+    "spring-particle-1": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 347,
+        "h": 325
+      },
+      "visibleBounds": [
+        96,
+        106,
+        268,
+        276
+      ],
+      "pivot": {
+        "x": 0.524496,
+        "y": 0.849231
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 347,
+        "h": 325
+      },
+      "nameKo": "봄 · 분홍 꽃잎",
+      "descriptionKo": "분홍 꽃잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/spring-particle-1"
+    },
+    "spring-particle-2": {
+      "frame": {
+        "x": 347,
+        "y": 0,
+        "w": 300,
+        "h": 325
+      },
+      "visibleBounds": [
+        80,
+        123,
+        209,
+        255
+      ],
+      "pivot": {
+        "x": 0.481667,
+        "y": 0.784615
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 300,
+        "h": 325
+      },
+      "nameKo": "봄 · 크림색 꽃잎",
+      "descriptionKo": "크림색 꽃잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/spring-particle-2"
+    },
+    "spring-particle-3": {
+      "frame": {
+        "x": 647,
+        "y": 0,
+        "w": 294,
+        "h": 325
+      },
+      "visibleBounds": [
+        92,
+        141,
+        192,
+        236
+      ],
+      "pivot": {
+        "x": 0.482993,
+        "y": 0.726154
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 294,
+        "h": 325
+      },
+      "nameKo": "봄 · 작은 새잎",
+      "descriptionKo": "작은 새잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/spring-particle-3"
+    },
+    "spring-particle-4": {
+      "frame": {
+        "x": 941,
+        "y": 0,
+        "w": 320,
+        "h": 325
+      },
+      "visibleBounds": [
+        103,
+        148,
+        182,
+        227
+      ],
+      "pivot": {
+        "x": 0.445312,
+        "y": 0.698462
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 320,
+        "h": 325
+      },
+      "nameKo": "봄 · 따뜻한 꽃가루 두 점",
+      "descriptionKo": "따뜻한 꽃가루 두 점 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/spring-particle-4"
+    },
+    "summer-particle-1": {
+      "frame": {
+        "x": 0,
+        "y": 325,
+        "w": 307,
+        "h": 280
+      },
+      "visibleBounds": [
+        141,
+        118,
+        215,
+        191
+      ],
+      "pivot": {
+        "x": 0.579805,
+        "y": 0.682143
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 307,
+        "h": 280
+      },
+      "nameKo": "여름 · 반딧불 빛",
+      "descriptionKo": "반딧불 빛 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/summer-particle-1"
+    },
+    "summer-particle-2": {
+      "frame": {
+        "x": 307,
+        "y": 325,
+        "w": 370,
+        "h": 280
+      },
+      "visibleBounds": [
+        92,
+        49,
+        280,
+        249
+      ],
+      "pivot": {
+        "x": 0.502703,
+        "y": 0.889286
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 370,
+        "h": 280
+      },
+      "nameKo": "여름 · 길쭉한 초록 잎",
+      "descriptionKo": "길쭉한 초록 잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/summer-particle-2"
+    },
+    "summer-particle-3": {
+      "frame": {
+        "x": 677,
+        "y": 325,
+        "w": 243,
+        "h": 280
+      },
+      "visibleBounds": [
+        91,
+        136,
+        126,
+        170
+      ],
+      "pivot": {
+        "x": 0.446502,
+        "y": 0.607143
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 243,
+        "h": 280
+      },
+      "nameKo": "여름 · 작은 빛 한 점",
+      "descriptionKo": "작은 빛 한 점 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/summer-particle-3"
+    },
+    "summer-particle-4": {
+      "frame": {
+        "x": 920,
+        "y": 325,
+        "w": 341,
+        "h": 280
+      },
+      "visibleBounds": [
+        118,
+        72,
+        243,
+        216
+      ],
+      "pivot": {
+        "x": 0.529326,
+        "y": 0.771429
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 341,
+        "h": 280
+      },
+      "nameKo": "여름 · 가느다란 솜털 씨앗",
+      "descriptionKo": "가느다란 솜털 씨앗 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/summer-particle-4"
+    },
+    "autumn-particle-1": {
+      "frame": {
+        "x": 0,
+        "y": 605,
+        "w": 345,
+        "h": 323
+      },
+      "visibleBounds": [
+        52,
+        31,
+        310,
+        290
+      ],
+      "pivot": {
+        "x": 0.524638,
+        "y": 0.897833
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 345,
+        "h": 323
+      },
+      "nameKo": "가을 · 노란 단풍잎",
+      "descriptionKo": "노란 단풍잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/autumn-particle-1"
+    },
+    "autumn-particle-2": {
+      "frame": {
+        "x": 345,
+        "y": 605,
+        "w": 289,
+        "h": 323
+      },
+      "visibleBounds": [
+        37,
+        76,
+        246,
+        263
+      ],
+      "pivot": {
+        "x": 0.489619,
+        "y": 0.814241
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 289,
+        "h": 323
+      },
+      "nameKo": "가을 · 말린 주황 잎",
+      "descriptionKo": "말린 주황 잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/autumn-particle-2"
+    },
+    "autumn-particle-3": {
+      "frame": {
+        "x": 634,
+        "y": 605,
+        "w": 322,
+        "h": 323
+      },
+      "visibleBounds": [
+        43,
+        54,
+        260,
+        270
+      ],
+      "pivot": {
+        "x": 0.470497,
+        "y": 0.835913
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 322,
+        "h": 323
+      },
+      "nameKo": "가을 · 길쭉한 구릿빛 잎",
+      "descriptionKo": "길쭉한 구릿빛 잎 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/autumn-particle-3"
+    },
+    "autumn-particle-4": {
+      "frame": {
+        "x": 956,
+        "y": 605,
+        "w": 305,
+        "h": 323
+      },
+      "visibleBounds": [
+        62,
+        76,
+        225,
+        255
+      ],
+      "pivot": {
+        "x": 0.470492,
+        "y": 0.789474
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 305,
+        "h": 323
+      },
+      "nameKo": "가을 · 붉은 낙엽",
+      "descriptionKo": "붉은 낙엽 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/autumn-particle-4"
+    },
+    "winter-particle-1": {
+      "frame": {
+        "x": 0,
+        "y": 928,
+        "w": 362,
+        "h": 319
+      },
+      "visibleBounds": [
+        86,
+        34,
+        281,
+        248
+      ],
+      "pivot": {
+        "x": 0.506906,
+        "y": 0.777429
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 362,
+        "h": 319
+      },
+      "nameKo": "겨울 · 하얀 눈 결정",
+      "descriptionKo": "하얀 눈 결정 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/winter-particle-1"
+    },
+    "winter-particle-2": {
+      "frame": {
+        "x": 362,
+        "y": 928,
+        "w": 252,
+        "h": 319
+      },
+      "visibleBounds": [
+        82,
+        109,
+        158,
+        174
+      ],
+      "pivot": {
+        "x": 0.47619,
+        "y": 0.545455
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 252,
+        "h": 319
+      },
+      "nameKo": "겨울 · 작은 얼음 알갱이",
+      "descriptionKo": "작은 얼음 알갱이 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/winter-particle-2"
+    },
+    "winter-particle-3": {
+      "frame": {
+        "x": 614,
+        "y": 928,
+        "w": 355,
+        "h": 319
+      },
+      "visibleBounds": [
+        95,
+        42,
+        258,
+        239
+      ],
+      "pivot": {
+        "x": 0.497183,
+        "y": 0.749216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 355,
+        "h": 319
+      },
+      "nameKo": "겨울 · 가느다란 얼음 조각",
+      "descriptionKo": "가느다란 얼음 조각 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/winter-particle-3"
+    },
+    "winter-particle-4": {
+      "frame": {
+        "x": 969,
+        "y": 928,
+        "w": 292,
+        "h": 319
+      },
+      "visibleBounds": [
+        98,
+        115,
+        151,
+        168
+      ],
+      "pivot": {
+        "x": 0.42637,
+        "y": 0.526646
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 292,
+        "h": 319
+      },
+      "nameKo": "겨울 · 흰 눈송이 알갱이",
+      "descriptionKo": "흰 눈송이 알갱이 한 조각의 투명 파티클.",
+      "layer": "particle",
+      "screens": [
+        "battle",
+        "story-choice"
+      ],
+      "usageNote": "계절 배경을 대신하지 않는 저밀도 보조 효과. 텍스트·체력바 위에 겹치지 않고 모션 감소 설정에서는 정지/숨김.",
+      "annotationKey": "frame:seasonal-particles/winter-particle-4"
+    }
+  },
+  "meta": {
+    "image": "seasonal-particles.webp",
+    "size": {
+      "w": 1261,
+      "h": 1247
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        345,
+        634,
+        955,
+        1261
+      ],
+      "rowBounds": [
+        0,
+        325,
+        605,
+        928,
+        1247
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          347,
+          647,
+          941,
+          1261
+        ],
+        [
+          0,
+          307,
+          677,
+          920,
+          1261
+        ],
+        [
+          0,
+          345,
+          634,
+          956,
+          1261
+        ],
+        [
+          0,
+          362,
+          614,
+          969,
+          1261
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

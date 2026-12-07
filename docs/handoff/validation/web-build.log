@@ -1,0 +1,11 @@
+
+> time-curse-wizard@0.4.0 build
+> node scripts/catalog-assets.mjs && node scripts/build.mjs
+
+Catalogued 82 asset/source entries with provenance and SHA-256.
+Built 114 files → dist/ · c17d01fc9fce
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

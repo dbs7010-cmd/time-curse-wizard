@@ -1,0 +1,95 @@
+{
+  "frames": {
+    "spring-thorn-returned": {
+      "frame": {
+        "x": 144,
+        "y": 135,
+        "w": 645,
+        "h": 575
+      },
+      "visibleBounds": [
+        0,
+        0,
+        645,
+        575
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 645,
+        "h": 575
+      },
+      "nameKo": "가시뿌리 · 강화형",
+      "descriptionKo": "늑대처럼 낮게 웅크린 각진 가시뿌리와 호박색 눈의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-legacy-returned/spring-thorn-returned"
+    },
+    "spring-needleRoot-returned": {
+      "frame": {
+        "x": 1028,
+        "y": 135,
+        "w": 689,
+        "h": 582
+      },
+      "visibleBounds": [
+        0,
+        0,
+        689,
+        582
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 689,
+        "h": 582
+      },
+      "nameKo": "바늘가지 뿌리 · 강화형",
+      "descriptionKo": "바늘 같은 앞다리를 세운 마른 뿌리 포식자의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-legacy-returned/spring-needleRoot-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-spring-legacy-returned.webp",
+    "size": {
+      "w": 1877,
+      "h": 838
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        910,
+        1877
+      ],
+      "rowBounds": [
+        0,
+        838
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          910,
+          1877
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

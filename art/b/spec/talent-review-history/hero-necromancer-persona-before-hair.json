@@ -1,0 +1,33 @@
+{
+  "id": "hero-necromancer",
+  "destination": "characters/hero-necromancer.png",
+  "prompt": "Redesign this ONE original game character cutout to communicate the specified talent through EXPRESSION, POSTURE and STRUCTURAL SILHOUETTE, while preserving the SAME PERSON. Reference image 1 is the identity and B art style anchor; image 2 is the previous talent costume and is NOT a pose template. The protagonist is a clearly 23-year-old clean-shaven human man, short wavy DARK BROWN hair, dark brown eyes, the same eye/nose/mouth placement and recognizable youthful facial bones as image 1. Keep his youthful face: smooth skin, no wrinkles, no beard or stubble, no gaunt aged skull, no new ethnicity, no giant anime eyes. A small brass hourglass clasp connects the alternate talents.\nB game style: confident variable-width dark ink contour, crisp controlled three-tone cel shading, matte steel/leather/cloth, deliberate eye and material detail, warm upper-left light and cool slate shadows. No photorealism, 3D, watercolor or glossy gacha look. One cohesive original fantasy world.\nA single static waist-up battle portrait FACING RIGHT, eye line toward an enemy on the right. COMPLETE head, visible face, shoulder contour, hands, weapon tip and shield edges all INSIDE the transparent canvas with 4-6% clear margins. Square composition, compact upper body, clear readable outline at 150px display size. No full body, no legs, no floor, no background, no color card, no frame, no labels/text/numbers/watermark, no baked smoke/fire/particles/glowing spells or floating props. Use true alpha transparency. Do NOT copy the previous open-mouth alarmed expression or the same open casting hand/shoulder drape. Do not just recolor the old outfit. NECROMANCER: subdued, somber, inward, quietly unsettling. CLOSED still mouth, HEAVY-LOWERED upper eyelids, a weary calm gaze directed slightly downward toward the RIGHT; chin dipped, neck tucked, shoulders lower and slightly drawn inward. SAME youthful face and facial bones, natural subtle cool pallor and a restrained shadow under the brow/eyes; NOT an undead corpse or an old gaunt villain. Several of the same brown hair strands fall forward over the brow without concealing the visible eye. A narrow descending triangular silhouette in charcoal-black and very dark plum layered robes, tall angular collar that casts a believable cool shadow over the lower face, hood resting behind the neck not over the face. Small bone toggle and a modest hourglass clasp, restrained dark scholarly details, no huge skull armor. Hold a CLOSED worn dark grimoire close against the ribs with one hand. The other hand is LOWER and closer to the body, fingers softly curled DOWN, as if quietly weighing an unseen curse, NOT a wide upward open casting palm. Long robe folds fall straight down; no windblown cape, no shouting pose. Dark cool values in cloth and face shadows, with only a thin compatible upper-left warm rim. Keep facial planes readable. This should feel emotionally withdrawn and heavy, clearly unlike both the alert mage and the armored knight.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/characters/hero-necromancer.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "right",
+  "role": "talent-protagonist",
+  "talent": "necromancer",
+  "reviewPass": "talent-personality",
+  "nameKo": "네크로맨서",
+  "visualFeelingKo": "음침하고 가라앉은 침묵",
+  "silhouetteKo": "안으로 모은 어깨·높은 옷깃·아래로 길게 떨어지는 검은 자주색 옷의 좁은 역삼각 형태",
+  "expressionKo": "아래로 낮춘 눈꺼풀·닫힌 입·숙인 턱, 음침하고 조용한 표정",
+  "previousSourceSha256": "029748e63e467bcb7920eb7e73453f1bf238a6bb5929e44842ea9cb02720b35d",
+  "previousSource": "/workspace/generated_images/exec-3ff4b594-8416-42f6-abd3-25a1a1d5bf13.png",
+  "source": "/workspace/generated_images/exec-e47315ce-561d-4a4f-9bf9-76f9b00a9d26.png",
+  "sourceSha256": "609fbd2548d8ddd9c2abb37b6aa16ff0cf9d6d3a926601d4d78e41df90241607",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1701632
+}

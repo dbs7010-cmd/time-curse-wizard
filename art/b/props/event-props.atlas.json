@@ -1,0 +1,307 @@
+{
+  "frames": {
+    "campfire": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 458,
+        "h": 441
+      },
+      "visibleBounds": [
+        33,
+        55,
+        433,
+        392
+      ],
+      "pivot": {
+        "x": 0.508734,
+        "y": 0.888889
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 458,
+        "h": 441
+      },
+      "nameKo": "모닥불",
+      "descriptionKo": "돌 고리 안의 작은 불과 말린 담요의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "rest",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/campfire"
+    },
+    "altar": {
+      "frame": {
+        "x": 458,
+        "y": 0,
+        "w": 428,
+        "h": 441
+      },
+      "visibleBounds": [
+        26,
+        112,
+        387,
+        403
+      ],
+      "pivot": {
+        "x": 0.482477,
+        "y": 0.913832
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 428,
+        "h": 441
+      },
+      "nameKo": "돌 제단",
+      "descriptionKo": "황동 별 장식과 그릇이 놓인 낮은 돌 제단의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "study",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/altar"
+    },
+    "chest-closed": {
+      "frame": {
+        "x": 886,
+        "y": 0,
+        "w": 441,
+        "h": 441
+      },
+      "visibleBounds": [
+        42,
+        100,
+        398,
+        397
+      ],
+      "pivot": {
+        "x": 0.498866,
+        "y": 0.900227
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 441,
+        "h": 441
+      },
+      "nameKo": "닫힌 상자",
+      "descriptionKo": "철테와 자물쇠가 있는 나무 상자의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "cache",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/chest-closed"
+    },
+    "chest-open": {
+      "frame": {
+        "x": 1327,
+        "y": 0,
+        "w": 447,
+        "h": 441
+      },
+      "visibleBounds": [
+        44,
+        40,
+        411,
+        415
+      ],
+      "pivot": {
+        "x": 0.508949,
+        "y": 0.941043
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 447,
+        "h": 441
+      },
+      "nameKo": "열린 상자",
+      "descriptionKo": "뚜껑이 열린 같은 나무 상자와 따뜻한 안쪽 빛의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "cache",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/chest-open"
+    },
+    "merchant-pack": {
+      "frame": {
+        "x": 0,
+        "y": 441,
+        "w": 447,
+        "h": 446
+      },
+      "visibleBounds": [
+        23,
+        28,
+        422,
+        416
+      ],
+      "pivot": {
+        "x": 0.497763,
+        "y": 0.932735
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 447,
+        "h": 446
+      },
+      "nameKo": "상인의 짐",
+      "descriptionKo": "담요와 작은 약병을 단 가죽 배낭의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/merchant-pack"
+    },
+    "research-letter": {
+      "frame": {
+        "x": 447,
+        "y": 441,
+        "w": 452,
+        "h": 446
+      },
+      "visibleBounds": [
+        25,
+        79,
+        418,
+        394
+      ],
+      "pivot": {
+        "x": 0.490044,
+        "y": 0.883408
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 452,
+        "h": 446
+      },
+      "nameKo": "봉인된 연구 편지",
+      "descriptionKo": "붉은 밀랍 봉인과 끈이 있는 접힌 편지의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "story",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/research-letter"
+    },
+    "upgrade-orb": {
+      "frame": {
+        "x": 899,
+        "y": 441,
+        "w": 414,
+        "h": 446
+      },
+      "visibleBounds": [
+        35,
+        58,
+        361,
+        404
+      ],
+      "pivot": {
+        "x": 0.478261,
+        "y": 0.90583
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 414,
+        "h": 446
+      },
+      "nameKo": "강화 구슬",
+      "descriptionKo": "황동 받침 위의 다면 푸른 구슬의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "upgrade",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/upgrade-orb"
+    },
+    "reward-pouch": {
+      "frame": {
+        "x": 1313,
+        "y": 441,
+        "w": 461,
+        "h": 446
+      },
+      "visibleBounds": [
+        53,
+        61,
+        430,
+        414
+      ],
+      "pivot": {
+        "x": 0.523861,
+        "y": 0.928251
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 461,
+        "h": 446
+      },
+      "nameKo": "보상 주머니",
+      "descriptionKo": "황동 동전 몇 개가 보이는 열린 가죽 주머니의 투명 단독 소품.",
+      "layer": "foreground-prop",
+      "screens": [
+        "reward",
+        "story-choice"
+      ],
+      "usageNote": "해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다.",
+      "annotationKey": "frame:event-props/reward-pouch"
+    }
+  },
+  "meta": {
+    "image": "event-props.webp",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        452,
+        896,
+        1325,
+        1774
+      ],
+      "rowBounds": [
+        0,
+        441,
+        887
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          458,
+          886,
+          1327,
+          1774
+        ],
+        [
+          0,
+          447,
+          899,
+          1313,
+          1774
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

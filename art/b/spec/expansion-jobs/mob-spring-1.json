@@ -1,0 +1,34 @@
+{
+  "id": "mob-spring-1",
+  "destination": "monsters/seasons/mob-spring-1.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EXACTLY 4 different creatures, 2 columns by 2 rows, ordered row-major. Square canvas, keep the grid and all margins. Seasonal design: fresh yellow-green, ivory blossom, warm soft daylight; germination, blossoms, pollen, vigorous living vines. Cell 1: lean dangerous hare, long leaf-shaped ears, bramble collar, two incisors. Cell 2: predatory moth, four pale green petal wings, amber compound eyes, curled proboscis. Cell 3: broad squat toad, ivory flower-shaped poison glands, moss green skin. Cell 4: stocky moss-backed wild boar, two short ivory tusks and fern neck ridge.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "spring-briarHare",
+      "spring-petalMoth",
+      "spring-brookToad",
+      "spring-mossBoar"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "spring",
+  "variant": "first",
+  "source": "/workspace/generated_images/exec-525464c7-26ae-4659-8590-b4c73874440b.png",
+  "sourceSha256": "c3919d192a85f34b4a50da6922cbb573d1e749345b087e51de5423248492ba36",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2097228
+}

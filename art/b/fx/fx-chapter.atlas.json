@@ -1,0 +1,232 @@
+{
+  "frames": {
+    "fx-chapter-1": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        140,
+        128,
+        363,
+        347
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "챕터 전환 · 1/6",
+      "descriptionKo": "낙엽·눈 결정·흰 파동이 도는 두 갈래 계절 소용돌이의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-chapter/fx-chapter-1"
+    },
+    "fx-chapter-2": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        82,
+        83,
+        400,
+        403
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "챕터 전환 · 2/6",
+      "descriptionKo": "낙엽·눈 결정·흰 파동이 도는 두 갈래 계절 소용돌이의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-chapter/fx-chapter-2"
+    },
+    "fx-chapter-3": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        40,
+        37,
+        440,
+        440
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "챕터 전환 · 3/6",
+      "descriptionKo": "낙엽·눈 결정·흰 파동이 도는 두 갈래 계절 소용돌이의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-chapter/fx-chapter-3"
+    },
+    "fx-chapter-4": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        67,
+        51,
+        430,
+        419
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "챕터 전환 · 4/6",
+      "descriptionKo": "낙엽·눈 결정·흰 파동이 도는 두 갈래 계절 소용돌이의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-chapter/fx-chapter-4"
+    },
+    "fx-chapter-5": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        93,
+        68,
+        389,
+        394
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "챕터 전환 · 5/6",
+      "descriptionKo": "낙엽·눈 결정·흰 파동이 도는 두 갈래 계절 소용돌이의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-chapter/fx-chapter-5"
+    },
+    "fx-chapter-6": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        110,
+        93,
+        354,
+        371
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "챕터 전환 · 6/6",
+      "descriptionKo": "낙엽·눈 결정·흰 파동이 도는 두 갈래 계절 소용돌이의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-chapter/fx-chapter-6"
+    }
+  },
+  "meta": {
+    "image": "fx-chapter.webp",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          512,
+          1024,
+          1536
+        ],
+        [
+          0,
+          512,
+          1024,
+          1536
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

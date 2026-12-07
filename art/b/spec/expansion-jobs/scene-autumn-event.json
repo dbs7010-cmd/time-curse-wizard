@@ -1,0 +1,25 @@
+{
+  "id": "scene-autumn-event",
+  "destination": "backgrounds/scene-autumn-event.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. AUTUMN roofless archive INTERIOR. Broad quiet stone floor in the lower half, tall blank book spines and wooden shelf bays along the LEFT rear wall, a huge rectangular window with broken plain stone mullions on RIGHT. Copper leaves drift into piles at far edges, low stack of closed books and folded blank parchments on a rear desk. Warm slanted afternoon light crosses the interior floor. No readable lettering, no forest outside replacing the room. Distinct indoor architectural composition.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "autumn",
+  "role": "event",
+  "variant": "first",
+  "nameKo": "낙엽 든 옛 기록실",
+  "visualActual": "AUTUMN roofless archive INTERIOR. Broad quiet stone floor in the lower half, tall blank book spines and wooden shelf bays along the LEFT rear wall, a huge rectangular window with broken plain stone mullions on RIGHT. Copper leaves drift into piles at far edges, low stack of closed books and folded blank parchments on a rear desk. Warm slanted afternoon light crosses the interior floor. No readable lettering, no forest outside replacing the room. Distinct indoor architectural composition.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-8f40d9ec-4ac8-4755-96f1-ddd8b1013f60.png",
+  "sourceSha256": "076bf713bf86faebc858c461595672acb8182554a6f47493f92cf6367e2c24e2",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2500277
+}

@@ -1,0 +1,32 @@
+{
+  "id": "mob-winter-3",
+  "destination": "monsters/seasons/mob-winter-3.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EXACTLY 2 different creatures, 2 columns by 1 rows, ordered row-major. Keep generous transparent gutters between creatures. Seasonal design: pale blue, slate, cold white, cyan cores; ice carapaces, snow predators, compressed crystal and frozen mist. Cell 1: white angular owl, dark eye mask and narrow ice feather wing tips. Cell 2: dangerous small hare, long split crystal ears and sharp slate face.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 1,
+    "ids": [
+      "winter-snowOwl",
+      "winter-shardHare"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "winter",
+  "variant": "first",
+  "source": "/workspace/generated_images/exec-157251f2-6271-40cc-926b-b9ff13a839bd.png",
+  "sourceSha256": "96b9f64c39b608597b39874eb524e94248c1d0ae2f75bd497044b36093b5301a",
+  "width": 1894,
+  "height": 830,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1854888
+}

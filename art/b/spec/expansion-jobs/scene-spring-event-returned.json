@@ -1,0 +1,27 @@
+{
+  "id": "scene-spring-event-returned",
+  "destination": "backgrounds/scene-spring-event-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. The same terrace, greenhouse frame or standing-stone arrangement remains identifiable. Centuries of mature branching roots, split terrace masonry, thick moss and natural blossom growth. Greenhouse glass partly missing but the curved ribs still stand. Add age through material and secondary shapes; do not demolish the central usable floor or invent a new disaster. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-spring-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-spring-event"
+  ],
+  "status": "complete",
+  "season": "spring",
+  "role": "event",
+  "variant": "returned",
+  "nameKo": "온실 안뜰 · 긴 세월 후",
+  "visualActual": "The same terrace, greenhouse frame or standing-stone arrangement remains identifiable. Centuries of mature branching roots, split terrace masonry, thick moss and natural blossom growth. Greenhouse glass partly missing but the curved ribs still stand. Add age through material and secondary shapes; do not demolish the central usable floor or invent a new disaster.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-6d09c68a-fe4c-42de-b7ce-695355b708e1.png",
+  "sourceSha256": "df79b777dc70b97473129e84ceb993af2f58eb390a68f21e4cb090f54f099669",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3771838
+}

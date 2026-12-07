@@ -1,0 +1,24 @@
+{
+  "id": "portrait-former-lover",
+  "destination": "portraits/former-lover.png",
+  "prompt": "Original B cartoon fantasy: confident ink contours, crisp three-tone cel shading, warm upper-left copper light, cool slate shadows, matte materials and clean large shapes. No photorealism, 3D, watercolor, glossy gacha, writing, numerals, watermark or UI. ONE isolated former lover bust: an adult HUMAN woman appearing in her mid twenties, facing LEFT toward the young male hero, full visible head, face, shoulders and one relaxed open hand; complete silhouette with clear margin. Warm dark auburn shoulder-length hair partly tied with a modest ivory ribbon, grey-green eyes, composed wistful expression, natural adult proportions. Practical muted forest-green short cloak, ivory linen, brown travel strap, one small plain glass leaf pendant. Grounded traveller, no pointed ears, revealing costume, crown, complex jewelry or gacha ornaments. Same B ink, cel values and warm light as the male hero; a distinctly different female face. Truly transparent background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "facing": "left",
+  "status": "complete",
+  "userAuthorizedAppearanceDesign": true,
+  "source": "/workspace/generated_images/exec-7bb8957d-b770-4f39-b22c-9d933b1ad835.png",
+  "sourceSha256": "a8c267475cb425c298f503097578b8a54b621b27135687e145ac5286075685ae",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1631765
+}

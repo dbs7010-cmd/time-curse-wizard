@@ -1,0 +1,43 @@
+{
+  "id": "fx-vine",
+  "destination": "fx/fx-vine.png",
+  "prompt": "EDIT the supplied clean VFX spritesheet. Preserve its 1536x1024 canvas and EXACT 3 columns by 2 rows, SIX frame layout. REPLACE every orange fire impact with ONLY this effect: two short green vine whips curl into a compact binding loop then release and fade. Six stages in row-major order: tiny onset, grow, peak, break, fade, near-empty. One shared center and fixed pixel scale; 48px clear margin inside every cell. Truly transparent background. The output contains ONLY isolated magic/strike energy. NO human, face, hand, body, caster, creature, UI, text, panel, border or environment anywhere. Crisp dark ink and cel shaded original B cartoon fantasy. No giant fog or background rectangle. No residual fire shapes from the reference.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/fx/fx-fire-impact.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "fx-vine-1",
+      "fx-vine-2",
+      "fx-vine-3",
+      "fx-vine-4",
+      "fx-vine-5",
+      "fx-vine-6"
+    ],
+    "frameMs": 40,
+    "mode": "once"
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-0de8df85-4e95-4617-8b84-8318158cc133.png",
+  "sourceSha256": "d0693f9f5fd17c9153f60a0bd5ee098160bcb66aab3a284fbb038897ebdf7212",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1266712,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-60983237-12dc-4f64-9083-98ff4b45413b.png",
+      "sourceSha256": "a0bd41bfe47556094df1ba4d379dba57044b2d52cb5aeed035f99d436d0b2768",
+      "reason": "Unwanted caster baked into VFX. Regenerate isolated effect only from clean VFX seed."
+    }
+  ],
+  "revision": 2
+}

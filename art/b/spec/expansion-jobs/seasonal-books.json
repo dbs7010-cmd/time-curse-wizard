@@ -1,0 +1,31 @@
+{
+  "id": "seasonal-books",
+  "destination": "items/seasonal-books.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 4 separate original game assets on transparent canvas in a 2 columns by 2 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. Four substantial closed magical books, identical size and three-quarter perspective, clearly different seasonal materials and original geometric emblems. No writing on covers, NO square frames. Cell 1: spring spellbook in ivory leather and leaf-green brass vine clasp. Cell 2: summer spellbook in deep teal leather, sun and wave brass clasp. Cell 3: autumn spellbook in copper-brown leather, leaf and seed brass clasp. Cell 4: winter spellbook in slate-blue leather, crystal and snow brass clasp.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "book-spring",
+      "book-summer",
+      "book-autumn",
+      "book-winter"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-41e252d3-cab7-4d84-a479-1756d0eca692.png",
+  "sourceSha256": "ac4c83230dcfe1cc611c6476fdf32f53f15db6cf9bb1d7d3dd5ca9a997e5f2cb",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2127842
+}

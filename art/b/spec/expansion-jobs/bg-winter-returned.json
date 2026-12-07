@@ -1,0 +1,27 @@
+{
+  "id": "bg-winter-returned",
+  "destination": "backgrounds/bg-winter-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. Preserve the exact ice-rib/glacier outline, observation outpost footprint and lens frame, or tower gate buttress arrangement. Centuries of deep glacier accretion, enlarged ice fissures, mineral-stained stone and partially buried lower steps. Structural landmarks remain readable and the combat ledge stays visible. Ancient immense winter weight, no new tower, no color-only swap. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-winter.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "bg-winter"
+  ],
+  "status": "complete",
+  "season": "winter",
+  "role": "combat",
+  "variant": "returned",
+  "nameKo": "빙하 고개의 검은 암반 · 긴 세월 후",
+  "visualActual": "Preserve the exact ice-rib/glacier outline, observation outpost footprint and lens frame, or tower gate buttress arrangement. Centuries of deep glacier accretion, enlarged ice fissures, mineral-stained stone and partially buried lower steps. Structural landmarks remain readable and the combat ledge stays visible. Ancient immense winter weight, no new tower, no color-only swap.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-04f74d94-9915-4bc0-bacc-d98f41a79bdd.png",
+  "sourceSha256": "fb7a80c9b76413e9ef5b27601da34eb25673a735c97202ddad8a93879f3c8e09",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3145739
+}

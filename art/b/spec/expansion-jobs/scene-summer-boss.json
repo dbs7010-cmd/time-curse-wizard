@@ -1,0 +1,25 @@
+{
+  "id": "scene-summer-boss",
+  "destination": "backgrounds/scene-summer-boss.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. SUMMER high aqueduct gorge arena. Broad quiet flat dark basalt platform in the lower half; steep canyon beyond, huge broken aqueduct pylons rise high at left and right in the BACK plane with an open overhead span. Water falls far behind the platform, dense leaves on distant cliff edges, dramatic clouds with a clear warm side light. Monumental vertical canyon scale; not a low bridge in a forest, no giant tree.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "summer",
+  "role": "boss",
+  "variant": "first",
+  "nameKo": "천둥의 수로 분지",
+  "visualActual": "SUMMER high aqueduct gorge arena. Broad quiet flat dark basalt platform in the lower half; steep canyon beyond, huge broken aqueduct pylons rise high at left and right in the BACK plane with an open overhead span. Water falls far behind the platform, dense leaves on distant cliff edges, dramatic clouds with a clear warm side light. Monumental vertical canyon scale; not a low bridge in a forest, no giant tree.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-b2c1e80e-b055-4afa-8036-8006929323a7.png",
+  "sourceSha256": "faac7bf1d7895b986e93f3cb71d6cef79e02e4e0ce55cf9b8194d9978553753b",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2942378
+}

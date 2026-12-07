@@ -1,0 +1,338 @@
+{
+  "fireball": {
+    "iconEntry": "skills-01",
+    "iconFrame": "fireball",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "bloom": {
+    "iconEntry": "skills-01",
+    "iconFrame": "bloom",
+    "effect": "fx-heal",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "sunburst": {
+    "iconEntry": "skills-01",
+    "iconFrame": "sunburst",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "gale": {
+    "iconEntry": "skills-02",
+    "iconFrame": "gale",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "frost": {
+    "iconEntry": "skills-02",
+    "iconFrame": "frost",
+    "effect": "fx-frost",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "comet": {
+    "iconEntry": "skills-01",
+    "iconFrame": "comet",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "splitSpark": {
+    "iconEntry": "skills-01",
+    "iconFrame": "splitSpark",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "ashBrand": {
+    "iconEntry": "skills-01",
+    "iconFrame": "ashBrand",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "focusLens": {
+    "iconEntry": "skills-01",
+    "iconFrame": "focusLens",
+    "effect": "fx-ascend",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "echoRune": {
+    "iconEntry": "skills-01",
+    "iconFrame": "echoRune",
+    "effect": "fx-ascend",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "embers": {
+    "iconEntry": "skills-01",
+    "iconFrame": "embers",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "arcslash": {
+    "iconEntry": "skills-01",
+    "iconFrame": "arcslash",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "runeEdge": {
+    "iconEntry": "skills-01",
+    "iconFrame": "runeEdge",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "riposte": {
+    "iconEntry": "skills-01",
+    "iconFrame": "riposte",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "flurry": {
+    "iconEntry": "skills-01",
+    "iconFrame": "flurry",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "edgeDrive": {
+    "iconEntry": "skills-01",
+    "iconFrame": "edgeDrive",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "mirrorEdge": {
+    "iconEntry": "skills-01",
+    "iconFrame": "mirrorEdge",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "pairedRunes": {
+    "iconEntry": "skills-01",
+    "iconFrame": "pairedRunes",
+    "effect": "fx-blade-slash",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "shieldbash": {
+    "iconEntry": "skills-02",
+    "iconFrame": "shieldbash",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "bulwark": {
+    "iconEntry": "skills-02",
+    "iconFrame": "bulwark",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "returnStrike": {
+    "iconEntry": "skills-02",
+    "iconFrame": "returnStrike",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "bastion": {
+    "iconEntry": "skills-02",
+    "iconFrame": "bastion",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "denseArmor": {
+    "iconEntry": "skills-02",
+    "iconFrame": "denseArmor",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "reservoir": {
+    "iconEntry": "skills-02",
+    "iconFrame": "reservoir",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "thorns": {
+    "iconEntry": "skills-02",
+    "iconFrame": "thorns",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "wither": {
+    "iconEntry": "skills-02",
+    "iconFrame": "wither",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "drainThread": {
+    "iconEntry": "skills-02",
+    "iconFrame": "drainThread",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "boneWisp": {
+    "iconEntry": "skills-02",
+    "iconFrame": "boneWisp",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "bloodPact": {
+    "iconEntry": "skills-02",
+    "iconFrame": "bloodPact",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "graveInk": {
+    "iconEntry": "skills-02",
+    "iconFrame": "graveInk",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "siphonSeal": {
+    "iconEntry": "skills-02",
+    "iconFrame": "siphonSeal",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "wispChorus": {
+    "iconEntry": "skills-02",
+    "iconFrame": "wispChorus",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "sparkcoil": {
+    "iconEntry": "skills-03",
+    "iconFrame": "sparkcoil",
+    "effect": "fx-spark",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "deployTurret": {
+    "iconEntry": "skills-03",
+    "iconFrame": "deployTurret",
+    "effect": "fx-spark",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "detonate": {
+    "iconEntry": "skills-03",
+    "iconFrame": "detonate",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "overclock": {
+    "iconEntry": "skills-03",
+    "iconFrame": "overclock",
+    "effect": "fx-spark",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "gearTrain": {
+    "iconEntry": "skills-03",
+    "iconFrame": "gearTrain",
+    "effect": "fx-spark",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "blastSalt": {
+    "iconEntry": "skills-03",
+    "iconFrame": "blastSalt",
+    "effect": "fx-fire-impact",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "capacitor": {
+    "iconEntry": "skills-03",
+    "iconFrame": "capacitor",
+    "effect": "fx-spark",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "mend": {
+    "iconEntry": "skills-03",
+    "iconFrame": "mend",
+    "effect": "fx-heal",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "wardWeave": {
+    "iconEntry": "skills-03",
+    "iconFrame": "wardWeave",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "vitality": {
+    "iconEntry": "skills-03",
+    "iconFrame": "vitality",
+    "effect": "fx-heal",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "ironhide": {
+    "iconEntry": "skills-03",
+    "iconFrame": "ironhide",
+    "effect": "fx-ward",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "renewal": {
+    "iconEntry": "skills-03",
+    "iconFrame": "renewal",
+    "effect": "fx-heal",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "evasion": {
+    "iconEntry": "skills-03",
+    "iconFrame": "evasion",
+    "effect": "fx-ascend",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "runeLeech": {
+    "iconEntry": "skills-03",
+    "iconFrame": "runeLeech",
+    "effect": "fx-curse",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "recovery": {
+    "iconEntry": "skills-03",
+    "iconFrame": "recovery",
+    "effect": "fx-heal",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  },
+  "precision": {
+    "iconEntry": "skills-03",
+    "iconFrame": "precision",
+    "effect": "fx-ascend",
+    "effectsAreSharedByFamily": true,
+    "timingAndGameplayNotImplemented": true
+  }
+}

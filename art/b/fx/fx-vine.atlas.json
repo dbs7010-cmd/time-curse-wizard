@@ -1,0 +1,232 @@
+{
+  "frames": {
+    "fx-vine-1": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        220,
+        213,
+        316,
+        304
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "덩굴 속박 · 1/6",
+      "descriptionKo": "목표를 짧게 감는 초록 덩굴의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-vine/fx-vine-1"
+    },
+    "fx-vine-2": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        141,
+        165,
+        352,
+        349
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "덩굴 속박 · 2/6",
+      "descriptionKo": "목표를 짧게 감는 초록 덩굴의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-vine/fx-vine-2"
+    },
+    "fx-vine-3": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        98,
+        136,
+        365,
+        372
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "덩굴 속박 · 3/6",
+      "descriptionKo": "목표를 짧게 감는 초록 덩굴의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-vine/fx-vine-3"
+    },
+    "fx-vine-4": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        124,
+        122,
+        401,
+        364
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "덩굴 속박 · 4/6",
+      "descriptionKo": "목표를 짧게 감는 초록 덩굴의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-vine/fx-vine-4"
+    },
+    "fx-vine-5": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        156,
+        164,
+        334,
+        332
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "덩굴 속박 · 5/6",
+      "descriptionKo": "목표를 짧게 감는 초록 덩굴의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-vine/fx-vine-5"
+    },
+    "fx-vine-6": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "visibleBounds": [
+        139,
+        164,
+        285,
+        332
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "nameKo": "덩굴 속박 · 6/6",
+      "descriptionKo": "목표를 짧게 감는 초록 덩굴의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-vine/fx-vine-6"
+    }
+  },
+  "meta": {
+    "image": "fx-vine.webp",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          512,
+          1024,
+          1536
+        ],
+        [
+          0,
+          512,
+          1024,
+          1536
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "scene-winter-boss",
+  "destination": "backgrounds/scene-winter-boss.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. a frozen tower courtyard with stone columns and cracked blue ice tiles, open dramatic sky. Seasonal colors pale blue, slate, cold white, cyan cores. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-winter.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "winter",
+  "role": "boss",
+  "source": "/workspace/generated_images/exec-8242c328-5123-4aa6-a9f7-8b4e05cea618.png",
+  "sourceSha256": "9a48f67dc7f35e90bfe7d394870640801011c941a22e3a8d27e522542520030e",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2484345
+}

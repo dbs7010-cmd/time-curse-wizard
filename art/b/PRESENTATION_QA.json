@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "passed": 13,
+  "checks": [
+    "Presentation viewer loads without errors",
+    "Nine scenes have both original and enhanced views",
+    "All 89 monster forms and five heroes checked",
+    "All 94 actors retain transparent canvas corners",
+    "Normal correction preserves opaque actor interior colors",
+    "No actor alpha/interior problems",
+    "Texture cache stays within configured pixel budget",
+    "Target selection creates visible feedback",
+    "Target feedback does not recolor background or hero",
+    "Reduced-motion state is selectable",
+    "Feedback has no script errors",
+    "Presentation viewer fits 390",
+    "Presentation viewer fits 430"
+  ],
+  "actorPixelChecks": {
+    "actors": 94,
+    "transparent": 94,
+    "unchanged": 94,
+    "issues": [],
+    "cache": {
+      "entries": 19,
+      "pixels": 2884164,
+      "bytes": 11536656,
+      "hits": 94,
+      "misses": 94,
+      "limitPixels": 3000000
+    }
+  },
+  "sourceArtChanged": false,
+  "physicalPhoneTested": false,
+  "gameIntegrationTested": false,
+  "module": "runtime/battle-presentation.mjs",
+  "manualVisualEvidence": "preview/review-screenshots/separation-*.jpg"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "bg-winter",
+  "destination": "backgrounds/bg-winter.png",
+  "prompt": "EDIT the attached original production background, keeping the exact 1536x1024 3:2 landscape canvas, camera, composition, stone path entering bottom center, huge tree at far left, low bridge in the central distance and small broken stone arch at upper right. Preserve the same confident dark variable-width ink contours, crisp graphic cel shading and matte cartoon-fantasy materials. Change the SEASON only as specified below. Keep quiet low-contrast middle/lower center for combat illustrations. No characters, monsters, UI, particles or grids. IMPORTANT: REMOVE the stray letter B on the far upper-left tree. The final image must contain absolutely NO letters, numbers, labels, signatures or watermarks anywhere. Do not add any such label. WINTER. Bare branches, clear substantial soft-white snow masses on the path sides, tree boughs, rocks and ruined arch; frozen blue-grey stream with fine ice cracks. Cold pale blue daylight and a restrained warm upper-left rim. Snow should be obvious at thumbnail size, not a few thin stripes; preserve visible path stones. No leaves, blossoms or green plants.",
+  "refs": [
+    "/workspace/generated_images/exec-24faf4d0-b313-42a2-adf9-8be0f235afe6.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-f25451a9-396e-494b-95f0-b8bf80111cee.png",
+  "sourceSha256": "9dbf24941c287783eab6590e7ed35e276b658bd0f585de5e693f16e46ed0fbda",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2591552,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-24faf4d0-b313-42a2-adf9-8be0f235afe6.png",
+      "sourceSha256": "470c293f7b0e8b3dcd5f4e5c17a2b03f8aaaa4427e8e8979422c2476c9ab7b5c",
+      "reason": "Make seasons visually distinct and remove inherited B label at upper left."
+    }
+  ],
+  "revision": 2
+}

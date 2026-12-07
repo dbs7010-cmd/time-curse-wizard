@@ -1,0 +1,43 @@
+{
+  "id": "skills-03",
+  "destination": "skills/skills-03.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE SQUARE production icon ATLAS, EXACTLY 4 columns by 4 rows of equal square cells, sixteen icons in reading order. Transparent gutters and no labels or layout lines. Each cell contains one finished illustrated skill icon on its OWN quiet dark slate square backing with a thin clipped-corner aged brass frame, matching the icons in approved B. Every icon has a distinct large readable central subject, controlled 3-tone color and strong ink silhouette at 48px. Do not merge cells or repeat the same flame in multiple cells. Keep generous padding inside each cell. The exact 16 subjects ROW BY ROW are:\n1. a brass coil with one orange spark\n2. a compact original brass mechanical bird on a little stand\n3. a round pressure flask breaking in an orange starburst\n4. a clockwork key turning a brass gear\n5. three interlocking brass gears\n6. one open pouch of red crystals\n7. a blue glass cylinder in a brass cradle holding one lightning arc\n8. a single leaf sewn with a pale thread\n9. a teal angular protection shield and one star\n10. a warm red heart with a tiny ivory highlight\n11. a sturdy folded leather coat panel\n12. a curled dew-covered green leaf\n13. one boot stepping past a curved motion line\n14. one cyan rune connected to a crimson drop\n15. a small warm cup beside a resting leaf\n16. a clear stylized eye with one star reflection",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "ids": [
+      "sparkcoil",
+      "deployTurret",
+      "detonate",
+      "overclock",
+      "gearTrain",
+      "blastSalt",
+      "capacitor",
+      "mend",
+      "wardWeave",
+      "vitality",
+      "ironhide",
+      "renewal",
+      "evasion",
+      "runeLeech",
+      "recovery",
+      "precision"
+    ]
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-230655a7-361c-4382-b2e5-9a0bcd45a930.png",
+  "sourceSha256": "0027132aa9f259e2000a41a266ab123811de5a22778fc3609ab1c35f9f0a79c4",
+  "width": 1246,
+  "height": 1263,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 3108762
+}

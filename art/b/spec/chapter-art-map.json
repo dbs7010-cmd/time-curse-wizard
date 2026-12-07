@@ -1,0 +1,204 @@
+{
+  "chapters": [
+    {
+      "chapter": 1,
+      "season": "spring",
+      "returned": false,
+      "ordinaryMonsters": [
+        "spring-thorn",
+        "spring-needleRoot",
+        "spring-briarHare",
+        "spring-petalMoth",
+        "spring-brookToad",
+        "spring-mossBoar",
+        "spring-seedBeetle",
+        "spring-willowOwl",
+        "spring-vineMantis",
+        "spring-budTortoise"
+      ],
+      "boss": "monster-boss-spring",
+      "backgrounds": {
+        "combat": "bg-spring",
+        "event": "scene-spring-event",
+        "boss": "scene-spring-boss"
+      },
+      "chapterIcon": "ui/vector/chapter-spring.svg"
+    },
+    {
+      "chapter": 2,
+      "season": "summer",
+      "returned": false,
+      "ordinaryMonsters": [
+        "summer-leechSpore",
+        "summer-sunscaleLizard",
+        "summer-stormBeetle",
+        "summer-emberWasp",
+        "summer-reedSerpent",
+        "summer-sailfinBat",
+        "summer-riverCrab",
+        "summer-mireCrocodile",
+        "summer-thunderMacaque",
+        "summer-lotusHydra"
+      ],
+      "boss": "monster-boss-summer",
+      "backgrounds": {
+        "combat": "bg-summer",
+        "event": "scene-summer-event",
+        "boss": "scene-summer-boss"
+      },
+      "chapterIcon": "ui/vector/chapter-summer.svg"
+    },
+    {
+      "chapter": 3,
+      "season": "autumn",
+      "returned": false,
+      "ordinaryMonsters": [
+        "autumn-huskRoot",
+        "autumn-mushroom",
+        "autumn-dartSpore",
+        "autumn-leafMantis",
+        "autumn-lanternFox",
+        "autumn-harvestScarecrow",
+        "autumn-rustBoar",
+        "autumn-hollowCrow",
+        "autumn-seedCrab",
+        "autumn-myceliumBear"
+      ],
+      "boss": "monster-boss-autumn",
+      "backgrounds": {
+        "combat": "bg-autumn",
+        "event": "scene-autumn-event",
+        "boss": "scene-autumn-boss"
+      },
+      "chapterIcon": "ui/vector/chapter-autumn.svg"
+    },
+    {
+      "chapter": 4,
+      "season": "winter",
+      "returned": false,
+      "ordinaryMonsters": [
+        "winter-rimeWolf",
+        "winter-snowLynx",
+        "winter-iceGolem",
+        "winter-blackIceSpider",
+        "winter-frostWight",
+        "winter-glacierWorm",
+        "winter-paleElk",
+        "winter-crystalTortoise",
+        "winter-snowOwl",
+        "winter-shardHare"
+      ],
+      "boss": "monster-boss-winter",
+      "backgrounds": {
+        "combat": "bg-winter",
+        "event": "scene-winter-event",
+        "boss": "scene-winter-boss"
+      },
+      "chapterIcon": "ui/vector/chapter-winter.svg"
+    },
+    {
+      "chapter": 5,
+      "season": "winter",
+      "returned": true,
+      "ordinaryMonsters": [
+        "winter-rimeWolf-returned",
+        "winter-snowLynx-returned",
+        "winter-iceGolem-returned",
+        "winter-blackIceSpider-returned",
+        "winter-frostWight-returned",
+        "winter-glacierWorm-returned",
+        "winter-paleElk-returned",
+        "winter-crystalTortoise-returned",
+        "winter-snowOwl-returned",
+        "winter-shardHare-returned"
+      ],
+      "boss": "monster-boss-winter-returned",
+      "backgrounds": {
+        "combat": "bg-winter-returned",
+        "event": "scene-winter-event-returned",
+        "boss": "scene-winter-boss-returned"
+      },
+      "chapterIcon": "ui/vector/chapter-winter-returned.svg"
+    },
+    {
+      "chapter": 6,
+      "season": "autumn",
+      "returned": true,
+      "ordinaryMonsters": [
+        "autumn-huskRoot-returned",
+        "autumn-mushroom-returned",
+        "autumn-dartSpore-returned",
+        "autumn-leafMantis-returned",
+        "autumn-lanternFox-returned",
+        "autumn-harvestScarecrow-returned",
+        "autumn-rustBoar-returned",
+        "autumn-hollowCrow-returned",
+        "autumn-seedCrab-returned",
+        "autumn-myceliumBear-returned"
+      ],
+      "boss": "monster-boss-autumn-returned",
+      "backgrounds": {
+        "combat": "bg-autumn-returned",
+        "event": "scene-autumn-event-returned",
+        "boss": "scene-autumn-boss-returned"
+      },
+      "chapterIcon": "ui/vector/chapter-autumn-returned.svg"
+    },
+    {
+      "chapter": 7,
+      "season": "summer",
+      "returned": true,
+      "ordinaryMonsters": [
+        "summer-leechSpore-returned",
+        "summer-sunscaleLizard-returned",
+        "summer-stormBeetle-returned",
+        "summer-emberWasp-returned",
+        "summer-reedSerpent-returned",
+        "summer-sailfinBat-returned",
+        "summer-riverCrab-returned",
+        "summer-mireCrocodile-returned",
+        "summer-thunderMacaque-returned",
+        "summer-lotusHydra-returned"
+      ],
+      "boss": "monster-boss-summer-returned",
+      "backgrounds": {
+        "combat": "bg-summer-returned",
+        "event": "scene-summer-event-returned",
+        "boss": "scene-summer-boss-returned"
+      },
+      "chapterIcon": "ui/vector/chapter-summer-returned.svg"
+    },
+    {
+      "chapter": 8,
+      "season": "spring",
+      "returned": true,
+      "ordinaryMonsters": [
+        "spring-thorn-returned",
+        "spring-needleRoot-returned",
+        "spring-briarHare-returned",
+        "spring-petalMoth-returned",
+        "spring-brookToad-returned",
+        "spring-mossBoar-returned",
+        "spring-seedBeetle-returned",
+        "spring-willowOwl-returned",
+        "spring-vineMantis-returned",
+        "spring-budTortoise-returned"
+      ],
+      "boss": "monster-boss-spring-returned",
+      "backgrounds": {
+        "combat": "bg-spring-returned",
+        "event": "scene-spring-event-returned",
+        "boss": "scene-spring-boss-returned"
+      },
+      "chapterIcon": "ui/vector/chapter-spring-returned.svg"
+    }
+  ],
+  "finalChapter": {
+    "chapter": 9,
+    "locationIcon": "ui/vector/chapter-tower.svg",
+    "bossVisual": "final-boss",
+    "arena": "final-arena",
+    "reunionIllustration": "reunion-illustration",
+    "identityInStory": "Artwork does not establish a new identity reveal, name or curse resolution."
+  }
+}

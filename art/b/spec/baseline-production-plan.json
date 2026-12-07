@@ -1,0 +1,472 @@
+{
+  "approved": "B",
+  "gameImplementation": "Claude; no game code modified",
+  "plannedGenerations": 35,
+  "completedMage": "characters/hero-mage.png",
+  "jobs": [
+    {
+      "id": "hero-spellblade",
+      "destination": "characters/hero-spellblade.png",
+      "grid": null,
+      "facing": "right"
+    },
+    {
+      "id": "hero-guardian",
+      "destination": "characters/hero-guardian.png",
+      "grid": null,
+      "facing": "right"
+    },
+    {
+      "id": "hero-necromancer",
+      "destination": "characters/hero-necromancer.png",
+      "grid": null,
+      "facing": "right"
+    },
+    {
+      "id": "hero-alchemist",
+      "destination": "characters/hero-alchemist.png",
+      "grid": null,
+      "facing": "right"
+    },
+    {
+      "id": "monster-thorn",
+      "destination": "monsters/monster-thorn.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-needleRoot",
+      "destination": "monsters/monster-needleRoot.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-huskRoot",
+      "destination": "monsters/monster-huskRoot.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-mushroom",
+      "destination": "monsters/monster-mushroom.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-leechSpore",
+      "destination": "monsters/monster-leechSpore.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-dartSpore",
+      "destination": "monsters/monster-dartSpore.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-boss-spring",
+      "destination": "monsters/monster-boss-spring.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-boss-summer",
+      "destination": "monsters/monster-boss-summer.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-boss-autumn",
+      "destination": "monsters/monster-boss-autumn.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "monster-boss-winter",
+      "destination": "monsters/monster-boss-winter.png",
+      "grid": null,
+      "facing": "left"
+    },
+    {
+      "id": "bg-spring",
+      "destination": "backgrounds/bg-spring.png",
+      "grid": null,
+      "facing": null
+    },
+    {
+      "id": "bg-summer",
+      "destination": "backgrounds/bg-summer.png",
+      "grid": null,
+      "facing": null
+    },
+    {
+      "id": "bg-autumn",
+      "destination": "backgrounds/bg-autumn.png",
+      "grid": null,
+      "facing": null
+    },
+    {
+      "id": "bg-winter",
+      "destination": "backgrounds/bg-winter.png",
+      "grid": null,
+      "facing": null
+    },
+    {
+      "id": "skills-01",
+      "destination": "skills/skills-01.png",
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "ids": [
+          "fireball",
+          "comet",
+          "splitSpark",
+          "ashBrand",
+          "focusLens",
+          "echoRune",
+          "embers",
+          "arcslash",
+          "runeEdge",
+          "riposte",
+          "flurry",
+          "edgeDrive",
+          "mirrorEdge",
+          "pairedRunes",
+          "bloom",
+          "sunburst"
+        ]
+      },
+      "facing": null
+    },
+    {
+      "id": "skills-02",
+      "destination": "skills/skills-02.png",
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "ids": [
+          "shieldbash",
+          "bulwark",
+          "returnStrike",
+          "bastion",
+          "denseArmor",
+          "reservoir",
+          "thorns",
+          "wither",
+          "drainThread",
+          "boneWisp",
+          "bloodPact",
+          "graveInk",
+          "siphonSeal",
+          "wispChorus",
+          "gale",
+          "frost"
+        ]
+      },
+      "facing": null
+    },
+    {
+      "id": "skills-03",
+      "destination": "skills/skills-03.png",
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "ids": [
+          "sparkcoil",
+          "deployTurret",
+          "detonate",
+          "overclock",
+          "gearTrain",
+          "blastSalt",
+          "capacitor",
+          "mend",
+          "wardWeave",
+          "vitality",
+          "ironhide",
+          "renewal",
+          "evasion",
+          "runeLeech",
+          "recovery",
+          "precision"
+        ]
+      },
+      "facing": null
+    },
+    {
+      "id": "status-01",
+      "destination": "status/status-01.png",
+      "grid": {
+        "columns": 6,
+        "rows": 4,
+        "ids": [
+          "burn",
+          "poison",
+          "shield",
+          "focus",
+          "curse",
+          "frost",
+          "stun",
+          "regen",
+          "vulnerable",
+          "weakness",
+          "bleed",
+          "evasion",
+          "critical",
+          "priority",
+          "counter",
+          "lifesteal",
+          "summon",
+          "device",
+          "charge",
+          "guard",
+          "silence",
+          "rune-link",
+          "boss-rage",
+          "cooldown"
+        ]
+      },
+      "facing": null
+    },
+    {
+      "id": "system-01",
+      "destination": "system/system-01.png",
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "ids": [
+          "settings",
+          "bag",
+          "book",
+          "map",
+          "history",
+          "help",
+          "lock",
+          "gem",
+          "coin",
+          "sound-on",
+          "sound-off",
+          "back",
+          "confirm",
+          "close",
+          "refresh",
+          "pause"
+        ]
+      },
+      "facing": null
+    },
+    {
+      "id": "ui-01",
+      "destination": "ui/ui-01.png",
+      "grid": {
+        "columns": 2,
+        "rows": 6,
+        "ids": [
+          "button-primary",
+          "button-primary-pressed",
+          "button-primary-disabled",
+          "button-secondary",
+          "button-secondary-pressed",
+          "button-secondary-disabled",
+          "choice",
+          "choice-selected",
+          "hp-enemy-frame",
+          "hp-player-frame",
+          "skill-slot-frame",
+          "status-slot-frame"
+        ]
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-firebolt",
+      "destination": "fx/fx-firebolt.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "firebolt-01",
+          "firebolt-02",
+          "firebolt-03",
+          "firebolt-04",
+          "firebolt-05",
+          "firebolt-06"
+        ],
+        "mode": "loop",
+        "frameMs": 40
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-fire-impact",
+      "destination": "fx/fx-fire-impact.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "fire-impact-01",
+          "fire-impact-02",
+          "fire-impact-03",
+          "fire-impact-04",
+          "fire-impact-05",
+          "fire-impact-06"
+        ],
+        "mode": "once",
+        "frameMs": 33
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-blade-slash",
+      "destination": "fx/fx-blade-slash.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "blade-slash-01",
+          "blade-slash-02",
+          "blade-slash-03",
+          "blade-slash-04",
+          "blade-slash-05",
+          "blade-slash-06"
+        ],
+        "mode": "once",
+        "frameMs": 28
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-ward",
+      "destination": "fx/fx-ward.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "ward-01",
+          "ward-02",
+          "ward-03",
+          "ward-04",
+          "ward-05",
+          "ward-06"
+        ],
+        "mode": "once",
+        "frameMs": 40
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-heal",
+      "destination": "fx/fx-heal.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "heal-01",
+          "heal-02",
+          "heal-03",
+          "heal-04",
+          "heal-05",
+          "heal-06"
+        ],
+        "mode": "once",
+        "frameMs": 36
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-frost",
+      "destination": "fx/fx-frost.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "frost-01",
+          "frost-02",
+          "frost-03",
+          "frost-04",
+          "frost-05",
+          "frost-06"
+        ],
+        "mode": "once",
+        "frameMs": 32
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-curse",
+      "destination": "fx/fx-curse.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "curse-01",
+          "curse-02",
+          "curse-03",
+          "curse-04",
+          "curse-05",
+          "curse-06"
+        ],
+        "mode": "once",
+        "frameMs": 42
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-spark",
+      "destination": "fx/fx-spark.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "spark-01",
+          "spark-02",
+          "spark-03",
+          "spark-04",
+          "spark-05",
+          "spark-06"
+        ],
+        "mode": "once",
+        "frameMs": 28
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-reward",
+      "destination": "fx/fx-reward.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "reward-01",
+          "reward-02",
+          "reward-03",
+          "reward-04",
+          "reward-05",
+          "reward-06"
+        ],
+        "mode": "once",
+        "frameMs": 50
+      },
+      "facing": null
+    },
+    {
+      "id": "fx-rewind",
+      "destination": "fx/fx-rewind.png",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "ids": [
+          "rewind-01",
+          "rewind-02",
+          "rewind-03",
+          "rewind-04",
+          "rewind-05",
+          "rewind-06"
+        ],
+        "mode": "once",
+        "frameMs": 64
+      },
+      "facing": null
+    }
+  ]
+}

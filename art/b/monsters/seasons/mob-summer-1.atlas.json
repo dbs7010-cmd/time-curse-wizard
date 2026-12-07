@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "summer-sunscaleLizard": {
+      "frame": {
+        "x": 18,
+        "y": 28,
+        "w": 616,
+        "h": 554
+      },
+      "visibleBounds": [
+        0,
+        0,
+        616,
+        554
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 616,
+        "h": 554
+      },
+      "nameKo": "해비늘도마뱀",
+      "descriptionKo": "호박색 등돛과 녹색 비늘의 도마뱀.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1/summer-sunscaleLizard"
+    },
+    "summer-stormBeetle": {
+      "frame": {
+        "x": 636,
+        "y": 43,
+        "w": 606,
+        "h": 549
+      },
+      "visibleBounds": [
+        0,
+        0,
+        606,
+        549
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 606,
+        "h": 549
+      },
+      "nameKo": "뇌우장수벌레",
+      "descriptionKo": "푸른 전기 마디와 갈라진 뿔의 검푸른 장수벌레.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1/summer-stormBeetle"
+    },
+    "summer-emberWasp": {
+      "frame": {
+        "x": 16,
+        "y": 617,
+        "w": 609,
+        "h": 613
+      },
+      "visibleBounds": [
+        0,
+        0,
+        609,
+        613
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 609,
+        "h": 613
+      },
+      "nameKo": "불씨말벌",
+      "descriptionKo": "연기색 날개와 달아오른 배를 가진 말벌.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1/summer-emberWasp"
+    },
+    "summer-reedSerpent": {
+      "frame": {
+        "x": 631,
+        "y": 611,
+        "w": 600,
+        "h": 619
+      },
+      "visibleBounds": [
+        0,
+        0,
+        600,
+        619
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 600,
+        "h": 619
+      },
+      "nameKo": "갈대독사",
+      "descriptionKo": "갈대 볏과 초록 줄무늬 비늘의 독사.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1/summer-reedSerpent"
+    }
+  },
+  "meta": {
+    "image": "mob-summer-1.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        633,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        599,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          635,
+          1254
+        ],
+        [
+          0,
+          628,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

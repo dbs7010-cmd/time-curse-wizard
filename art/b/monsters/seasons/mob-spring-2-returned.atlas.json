@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "spring-seedBeetle-returned": {
+      "frame": {
+        "x": 80,
+        "y": 130,
+        "w": 450,
+        "h": 404
+      },
+      "visibleBounds": [
+        0,
+        0,
+        450,
+        404
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 450,
+        "h": 404
+      },
+      "nameKo": "씨앗투구벌레 · 강화형",
+      "descriptionKo": "씨앗 껍질 갑각과 갈라진 나무 뿔의 벌레의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-2-returned/spring-seedBeetle-returned"
+    },
+    "spring-willowOwl-returned": {
+      "frame": {
+        "x": 716,
+        "y": 94,
+        "w": 457,
+        "h": 452
+      },
+      "visibleBounds": [
+        0,
+        0,
+        457,
+        452
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 457,
+        "h": 452
+      },
+      "nameKo": "버들올빼미 · 강화형",
+      "descriptionKo": "버들잎 귀깃과 겹친 회녹색 날개의 올빼미의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-2-returned/spring-willowOwl-returned"
+    },
+    "spring-vineMantis-returned": {
+      "frame": {
+        "x": 83,
+        "y": 723,
+        "w": 442,
+        "h": 427
+      },
+      "visibleBounds": [
+        0,
+        0,
+        442,
+        427
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 442,
+        "h": 427
+      },
+      "nameKo": "덩굴사마귀 · 강화형",
+      "descriptionKo": "덩굴 더듬이와 갈고리 앞발을 가진 사마귀의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-2-returned/spring-vineMantis-returned"
+    },
+    "spring-budTortoise-returned": {
+      "frame": {
+        "x": 699,
+        "y": 724,
+        "w": 472,
+        "h": 418
+      },
+      "visibleBounds": [
+        0,
+        0,
+        472,
+        418
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 472,
+        "h": 418
+      },
+      "nameKo": "꽃봉오리거북 · 강화형",
+      "descriptionKo": "등에 상아색 꽃봉오리 갑각을 얹은 거북의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-spring-2-returned/spring-budTortoise-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-spring-2-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        614,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        634,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          622,
+          1254
+        ],
+        [
+          0,
+          612,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

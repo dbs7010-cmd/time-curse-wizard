@@ -1,0 +1,692 @@
+{
+  "frames": {
+    "sparkcoil": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 316,
+        "h": 320
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 316,
+        "h": 320
+      },
+      "sourceSize": {
+        "w": 316,
+        "h": 320
+      },
+      "pivot": {
+        "x": 0.509494,
+        "y": 0.520312
+      },
+      "visibleBoundsInCell": [
+        9,
+        16,
+        313,
+        317
+      ],
+      "nameKo": "불꽃 코일",
+      "descriptionKo": "불꽃이 튀는 황동 코일. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/sparkcoil"
+    },
+    "deployTurret": {
+      "frame": {
+        "x": 316,
+        "y": 0,
+        "w": 306,
+        "h": 320
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 306,
+        "h": 320
+      },
+      "sourceSize": {
+        "w": 306,
+        "h": 320
+      },
+      "pivot": {
+        "x": 0.498366,
+        "y": 0.520312
+      },
+      "visibleBoundsInCell": [
+        2,
+        16,
+        303,
+        317
+      ],
+      "nameKo": "황동 새의 둥지",
+      "descriptionKo": "받침에 선 황동 기계 새. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/deployTurret"
+    },
+    "detonate": {
+      "frame": {
+        "x": 622,
+        "y": 0,
+        "w": 307,
+        "h": 320
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 307,
+        "h": 320
+      },
+      "sourceSize": {
+        "w": 307,
+        "h": 320
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.520312
+      },
+      "visibleBoundsInCell": [
+        3,
+        16,
+        305,
+        317
+      ],
+      "nameKo": "압력꽃 폭발",
+      "descriptionKo": "깨지며 폭발하는 유리 약병. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/detonate"
+    },
+    "overclock": {
+      "frame": {
+        "x": 929,
+        "y": 0,
+        "w": 317,
+        "h": 320
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 317,
+        "h": 320
+      },
+      "sourceSize": {
+        "w": 317,
+        "h": 320
+      },
+      "pivot": {
+        "x": 0.490536,
+        "y": 0.520312
+      },
+      "visibleBoundsInCell": [
+        2,
+        16,
+        308,
+        317
+      ],
+      "nameKo": "태엽을 더 감기",
+      "descriptionKo": "톱니를 돌리는 황동 태엽 열쇠. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/overclock"
+    },
+    "gearTrain": {
+      "frame": {
+        "x": 0,
+        "y": 320,
+        "w": 316,
+        "h": 303
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 316,
+        "h": 303
+      },
+      "sourceSize": {
+        "w": 316,
+        "h": 303
+      },
+      "pivot": {
+        "x": 0.509494,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        9,
+        2,
+        313,
+        301
+      ],
+      "nameKo": "맞물린 톱니",
+      "descriptionKo": "맞물리는 세 개의 황동 톱니. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/gearTrain"
+    },
+    "blastSalt": {
+      "frame": {
+        "x": 316,
+        "y": 320,
+        "w": 306,
+        "h": 303
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 306,
+        "h": 303
+      },
+      "sourceSize": {
+        "w": 306,
+        "h": 303
+      },
+      "pivot": {
+        "x": 0.498366,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        2,
+        2,
+        303,
+        301
+      ],
+      "nameKo": "붉은 촉매",
+      "descriptionKo": "붉은 결정이 든 묶음 주머니. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/blastSalt"
+    },
+    "capacitor": {
+      "frame": {
+        "x": 622,
+        "y": 320,
+        "w": 307,
+        "h": 303
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 307,
+        "h": 303
+      },
+      "sourceSize": {
+        "w": 307,
+        "h": 303
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        2,
+        2,
+        305,
+        301
+      ],
+      "nameKo": "깊은 축전지",
+      "descriptionKo": "전기가 든 푸른 유리 축전 장치. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/capacitor"
+    },
+    "mend": {
+      "frame": {
+        "x": 929,
+        "y": 320,
+        "w": 317,
+        "h": 303
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 317,
+        "h": 303
+      },
+      "sourceSize": {
+        "w": 317,
+        "h": 303
+      },
+      "pivot": {
+        "x": 0.490536,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        3,
+        2,
+        309,
+        301
+      ],
+      "nameKo": "풀잎의 봉합",
+      "descriptionKo": "실로 꿰맨 초록 잎. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/mend"
+    },
+    "wardWeave": {
+      "frame": {
+        "x": 0,
+        "y": 623,
+        "w": 316,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 316,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 316,
+        "h": 289
+      },
+      "pivot": {
+        "x": 0.509494,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        9,
+        2,
+        313,
+        287
+      ],
+      "nameKo": "작은 보호문",
+      "descriptionKo": "별빛이 비친 청록색 마법 방패. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/wardWeave"
+    },
+    "vitality": {
+      "frame": {
+        "x": 316,
+        "y": 623,
+        "w": 306,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 306,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 306,
+        "h": 289
+      },
+      "pivot": {
+        "x": 0.498366,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        2,
+        2,
+        303,
+        287
+      ],
+      "nameKo": "긴 호흡",
+      "descriptionKo": "각진 붉은 하트. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/vitality"
+    },
+    "ironhide": {
+      "frame": {
+        "x": 622,
+        "y": 623,
+        "w": 307,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 307,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 307,
+        "h": 289
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        3,
+        2,
+        305,
+        287
+      ],
+      "nameKo": "질긴 여행복",
+      "descriptionKo": "버클과 바느질이 있는 가죽 갑옷. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/ironhide"
+    },
+    "renewal": {
+      "frame": {
+        "x": 929,
+        "y": 623,
+        "w": 317,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 317,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 317,
+        "h": 289
+      },
+      "pivot": {
+        "x": 0.490536,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        3,
+        2,
+        309,
+        287
+      ],
+      "nameKo": "이슬의 순환",
+      "descriptionKo": "투명 이슬이 맺힌 잎. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/renewal"
+    },
+    "evasion": {
+      "frame": {
+        "x": 0,
+        "y": 912,
+        "w": 316,
+        "h": 351
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 316,
+        "h": 351
+      },
+      "sourceSize": {
+        "w": 316,
+        "h": 351
+      },
+      "pivot": {
+        "x": 0.509494,
+        "y": 0.447293
+      },
+      "visibleBoundsInCell": [
+        9,
+        3,
+        313,
+        311
+      ],
+      "nameKo": "한 걸음 비켜서기",
+      "descriptionKo": "바람 곡선을 따라 움직이는 갈색 장화. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/evasion"
+    },
+    "runeLeech": {
+      "frame": {
+        "x": 316,
+        "y": 912,
+        "w": 306,
+        "h": 351
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 306,
+        "h": 351
+      },
+      "sourceSize": {
+        "w": 306,
+        "h": 351
+      },
+      "pivot": {
+        "x": 0.498366,
+        "y": 0.447293
+      },
+      "visibleBoundsInCell": [
+        2,
+        2,
+        303,
+        311
+      ],
+      "nameKo": "마력의 순환",
+      "descriptionKo": "청록 룬과 붉은 핏방울. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/runeLeech"
+    },
+    "recovery": {
+      "frame": {
+        "x": 622,
+        "y": 912,
+        "w": 307,
+        "h": 351
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 307,
+        "h": 351
+      },
+      "sourceSize": {
+        "w": 307,
+        "h": 351
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.447293
+      },
+      "visibleBoundsInCell": [
+        2,
+        3,
+        305,
+        311
+      ],
+      "nameKo": "숨 고르는 걸음",
+      "descriptionKo": "김이 나는 찻잔과 약초 잎. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/recovery"
+    },
+    "precision": {
+      "frame": {
+        "x": 929,
+        "y": 912,
+        "w": 317,
+        "h": 351
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 317,
+        "h": 351
+      },
+      "sourceSize": {
+        "w": 317,
+        "h": 351
+      },
+      "pivot": {
+        "x": 0.490536,
+        "y": 0.447293
+      },
+      "visibleBoundsInCell": [
+        2,
+        3,
+        309,
+        311
+      ],
+      "nameKo": "흔들리지 않는 눈",
+      "descriptionKo": "작은 별빛을 반사하는 푸른 눈. 황동 사각 테두리를 포함한 스킬 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "reward",
+        "upgrade",
+        "build-detail"
+      ],
+      "usageNote": "아이콘 자체에 테두리 있음. 활성 스킬은 행동 칸, 패시브는 빌드/보상 화면. 긴 효과 설명은 길게 누르기·상세 화면에만.",
+      "annotationKey": "frame:skills-03/precision"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "skills-03.webp",
+    "pngAlternative": "skills-03.png",
+    "size": {
+      "w": 1246,
+      "h": 1263
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 4,
+      "rows": 4,
+      "x": "alpha-bands",
+      "y": "alpha-bands",
+      "columnBounds": [
+        0,
+        316,
+        622,
+        929,
+        1246
+      ],
+      "rowBounds": [
+        0,
+        320,
+        623,
+        912,
+        1263
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

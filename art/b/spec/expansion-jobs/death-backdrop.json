@@ -1,0 +1,19 @@
+{
+  "id": "death-backdrop",
+  "destination": "illustrations/death-backdrop.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Full bleed portrait 2:3 original B cartoon fantasy game illustration, a cracked empty brass hourglass lying among dark forest roots, a few subdued cyan grains of light, quiet mournful blue-grey background with large empty dark upper center for separate text. No characters, monsters, labels or lettering. Keep shapes clean and restrained, original game title art not a UI screenshot.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-fc66aa12-ddd1-4271-ae48-2b067cff3685.png",
+  "sourceSha256": "eba1f1fb65445eb401cf588da3d2ba0d536fe9a20da5695b3c1c715a5f478bd6",
+  "width": 1024,
+  "height": 1536,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 1874965
+}

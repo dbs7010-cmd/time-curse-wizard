@@ -1,0 +1,43 @@
+{
+  "id": "fx-ascend",
+  "destination": "fx/fx-ascend.png",
+  "prompt": "EDIT the supplied clean VFX spritesheet. Preserve its 1536x1024 canvas and EXACT 3 columns by 2 rows, SIX frame layout. REPLACE every orange fire impact with ONLY this effect: compact cyan and amber geometric time-ring pulse, three energy spikes, expands then disintegrates. Six stages in row-major order: tiny onset, grow, peak, break, fade, near-empty. One shared center and fixed pixel scale; 48px clear margin inside every cell. Truly transparent background. The output contains ONLY isolated magic/strike energy. NO human, face, hand, body, caster, creature, UI, text, panel, border or environment anywhere. Crisp dark ink and cel shaded original B cartoon fantasy. No giant fog or background rectangle. No residual fire shapes from the reference.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/fx/fx-fire-impact.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "fx-ascend-1",
+      "fx-ascend-2",
+      "fx-ascend-3",
+      "fx-ascend-4",
+      "fx-ascend-5",
+      "fx-ascend-6"
+    ],
+    "frameMs": 40,
+    "mode": "once"
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-132fa50e-7d4d-4e8b-a834-e9594285cc83.png",
+  "sourceSha256": "5e00dba887e55502d9d1e09aaf2fa2070ccf0dd3edda9356cb6ca2241f58575a",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1683867,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-94e97b1e-ef52-4dd9-bbd4-9dacc75e40bc.png",
+      "sourceSha256": "a24db33a2d20b6d3017270da5e9a5927dff76f0ad8e634b91392632abf698e6c",
+      "reason": "Unwanted caster baked into VFX. Regenerate isolated effect only from clean VFX seed."
+    }
+  ],
+  "revision": 2
+}

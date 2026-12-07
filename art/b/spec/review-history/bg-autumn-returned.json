@@ -1,0 +1,22 @@
+{
+  "id": "bg-autumn-returned",
+  "destination": "backgrounds/bg-autumn-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT this SAME forest clearing after centuries have passed. Keep exact path, giant tree left, bridge center and broken stone arch upper right. Much larger roots and season-specific natural materials, thick old stone weathering, slight structural erosion. Preserve original place and camera. copper, russet, ochre, plum shadows. Fully grown seasonal vegetation, secondary stonework overgrown. Quiet combat center. No letters, monsters, characters, UI or particles. 3:2 full bleed B cartoon fantasy background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-autumn.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "autumn",
+  "role": "combat",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-cd741318-f7d0-4add-bae5-e29069e626d1.png",
+  "sourceSha256": "b92a9d8ae4bb09b1638309d6895a2a0f397b74c87cae652601859e00017573b4",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3442962
+}

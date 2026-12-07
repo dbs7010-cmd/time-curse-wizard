@@ -1,0 +1,33 @@
+{
+  "id": "hero-alchemist",
+  "destination": "characters/hero-alchemist.png",
+  "grid": null,
+  "dependsOn": [],
+  "transparent": true,
+  "facing": "right",
+  "role": "talent-protagonist",
+  "talent": "alchemist",
+  "nameKo": "연금술사",
+  "visualFeelingKo": "호기심과 작업에 집중한 인상",
+  "silhouetteKo": "고글·가죽 앞치마·기계 도구·약병을 갖춘 실용적인 작업자",
+  "expressionKo": "기존의 호기심과 집중이 드러나는 표정",
+  "previousSource": "/workspace/generated_images/exec-cd1832a7-756a-4f70-b951-a01c71823057.png",
+  "previousSourceSha256": "87a13fc70c66ce87d0382f2e4fdb0c46d958bd1598ba0d776aa44b9d320897cc",
+  "prompt": "EDIT ONLY THE HAIRSTYLE of this attached ORIGINAL B game character cutout. Preserve the exact same youthful 23-year-old male identity, facial bones, skin tone, FACE EXPRESSION, head direction facing RIGHT, body pose, hand anatomy, all clothing/armor/props and the existing clean ink/three-tone cel style and upper-left lighting. The ONLY requested visible change is the hair shape and the necessary natural hair shadow; keep the rest extremely faithful. A SMALL PRACTICAL HALF-UP TIE at the back of the head, a few short loose brown strands by the temples, the upper hair gathered back with a plain leather tie into a small compact tuft/knot that is visible in silhouette on the BACK LEFT. Keep the brass workshop GOGGLES securely on top of the head, their strap and hair physically compatible. Slightly tousled working strands but no enormous fluffy mage fringe, no huge samurai bun, no long ponytail. Same short-to-medium DARK BROWN hair and the SAME young male face. Preserve the existing curious focused expression, green potion bottle, brass tools, leather apron, hands and pose exactly. Hair color stays DARK BROWN, with the same restrained warm rim light. All hair, complete head, face, hands and weapon/shield stay inside the canvas with clear margins. One single upper-body character on TRUE transparent alpha. No background, crop, typography, new spell effects or particles. Keep the same square or near-square composition.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-alchemist.png"
+  ],
+  "status": "complete",
+  "reviewPass": "talent-personality-and-hair",
+  "hairStyleKo": "고글과 작은 반묶음",
+  "source": "/workspace/generated_images/exec-3f974f01-2fb6-43b8-96a6-dd772c047e11.png",
+  "sourceSha256": "d0b7538e5a9cad37cd92101c336be40e843da01d74ea3555e006a0658c2c1691",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1560581
+}

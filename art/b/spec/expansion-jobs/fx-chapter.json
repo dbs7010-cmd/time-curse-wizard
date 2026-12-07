@@ -1,0 +1,35 @@
+{
+  "id": "fx-chapter",
+  "destination": "fx/fx-chapter.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Transparent production VFX sheet, EXACTLY SIX frames in a 3 columns by 2 rows grid on 1536x1024 canvas. SAME fixed center and SAME pixel scale in every cell. Sequence: onset, grow, peak, break, fade, near-empty. four short leaf and snow themed curved arcs turn around one center then fade. No frames, boxes, circles around cells, background, labels, ground, characters or UI. At least 48px clear margin per cell. Crisp B ink/cel energy, no blurry rectangle or huge haze. One full animation strip produced together.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "fx-chapter-1",
+      "fx-chapter-2",
+      "fx-chapter-3",
+      "fx-chapter-4",
+      "fx-chapter-5",
+      "fx-chapter-6"
+    ],
+    "frameMs": 40,
+    "mode": "once"
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-19295e8c-8425-4fd8-9217-2e2598c97d1e.png",
+  "sourceSha256": "7114e20dd389b55240934835ded838ccdf721152874c0336c663a959e8a1d54f",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1771932
+}

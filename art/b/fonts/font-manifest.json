@@ -1,0 +1,36 @@
+{
+  "file": "SUIT-Variable.woff2",
+  "family": [
+    "SUIT Variable Thin"
+  ],
+  "source": "https://cdn.jsdelivr.net/gh/sunn-us/SUIT@2/fonts/variable/woff2/SUIT-Variable.woff2",
+  "sha256": "aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23",
+  "license": "SIL Open Font License 1.1; copyright and license identification verified from unchanged font metadata",
+  "licenseFile": "SUIT-OFL.txt",
+  "originalBinaryUnchanged": true,
+  "weightRange": [
+    100,
+    900
+  ],
+  "hangulSyllables": 2668,
+  "copyright": [
+    "Copyright © 2022 Sun."
+  ],
+  "fallbacks": [
+    {
+      "file": "Pretendard-Regular.woff2",
+      "sha256": "fad853f7f47c6c8b103171e7193fa095708cdcd70850a71d93aa5379e8a61d63",
+      "hangulSyllables": 11172,
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "OFL.txt"
+    },
+    {
+      "file": "Pretendard-SemiBold.woff2",
+      "sha256": "c863f76a7de5c1ddc1ed8b2fa794964530774592c4f31407a84e2a2ae93f17f0",
+      "hangulSyllables": 11172,
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "OFL.txt"
+    }
+  ],
+  "existingSkillNamesAndDescriptionsCovered": true
+}

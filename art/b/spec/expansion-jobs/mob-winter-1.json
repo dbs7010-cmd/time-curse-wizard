@@ -1,0 +1,34 @@
+{
+  "id": "mob-winter-1",
+  "destination": "monsters/seasons/mob-winter-1.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EXACTLY 4 different creatures, 2 columns by 2 rows, ordered row-major. Square canvas, keep the grid and all margins. Seasonal design: pale blue, slate, cold white, cyan cores; ice carapaces, snow predators, compressed crystal and frozen mist. Cell 1: lean white-grey wolf with short blue ice mane and dark muzzle. Cell 2: slate-white lynx, long black ear tufts and crystalline cheek fur. Cell 3: angular squat ice golem, dark stone shoulder plates and cyan chest core. Cell 4: compact dark blue spider, eight sharply jointed crystal legs and cyan eye cluster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "winter-rimeWolf",
+      "winter-snowLynx",
+      "winter-iceGolem",
+      "winter-blackIceSpider"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "winter",
+  "variant": "first",
+  "source": "/workspace/generated_images/exec-64914774-5717-4c59-b3ba-f8e7b13a76a6.png",
+  "sourceSha256": "39effc4db1c7e94fe273bc7c8abef79b8ad1ed589f7b3533d4abcfcb437b5bc9",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2016067
+}

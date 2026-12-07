@@ -1,0 +1,27 @@
+{
+  "id": "scene-autumn-boss-returned",
+  "destination": "backgrounds/scene-autumn-boss-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. Retain the same windmill/granary placement, archive walls/window, or sunken cog circle. Centuries of sagging timber, deeply weathered stone, exposed old gears and heavy knotted orchard branches. Grain terraces still recognizable; archive shelves partly collapsed along the walls but floor stays clear. Material time passage, not merely extra falling leaves. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-autumn-boss.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-autumn-boss"
+  ],
+  "status": "complete",
+  "season": "autumn",
+  "role": "boss",
+  "variant": "returned",
+  "nameKo": "가라앉은 시계 과수원 · 긴 세월 후",
+  "visualActual": "Retain the same windmill/granary placement, archive walls/window, or sunken cog circle. Centuries of sagging timber, deeply weathered stone, exposed old gears and heavy knotted orchard branches. Grain terraces still recognizable; archive shelves partly collapsed along the walls but floor stays clear. Material time passage, not merely extra falling leaves.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-e6da6757-f9f3-4028-9c5f-d647202aa566.png",
+  "sourceSha256": "533a8d8e858a7b0813a23826443b81630c3c1354e8c5fb3cca8fc7cbd7459112",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3746318
+}

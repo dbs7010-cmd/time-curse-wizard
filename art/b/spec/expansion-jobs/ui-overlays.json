@@ -1,0 +1,33 @@
+{
+  "id": "ui-overlays",
+  "destination": "ui/ui-overlays.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 6 separate original game assets on transparent canvas in a 2 columns by 3 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. Blank UI frames, landscape proportions, all text rendered separately. No sample words, labels, letters, visible checkerboard or extraneous ornaments. Cell 1: long narrow slate chapter ribbon with copper end caps, EMPTY middle. Cell 2: compact wide slate notification plaque, EMPTY center. Cell 3: simple rounded cut-corner slate tooltip background, EMPTY center. Cell 4: wide dark blue-black death notification panel with subtle broken hourglass motif only at far left and EMPTY center. Cell 5: wide low matte slate dialogue panel with thin worn brass corners, EMPTY center. Cell 6: wide compact confirmation panel with clear EMPTY center.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 3,
+    "ids": [
+      "chapter-banner",
+      "toast-panel",
+      "tooltip-panel",
+      "death-panel",
+      "dialogue-panel",
+      "confirm-panel"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-9c3374ba-a236-47b6-89d9-06fff192a802.png",
+  "sourceSha256": "c5a7486d6042bdd40b0ce8f097e5e424f17a4c823df3fd937ad0170b51f6be78",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1733879
+}

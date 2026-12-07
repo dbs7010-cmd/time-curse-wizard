@@ -1,0 +1,35 @@
+{
+  "id": "fx-blade-slash",
+  "destination": "fx/fx-blade-slash.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE landscape 3:2 production ANIMATION SHEET, EXACTLY 3 columns by 2 rows of equal SQUARE cells, SIX sequential frames in left-to-right top-to-bottom order. TRUE transparent background and gutters. This is ONE effect evolving over time, not six unrelated effects. Keep a SINGLE shared origin at the CENTER of EVERY cell, consistent scale family, no camera motion, no labels, no characters, floor or scene. Keep all pixels inside each cell with at least 10 percent margin; no overlap between cells. B comic effects: crisp inky-edged hand-drawn flame/energy shapes, broad controlled values and small bright centers, no photographic smoke or bloom fog. The six frames show: One ivory/steel-blue sword slash at fixed center: short thin diagonal, growing sweep, clear sharp crescent, strongest complete arc, broken two edge strokes, fading fragments. NO actual sword or hand.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "blade-slash-01",
+      "blade-slash-02",
+      "blade-slash-03",
+      "blade-slash-04",
+      "blade-slash-05",
+      "blade-slash-06"
+    ],
+    "mode": "once",
+    "frameMs": 28
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-a6efa470-ae2a-4215-8907-b8013f538145.png",
+  "sourceSha256": "1144fb416726db3e0761c0c7d43307fbe04ed04d4bbfcfaad3812d26cf122929",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1590097
+}

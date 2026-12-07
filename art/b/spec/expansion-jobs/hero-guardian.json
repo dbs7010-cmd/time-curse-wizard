@@ -1,0 +1,33 @@
+{
+  "id": "hero-guardian",
+  "destination": "characters/hero-guardian.png",
+  "prompt": "EDIT ONLY THE HAIRSTYLE of this attached ORIGINAL B game character cutout. Preserve the exact same youthful 23-year-old male identity, facial bones, skin tone, FACE EXPRESSION, head direction facing RIGHT, body pose, hand anatomy, all clothing/armor/props and the existing clean ink/three-tone cel style and upper-left lighting. The ONLY requested visible change is the hair shape and the necessary natural hair shadow; keep the rest extremely faithful. A NEAT SHORT SIDE PART with soft rounded controlled volume. Clearly defined 4:6 side part, smoothly arranged short brown locks to the side, tidy ear line and nape, a small natural curved forelock without a tall spiky crest. Reassuring, practical and well kept. Distinct from both the knight swept BACK hair and the mage fluffy waves. Retain his calm slightly reassuring smile, open steady eyes, broad rounded heavy armor, solid shield and upright stable posture. Hair color stays DARK BROWN, with the same restrained warm rim light. All hair, complete head, face, hands and weapon/shield stay inside the canvas with clear margins. One single upper-body character on TRUE transparent alpha. No background, crop, typography, new spell effects or particles. Keep the same square or near-square composition.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-guardian.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "right",
+  "role": "talent-protagonist",
+  "talent": "guardian",
+  "reviewPass": "talent-personality-and-hair",
+  "nameKo": "수호자",
+  "visualFeelingKo": "넓고 든든한 안정감",
+  "silhouetteKo": "둥글고 두꺼운 어깨 갑주·넓은 흉갑·전면 큰 방패의 안정된 사다리꼴 형태",
+  "expressionKo": "펴진 눈과 차분한 눈썹·닫힌 입, 지켜줄 것 같은 안정된 표정",
+  "previousSourceSha256": "25726d903b1fa3bfd4fddf56517ca1209d8d10b5ed8dede16bd527e4fac0a67c",
+  "previousSource": "/workspace/generated_images/exec-b556e961-e443-4ef0-bd1a-8f1bcee18649.png",
+  "source": "/workspace/generated_images/exec-56a2df52-45e0-4d5d-a02a-746c7e26cf5b.png",
+  "sourceSha256": "d8284282b995751a4971d31d82a4aca5df521befccea48424d65aa8b2dfd9e40",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1846350,
+  "hairStyleKo": "단정한 짧은 옆가르마"
+}

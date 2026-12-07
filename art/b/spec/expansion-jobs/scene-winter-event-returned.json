@@ -1,0 +1,27 @@
+{
+  "id": "scene-winter-event-returned",
+  "destination": "backgrounds/scene-winter-event-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. Preserve the exact ice-rib/glacier outline, observation outpost footprint and lens frame, or tower gate buttress arrangement. Centuries of deep glacier accretion, enlarged ice fissures, mineral-stained stone and partially buried lower steps. Structural landmarks remain readable and the combat ledge stays visible. Ancient immense winter weight, no new tower, no color-only swap. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-winter-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-winter-event"
+  ],
+  "status": "complete",
+  "season": "winter",
+  "role": "event",
+  "variant": "returned",
+  "nameKo": "산악 관측소의 돌계단 · 긴 세월 후",
+  "visualActual": "Preserve the exact ice-rib/glacier outline, observation outpost footprint and lens frame, or tower gate buttress arrangement. Centuries of deep glacier accretion, enlarged ice fissures, mineral-stained stone and partially buried lower steps. Structural landmarks remain readable and the combat ledge stays visible. Ancient immense winter weight, no new tower, no color-only swap.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-83a92c76-218e-4b60-aacc-abbe8f7886da.png",
+  "sourceSha256": "efe1d263d1b0b27f9626f73923fd0ddf8d3e889542af40a3bb5c4bcca32b05e4",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3034580
+}

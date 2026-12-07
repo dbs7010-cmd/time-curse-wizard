@@ -1,0 +1,33 @@
+{
+  "id": "scene-summer-boss-returned",
+  "destination": "backgrounds/scene-summer-boss-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. Keep the same canyon walls, waterfall channels, dock footprint or aqueduct pylon positions. Centuries of thick lianas, mineral streaks and scarred basalt. The waterwheel is partly broken but still clearly a waterwheel; extra roots grip stilt supports. Quiet usable foreground remains safe and open. More forceful summer growth and material erosion, not a recolor. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-summer-boss.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-summer-boss"
+  ],
+  "status": "complete",
+  "season": "summer",
+  "role": "boss",
+  "variant": "returned",
+  "nameKo": "천둥의 수로 분지 · 긴 세월 후",
+  "visualActual": "Keep the same canyon walls, waterfall channels, dock footprint or aqueduct pylon positions. Centuries of thick lianas, mineral streaks and scarred basalt. The waterwheel is partly broken but still clearly a waterwheel; extra roots grip stilt supports. Quiet usable foreground remains safe and open. More forceful summer growth and material erosion, not a recolor.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-05cf3e0f-a0bd-436a-bfa1-8fc7052e3aaf.png",
+  "sourceSha256": "57e56a4439d001d8b4ec3cec6a8df4a0307a7b2fa76452f98a54c737eb052b9c",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3462388,
+  "reviewCorrection": {
+    "reason": "Removed new lower-left waterwheel; aqueduct retained.",
+    "referenceSource": "/workspace/generated_images/exec-d66f9707-34fe-48ec-92a2-a2b1abe84630.png",
+    "previousSourceSha256": "d49980e90416f5d028b23ac6e8f6cb61cef9863f67cac55c8913e3cd7c9043f8",
+    "method": "OpenAI image generation; selected PNG copied unchanged"
+  }
+}

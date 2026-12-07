@@ -1,0 +1,21 @@
+{
+  "id": "scene-autumn-boss",
+  "destination": "backgrounds/scene-autumn-boss.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. an old clock orchard, twisted fruit trees and a half-buried faceless clock mechanism with no numerals. Seasonal colors copper, russet, ochre, plum shadows. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-autumn.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "autumn",
+  "role": "boss",
+  "source": "/workspace/generated_images/exec-0965d363-2989-4280-8579-4a91dbe3ada0.png",
+  "sourceSha256": "758801437e63157e5bd7b7cffefdc12c36d1bda48e8758a9eac66a922053616a",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2870412
+}

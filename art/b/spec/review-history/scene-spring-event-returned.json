@@ -1,0 +1,25 @@
+{
+  "id": "scene-spring-event-returned",
+  "destination": "backgrounds/scene-spring-event-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT the SAME place in the second image after centuries have passed. Keep exact camera, landmark architecture, paths and large tree positions so the location is recognizable. Larger mature growth, heavy weathering, partly collapsed secondary structures, denser season-specific natural material. The world is older and more formidable. fresh yellow-green, ivory blossom, warm soft daylight. Maintain readable quiet middle; no monsters, characters or letters. 3:2 full bleed landscape B cartoon game background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-spring-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-spring-event"
+  ],
+  "status": "complete",
+  "season": "spring",
+  "role": "event",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-598e2464-45c0-48ec-a260-0823da7def02.png",
+  "sourceSha256": "ddd1fe3f6d2ce341baba95abba24cd309eaa4d51533e7952157bf431cd5d695e",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3825112
+}

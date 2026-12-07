@@ -1,0 +1,43 @@
+{
+  "id": "mob-autumn-2-returned",
+  "destination": "monsters/seasons/mob-autumn-2-returned.png",
+  "prompt": "EDIT this original monster asset sheet. Change ONLY SPACING / LAYOUT, preserving the EXACT SAME 3 monster designs, faces, colors, strong armor, pose and left-facing direction in the SAME row-major order. Exactly 3 columns by 1 rows. Preserve original aspect ratio and production resolution. Each monster MUST be fully contained inside its own rectangular cell with a very generous empty margin: scale each inward to roughly 72 percent of cell width and height. Leave WIDE COMPLETELY TRANSPARENT vertical corridors between ALL columns and horizontal corridors between ALL rows, at least 15 percent of the canvas dimension. No horn, ear, wing, leg, smoke, tail, tendril or colored pixel may cross those empty corridors. Preserve every complete protrusion; do NOT cut off any part. Keep outer clear margin too. These creatures will be extracted with rectangular texture coordinates, so overlapping bounding boxes are forbidden. SAME detailed ink/cel original B artwork, warm upper-left light, cool shadows. Truly transparent background, no backdrop, ground, fog, grid lines, cell frames, labels, numbers, text, extra monsters or new designs. Keep all the same large powerful body/armor features.",
+  "refs": [
+    "/workspace/generated_images/exec-2b24c664-fd7f-4f2d-92ff-7c7cced48b23.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 1,
+    "ids": [
+      "autumn-hollowCrow-returned",
+      "autumn-seedCrab-returned",
+      "autumn-myceliumBear-returned"
+    ]
+  },
+  "dependsOn": [
+    "mob-autumn-2"
+  ],
+  "status": "complete",
+  "facing": "left",
+  "season": "autumn",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-8178394d-b872-4164-8c46-0541f8421a81.png",
+  "sourceSha256": "b51d441388ed69d891bace641a5ffba1edc90b9055652da7fd18fcaedcafabf0",
+  "width": 2172,
+  "height": 724,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1475786,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-2b24c664-fd7f-4f2d-92ff-7c7cced48b23.png",
+      "sourceSha256": "c252e89be8328d3258de2e3fb1d5e37e27622dda91a5341f62f064a65e667e1d",
+      "reason": "Silhouette projections cross slot boundaries; increase transparent separation and preserve full monster contours."
+    }
+  ],
+  "revision": 2
+}

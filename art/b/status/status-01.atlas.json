@@ -1,0 +1,974 @@
+{
+  "frames": {
+    "burn": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        24,
+        10,
+        245,
+        252
+      ],
+      "nameKo": "화상",
+      "descriptionKo": "주황색 불꽃 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/burn"
+    },
+    "poison": {
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        55,
+        12,
+        234,
+        251
+      ],
+      "nameKo": "중독",
+      "descriptionKo": "해골이 비친 초록 독방울 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/poison"
+    },
+    "shield": {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        28,
+        15,
+        226,
+        252
+      ],
+      "nameKo": "보호막",
+      "descriptionKo": "은색 방패 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/shield"
+    },
+    "focus": {
+      "frame": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        6,
+        11,
+        249,
+        254
+      ],
+      "nameKo": "집중",
+      "descriptionKo": "아이보리색 네 갈래 별 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/focus"
+    },
+    "curse": {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        14,
+        20,
+        241,
+        229
+      ],
+      "nameKo": "저주",
+      "descriptionKo": "보라색 삼중 매듭 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/curse"
+    },
+    "frost": {
+      "frame": {
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        27,
+        12,
+        226,
+        253
+      ],
+      "nameKo": "서리",
+      "descriptionKo": "각진 푸른 얼음 결정 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/frost"
+    },
+    "stun": {
+      "frame": {
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        14,
+        17,
+        246,
+        216
+      ],
+      "nameKo": "기절",
+      "descriptionKo": "고리를 도는 황금 별 세 개 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/stun"
+    },
+    "regen": {
+      "frame": {
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        40,
+        18,
+        217,
+        238
+      ],
+      "nameKo": "재생",
+      "descriptionKo": "더하기 표시가 붙은 초록 잎 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/regen"
+    },
+    "vulnerable": {
+      "frame": {
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        10,
+        14,
+        246,
+        244
+      ],
+      "nameKo": "취약",
+      "descriptionKo": "갈라진 붉은 조준 고리 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/vulnerable"
+    },
+    "weakness": {
+      "frame": {
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        14,
+        11,
+        226,
+        240
+      ],
+      "nameKo": "약화",
+      "descriptionKo": "부러진 은색 검 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/weakness"
+    },
+    "bleed": {
+      "frame": {
+        "x": 1024,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        51,
+        12,
+        203,
+        248
+      ],
+      "nameKo": "출혈",
+      "descriptionKo": "붉은 핏방울 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/bleed"
+    },
+    "evasion": {
+      "frame": {
+        "x": 1280,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        10,
+        49,
+        245,
+        223
+      ],
+      "nameKo": "회피",
+      "descriptionKo": "휘어 나가는 청록 화살표 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/evasion"
+    },
+    "critical": {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        17,
+        17,
+        238,
+        232
+      ],
+      "nameKo": "치명타",
+      "descriptionKo": "교차하며 번쩍이는 밝은 별 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/critical"
+    },
+    "priority": {
+      "frame": {
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        28,
+        6,
+        236,
+        242
+      ],
+      "nameKo": "선행",
+      "descriptionKo": "화살표가 붙은 회중시계 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/priority"
+    },
+    "counter": {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        18,
+        26,
+        239,
+        236
+      ],
+      "nameKo": "반격",
+      "descriptionKo": "검을 감싸 도는 반원 화살표 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/counter"
+    },
+    "lifesteal": {
+      "frame": {
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        15,
+        11,
+        234,
+        241
+      ],
+      "nameKo": "흡혈",
+      "descriptionKo": "핏방울을 감싸는 순환 화살표 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/lifesteal"
+    },
+    "summon": {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        10,
+        13,
+        220,
+        243
+      ],
+      "nameKo": "소환",
+      "descriptionKo": "빛나는 눈이 있는 보라 유령 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/summon"
+    },
+    "device": {
+      "frame": {
+        "x": 1280,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        0,
+        13,
+        245,
+        222
+      ],
+      "nameKo": "장치",
+      "descriptionKo": "황동 기계 새 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/device"
+    },
+    "charge": {
+      "frame": {
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        14,
+        1,
+        239,
+        248
+      ],
+      "nameKo": "충전",
+      "descriptionKo": "원 안의 금빛 번개 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/charge"
+    },
+    "guard": {
+      "frame": {
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        27,
+        10,
+        229,
+        244
+      ],
+      "nameKo": "방어",
+      "descriptionKo": "체크 표시가 있는 방패 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/guard"
+    },
+    "silence": {
+      "frame": {
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        10,
+        35,
+        240,
+        230
+      ],
+      "nameKo": "침묵",
+      "descriptionKo": "가위표로 가로지른 말풍선 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/silence"
+    },
+    "rune-link": {
+      "frame": {
+        "x": 768,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        11,
+        25,
+        244,
+        225
+      ],
+      "nameKo": "룬 연계",
+      "descriptionKo": "맞물린 청록 사각 고리 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/rune-link"
+    },
+    "boss-rage": {
+      "frame": {
+        "x": 1024,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        8,
+        17,
+        256,
+        224
+      ],
+      "nameKo": "보스 격노",
+      "descriptionKo": "붉게 빛나는 파충류 눈 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/boss-rage"
+    },
+    "cooldown": {
+      "frame": {
+        "x": 1280,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        0,
+        16,
+        214,
+        234
+      ],
+      "nameKo": "재사용 대기",
+      "descriptionKo": "황동 틀의 모래시계 형태의 투명 상태 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "build-detail"
+      ],
+      "usageNote": "상태가 있을 때만 24~32px 그림과 별도 남은 턴/중첩 숫자를 표시. 터치 설명이 있으면 전체 타겟 44px 이상. 그림 속 장식 시계 눈금은 실제 턴 수가 아니다.",
+      "annotationKey": "frame:status-01/cooldown"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "status-01.webp",
+    "pngAlternative": "status-01.png",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 6,
+      "rows": 4,
+      "x": "visually-reviewed-source-grid",
+      "y": "visually-reviewed-source-grid",
+      "columnBounds": [
+        0,
+        256,
+        512,
+        768,
+        1024,
+        1280,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        256,
+        512,
+        768,
+        1024
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

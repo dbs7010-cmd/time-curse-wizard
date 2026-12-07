@@ -1,0 +1,33 @@
+{
+  "id": "hero-spellblade",
+  "destination": "characters/hero-spellblade.png",
+  "prompt": "Redesign this ONE original game character cutout to communicate the specified talent through EXPRESSION, POSTURE and STRUCTURAL SILHOUETTE, while preserving the SAME PERSON. Reference image 1 is the identity and B art style anchor; image 2 is the previous talent costume and is NOT a pose template. The protagonist is a clearly 23-year-old clean-shaven human man, short wavy DARK BROWN hair, dark brown eyes, the same eye/nose/mouth placement and recognizable youthful facial bones as image 1. Keep his youthful face: smooth skin, no wrinkles, no beard or stubble, no gaunt aged skull, no new ethnicity, no giant anime eyes. A small brass hourglass clasp connects the alternate talents.\nB game style: confident variable-width dark ink contour, crisp controlled three-tone cel shading, matte steel/leather/cloth, deliberate eye and material detail, warm upper-left light and cool slate shadows. No photorealism, 3D, watercolor or glossy gacha look. One cohesive original fantasy world.\nA single static waist-up battle portrait FACING RIGHT, eye line toward an enemy on the right. COMPLETE head, visible face, shoulder contour, hands, weapon tip and shield edges all INSIDE the transparent canvas with 4-6% clear margins. Square composition, compact upper body, clear readable outline at 150px display size. No full body, no legs, no floor, no background, no color card, no frame, no labels/text/numbers/watermark, no baked smoke/fire/particles/glowing spells or floating props. Use true alpha transparency. Do NOT copy the previous open-mouth alarmed expression or the same open casting hand/shoulder drape. Do not just recolor the old outfit. MAGIC KNIGHT: disciplined, solid, razor-sharp readiness. CLOSED determined mouth, narrowed focused eyes looking right, eyebrows held firm; chin slightly lowered while the gaze remains level. SAME young face, now decisively composed. Hair still short dark brown but slightly swept away from the eyes. Angular silhouette with a fitted steel BREASTPLATE, rigid short gorget, hard layered pauldrons and solid gauntlets; a short dark navy shoulder tabard rather than the mage's big soft scarf. A strong diagonal guarded torso with the forward shoulder braced. Hold a practical longsword in a low compact guard across the lower chest, the silver blade rising diagonally toward upper RIGHT, never crossing the face; show the complete blade tip and grip. One hand firmly grips the sword, the free gauntleted hand held CLOSE to the sternum with compact, deliberate fingers, NOT the mage's wide open floating palm. Broad but athletic, a little forward pressure, controlled hard highlights on armor. Main shapes are precise angles and a firm diagonal, not a bodybuilder and not a giant armored tank. No helmet. The emotion must read as capable and keen even when the colors are removed.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/characters/hero-spellblade.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "right",
+  "role": "talent-protagonist",
+  "talent": "spellblade",
+  "reviewPass": "talent-personality",
+  "nameKo": "마법기사",
+  "visualFeelingKo": "단단하고 날카로운 결의",
+  "silhouetteKo": "각진 흉갑·짧은 목갑·단단한 어깨판·대각선 검의 전방 경계 자세",
+  "expressionKo": "입을 다문 결의, 낮춘 턱과 오른쪽을 보는 날카로운 눈빛",
+  "previousSourceSha256": "bdd815c958029915af5fe214f3b63810ad91728dec42f1f96af28fadd7c60571",
+  "previousSource": "/workspace/generated_images/exec-60e46e40-91d0-48b8-9d21-64251f044043.png",
+  "source": "/workspace/generated_images/exec-b8dd0b32-0b78-4c69-9d05-6d8ca16f5df9.png",
+  "sourceSha256": "8945291090e533c99bed308677edcb352b900c3c9d8b3a67175d5877179ead55",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2082870
+}

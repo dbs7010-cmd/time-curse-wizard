@@ -1,0 +1,23 @@
+{
+  "id": "vignette-workshop",
+  "destination": "illustrations/vignette-workshop.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. This is a close-up inset illustration for a between-battle event, not a combat floor. Main objects occupy the central 75 percent, complete silhouettes, comfortable edge margin. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. Season-neutral close-up still-life of a travelling supply workbench: rolled cloth, sealed small potion bottles, herb pouch, compact brass balance scale and neatly arranged tools on worn dark timber. A folded leather merchant pack behind, neutral cool stone background. Restrained original fantasy props, no people, hands, lettering, prices or UI.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "role": "interbattle-vignette",
+  "nameKo": "길 위의 보급 작업대",
+  "visualActual": "Season-neutral close-up still-life of a travelling supply workbench: rolled cloth, sealed small potion bottles, herb pouch, compact brass balance scale and neatly arranged tools on worn dark timber. A folded leather merchant pack behind, neutral cool stone background. Restrained original fantasy props, no people, hands, lettering, prices or UI.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-dedd2ba8-1e05-49b9-bee4-6864aa8876c7.png",
+  "sourceSha256": "7cef51999f4e80cec3b01b04f6cc2b43f6d7d5a64fa15ef7de58b0d706a3778b",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2841675
+}

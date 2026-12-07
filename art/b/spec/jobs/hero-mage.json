@@ -1,0 +1,22 @@
+{
+  "id": "hero-mage",
+  "destination": "characters/hero-mage.png",
+  "prompt": "The approved B young 23-year-old wizard, transparent standalone waist-up cutout, right-facing, full face and natural casting hand, no baked spell effect. Match approved B face, costume, ink and three-tone cel shading.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "right",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-ec018be7-69ae-4a7b-a6a3-084c30941935.png",
+  "sourceSha256": "e09ead6a501e646d9f67ecf2cf75caa336879c2b36aa56f2bbca0ae1fae51fb9",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1662825
+}

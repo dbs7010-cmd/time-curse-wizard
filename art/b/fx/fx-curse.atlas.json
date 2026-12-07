@@ -1,0 +1,267 @@
+{
+  "frames": {
+    "curse-01": {
+      "frame": {
+        "x": 12,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        224,
+        207,
+        343,
+        316
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "저주 · 1/6",
+      "descriptionKo": "보라색 어둠과 저주 파동의 발생 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-curse/curse-01"
+    },
+    "curse-02": {
+      "frame": {
+        "x": 524,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        158,
+        136,
+        350,
+        389
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "저주 · 2/6",
+      "descriptionKo": "보라색 어둠과 저주 파동의 확장 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-curse/curse-02"
+    },
+    "curse-03": {
+      "frame": {
+        "x": 1036,
+        "y": 12,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        89,
+        115,
+        365,
+        399
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "저주 · 3/6",
+      "descriptionKo": "보라색 어둠과 저주 파동의 강조 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-curse/curse-03"
+    },
+    "curse-04": {
+      "frame": {
+        "x": 12,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        125,
+        76,
+        447,
+        405
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "저주 · 4/6",
+      "descriptionKo": "보라색 어둠과 저주 파동의 잔광 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-curse/curse-04"
+    },
+    "curse-05": {
+      "frame": {
+        "x": 524,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        90,
+        107,
+        401,
+        389
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "저주 · 5/6",
+      "descriptionKo": "보라색 어둠과 저주 파동의 소멸 시작 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-curse/curse-05"
+    },
+    "curse-06": {
+      "frame": {
+        "x": 1036,
+        "y": 524,
+        "w": 488,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 488,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 488,
+        "h": 488
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        127,
+        137,
+        358,
+        349
+      ],
+      "sourceSheetGuidesExcluded": true,
+      "nameKo": "저주 · 6/6",
+      "descriptionKo": "보라색 어둠과 저주 파동의 소멸 프레임.",
+      "layer": "fx-frame",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "원점·배율을 고정하여 animation.frames 순서대로 재생. 이 한 프레임을 전체 애니메이션으로 보고하지 않는다.",
+      "annotationKey": "frame:fx-curse/curse-06"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "fx-curse.webp",
+    "pngAlternative": "fx-curse.png",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 3,
+      "rows": 2,
+      "x": "fixed-source-grid",
+      "y": "fixed-source-grid",
+      "columnBounds": [
+        0,
+        512,
+        1024,
+        1536
+      ],
+      "rowBounds": [
+        0,
+        512,
+        1024
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

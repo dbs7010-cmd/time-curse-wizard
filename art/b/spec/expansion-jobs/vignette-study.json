@@ -1,0 +1,23 @@
+{
+  "id": "vignette-study",
+  "destination": "illustrations/vignette-study.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. This is a close-up inset illustration for a between-battle event, not a combat floor. Main objects occupy the central 75 percent, complete silhouettes, comfortable edge margin. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. Season-neutral close-up still-life of a worn open spellbook on a low wooden field desk, a small brass hourglass and simple measuring dividers beside it, one gently glowing amber orb above a brass dish. Book pages have a single ORIGINAL geometric ring illustration, NO text or pseudo-writing. Cool slate backdrop, warm left light, no people or hands, no large scenery.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "role": "interbattle-vignette",
+  "nameKo": "마법서를 펼친 자리",
+  "visualActual": "Season-neutral close-up still-life of a worn open spellbook on a low wooden field desk, a small brass hourglass and simple measuring dividers beside it, one gently glowing amber orb above a brass dish. Book pages have a single ORIGINAL geometric ring illustration, NO text or pseudo-writing. Cool slate backdrop, warm left light, no people or hands, no large scenery.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-ac3f646c-3ab9-4289-8a64-6a0c56d930ac.png",
+  "sourceSha256": "a7e81a3f206441c1423480776681b90380d981251c5be9857e0d336dfbe7b13b",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2503845
+}

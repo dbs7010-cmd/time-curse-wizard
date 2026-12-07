@@ -1,0 +1,25 @@
+{
+  "id": "bg-autumn",
+  "destination": "backgrounds/bg-autumn.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. AUTUMN dry terraced harvest countryside. A broad quiet ochre earth-and-stone foreground path, low orchard rows and golden cut barley terraces descending diagonally toward a low horizon. A modest weathered windmill far LEFT and a low timber granary far RIGHT, warm late afternoon sun, copper leaf clusters only at the margins. WIDE OPEN sky and low fields, no enclosed forest, no giant left tree, no bridge. Strong horizontal harvest bands and windmill silhouette.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "autumn",
+  "role": "combat",
+  "variant": "first",
+  "nameKo": "수확 들판의 단층길",
+  "visualActual": "AUTUMN dry terraced harvest countryside. A broad quiet ochre earth-and-stone foreground path, low orchard rows and golden cut barley terraces descending diagonally toward a low horizon. A modest weathered windmill far LEFT and a low timber granary far RIGHT, warm late afternoon sun, copper leaf clusters only at the margins. WIDE OPEN sky and low fields, no enclosed forest, no giant left tree, no bridge. Strong horizontal harvest bands and windmill silhouette.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-7f95e84b-c934-4dc4-a1db-4683921f5a73.png",
+  "sourceSha256": "e632140890abe90af570cd3211904de8c4fa52f7bc565577ed58bd7b109af47d",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2826988
+}

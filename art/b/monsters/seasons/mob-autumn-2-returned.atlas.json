@@ -1,0 +1,129 @@
+{
+  "frames": {
+    "autumn-hollowCrow-returned": {
+      "frame": {
+        "x": 101,
+        "y": 110,
+        "w": 512,
+        "h": 510
+      },
+      "visibleBounds": [
+        0,
+        0,
+        512,
+        510
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 512,
+        "h": 510
+      },
+      "nameKo": "빈눈까마귀 · 강화형",
+      "descriptionKo": "상아색 눈 고리와 붉은 날개 끝의 검은 까마귀의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-2-returned/autumn-hollowCrow-returned"
+    },
+    "autumn-seedCrab-returned": {
+      "frame": {
+        "x": 817,
+        "y": 105,
+        "w": 521,
+        "h": 511
+      },
+      "visibleBounds": [
+        0,
+        0,
+        521,
+        511
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 521,
+        "h": 511
+      },
+      "nameKo": "밤송이집게 · 강화형",
+      "descriptionKo": "밤송이 가시 갑각과 잎 집게를 가진 게의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-2-returned/autumn-seedCrab-returned"
+    },
+    "autumn-myceliumBear-returned": {
+      "frame": {
+        "x": 1561,
+        "y": 103,
+        "w": 514,
+        "h": 520
+      },
+      "visibleBounds": [
+        0,
+        0,
+        514,
+        520
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 514,
+        "h": 520
+      },
+      "nameKo": "균사등곰 · 강화형",
+      "descriptionKo": "어깨에 선반버섯이 돋은 검은 곰의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-2-returned/autumn-myceliumBear-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-autumn-2-returned.webp",
+    "size": {
+      "w": 2172,
+      "h": 724
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        715,
+        1449,
+        2172
+      ],
+      "rowBounds": [
+        0,
+        724
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          715,
+          1449,
+          2172
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

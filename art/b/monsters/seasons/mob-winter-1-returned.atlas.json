@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "winter-rimeWolf-returned": {
+      "frame": {
+        "x": 8,
+        "y": 37,
+        "w": 622,
+        "h": 538
+      },
+      "visibleBounds": [
+        0,
+        0,
+        622,
+        538
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 622,
+        "h": 538
+      },
+      "nameKo": "서리갈기늑대 · 강화형",
+      "descriptionKo": "푸른 얼음 갈기와 검은 주둥이의 회백색 늑대의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1-returned/winter-rimeWolf-returned"
+    },
+    "winter-snowLynx-returned": {
+      "frame": {
+        "x": 634,
+        "y": 12,
+        "w": 611,
+        "h": 586
+      },
+      "visibleBounds": [
+        0,
+        0,
+        611,
+        586
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 611,
+        "h": 586
+      },
+      "nameKo": "설원스라소니 · 강화형",
+      "descriptionKo": "긴 검은 귀깃과 수정 뺨털의 흰 스라소니의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1-returned/winter-snowLynx-returned"
+    },
+    "winter-iceGolem-returned": {
+      "frame": {
+        "x": 4,
+        "y": 598,
+        "w": 611,
+        "h": 634
+      },
+      "visibleBounds": [
+        0,
+        0,
+        611,
+        634
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 611,
+        "h": 634
+      },
+      "nameKo": "빙핵골렘 · 강화형",
+      "descriptionKo": "돌 어깨와 청록 가슴 핵을 가진 각진 얼음 골렘의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1-returned/winter-iceGolem-returned"
+    },
+    "winter-blackIceSpider-returned": {
+      "frame": {
+        "x": 615,
+        "y": 619,
+        "w": 639,
+        "h": 621
+      },
+      "visibleBounds": [
+        0,
+        0,
+        639,
+        621
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 639,
+        "h": 621
+      },
+      "nameKo": "흑빙거미 · 강화형",
+      "descriptionKo": "여덟 수정 다리와 청록 눈 무리의 흑빙 거미의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1-returned/winter-blackIceSpider-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-winter-1-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        616,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        598,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          631,
+          1254
+        ],
+        [
+          0,
+          615,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

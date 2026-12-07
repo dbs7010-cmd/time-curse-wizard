@@ -1,0 +1,33 @@
+{
+  "id": "hero-spellblade",
+  "destination": "characters/hero-spellblade.png",
+  "prompt": "EDIT ONLY THE HAIRSTYLE of this attached ORIGINAL B game character cutout. Preserve the exact same youthful 23-year-old male identity, facial bones, skin tone, FACE EXPRESSION, head direction facing RIGHT, body pose, hand anatomy, all clothing/armor/props and the existing clean ink/three-tone cel style and upper-left lighting. The ONLY requested visible change is the hair shape and the necessary natural hair shadow; keep the rest extremely faithful. SHORT SWEPT-BACK disciplined hair: visibly shorter neatly tapered sides around the ears and nape, top locks swept BACK away from the forehead in a compact sharp angled shape, open forehead. NOT the old big fluffy forward wavy fringe, NOT a ponytail. Natural dark brown texture, a few firm separated locks, not a glossy slick plastic helmet. Retain his closed determined mouth, narrowed eyes, angular fitted armor and guarded sword pose. Hair color stays DARK BROWN, with the same restrained warm rim light. All hair, complete head, face, hands and weapon/shield stay inside the canvas with clear margins. One single upper-body character on TRUE transparent alpha. No background, crop, typography, new spell effects or particles. Keep the same square or near-square composition.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-spellblade.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "right",
+  "role": "talent-protagonist",
+  "talent": "spellblade",
+  "reviewPass": "talent-personality-and-hair",
+  "nameKo": "마법기사",
+  "visualFeelingKo": "단단하고 날카로운 결의",
+  "silhouetteKo": "각진 흉갑·짧은 목갑·단단한 어깨판·대각선 검의 전방 경계 자세",
+  "expressionKo": "입을 다문 결의, 낮춘 턱과 오른쪽을 보는 날카로운 눈빛",
+  "previousSourceSha256": "bdd815c958029915af5fe214f3b63810ad91728dec42f1f96af28fadd7c60571",
+  "previousSource": "/workspace/generated_images/exec-60e46e40-91d0-48b8-9d21-64251f044043.png",
+  "source": "/workspace/generated_images/exec-6d4c3e8d-7891-4cf1-91f3-b6840a0fe632.png",
+  "sourceSha256": "e4b4ae6a33d74249e65bed217cd3245ed927b9ce993f0a8ef9ab3ff11affc6f4",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1876853,
+  "hairStyleKo": "짧게 뒤로 넘긴 머리"
+}

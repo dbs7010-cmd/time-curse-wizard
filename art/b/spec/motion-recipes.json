@@ -1,0 +1,8 @@
+{
+  "purpose": "Asset connection recommendations, not implemented game logic",
+  "damageNumber": {"font": "SUIT Variable", "weight": 900, "mobilePx": 28, "stroke": "#171c25", "strokePx": 2, "color": "#f1e6cd", "criticalColor": "#e6b26b", "healColor": "#b4cc84", "durationMs": 420, "risePx": 20, "maxVisiblePerTarget": 3},
+  "hit": {"actorOnly": true, "durationMs": 90, "recoilPx": 3, "overlay": "#b83f32", "overlayAlpha": 0.45, "moveBackground": false},
+  "hp": {"changeAtImpact": true, "tweenMs": 130, "lagDelayMs": 140, "lagTweenMs": 220, "fillFiles": ["ui/hp-fill-player.svg", "ui/hp-fill-enemy.svg", "ui/hp-fill-lag.svg"], "numbersBakedIn": false},
+  "button": {"minimumTouchPx": 44, "textSeparate": true, "pressStates": "Use the matching atlas frame; preserve corners with scale9"},
+  "reducedMotion": {"actorRecoilPx": 0, "projectileTravelMs": 0, "effectFrame": "briefly show the peak frame", "keepNumbersAndHp": true}
+}

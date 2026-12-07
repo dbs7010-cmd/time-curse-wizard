@@ -1,0 +1,25 @@
+{
+  "id": "scene-winter-boss",
+  "destination": "backgrounds/scene-winter-boss.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. WINTER Time Tower outer-gate courtyard. A single tall severe stone gate facade with deep vertical buttresses dominates the BACK center. Broad quiet cracked courtyard floor across the lower half, high crystalline ice pillars at both sides, a glimpse of the same single tower structure above the gate, deep cool winter shadows and thin warm upper-left light. Monumental vertical architecture; no forest, no bridge, no second tower.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "winter",
+  "role": "boss",
+  "variant": "first",
+  "nameKo": "시간의 탑 외곽 관문",
+  "visualActual": "WINTER Time Tower outer-gate courtyard. A single tall severe stone gate facade with deep vertical buttresses dominates the BACK center. Broad quiet cracked courtyard floor across the lower half, high crystalline ice pillars at both sides, a glimpse of the same single tower structure above the gate, deep cool winter shadows and thin warm upper-left light. Monumental vertical architecture; no forest, no bridge, no second tower.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-f5ba18c7-3e56-4bc5-a646-8f0ba2da35bb.png",
+  "sourceSha256": "f685ed3388f3f1f7b9f2abdf6222466831b619585a6d5f673b3f00874100444f",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2743688
+}

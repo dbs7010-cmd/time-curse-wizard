@@ -1,0 +1,25 @@
+{
+  "id": "scene-winter-event",
+  "destination": "backgrounds/scene-winter-event.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. Large calm readable shapes in the lower middle for foreground combat actors. Rich environment detail belongs behind and beside that quiet space. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. WINTER mountain observation outpost threshold. Broad quiet cut-stone landing in foreground, steps cut into blue ice on LEFT lead to a squat polygonal stone observatory with an exposed brass lens frame at BACK LEFT; RIGHT opens onto a glacier valley and distant mountain peaks. Heavy snow rests on buttresses, no trees or forest bridge. The observatory is a small side outpost, not a second Time Tower. No letters or constellations with symbols.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "winter",
+  "role": "event",
+  "variant": "first",
+  "nameKo": "산악 관측소의 돌계단",
+  "visualActual": "WINTER mountain observation outpost threshold. Broad quiet cut-stone landing in foreground, steps cut into blue ice on LEFT lead to a squat polygonal stone observatory with an exposed brass lens frame at BACK LEFT; RIGHT opens onto a glacier valley and distant mountain peaks. Heavy snow rests on buttresses, no trees or forest bridge. The observatory is a small side outpost, not a second Time Tower. No letters or constellations with symbols.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-d982b945-6e12-4930-8193-5c4292f5f305.png",
+  "sourceSha256": "0ba99314688ac7191c1d310bb540858678b6b040be1b3d77dcb4154617894ad6",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2681394
+}

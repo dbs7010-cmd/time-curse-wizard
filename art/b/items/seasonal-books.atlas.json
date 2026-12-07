@@ -1,0 +1,177 @@
+{
+  "frames": {
+    "book-spring": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 666,
+        "h": 595
+      },
+      "visibleBounds": [
+        96,
+        38,
+        584,
+        567
+      ],
+      "pivot": {
+        "x": 0.510511,
+        "y": 0.952941
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 666,
+        "h": 595
+      },
+      "nameKo": "봄의 마법서",
+      "descriptionKo": "상아색 표지에 초록 덩굴·흰 꽃이 감긴 책 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:seasonal-books/book-spring"
+    },
+    "book-summer": {
+      "frame": {
+        "x": 666,
+        "y": 0,
+        "w": 646,
+        "h": 595
+      },
+      "visibleBounds": [
+        82,
+        38,
+        572,
+        567
+      ],
+      "pivot": {
+        "x": 0.506192,
+        "y": 0.952941
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 646,
+        "h": 595
+      },
+      "nameKo": "여름의 마법서",
+      "descriptionKo": "청록색 표지에 금빛 태양과 파도 문양이 있는 책 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:seasonal-books/book-summer"
+    },
+    "book-autumn": {
+      "frame": {
+        "x": 0,
+        "y": 595,
+        "w": 665,
+        "h": 604
+      },
+      "visibleBounds": [
+        95,
+        29,
+        581,
+        569
+      ],
+      "pivot": {
+        "x": 0.508271,
+        "y": 0.942053
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 665,
+        "h": 604
+      },
+      "nameKo": "가을의 마법서",
+      "descriptionKo": "갈색 표지에 주황 낙엽·도토리가 달린 책 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:seasonal-books/book-autumn"
+    },
+    "book-winter": {
+      "frame": {
+        "x": 665,
+        "y": 595,
+        "w": 647,
+        "h": 604
+      },
+      "visibleBounds": [
+        85,
+        29,
+        574,
+        569
+      ],
+      "pivot": {
+        "x": 0.509274,
+        "y": 0.942053
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 647,
+        "h": 604
+      },
+      "nameKo": "겨울의 마법서",
+      "descriptionKo": "남색 표지에 흰 눈 결정·푸른 수정이 있는 책 형태의 투명 아이템 그림.",
+      "layer": "icon",
+      "screens": [
+        "inventory",
+        "reward",
+        "merchant",
+        "story-choice"
+      ],
+      "usageNote": "보상·소지품 UI용. 획득량·가격·스탯은 코드의 별도 텍스트. 그림 수량이 실제 소지 수량을 뜻하지 않는다. 일반 아이템 16종은 얇은 황동 테두리를 포함하므로 굵은 테두리를 중복하지 않는다.",
+      "annotationKey": "frame:seasonal-books/book-winter"
+    }
+  },
+  "meta": {
+    "image": "seasonal-books.webp",
+    "size": {
+      "w": 1312,
+      "h": 1199
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        666,
+        1312
+      ],
+      "rowBounds": [
+        0,
+        595,
+        1199
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          666,
+          1312
+        ],
+        [
+          0,
+          665,
+          1312
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

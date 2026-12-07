@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "summer-sunscaleLizard-returned": {
+      "frame": {
+        "x": 81,
+        "y": 91,
+        "w": 446,
+        "h": 422
+      },
+      "visibleBounds": [
+        0,
+        0,
+        446,
+        422
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 446,
+        "h": 422
+      },
+      "nameKo": "해비늘도마뱀 · 강화형",
+      "descriptionKo": "호박색 등돛과 녹색 비늘의 도마뱀의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1-returned/summer-sunscaleLizard-returned"
+    },
+    "summer-stormBeetle-returned": {
+      "frame": {
+        "x": 743,
+        "y": 88,
+        "w": 439,
+        "h": 429
+      },
+      "visibleBounds": [
+        0,
+        0,
+        439,
+        429
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 439,
+        "h": 429
+      },
+      "nameKo": "뇌우장수벌레 · 강화형",
+      "descriptionKo": "푸른 전기 마디와 갈라진 뿔의 검푸른 장수벌레의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1-returned/summer-stormBeetle-returned"
+    },
+    "summer-emberWasp-returned": {
+      "frame": {
+        "x": 83,
+        "y": 708,
+        "w": 451,
+        "h": 449
+      },
+      "visibleBounds": [
+        0,
+        0,
+        451,
+        449
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 451,
+        "h": 449
+      },
+      "nameKo": "불씨말벌 · 강화형",
+      "descriptionKo": "연기색 날개와 달아오른 배를 가진 말벌의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1-returned/summer-emberWasp-returned"
+    },
+    "summer-reedSerpent-returned": {
+      "frame": {
+        "x": 721,
+        "y": 706,
+        "w": 456,
+        "h": 450
+      },
+      "visibleBounds": [
+        0,
+        0,
+        456,
+        450
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 456,
+        "h": 450
+      },
+      "nameKo": "갈대독사 · 강화형",
+      "descriptionKo": "갈대 볏과 초록 줄무늬 비늘의 독사의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-1-returned/summer-reedSerpent-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-summer-1-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        627,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        611,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          635,
+          1254
+        ],
+        [
+          0,
+          627,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

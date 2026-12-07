@@ -1,0 +1,22 @@
+{
+  "id": "monster-boss-autumn",
+  "destination": "monsters/monster-boss-autumn.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. AUTUMN guardian: a stag-like spirit with an angular reddish bark mask, heavier swept antlers than spring, a small number of broad copper/rust leaf plates at the neck, dark maroon shadows and ember amber eye. Menacing dignified expression; clear silhouette, sparse large leaf shapes, no dense leaf noise. All antler tips inside canvas.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-81acf836-f2cc-4ca6-a7c8-f54e4d9dc3f3.png",
+  "sourceSha256": "70a2d666bd10c908e7391845cf7c3c954162d79ea95252b49b7739e4542923e7",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1963818
+}

@@ -1,0 +1,169 @@
+{
+  "frames": {
+    "travelling-merchant": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 680,
+        "h": 595
+      },
+      "visibleBounds": [
+        24,
+        17,
+        642,
+        574
+      ],
+      "pivot": {
+        "x": 0.489706,
+        "y": 0.964706
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 680,
+        "h": 595
+      },
+      "nameKo": "떠돌이 상인",
+      "descriptionKo": "회색 머리·갈색 코트·침낭을 단 여행 짐을 갖추고 손바닥을 펼쳐 웃는 상인",
+      "layer": "portrait",
+      "screens": [
+        "story-dialogue",
+        "merchant"
+      ],
+      "usageNote": "대화 이벤트용. 고유 이름·사건은 확정하지 않은 역할 초상. 얼굴을 자르지 않는다.",
+      "annotationKey": "frame:supporting-portraits/travelling-merchant"
+    },
+    "herbalist": {
+      "frame": {
+        "x": 680,
+        "y": 0,
+        "w": 632,
+        "h": 595
+      },
+      "visibleBounds": [
+        38,
+        17,
+        583,
+        576
+      ],
+      "pivot": {
+        "x": 0.491297,
+        "y": 0.968067
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 632,
+        "h": 595
+      },
+      "nameKo": "약초상",
+      "descriptionKo": "적갈색 머리·초록 후드 망토와 약초 다발을 든 성인",
+      "layer": "portrait",
+      "screens": [
+        "story-dialogue",
+        "merchant"
+      ],
+      "usageNote": "대화 이벤트용. 고유 이름·사건은 확정하지 않은 역할 초상. 얼굴을 자르지 않는다.",
+      "annotationKey": "frame:supporting-portraits/herbalist"
+    },
+    "archive-keeper": {
+      "frame": {
+        "x": 0,
+        "y": 595,
+        "w": 653,
+        "h": 604
+      },
+      "visibleBounds": [
+        36,
+        20,
+        618,
+        583
+      ],
+      "pivot": {
+        "x": 0.500766,
+        "y": 0.965232
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 653,
+        "h": 604
+      },
+      "nameKo": "기록 보관인",
+      "descriptionKo": "묶은 흰 머리·둥근 안경·남색 망토를 갖추고 책을 든 기록 보관인",
+      "layer": "portrait",
+      "screens": [
+        "story-dialogue",
+        "merchant"
+      ],
+      "usageNote": "대화 이벤트용. 고유 이름·사건은 확정하지 않은 역할 초상. 얼굴을 자르지 않는다.",
+      "annotationKey": "frame:supporting-portraits/archive-keeper"
+    },
+    "road-warden": {
+      "frame": {
+        "x": 653,
+        "y": 595,
+        "w": 659,
+        "h": 604
+      },
+      "visibleBounds": [
+        35,
+        23,
+        630,
+        580
+      ],
+      "pivot": {
+        "x": 0.504552,
+        "y": 0.960265
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 659,
+        "h": 604
+      },
+      "nameKo": "길목 경비",
+      "descriptionKo": "갈색 머리·붉은 목천·가죽 갑옷을 갖추고 창을 든 경비",
+      "layer": "portrait",
+      "screens": [
+        "story-dialogue",
+        "merchant"
+      ],
+      "usageNote": "대화 이벤트용. 고유 이름·사건은 확정하지 않은 역할 초상. 얼굴을 자르지 않는다.",
+      "annotationKey": "frame:supporting-portraits/road-warden"
+    }
+  },
+  "meta": {
+    "image": "supporting-portraits.webp",
+    "size": {
+      "w": 1312,
+      "h": 1199
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        665,
+        1312
+      ],
+      "rowBounds": [
+        0,
+        595,
+        1199
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          680,
+          1312
+        ],
+        [
+          0,
+          653,
+          1312
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

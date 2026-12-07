@@ -1,0 +1,708 @@
+{
+  "frames": {
+    "settings": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 331,
+        "h": 346
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 331,
+        "h": 346
+      },
+      "sourceSize": {
+        "w": 331,
+        "h": 346
+      },
+      "pivot": {
+        "x": 0.55136,
+        "y": 0.537572
+      },
+      "visibleBoundsInCell": [
+        49,
+        45,
+        316,
+        316
+      ],
+      "nameKo": "설정",
+      "descriptionKo": "황동 톱니 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/settings"
+    },
+    "bag": {
+      "frame": {
+        "x": 331,
+        "y": 0,
+        "w": 312,
+        "h": 346
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 312,
+        "h": 346
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 346
+      },
+      "pivot": {
+        "x": 0.501603,
+        "y": 0.537572
+      },
+      "visibleBoundsInCell": [
+        14,
+        42,
+        299,
+        315
+      ],
+      "nameKo": "가방",
+      "descriptionKo": "가죽 배낭 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/bag"
+    },
+    "book": {
+      "frame": {
+        "x": 643,
+        "y": 0,
+        "w": 308,
+        "h": 346
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 308,
+        "h": 346
+      },
+      "sourceSize": {
+        "w": 308,
+        "h": 346
+      },
+      "pivot": {
+        "x": 0.51461,
+        "y": 0.537572
+      },
+      "visibleBoundsInCell": [
+        25,
+        37,
+        304,
+        336
+      ],
+      "nameKo": "마법서",
+      "descriptionKo": "닫힌 책 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/book"
+    },
+    "map": {
+      "frame": {
+        "x": 951,
+        "y": 0,
+        "w": 310,
+        "h": 346
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 346
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 346
+      },
+      "pivot": {
+        "x": 0.456452,
+        "y": 0.537572
+      },
+      "visibleBoundsInCell": [
+        4,
+        68,
+        279,
+        301
+      ],
+      "nameKo": "지도",
+      "descriptionKo": "접힌 지도 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/map"
+    },
+    "history": {
+      "frame": {
+        "x": 0,
+        "y": 346,
+        "w": 331,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 331,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 331,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.55136,
+        "y": 0.498299
+      },
+      "visibleBoundsInCell": [
+        66,
+        11,
+        305,
+        282
+      ],
+      "nameKo": "기록",
+      "descriptionKo": "되돌림 화살표가 붙은 회중시계 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/history"
+    },
+    "help": {
+      "frame": {
+        "x": 331,
+        "y": 346,
+        "w": 312,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 312,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.501603,
+        "y": 0.498299
+      },
+      "visibleBoundsInCell": [
+        18,
+        11,
+        287,
+        282
+      ],
+      "nameKo": "도움말",
+      "descriptionKo": "물음 표식 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/help"
+    },
+    "lock": {
+      "frame": {
+        "x": 643,
+        "y": 346,
+        "w": 308,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 308,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 308,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.51461,
+        "y": 0.498299
+      },
+      "visibleBoundsInCell": [
+        31,
+        15,
+        250,
+        272
+      ],
+      "nameKo": "잠금",
+      "descriptionKo": "작은 자물쇠 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/lock"
+    },
+    "gem": {
+      "frame": {
+        "x": 951,
+        "y": 346,
+        "w": 310,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.456452,
+        "y": 0.498299
+      },
+      "visibleBoundsInCell": [
+        37,
+        14,
+        231,
+        281
+      ],
+      "nameKo": "보석",
+      "descriptionKo": "청록색 다면 보석 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/gem"
+    },
+    "coin": {
+      "frame": {
+        "x": 0,
+        "y": 640,
+        "w": 331,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 331,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 331,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.55136,
+        "y": 0.494898
+      },
+      "visibleBoundsInCell": [
+        52,
+        12,
+        309,
+        279
+      ],
+      "nameKo": "동전",
+      "descriptionKo": "황동 동전 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/coin"
+    },
+    "sound-on": {
+      "frame": {
+        "x": 331,
+        "y": 640,
+        "w": 312,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 312,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.501603,
+        "y": 0.494898
+      },
+      "visibleBoundsInCell": [
+        41,
+        32,
+        278,
+        248
+      ],
+      "nameKo": "소리 켜짐",
+      "descriptionKo": "소리 파동이 있는 스피커 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/sound-on"
+    },
+    "sound-off": {
+      "frame": {
+        "x": 643,
+        "y": 640,
+        "w": 308,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 308,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 308,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.51461,
+        "y": 0.494898
+      },
+      "visibleBoundsInCell": [
+        31,
+        27,
+        248,
+        259
+      ],
+      "nameKo": "소리 꺼짐",
+      "descriptionKo": "가로막힌 스피커 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/sound-off"
+    },
+    "back": {
+      "frame": {
+        "x": 951,
+        "y": 640,
+        "w": 310,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 294
+      },
+      "pivot": {
+        "x": 0.456452,
+        "y": 0.494898
+      },
+      "visibleBoundsInCell": [
+        19,
+        40,
+        264,
+        248
+      ],
+      "nameKo": "뒤로",
+      "descriptionKo": "왼쪽 화살표 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/back"
+    },
+    "confirm": {
+      "frame": {
+        "x": 0,
+        "y": 934,
+        "w": 331,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 331,
+        "h": 313
+      },
+      "sourceSize": {
+        "w": 331,
+        "h": 313
+      },
+      "pivot": {
+        "x": 0.55136,
+        "y": 0.455272
+      },
+      "visibleBoundsInCell": [
+        62,
+        40,
+        308,
+        249
+      ],
+      "nameKo": "확인",
+      "descriptionKo": "체크 표시 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/confirm"
+    },
+    "close": {
+      "frame": {
+        "x": 331,
+        "y": 934,
+        "w": 312,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 312,
+        "h": 313
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 313
+      },
+      "pivot": {
+        "x": 0.501603,
+        "y": 0.455272
+      },
+      "visibleBoundsInCell": [
+        46,
+        32,
+        264,
+        253
+      ],
+      "nameKo": "닫기",
+      "descriptionKo": "가위표 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/close"
+    },
+    "refresh": {
+      "frame": {
+        "x": 643,
+        "y": 934,
+        "w": 308,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 308,
+        "h": 313
+      },
+      "sourceSize": {
+        "w": 308,
+        "h": 313
+      },
+      "pivot": {
+        "x": 0.51461,
+        "y": 0.455272
+      },
+      "visibleBoundsInCell": [
+        14,
+        14,
+        261,
+        269
+      ],
+      "nameKo": "새로고침",
+      "descriptionKo": "순환 화살표 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/refresh"
+    },
+    "pause": {
+      "frame": {
+        "x": 951,
+        "y": 934,
+        "w": 310,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 313
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 313
+      },
+      "pivot": {
+        "x": 0.456452,
+        "y": 0.455272
+      },
+      "visibleBoundsInCell": [
+        58,
+        36,
+        232,
+        250
+      ],
+      "nameKo": "일시정지",
+      "descriptionKo": "나란한 두 막대 형태의 투명 조작 아이콘.",
+      "layer": "icon",
+      "screens": [
+        "battle",
+        "settings",
+        "inventory",
+        "talent-select",
+        "story-choice"
+      ],
+      "usageNote": "그림 20~28px, 조작 터치 영역 44px 이상. 접근성 이름 별도. 잠금은 유료 재능 카드 오른쪽 작은 표시용이며 가격·결제 완료 상태를 뜻하지 않는다.",
+      "annotationKey": "frame:system-01/pause"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "system-01.webp",
+    "pngAlternative": "system-01.png",
+    "size": {
+      "w": 1261,
+      "h": 1247
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 4,
+      "rows": 4,
+      "x": "alpha-bands",
+      "y": "alpha-bands",
+      "columnBounds": [
+        0,
+        331,
+        643,
+        951,
+        1261
+      ],
+      "rowBounds": [
+        0,
+        346,
+        640,
+        934,
+        1247
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

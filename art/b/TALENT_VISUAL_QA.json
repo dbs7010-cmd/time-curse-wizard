@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "changedSelectedImages": [
+    {
+      "id": "hero-alchemist",
+      "file": "characters/hero-alchemist.webp",
+      "sourceSha256": "d0b7538e5a9cad37cd92101c336be40e843da01d74ea3555e006a0658c2c1691",
+      "sha256": "30e0666bd0c2082ea73c9e4972f8bf9a719d44d0dcaba1aa050f313ee6296463",
+      "hairStyleKo": "고글과 작은 반묶음"
+    },
+    {
+      "id": "hero-guardian",
+      "file": "characters/hero-guardian.webp",
+      "sourceSha256": "d8284282b995751a4971d31d82a4aca5df521befccea48424d65aa8b2dfd9e40",
+      "sha256": "7bec8c87b6dddfb9b3dd2dabb60a0a0ce42f8265237c1e8c372d707fc2063b23",
+      "hairStyleKo": "단정한 짧은 옆가르마"
+    },
+    {
+      "id": "hero-necromancer",
+      "file": "characters/hero-necromancer.webp",
+      "sourceSha256": "da770e66aac1ab3769adb1d28ba60c78ee8a58e7e9250c133348e34cab225a7f",
+      "sha256": "51abfab681d80a2524419ec461d7d7ece41861e6950f948949b758763d1ddd31",
+      "hairStyleKo": "무겁게 내려오는 긴 앞머리"
+    },
+    {
+      "id": "hero-spellblade",
+      "file": "characters/hero-spellblade.webp",
+      "sourceSha256": "e4b4ae6a33d74249e65bed217cd3245ed927b9ce993f0a8ef9ab3ff11affc6f4",
+      "sha256": "63b1b03d39022f2373e4096b5498db0cd15461c028a17380d4e04b067f5b2cb1",
+      "hairStyleKo": "짧게 뒤로 넘긴 머리"
+    }
+  ],
+  "otherSelectedImagesUnchanged": 102,
+  "mageBaselinePreserved": true,
+  "same23YearOldProtagonist": "Manually inspected facial identity, age, hair color and world style; expression and hairstyle deliberately differ.",
+  "manualReviewEvidence": "TALENT_VISUAL_REVIEW.md",
+  "assetChecksPassed": 1435,
+  "annotationAndInterfaceChecksPassed": 1496,
+  "originalPngExtraPixelEdits": false,
+  "gameCodeModified": false,
+  "physicalPhoneTested": false,
+  "gameIntegrationTested": false,
+  "initialInspectionFailure": "Effect viewer could index frame -1 from the first RAF timestamp. Fixed first-frame lower bound and replayed all effects successfully."
+}

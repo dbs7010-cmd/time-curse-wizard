@@ -1,0 +1,636 @@
+{
+  "frames": {
+    "button-primary": {
+      "frame": {
+        "x": 22,
+        "y": 95,
+        "w": 467,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 467,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 467,
+        "h": 135
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        22,
+        95,
+        489,
+        230
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 24,
+        "bottom": 24
+      },
+      "nameKo": "주 행동 버튼 · 기본",
+      "descriptionKo": "낡은 황동 테두리와 붉은 바탕. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "계속·시전·확인. 라벨은 별도 텍스트. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/button-primary"
+    },
+    "button-primary-pressed": {
+      "frame": {
+        "x": 535,
+        "y": 96,
+        "w": 466,
+        "h": 133
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 133
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        96,
+        489,
+        229
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 24,
+        "bottom": 24
+      },
+      "nameKo": "주 행동 버튼 · 눌림",
+      "descriptionKo": "같은 붉은 버튼의 어두워진 눌림 면. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "누르는 동안만 기본 버튼과 교체. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/button-primary-pressed"
+    },
+    "button-primary-disabled": {
+      "frame": {
+        "x": 23,
+        "y": 320,
+        "w": 466,
+        "h": 133
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 133
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        46,
+        489,
+        179
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 24,
+        "bottom": 24
+      },
+      "nameKo": "주 행동 버튼 · 비활성",
+      "descriptionKo": "같은 버튼의 회색 바탕. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "비활성 로직·접근성 속성도 함께 설정. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/button-primary-disabled"
+    },
+    "button-secondary": {
+      "frame": {
+        "x": 535,
+        "y": 319,
+        "w": 466,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 135
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        45,
+        489,
+        180
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 24,
+        "bottom": 24
+      },
+      "nameKo": "보조 행동 버튼 · 기본",
+      "descriptionKo": "황동 테두리와 청록 바탕. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "방어·취소·보조 행동. 라벨은 별도. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/button-secondary"
+    },
+    "button-secondary-pressed": {
+      "frame": {
+        "x": 23,
+        "y": 544,
+        "w": 466,
+        "h": 133
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 133
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        45,
+        489,
+        178
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 24,
+        "bottom": 24
+      },
+      "nameKo": "보조 행동 버튼 · 눌림",
+      "descriptionKo": "어두워진 청록 바탕. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "누르는 동안만 교체. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/button-secondary-pressed"
+    },
+    "button-secondary-disabled": {
+      "frame": {
+        "x": 535,
+        "y": 544,
+        "w": 466,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 134
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        45,
+        489,
+        179
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 24,
+        "bottom": 24
+      },
+      "nameKo": "보조 행동 버튼 · 비활성",
+      "descriptionKo": "회색으로 낮아진 청록 바탕. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "비활성 로직도 함께 적용. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/button-secondary-disabled"
+    },
+    "choice": {
+      "frame": {
+        "x": 23,
+        "y": 768,
+        "w": 466,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 144
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        45,
+        489,
+        189
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 26,
+        "bottom": 26
+      },
+      "nameKo": "이벤트 선택지 · 기본",
+      "descriptionKo": "가로로 긴 어두운 황동 프레임. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "짧은 선택 문구 한두 줄. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/choice"
+    },
+    "choice-selected": {
+      "frame": {
+        "x": 535,
+        "y": 768,
+        "w": 466,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 466,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 466,
+        "h": 145
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        23,
+        45,
+        489,
+        190
+      ],
+      "scale9": {
+        "left": 37,
+        "right": 37,
+        "top": 26,
+        "bottom": 26
+      },
+      "nameKo": "이벤트 선택지 · 선택",
+      "descriptionKo": "아이보리 안쪽 선이 강조된 선택지. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "색뿐 아니라 테두리 강조로 선택을 구분. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/choice-selected"
+    },
+    "hp-enemy-frame": {
+      "frame": {
+        "x": 19,
+        "y": 1023,
+        "w": 474,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 474,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 474,
+        "h": 63
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        19,
+        55,
+        493,
+        118
+      ],
+      "scale9": {
+        "left": 38,
+        "right": 38,
+        "top": 11,
+        "bottom": 11
+      },
+      "fillInsets": {
+        "left": 26,
+        "right": 26,
+        "top": 16,
+        "bottom": 16
+      },
+      "nameKo": "적 체력바 테두리",
+      "descriptionKo": "양끝이 뾰족한 얇은 황동 가로 틀. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "안쪽에 hp-fill-enemy를 넣고 수치는 별도 표시. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/hp-enemy-frame"
+    },
+    "hp-player-frame": {
+      "frame": {
+        "x": 531,
+        "y": 1023,
+        "w": 474,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 474,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 474,
+        "h": 63
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        19,
+        55,
+        493,
+        118
+      ],
+      "scale9": {
+        "left": 38,
+        "right": 38,
+        "top": 11,
+        "bottom": 11
+      },
+      "fillInsets": {
+        "left": 26,
+        "right": 26,
+        "top": 16,
+        "bottom": 16
+      },
+      "nameKo": "주인공 체력바 테두리",
+      "descriptionKo": "양끝이 뾰족한 얇은 황동 가로 틀. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "안쪽에 hp-fill-player를 넣고 수치는 별도 표시. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/hp-player-frame"
+    },
+    "skill-slot-frame": {
+      "frame": {
+        "x": 114,
+        "y": 1184,
+        "w": 284,
+        "h": 287
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 284,
+        "h": 287
+      },
+      "sourceSize": {
+        "w": 284,
+        "h": 287
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        114,
+        50,
+        398,
+        337
+      ],
+      "scale9": {
+        "left": 23,
+        "right": 23,
+        "top": 52,
+        "bottom": 52
+      },
+      "nameKo": "스킬 칸 테두리",
+      "descriptionKo": "잘린 모서리와 나사가 있는 정사각 틀. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "스킬 그림 자체에 이미 테두리가 있어 이중으로 두껍게 둘러싸지 않는다. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/skill-slot-frame"
+    },
+    "status-slot-frame": {
+      "frame": {
+        "x": 659,
+        "y": 1219,
+        "w": 218,
+        "h": 217
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 218,
+        "h": 217
+      },
+      "sourceSize": {
+        "w": 218,
+        "h": 217
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "visibleBoundsInCell": [
+        147,
+        85,
+        365,
+        302
+      ],
+      "scale9": {
+        "left": 17,
+        "right": 17,
+        "top": 39,
+        "bottom": 39
+      },
+      "nameKo": "상태 칸 테두리",
+      "descriptionKo": "작은 황동 사각 틀. 글자는 포함되어 있지 않다.",
+      "layer": "ui-frame",
+      "screens": [
+        "battle",
+        "story-choice",
+        "reward",
+        "talent-select",
+        "settings",
+        "death"
+      ],
+      "usageNote": "상태 여러 개를 모두 큰 버튼처럼 두르지 말고 필요할 때만 사용. scale9는 원본 픽셀 단위. 원본→화면 배율을 함께 적용해 작은 버튼의 모서리가 과도하게 커지지 않게 하며 글자 안쪽 여백을 확보한다.",
+      "annotationKey": "frame:ui-01/status-slot-frame"
+    }
+  },
+  "meta": {
+    "app": "TCW B original asset coordinates",
+    "image": "ui-01.webp",
+    "pngAlternative": "ui-01.png",
+    "size": {
+      "w": 1024,
+      "h": 1536
+    },
+    "scale": "1",
+    "gridDetection": {
+      "columns": 2,
+      "rows": 6,
+      "x": "alpha-bands",
+      "y": "alpha-bands",
+      "columnBounds": [
+        0,
+        512,
+        1024
+      ],
+      "rowBounds": [
+        0,
+        274,
+        499,
+        723,
+        968,
+        1134,
+        1536
+      ]
+    },
+    "generatedCanvasMayBeTrimmed": true,
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

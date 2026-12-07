@@ -1,0 +1,26 @@
+{
+  "approved": "B",
+  "gameImplementation": "Claude; game code unchanged",
+  "selectedRasterImages": 106,
+  "vectorAssets": 30,
+  "ordinaryMonsters": 40,
+  "strongerReturnedOrdinaryMonsters": 40,
+  "seasonalBossForms": 8,
+  "finalBoss": 1,
+  "backgrounds": 25,
+  "sourceRecords": [
+    "spec/jobs",
+    "spec/expansion-jobs"
+  ],
+  "userDelegatedAppearance": "알아서 만들어",
+  "blockedArt": [],
+  "semanticAnnotations": 466,
+  "atlasFrames": 330,
+  "screenArtMaps": 11,
+  "interbattleVignettes": 4,
+  "reviewPass": "season-geography-and-ui-annotation",
+  "talentPersonalityRevision": "talent-personality-and-hair",
+  "completedExpansionImageJobs": 79,
+  "talentVisualGuide": "spec/talent-visual-guide.json",
+  "heroArtReplacements": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "hero-guardian",
+  "destination": "characters/hero-guardian.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nThe SAME clearly 23-year-old human male as the attached wizard: identical youthful clean-shaven face, short unruly dark brown hair, alert dark eyes, adult but softly full cheeks, smooth eyes and forehead, natural adult proportions. NOT a different man, older face, wrinkles, stubble, gaunt jaw, child or giant anime eyes. Single waist-up battle cutout, complete head, shoulders, elbows and BOTH HANDS inside generous transparent margins. Three-quarter profile FACING RIGHT, gaze slightly up, five natural fingers. Same warm upper-left key light and cool blue-grey ambient light. A small brass hourglass clasp ties the identities together. No background, ground shadow or baked spell particles. Pose is stable and compact, no full-body movement. Guardian outfit: broader deep teal mantle and worn light steel shoulder armor, large simple kite shield held low in one hand, free right hand visible near its top edge. Complete shield silhouette within frame. Strong defensive silhouette but the SAME slim young adult face and body underneath; no helmet, mature beard, bulky old veteran or crown.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png",
+    "/workspace/tcw-art-b/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "right",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-b556e961-e443-4ef0-bd1a-8f1bcee18649.png",
+  "sourceSha256": "25726d903b1fa3bfd4fddf56517ca1209d8d10b5ed8dede16bd527e4fac0a67c",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1812009
+}

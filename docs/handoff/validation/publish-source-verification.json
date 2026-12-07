@@ -1,0 +1,23 @@
+{
+  "status": "DONE",
+  "sourceBase": "63e0ff69b85d59a208eeace41fac47371df92d91",
+  "runs": [
+    {
+      "check": "syntax",
+      "exitCode": 0,
+      "log": "publish-syntax.log"
+    },
+    {
+      "check": "node-tests",
+      "exitCode": 0,
+      "log": "publish-node-tests.log"
+    },
+    {
+      "check": "web-build",
+      "exitCode": 0,
+      "log": "publish-web-build.log"
+    }
+  ],
+  "newArtIntegratedIntoGame": false,
+  "nativeTested": false
+}

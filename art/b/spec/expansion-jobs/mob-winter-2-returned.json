@@ -1,0 +1,37 @@
+{
+  "id": "mob-winter-2-returned",
+  "destination": "monsters/seasons/mob-winter-2-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EDIT the second reference, preserving EXACTLY the SAME 4 monsters in the SAME 2 by 2 slot positions, same face, anatomy identity and LEFT direction. This is their appearance after centuries: MUCH STRONGER, mature, imposing apex forms, never elderly/frail/decaying. Increase muscular mass, layered defensive material and attack organs while preserving species. The same creatures must be recognizable one-to-one; do not change the species or number of heads/limbs. No palette-swap-only variants. Preserve the transparent grid, clear gutters and margins. Seasonal palette: pale blue, slate, cold white, cyan cores. Cell 1 SAME creature evolves with heavy frozen mantle plates, crown of ice shards and stronger bright cyan mask core. Cell 2 SAME creature evolves with massive reinforced ring jaws, dense black-ice body bands and large dorsal crystal spines. Cell 3 SAME creature evolves with wide towering same branching antlers with massive crystal armor and broad powerful neck. Cell 4 SAME creature evolves with huge layered prism shell, reinforced neck plates and large chisel-like beak.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/monsters/seasons/mob-winter-2.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "winter-frostWight-returned",
+      "winter-glacierWorm-returned",
+      "winter-paleElk-returned",
+      "winter-crystalTortoise-returned"
+    ]
+  },
+  "dependsOn": [
+    "mob-winter-2"
+  ],
+  "status": "complete",
+  "facing": "left",
+  "season": "winter",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-775260bd-17ba-4cd2-a861-91359307c805.png",
+  "sourceSha256": "15c8ed9eba24506b9b58f5950b64fd0d1f012bd45543dff7fb4f58096f9fcbbc",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2797123
+}

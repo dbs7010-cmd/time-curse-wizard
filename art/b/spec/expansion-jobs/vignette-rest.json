@@ -1,0 +1,23 @@
+{
+  "id": "vignette-rest",
+  "destination": "illustrations/vignette-rest.png",
+  "prompt": "Create an ORIGINAL game production illustration in the same B art language as the attached young mage: clean variable-width dark ink contours, crisp controlled three-tone cel shading, matte hand-drawn materials, rich deliberate detail, warm upper-left amber light and cool slate shadows. Slight cartoon simplification with solid anatomy/architecture, not photoreal, not 3D, not watercolor, not chibi, not glossy gacha. The attached character is a STYLE reference ONLY. DO NOT include the character, people, monsters, hands, faces, UI, text, numbers, letters, labels, logos, watermarks or borders. Full-bleed landscape 3:2 image. This is a close-up inset illustration for a between-battle event, not a combat floor. Main objects occupy the central 75 percent, complete silhouettes, comfortable edge margin. Preserve clear separation of planes and one coherent light direction. This is an entirely NEW location and composition: DO NOT use the repetitive giant tree at left + little bridge at center + broken arch at right composition. Season-neutral close-up still-life of a small sheltered camp rest. A low stone fire ring with gentle orange coals at LEFT, a folded slate blanket, simple clay tea cup and closed travel satchel at RIGHT, a neutral rough stone wall behind. Intimate warm quiet focal image. No people or hands, no large landscape or season-specific plants. Objects fully inside frame.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "role": "interbattle-vignette",
+  "nameKo": "잠깐의 야영",
+  "visualActual": "Season-neutral close-up still-life of a small sheltered camp rest. A low stone fire ring with gentle orange coals at LEFT, a folded slate blanket, simple clay tea cup and closed travel satchel at RIGHT, a neutral rough stone wall behind. Intimate warm quiet focal image. No people or hands, no large landscape or season-specific plants. Objects fully inside frame.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-e08cd061-684d-4352-b64a-d5af37337909.png",
+  "sourceSha256": "300be89f5388654548ff88c6d22dfd702d0d6093a3988b6390c429d307b494a2",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2865212
+}

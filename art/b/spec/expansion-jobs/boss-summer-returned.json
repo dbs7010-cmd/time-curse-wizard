@@ -1,0 +1,25 @@
+{
+  "id": "boss-summer-returned",
+  "destination": "monsters/seasons/boss-summer-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EDIT the provided seasonal boss into its MUCH STRONGER appearance after centuries. Preserve EXACT same face, species, eye, silhouette family, original key antlers/beak/wings and left-facing direction. Add imposing mature layered armor, much greater attack organs and a brighter controlled internal magic core. NOT elderly, withered, palette swap or a different creature. Preserve deep emerald, storm teal, sunlit amber. One isolated boss, full silhouette with at least 8 percent empty margin. No large exterior glow.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/monsters/monster-boss-summer.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "summer",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-f4ca1085-6ca9-4ef7-b344-75652e8e28bf.png",
+  "sourceSha256": "9656f43aa0b3648b7a8c956ce6bc587d48d6e6b1ed28d8b4d7c38397b08ee62f",
+  "width": 1358,
+  "height": 1159,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2450579
+}

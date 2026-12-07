@@ -1,0 +1,22 @@
+{
+  "id": "bg-summer-returned",
+  "destination": "backgrounds/bg-summer-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT this SAME forest clearing after centuries have passed. Keep exact path, giant tree left, bridge center and broken stone arch upper right. Much larger roots and season-specific natural materials, thick old stone weathering, slight structural erosion. Preserve original place and camera. deep emerald, storm teal, sunlit amber. Fully grown seasonal vegetation, secondary stonework overgrown. Quiet combat center. No letters, monsters, characters, UI or particles. 3:2 full bleed B cartoon fantasy background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-summer.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "summer",
+  "role": "combat",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-4b63b818-f8a1-4aca-86f5-79e5a29c986f.png",
+  "sourceSha256": "0a2f36c3929c679aa764f1ffa076923e170006e1ad1571764970a65426d02578",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3527586
+}

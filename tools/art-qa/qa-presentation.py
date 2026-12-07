@@ -1,0 +1,28 @@
+"""Render actual actors; verify alpha, interior color, local feedback and cache bounds."""
+import json,threading,os
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from playwright.sync_api import sync_playwright
+R=Path(os.environ.get('TCW_ART_QA_ROOT',str(Path(__file__).resolve().parents[1])));out=R/'preview/review-screenshots';out.mkdir(exist_ok=True);checks=[]
+def check(label,v):
+ if not v:raise AssertionError(label)
+ checks.append(label)
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(R)));t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True);page=b.new_page(viewport={'width':1560,'height':1100});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(f'http://127.0.0.1:{server.server_port}/preview/separation-review.html',wait_until='networkidle');page.wait_for_function("document.body.dataset.ready==='true'||document.body.dataset.error",timeout=60000);check('Presentation viewer loads without errors',not errors and not page.get_attribute('body','data-error'));check('Nine scenes have both original and enhanced views',page.locator('.sample canvas').count()==18)
+  page.locator('.grid').screenshot(path=str(out/'separation-nine.jpg'),type='jpeg',quality=90)
+  for i in [0,2,3,8]:page.locator('.sample').nth(i).screenshot(path=str(out/('separation-'+str(i)+'.jpg')),type='jpeg',quality=94)
+  result=page.evaluate("""async()=>{const {createBattlePresentation}=await import('../runtime/battle-presentation.mjs');const aliases=await(await fetch('../spec/monster-assets.json')).json();const m=window.TCW_EXPANSION.manifest;const renderer=createBattlePresentation({pixelRatio:1});const imageCache=new Map();const load=async file=>{if(!imageCache.has(file))imageCache.set(file,new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='../'+file}));return imageCache.get(file)};const list=[...Object.values(aliases),...m.entries.filter(e=>e.category==='characters').map(e=>({file:e.file,frame:{x:0,y:0,w:e.width,h:e.height}}))];let transparent=0,unchanged=0;const issues=[];for(const a of list){const im=await load(a.file),raw=document.createElement('canvas'),enhanced=document.createElement('canvas');raw.width=enhanced.width=256;raw.height=enhanced.height=256;renderer.drawActor(raw.getContext('2d'),im,a.frame,{x:12,y:12,w:232,h:232},{enabled:false});renderer.drawActor(enhanced.getContext('2d'),im,a.frame,{x:12,y:12,w:232,h:232},{enabled:true});const x=raw.getContext('2d').getImageData(0,0,256,256).data,y=enhanced.getContext('2d').getImageData(0,0,256,256).data;if([0,255,65280,65535].every(i=>y[i*4+3]===0))transparent++;else issues.push(a.file+' alpha corners');let ok=true;for(let j=257;j<65279;j++){if(x[j*4+3]!==255||[j-257,j-256,j-255,j-1,j+1,j+255,j+256,j+257].some(n=>x[n*4+3]!==255))continue;for(let k=0;k<3;k++)if(x[j*4+k]!==y[j*4+k]){ok=false;break}if(!ok)break}if(ok)unchanged++;else issues.push(a.file+' interior changed');}return {actors:list.length,transparent,unchanged,issues,cache:renderer.getCacheStats()}}""")
+  check('All 89 monster forms and five heroes checked',result['actors']==94);check('All 94 actors retain transparent canvas corners',result['transparent']==94);check('Normal correction preserves opaque actor interior colors',result['unchanged']==94);check('No actor alpha/interior problems',not result['issues']);check('Texture cache stays within configured pixel budget',result['cache']['pixels']<=result['cache']['limitPixels'])
+  feedback=page.evaluate("""()=>{const v=window.__SEPARATION.views[0],c=v.list[1].canvas,ctx=c.getContext('2d'),before=ctx.getImageData(0,0,c.width,c.height).data,r=v.enemyRect;document.querySelector('#select-target').click();const after=ctx.getImageData(0,0,c.width,c.height).data;let changed=0,outside=0;for(let i=0;i<before.length;i+=4){if(before[i]===after[i]&&before[i+1]===after[i+1]&&before[i+2]===after[i+2]&&before[i+3]===after[i+3])continue;changed++;const x=(i/4)%c.width,y=Math.floor((i/4)/c.width);if(x<r.x-4||x>r.x+r.w+4||y<r.y-4||y>r.y+r.h+4)outside++}return {changed,outside,selected:window.__SEPARATION.selected}}""")
+  check('Target selection creates visible feedback',feedback['changed']>0 and feedback['selected']);check('Target feedback does not recolor background or hero',feedback['outside']==0);page.locator('.sample').first.screenshot(path=str(out/'separation-selected.jpg'),type='jpeg',quality=94);page.locator('#select-target').click();page.locator('#reduced-motion').click();check('Reduced-motion state is selectable',page.evaluate('window.__SEPARATION.reduced'));page.locator('#hit-target').click();page.wait_for_timeout(180);check('Feedback has no script errors',not errors)
+  for width in [390,430]:
+   page.set_viewport_size({'width':width,'height':1000});check('Presentation viewer fits '+str(width),page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+  b.close()
+finally:server.shutdown();server.server_close();t.join()
+report={'status':'DONE','passed':len(checks),'checks':checks,'actorPixelChecks':result,'sourceArtChanged':False,'physicalPhoneTested':False,'gameIntegrationTested':False,'module':'runtime/battle-presentation.mjs','manualVisualEvidence':'preview/review-screenshots/separation-*.jpg'}
+(R/'PRESENTATION_QA.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps({k:v for k,v in report.items() if k not in ['checks','actorPixelChecks']},ensure_ascii=False))

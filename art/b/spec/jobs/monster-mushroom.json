@@ -1,0 +1,22 @@
+{
+  "id": "monster-mushroom",
+  "destination": "monsters/monster-mushroom.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. A hostile lantern-mushroom creature: asymmetric broad deep teal cap, ivory segmented underside, narrow amber eye slits below the cap, gnarled two-arm stalk. Graphic angular cap layers, no cute face, no smile, no humanoid clothing. A few muted luminous seed spots, not particle glitter.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-83abde5e-6df8-4820-81b0-b8d60afd3c71.png",
+  "sourceSha256": "a1c0e1c405066f042330c11fc82415c556dee5690ebdb8ab8b1acb045ba564fb",
+  "width": 1374,
+  "height": 1145,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1966529
+}

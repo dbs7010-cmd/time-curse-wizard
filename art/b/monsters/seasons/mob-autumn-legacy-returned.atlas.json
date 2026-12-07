@@ -1,0 +1,129 @@
+{
+  "frames": {
+    "autumn-huskRoot-returned": {
+      "frame": {
+        "x": 4,
+        "y": 27,
+        "w": 704,
+        "h": 690
+      },
+      "visibleBounds": [
+        0,
+        0,
+        704,
+        690
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 704,
+        "h": 690
+      },
+      "nameKo": "수피 감긴 뿌리 · 강화형",
+      "descriptionKo": "겹친 속빈 수피로 둘러싸인 낮은 뿌리 짐승의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-legacy-returned/autumn-huskRoot-returned"
+    },
+    "autumn-mushroom-returned": {
+      "frame": {
+        "x": 717,
+        "y": 17,
+        "w": 728,
+        "h": 694
+      },
+      "visibleBounds": [
+        0,
+        0,
+        728,
+        694
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 728,
+        "h": 694
+      },
+      "nameKo": "이끼등불 버섯 · 강화형",
+      "descriptionKo": "작은 호박색 불빛이 비치는 청록색 버섯 포식자의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-legacy-returned/autumn-mushroom-returned"
+    },
+    "autumn-dartSpore-returned": {
+      "frame": {
+        "x": 1451,
+        "y": 21,
+        "w": 698,
+        "h": 696
+      },
+      "visibleBounds": [
+        0,
+        0,
+        698,
+        696
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 698,
+        "h": 696
+      },
+      "nameKo": "탄환갓 버섯 · 강화형",
+      "descriptionKo": "씨앗 발사관이 튀어나온 넓은 자갈색 버섯의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-autumn-legacy-returned/autumn-dartSpore-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-autumn-legacy-returned.webp",
+    "size": {
+      "w": 2152,
+      "h": 731
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        712,
+        1449,
+        2152
+      ],
+      "rowBounds": [
+        0,
+        731
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          712,
+          1449,
+          2152
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

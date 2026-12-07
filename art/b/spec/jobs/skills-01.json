@@ -1,0 +1,43 @@
+{
+  "id": "skills-01",
+  "destination": "skills/skills-01.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE SQUARE production icon ATLAS, EXACTLY 4 columns by 4 rows of equal square cells, sixteen icons in reading order. Transparent gutters and no labels or layout lines. Each cell contains one finished illustrated skill icon on its OWN quiet dark slate square backing with a thin clipped-corner aged brass frame, matching the icons in approved B. Every icon has a distinct large readable central subject, controlled 3-tone color and strong ink silhouette at 48px. Do not merge cells or repeat the same flame in multiple cells. Keep generous padding inside each cell. The exact 16 subjects ROW BY ROW are:\n1. one orange fireball with sweeping tail\n2. one descending pale violet star and narrow impact ray\n3. exactly three clearly separated orange flame darts\n4. a red hot angular rune over a charcoal ember\n5. one magnifying glass lens focusing a warm ray\n6. two interlocking cyan sound-wave rings\n7. three resting glowing coals\n8. one steel blade making two ivory crescent cuts\n9. one glowing teal rune inscribed on a sword blade\n10. a small shield beside a returning blade\n11. three offset slim sword blades\n12. one slim blade with swept wind leaves\n13. a mirrored blade and reflected pale crescent\n14. two paired runes, steel blue and warm copper\n15. a green healing bud opening\n16. a sharp restrained golden solar burst",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "ids": [
+      "fireball",
+      "comet",
+      "splitSpark",
+      "ashBrand",
+      "focusLens",
+      "echoRune",
+      "embers",
+      "arcslash",
+      "runeEdge",
+      "riposte",
+      "flurry",
+      "edgeDrive",
+      "mirrorEdge",
+      "pairedRunes",
+      "bloom",
+      "sunburst"
+    ]
+  },
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-70e1df15-2ece-4a33-9d48-593d668763e8.png",
+  "sourceSha256": "b2db832e4cebbdbf85a17672660e4093807a37fc245e331d859cc87a1421497b",
+  "width": 1246,
+  "height": 1263,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2636553
+}

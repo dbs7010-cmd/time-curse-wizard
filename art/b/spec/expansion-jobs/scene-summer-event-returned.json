@@ -1,0 +1,27 @@
+{
+  "id": "scene-summer-event-returned",
+  "destination": "backgrounds/scene-summer-event-returned.png",
+  "prompt": "EDIT the attached ACTUAL location after centuries of outside-world time. Preserve the camera and every primary landmark footprint so this is recognizably the SAME place. Retain the same crisp ink and three-tone cel style, matte materials, warm upper-left light and cool shadows. Keep the same canyon walls, waterfall channels, dock footprint or aqueduct pylon positions. Centuries of thick lianas, mineral streaks and scarred basalt. The waterwheel is partly broken but still clearly a waterwheel; extra roots grip stilt supports. Quiet usable foreground remains safe and open. More forceful summer growth and material erosion, not a recolor. Keep the same season, landscape 3:2 full bleed, lower-middle foreground calm. No characters, monsters, people, hands, UI, text, lettering, numbers, watermark or frame. Do not add a new plot catastrophe or reveal.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-summer-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-summer-event"
+  ],
+  "status": "complete",
+  "season": "summer",
+  "role": "event",
+  "variant": "returned",
+  "nameKo": "수차 작업장의 부두 · 긴 세월 후",
+  "visualActual": "Keep the same canyon walls, waterfall channels, dock footprint or aqueduct pylon positions. Centuries of thick lianas, mineral streaks and scarred basalt. The waterwheel is partly broken but still clearly a waterwheel; extra roots grip stilt supports. Quiet usable foreground remains safe and open. More forceful summer growth and material erosion, not a recolor.",
+  "reviewPass": "season-geography-and-ui-annotation",
+  "source": "/workspace/generated_images/exec-f58c26ee-1098-4269-9546-6d9453d61fae.png",
+  "sourceSha256": "a74b5d548aec09e4e3994981af53a37988485a3273630883da9da1a49b5c04f7",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3673218
+}

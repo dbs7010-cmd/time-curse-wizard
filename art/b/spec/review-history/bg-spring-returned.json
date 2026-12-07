@@ -1,0 +1,22 @@
+{
+  "id": "bg-spring-returned",
+  "destination": "backgrounds/bg-spring-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT this SAME forest clearing after centuries have passed. Keep exact path, giant tree left, bridge center and broken stone arch upper right. Much larger roots and season-specific natural materials, thick old stone weathering, slight structural erosion. Preserve original place and camera. fresh yellow-green, ivory blossom, warm soft daylight. Fully grown seasonal vegetation, secondary stonework overgrown. Quiet combat center. No letters, monsters, characters, UI or particles. 3:2 full bleed B cartoon fantasy background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-spring.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "spring",
+  "role": "combat",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-c3d72311-6657-4de2-815e-69478684568f.png",
+  "sourceSha256": "727a968f37120145c0aff58c16881109a69938943d17dfd547c412fb6deaca4e",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3718415
+}

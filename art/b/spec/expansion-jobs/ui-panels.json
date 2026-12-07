@@ -1,0 +1,33 @@
+{
+  "id": "ui-panels",
+  "destination": "ui/ui-panels.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 6 separate original game assets on transparent canvas in a 3 columns by 2 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. BLANK UI surfaces ONLY, not mockups: no lettering, symbols, items, heroes, locks, numbers or baked shadows outside frames. Same handcrafted matte metal and leather as approved B buttons. Cell 1: wide dark slate story event panel with subtle brass corners and large clear empty center. Cell 2: portrait reward card, dark matte slate face and modest brass border. Cell 3: same portrait reward card with brighter controlled brass corner accents. Cell 4: portrait talent card, muted teal slate face, empty center, thin brass border. Cell 5: same portrait talent card, stronger teal edge and bright brass corners. Cell 6: wide matte slate settings panel with subtle cut corners and large clear empty center.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "event-panel",
+      "reward-card",
+      "reward-selected",
+      "talent-card",
+      "talent-selected",
+      "settings-panel"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-0283f9ae-f7e6-41bb-b0d8-f94acc3d7fdf.png",
+  "sourceSha256": "e6de41d41ba327fa711b83c504467b80c10a949b90fedbad28a45b7a123a4e79",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1709902
+}

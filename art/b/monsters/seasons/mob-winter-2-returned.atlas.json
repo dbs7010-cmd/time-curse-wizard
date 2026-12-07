@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "winter-frostWight-returned": {
+      "frame": {
+        "x": 6,
+        "y": 12,
+        "w": 621,
+        "h": 599
+      },
+      "visibleBounds": [
+        0,
+        0,
+        621,
+        599
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 621,
+        "h": 599
+      },
+      "nameKo": "눈보라망령 · 강화형",
+      "descriptionKo": "얼음 가면과 찢어진 망토의 눈보라 망령의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2-returned/winter-frostWight-returned"
+    },
+    "winter-glacierWorm-returned": {
+      "frame": {
+        "x": 643,
+        "y": 0,
+        "w": 611,
+        "h": 621
+      },
+      "visibleBounds": [
+        0,
+        0,
+        611,
+        621
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 611,
+        "h": 621
+      },
+      "nameKo": "빙하굴벌레 · 강화형",
+      "descriptionKo": "고리 모양 수정 턱을 벌린 얼음 굴벌레의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2-returned/winter-glacierWorm-returned"
+    },
+    "winter-paleElk-returned": {
+      "frame": {
+        "x": 12,
+        "y": 626,
+        "w": 607,
+        "h": 623
+      },
+      "visibleBounds": [
+        0,
+        0,
+        607,
+        623
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 607,
+        "h": 623
+      },
+      "nameKo": "빙각설수 · 강화형",
+      "descriptionKo": "수정 가지뿔이 달린 곰 체형의 설수. 파일 ID에 Elk가 있어도 사슴으로 해석하지 않는다의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2-returned/winter-paleElk-returned"
+    },
+    "winter-crystalTortoise-returned": {
+      "frame": {
+        "x": 629,
+        "y": 640,
+        "w": 625,
+        "h": 605
+      },
+      "visibleBounds": [
+        0,
+        0,
+        625,
+        605
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 625,
+        "h": 605
+      },
+      "nameKo": "수정등거북 · 강화형",
+      "descriptionKo": "평평한 수정 등껍질과 어두운 부리의 거북의 강화형. 같은 종의 무장·힘이 커졌으며 단순 색 교체나 노쇠화가 아니다.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-2-returned/winter-crystalTortoise-returned"
+    }
+  },
+  "meta": {
+    "image": "mob-winter-2-returned.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        628,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        624,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          634,
+          1254
+        ],
+        [
+          0,
+          624,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

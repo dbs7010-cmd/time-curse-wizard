@@ -1,0 +1,21 @@
+{
+  "id": "scene-autumn-event",
+  "destination": "backgrounds/scene-autumn-event.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. an abandoned roadside library with arched windows, copper leaves and fallen books, no writing. Seasonal colors copper, russet, ochre, plum shadows. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-autumn.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "autumn",
+  "role": "event",
+  "source": "/workspace/generated_images/exec-25e1a348-c400-4562-b9f1-88fcab64f089.png",
+  "sourceSha256": "3aa892f2faa71a790d227a14eff910413e1a315549986ffc9201ef632ac87f4b",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2907587
+}

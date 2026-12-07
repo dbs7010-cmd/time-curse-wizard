@@ -1,0 +1,25 @@
+{
+  "id": "scene-winter-event-returned",
+  "destination": "backgrounds/scene-winter-event-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT the SAME place in the second image after centuries have passed. Keep exact camera, landmark architecture, paths and large tree positions so the location is recognizable. Larger mature growth, heavy weathering, partly collapsed secondary structures, denser season-specific natural material. The world is older and more formidable. pale blue, slate, cold white, cyan cores. Maintain readable quiet middle; no monsters, characters or letters. 3:2 full bleed landscape B cartoon game background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-winter-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-winter-event"
+  ],
+  "status": "complete",
+  "season": "winter",
+  "role": "event",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-db899230-8bfb-4715-8fb9-ea3d3c2e867c.png",
+  "sourceSha256": "e01e82373b18e8fe12ba36b0092557a65d96a853c0391dcd6a949cf703070386",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3377051
+}

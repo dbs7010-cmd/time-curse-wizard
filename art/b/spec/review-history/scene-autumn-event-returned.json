@@ -1,0 +1,25 @@
+{
+  "id": "scene-autumn-event-returned",
+  "destination": "backgrounds/scene-autumn-event-returned.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EDIT the SAME place in the second image after centuries have passed. Keep exact camera, landmark architecture, paths and large tree positions so the location is recognizable. Larger mature growth, heavy weathering, partly collapsed secondary structures, denser season-specific natural material. The world is older and more formidable. copper, russet, ochre, plum shadows. Maintain readable quiet middle; no monsters, characters or letters. 3:2 full bleed landscape B cartoon game background.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png",
+    "/workspace/tcw-art-b-expanded/backgrounds/scene-autumn-event.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [
+    "scene-autumn-event"
+  ],
+  "status": "complete",
+  "season": "autumn",
+  "role": "event",
+  "variant": "returned",
+  "source": "/workspace/generated_images/exec-1b2c9ebe-d882-498e-b98e-e1ddb88c289b.png",
+  "sourceSha256": "b7766aa180fb31adcd4a3e66fa7f2ed14991a824a800764203b16794de156cc9",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3525976
+}

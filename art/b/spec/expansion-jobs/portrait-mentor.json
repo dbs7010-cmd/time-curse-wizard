@@ -1,0 +1,24 @@
+{
+  "id": "portrait-mentor",
+  "destination": "portraits/mentor.png",
+  "prompt": "Original B cartoon fantasy: confident ink contours, crisp three-tone cel shading, warm upper-left copper light, cool slate shadows, matte materials and clean large shapes. No photorealism, 3D, watercolor, glossy gacha, writing, numerals, watermark or UI. ONE isolated human MASTER magical researcher bust, facing slightly RIGHT. Complete head, face, shoulders and notebook-holding hands inside generous clear margin. Man appearing in his late fifties, tied-back salt-and-pepper hair, short neat beard, thoughtful tired eyes, narrow worn brass spectacles. Practical slate-brown scholar coat over ivory linen, small brass measuring tools, one closed research notebook with blank cover. Disciplined mentor rather than royal wizard: no huge hat, crown, staff or glowing spell. Same art family as the young hero but a distinctly DIFFERENT older human face. Truly transparent background. Role portrait art, not a claim about when he is alive.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "facing": "right",
+  "status": "complete",
+  "userAuthorizedAppearanceDesign": true,
+  "source": "/workspace/generated_images/exec-a8d44796-ed20-44be-b546-78e907e05e86.png",
+  "sourceSha256": "b36b4e5306d25b17398eeea91cd325263487ba89a4f7ac630a057051341fa2ee",
+  "width": 1312,
+  "height": 1199,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1780450
+}

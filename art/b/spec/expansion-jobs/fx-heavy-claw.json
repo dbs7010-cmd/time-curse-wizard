@@ -1,0 +1,43 @@
+{
+  "id": "fx-heavy-claw",
+  "destination": "fx/fx-heavy-claw.png",
+  "prompt": "EDIT the supplied clean VFX spritesheet. Preserve its 1536x1024 canvas and EXACT 3 columns by 2 rows, SIX frame layout. REPLACE every orange fire impact with ONLY this effect: three short jagged amber claw streaks, slash then break into sharp chips. Six stages in row-major order: tiny onset, grow, peak, break, fade, near-empty. One shared center and fixed pixel scale; 48px clear margin inside every cell. Truly transparent background. The output contains ONLY isolated magic/strike energy. NO human, face, hand, body, caster, creature, UI, text, panel, border or environment anywhere. Crisp dark ink and cel shaded original B cartoon fantasy. No giant fog or background rectangle. No residual fire shapes from the reference.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/fx/fx-fire-impact.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "fx-heavy-claw-1",
+      "fx-heavy-claw-2",
+      "fx-heavy-claw-3",
+      "fx-heavy-claw-4",
+      "fx-heavy-claw-5",
+      "fx-heavy-claw-6"
+    ],
+    "frameMs": 40,
+    "mode": "once"
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-50b51809-1661-4c67-b214-ffcecac95056.png",
+  "sourceSha256": "ff57cabde22afce610ca0f40b390c0510df796ccb06bacbdaf0f694b02b996e4",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1429478,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-e5bf20ef-e22d-4151-8eb7-5fd630eb7bd9.png",
+      "sourceSha256": "144e8d6c98e6f34922a6dac1467d4433289a66d27dff13e092c15e70c9c2cdb0",
+      "reason": "Unwanted caster baked into VFX. Regenerate isolated effect only from clean VFX seed."
+    }
+  ],
+  "revision": 2
+}

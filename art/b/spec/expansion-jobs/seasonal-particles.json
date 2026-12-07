@@ -1,0 +1,43 @@
+{
+  "id": "seasonal-particles",
+  "destination": "particles/seasonal-particles.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. EXACTLY 16 separate original game assets on transparent canvas in a 4 columns by 4 rows grid, ordered row-major, generous empty gutters and 10 percent margin per cell. No background, grid lines, labels, shadows between cells or text. No square frames. Extremely clean small readable isolated shapes, only restrained localized glow for firefly/motes. Mobile particle source assets. Cell 1: single curved pale pink petal. Cell 2: small ivory blossom petal. Cell 3: tiny fresh green leaf. Cell 4: two small pale pollen specks. Cell 5: small warm firefly glow with solid tiny core. Cell 6: slender emerald leaf. Cell 7: tiny amber sunlight mote. Cell 8: small pale yellow drifting seed. Cell 9: single ochre maple leaf. Cell 10: curled russet leaf. Cell 11: slender copper leaf. Cell 12: small crimson leaf. Cell 13: simple white six-arm snow crystal. Cell 14: small pale blue snow fleck. Cell 15: thin curved ice shard. Cell 16: soft white tiny snow mote.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "ids": [
+      "spring-particle-1",
+      "spring-particle-2",
+      "spring-particle-3",
+      "spring-particle-4",
+      "summer-particle-1",
+      "summer-particle-2",
+      "summer-particle-3",
+      "summer-particle-4",
+      "autumn-particle-1",
+      "autumn-particle-2",
+      "autumn-particle-3",
+      "autumn-particle-4",
+      "winter-particle-1",
+      "winter-particle-2",
+      "winter-particle-3",
+      "winter-particle-4"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-2a1a859b-5fb3-481a-a21c-e83b24c3a9e1.png",
+  "sourceSha256": "9752c0cc6ecbf1035623f57e58f2e7605112b11f8e54e1636bb669627ef01605",
+  "width": 1261,
+  "height": 1247,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 715624
+}

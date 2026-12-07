@@ -1,0 +1,33 @@
+{
+  "id": "hero-necromancer",
+  "destination": "characters/hero-necromancer.png",
+  "prompt": "EDIT ONLY THE HAIRSTYLE of this attached ORIGINAL B game character cutout. Preserve the exact same youthful 23-year-old male identity, facial bones, skin tone, FACE EXPRESSION, head direction facing RIGHT, body pose, hand anatomy, all clothing/armor/props and the existing clean ink/three-tone cel style and upper-left lighting. The ONLY requested visible change is the hair shape and the necessary natural hair shadow; keep the rest extremely faithful. A longer, heavy FALLING FRINGE and loose dark-brown hair reaching the nape, narrow downward locks framing the temples and cheek. The top volume is LOW, with a long side fringe dropping toward the outer brow. Keep the main visible eye and face readable, no eye completely hidden by hair. No big fluffy upturned hair spikes. A muted, slightly unkempt straight-to-gently-wavy silhouette, not a new white/black hair color and not an elderly face. Retain the lowered eyelids, dipped chin, closed still mouth, narrow descending robe, grimoire and low curled hand. Hair color stays DARK BROWN, with the same restrained warm rim light. All hair, complete head, face, hands and weapon/shield stay inside the canvas with clear margins. One single upper-body character on TRUE transparent alpha. No background, crop, typography, new spell effects or particles. Keep the same square or near-square composition.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-necromancer.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "right",
+  "role": "talent-protagonist",
+  "talent": "necromancer",
+  "reviewPass": "talent-personality-and-hair",
+  "nameKo": "네크로맨서",
+  "visualFeelingKo": "음침하고 가라앉은 침묵",
+  "silhouetteKo": "안으로 모은 어깨·높은 옷깃·아래로 길게 떨어지는 검은 자주색 옷의 좁은 역삼각 형태",
+  "expressionKo": "아래로 낮춘 눈꺼풀·닫힌 입·숙인 턱, 음침하고 조용한 표정",
+  "previousSourceSha256": "029748e63e467bcb7920eb7e73453f1bf238a6bb5929e44842ea9cb02720b35d",
+  "previousSource": "/workspace/generated_images/exec-3ff4b594-8416-42f6-abd3-25a1a1d5bf13.png",
+  "source": "/workspace/generated_images/exec-a3e9991f-0a4a-4e0b-871d-f5c3a3dca3ea.png",
+  "sourceSha256": "da770e66aac1ab3769adb1d28ba60c78ee8a58e7e9250c133348e34cab225a7f",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 1517507,
+  "hairStyleKo": "무겁게 내려오는 긴 앞머리"
+}

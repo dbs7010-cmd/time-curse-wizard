@@ -1,0 +1,27 @@
+{
+  "id": "bg-summer",
+  "destination": "backgrounds/bg-summer.png",
+  "prompt": "EDIT the attached original production background, keeping the exact 1536x1024 3:2 landscape canvas, camera, composition, stone path entering bottom center, huge tree at far left, low bridge in the central distance and small broken stone arch at upper right. Preserve the same confident dark variable-width ink contours, crisp graphic cel shading and matte cartoon-fantasy materials. Change the SEASON only as specified below. Keep quiet low-contrast middle/lower center for combat illustrations. No characters, monsters, UI, particles or grids. IMPORTANT: REMOVE the stray letter B on the far upper-left tree. The final image must contain absolutely NO letters, numbers, labels, signatures or watermarks anywhere. Do not add any such label. SUMMER. Dense rich emerald green canopy and lush ferns framing the sides, generous green foliage on background trees, strong warm summer daylight from upper left and deep cool blue-green shadows. No pink blossoms, no orange/brown autumn leaves, no snow. A thriving green summer forest.",
+  "refs": [
+    "/workspace/generated_images/exec-6574cadb-8ab9-4797-b0e1-183892862d9a.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "facing": null,
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-5c643f30-0989-420f-b1b2-db7c91016924.png",
+  "sourceSha256": "58cc58209764961672b3af8c999486ffe88fa263d7a5a2d30b4ba4bcb500e53f",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2973559,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-6574cadb-8ab9-4797-b0e1-183892862d9a.png",
+      "sourceSha256": "8dcc3f2540b54ea2517601441ce3031beedfffef18ead9dc3d273c5376c2bf25",
+      "reason": "Make seasons visually distinct and remove inherited B label at upper left."
+    }
+  ],
+  "revision": 2
+}

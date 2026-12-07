@@ -1,0 +1,642 @@
+{
+  "selectedPngCount": 106,
+  "runtimeManifest": "../b/manifest.json",
+  "sourceFiles": [
+    {
+      "id": "bg-autumn",
+      "png": "backgrounds/bg-autumn.png",
+      "sha256": "e632140890abe90af570cd3211904de8c4fa52f7bc565577ed58bd7b109af47d",
+      "runtime": "../b/backgrounds/bg-autumn.webp"
+    },
+    {
+      "id": "bg-spring",
+      "png": "backgrounds/bg-spring.png",
+      "sha256": "7c01f9f2e55712087fd7f4fa2f7d53708f0e6b21c49c759916d0b5e774d56235",
+      "runtime": "../b/backgrounds/bg-spring.webp"
+    },
+    {
+      "id": "bg-summer",
+      "png": "backgrounds/bg-summer.png",
+      "sha256": "db30597c2e7a2b932ccd8c7678b9883556f41acb38d1f06c576385a77453dadb",
+      "runtime": "../b/backgrounds/bg-summer.webp"
+    },
+    {
+      "id": "bg-winter",
+      "png": "backgrounds/bg-winter.png",
+      "sha256": "8769861cd00c56e116f1e319ed53c494d136414c04a77cc18aee9be3cb7a355d",
+      "runtime": "../b/backgrounds/bg-winter.webp"
+    },
+    {
+      "id": "fx-blade-slash",
+      "png": "fx/fx-blade-slash.png",
+      "sha256": "1144fb416726db3e0761c0c7d43307fbe04ed04d4bbfcfaad3812d26cf122929",
+      "runtime": "../b/fx/fx-blade-slash.webp"
+    },
+    {
+      "id": "fx-curse",
+      "png": "fx/fx-curse.png",
+      "sha256": "fc9cab2cb95502b135a8784abcb0d2ed1302cc67374ce39a9c08ba53664eb5db",
+      "runtime": "../b/fx/fx-curse.webp"
+    },
+    {
+      "id": "fx-fire-impact",
+      "png": "fx/fx-fire-impact.png",
+      "sha256": "ad710b00ffda04bf05b400dbc62c7080900c874202943092cb9ad673e2453714",
+      "runtime": "../b/fx/fx-fire-impact.webp"
+    },
+    {
+      "id": "fx-firebolt",
+      "png": "fx/fx-firebolt.png",
+      "sha256": "3cc380151f6ad25012ccfa57983eb4288ba92c446d1cc8ce62a184a030e8f727",
+      "runtime": "../b/fx/fx-firebolt.webp"
+    },
+    {
+      "id": "fx-frost",
+      "png": "fx/fx-frost.png",
+      "sha256": "2692b9888e58c93aecc85f5ae0c5d6a6fafda57782df2be0436cf6cfa9a9d25a",
+      "runtime": "../b/fx/fx-frost.webp"
+    },
+    {
+      "id": "fx-heal",
+      "png": "fx/fx-heal.png",
+      "sha256": "5b620cbc3eef05c0a3085cdf71098a030355a0d8966b362f6be22b6877295d87",
+      "runtime": "../b/fx/fx-heal.webp"
+    },
+    {
+      "id": "fx-reward",
+      "png": "fx/fx-reward.png",
+      "sha256": "eda5c9528f21a32b937cd47da84b1175e358dfcd136ab9afcb3c53dfd1c4e6be",
+      "runtime": "../b/fx/fx-reward.webp"
+    },
+    {
+      "id": "fx-rewind",
+      "png": "fx/fx-rewind.png",
+      "sha256": "73c4b9e210f290255e8cf5f0b8ee01c9133d3c71934a797e8f045982926d6860",
+      "runtime": "../b/fx/fx-rewind.webp"
+    },
+    {
+      "id": "fx-spark",
+      "png": "fx/fx-spark.png",
+      "sha256": "bab7a89596c7dcb80e31cceb24422990e27638e793abd2feffcff0ac589d3101",
+      "runtime": "../b/fx/fx-spark.webp"
+    },
+    {
+      "id": "fx-ward",
+      "png": "fx/fx-ward.png",
+      "sha256": "dd5a039c8ebbb9322808f07614438b924744125de6c23856370eafcf0c6a6af2",
+      "runtime": "../b/fx/fx-ward.webp"
+    },
+    {
+      "id": "hero-alchemist",
+      "png": "characters/hero-alchemist.png",
+      "sha256": "d0b7538e5a9cad37cd92101c336be40e843da01d74ea3555e006a0658c2c1691",
+      "runtime": "../b/characters/hero-alchemist.webp"
+    },
+    {
+      "id": "hero-guardian",
+      "png": "characters/hero-guardian.png",
+      "sha256": "d8284282b995751a4971d31d82a4aca5df521befccea48424d65aa8b2dfd9e40",
+      "runtime": "../b/characters/hero-guardian.webp"
+    },
+    {
+      "id": "hero-mage",
+      "png": "characters/hero-mage.png",
+      "sha256": "e09ead6a501e646d9f67ecf2cf75caa336879c2b36aa56f2bbca0ae1fae51fb9",
+      "runtime": "../b/characters/hero-mage.webp"
+    },
+    {
+      "id": "hero-necromancer",
+      "png": "characters/hero-necromancer.png",
+      "sha256": "da770e66aac1ab3769adb1d28ba60c78ee8a58e7e9250c133348e34cab225a7f",
+      "runtime": "../b/characters/hero-necromancer.webp"
+    },
+    {
+      "id": "hero-spellblade",
+      "png": "characters/hero-spellblade.png",
+      "sha256": "e4b4ae6a33d74249e65bed217cd3245ed927b9ce993f0a8ef9ab3ff11affc6f4",
+      "runtime": "../b/characters/hero-spellblade.webp"
+    },
+    {
+      "id": "monster-boss-autumn",
+      "png": "monsters/monster-boss-autumn.png",
+      "sha256": "70a2d666bd10c908e7391845cf7c3c954162d79ea95252b49b7739e4542923e7",
+      "runtime": "../b/monsters/monster-boss-autumn.webp"
+    },
+    {
+      "id": "monster-boss-spring",
+      "png": "monsters/monster-boss-spring.png",
+      "sha256": "bc84dd3997efa8ce565ebb1822f559fadb13fc218f21ba63d81fb716a0ee201f",
+      "runtime": "../b/monsters/monster-boss-spring.webp"
+    },
+    {
+      "id": "monster-boss-summer",
+      "png": "monsters/monster-boss-summer.png",
+      "sha256": "90130bcbd8310d385675ad44d327c5d0a0d78918d74bf17a278d17fb5032c40a",
+      "runtime": "../b/monsters/monster-boss-summer.webp"
+    },
+    {
+      "id": "monster-boss-winter",
+      "png": "monsters/monster-boss-winter.png",
+      "sha256": "0c1ab737a17635c5bfd8a200785179bff2b76613348025cba5edf7a842af2074",
+      "runtime": "../b/monsters/monster-boss-winter.webp"
+    },
+    {
+      "id": "monster-dartSpore",
+      "png": "monsters/monster-dartSpore.png",
+      "sha256": "3418e9f1273db028c63ee0e36021a0e656a912865f94934f58057be6f604c431",
+      "runtime": "../b/monsters/monster-dartSpore.webp"
+    },
+    {
+      "id": "monster-huskRoot",
+      "png": "monsters/monster-huskRoot.png",
+      "sha256": "e68a96cfebbd9c770d809afb140e34849fafc161594a3cef387949ee39912f65",
+      "runtime": "../b/monsters/monster-huskRoot.webp"
+    },
+    {
+      "id": "monster-leechSpore",
+      "png": "monsters/monster-leechSpore.png",
+      "sha256": "e089a39c3168c7c8328664db428c6064479a33fcb4fe90fc3308d10e78f57b5e",
+      "runtime": "../b/monsters/monster-leechSpore.webp"
+    },
+    {
+      "id": "monster-mushroom",
+      "png": "monsters/monster-mushroom.png",
+      "sha256": "a1c0e1c405066f042330c11fc82415c556dee5690ebdb8ab8b1acb045ba564fb",
+      "runtime": "../b/monsters/monster-mushroom.webp"
+    },
+    {
+      "id": "monster-needleRoot",
+      "png": "monsters/monster-needleRoot.png",
+      "sha256": "4ad44853b7387c635c572285ed634c24307534c20688f245d8c855a31b7d0386",
+      "runtime": "../b/monsters/monster-needleRoot.webp"
+    },
+    {
+      "id": "monster-thorn",
+      "png": "monsters/monster-thorn.png",
+      "sha256": "d65e2f15778b992a45a8d676bcbd7df6ebfac05b572ba4f1d99f34e58b794bd7",
+      "runtime": "../b/monsters/monster-thorn.webp"
+    },
+    {
+      "id": "skills-01",
+      "png": "skills/skills-01.png",
+      "sha256": "b2db832e4cebbdbf85a17672660e4093807a37fc245e331d859cc87a1421497b",
+      "runtime": "../b/skills/skills-01.webp"
+    },
+    {
+      "id": "skills-02",
+      "png": "skills/skills-02.png",
+      "sha256": "b0fae9d0f869c092d9b247d5db216c51410687dbc0ccfe2e55ab257bd74c7dc7",
+      "runtime": "../b/skills/skills-02.webp"
+    },
+    {
+      "id": "skills-03",
+      "png": "skills/skills-03.png",
+      "sha256": "0027132aa9f259e2000a41a266ab123811de5a22778fc3609ab1c35f9f0a79c4",
+      "runtime": "../b/skills/skills-03.webp"
+    },
+    {
+      "id": "status-01",
+      "png": "status/status-01.png",
+      "sha256": "2512b295a53e048bcb65e5aa609966571cad1464acf0cd651d5f830440872490",
+      "runtime": "../b/status/status-01.webp"
+    },
+    {
+      "id": "system-01",
+      "png": "system/system-01.png",
+      "sha256": "f0d2020a694c0b9cff297152e009e81d80b5e759a17bc23ea24fff3c3cb36524",
+      "runtime": "../b/system/system-01.webp"
+    },
+    {
+      "id": "ui-01",
+      "png": "ui/ui-01.png",
+      "sha256": "c2f8fa3e15378acc80aa7842ab69e4b650dc62cde73852b4de59c5a0cd8d9f2c",
+      "runtime": "../b/ui/ui-01.webp"
+    },
+    {
+      "id": "bg-autumn-returned",
+      "png": "backgrounds/bg-autumn-returned.png",
+      "sha256": "bfb11b3dba11e5d0380ee818f3af1c887fcde3a4920226e8e9e75fffdef142d0",
+      "runtime": "../b/backgrounds/bg-autumn-returned.webp"
+    },
+    {
+      "id": "bg-spring-returned",
+      "png": "backgrounds/bg-spring-returned.png",
+      "sha256": "ed22346a452feafdcccb558c5f51b55633ee417ca44d2b932225083d28322d21",
+      "runtime": "../b/backgrounds/bg-spring-returned.webp"
+    },
+    {
+      "id": "bg-summer-returned",
+      "png": "backgrounds/bg-summer-returned.png",
+      "sha256": "675ac4b0d378b8acd832b39cec571ee4e2ae925f997603fe48d1a8e6c4bd5bb5",
+      "runtime": "../b/backgrounds/bg-summer-returned.webp"
+    },
+    {
+      "id": "bg-winter-returned",
+      "png": "backgrounds/bg-winter-returned.png",
+      "sha256": "fb7a80c9b76413e9ef5b27601da34eb25673a735c97202ddad8a93879f3c8e09",
+      "runtime": "../b/backgrounds/bg-winter-returned.webp"
+    },
+    {
+      "id": "boss-autumn-returned",
+      "png": "monsters/seasons/boss-autumn-returned.png",
+      "sha256": "64d7855774edf3ae6618d8556b1a1664d8ab7b9f8c0b669eed1c6effe1ca886e",
+      "runtime": "../b/monsters/seasons/boss-autumn-returned.webp"
+    },
+    {
+      "id": "boss-spring-returned",
+      "png": "monsters/seasons/boss-spring-returned.png",
+      "sha256": "44813282ab72884f7aef1f856f57c3304d712e16e7fff59536cff0f0f322d5cb",
+      "runtime": "../b/monsters/seasons/boss-spring-returned.webp"
+    },
+    {
+      "id": "boss-summer-returned",
+      "png": "monsters/seasons/boss-summer-returned.png",
+      "sha256": "9656f43aa0b3648b7a8c956ce6bc587d48d6e6b1ed28d8b4d7c38397b08ee62f",
+      "runtime": "../b/monsters/seasons/boss-summer-returned.webp"
+    },
+    {
+      "id": "boss-winter-returned",
+      "png": "monsters/seasons/boss-winter-returned.png",
+      "sha256": "afb282d428d7cde83c586d12a812c945dd535530ec5e0f550b9db105dab3e0ce",
+      "runtime": "../b/monsters/seasons/boss-winter-returned.webp"
+    },
+    {
+      "id": "death-backdrop",
+      "png": "illustrations/death-backdrop.png",
+      "sha256": "eba1f1fb65445eb401cf588da3d2ba0d536fe9a20da5695b3c1c715a5f478bd6",
+      "runtime": "../b/illustrations/death-backdrop.webp"
+    },
+    {
+      "id": "event-props",
+      "png": "props/event-props.png",
+      "sha256": "78373989f14b6202f18a652beb7f0fabdfc8a7e211c859c3082572b1c89241b9",
+      "runtime": "../b/props/event-props.webp"
+    },
+    {
+      "id": "fx-ascend",
+      "png": "fx/fx-ascend.png",
+      "sha256": "5e00dba887e55502d9d1e09aaf2fa2070ccf0dd3edda9356cb6ca2241f58575a",
+      "runtime": "../b/fx/fx-ascend.webp"
+    },
+    {
+      "id": "fx-chapter",
+      "png": "fx/fx-chapter.png",
+      "sha256": "7114e20dd389b55240934835ded838ccdf721152874c0336c663a959e8a1d54f",
+      "runtime": "../b/fx/fx-chapter.webp"
+    },
+    {
+      "id": "fx-heavy-claw",
+      "png": "fx/fx-heavy-claw.png",
+      "sha256": "ff57cabde22afce610ca0f40b390c0510df796ccb06bacbdaf0f694b02b996e4",
+      "runtime": "../b/fx/fx-heavy-claw.webp"
+    },
+    {
+      "id": "fx-pierce",
+      "png": "fx/fx-pierce.png",
+      "sha256": "6bb1b32c7eee0a96080806909e541343e7ee372bdd3d882fd2c974828930b5ac",
+      "runtime": "../b/fx/fx-pierce.webp"
+    },
+    {
+      "id": "fx-spore",
+      "png": "fx/fx-spore.png",
+      "sha256": "333d941121dff7ebfb41b91bf9fe813044345d3cb00861b6442430983c5e2681",
+      "runtime": "../b/fx/fx-spore.webp"
+    },
+    {
+      "id": "fx-vine",
+      "png": "fx/fx-vine.png",
+      "sha256": "d0693f9f5fd17c9153f60a0bd5ee098160bcb66aab3a284fbb038897ebdf7212",
+      "runtime": "../b/fx/fx-vine.webp"
+    },
+    {
+      "id": "items-01",
+      "png": "items/items-01.png",
+      "sha256": "975ba3163899df865414fd8df2981c8d155b40fbfce0d6355ef0d0af6f8d8a64",
+      "runtime": "../b/items/items-01.webp"
+    },
+    {
+      "id": "mob-autumn-1-returned",
+      "png": "monsters/seasons/mob-autumn-1-returned.png",
+      "sha256": "707734bb453cf24df6edcd59bb34978001a33d7ae56f409d51b16cceb82f6b1b",
+      "runtime": "../b/monsters/seasons/mob-autumn-1-returned.webp"
+    },
+    {
+      "id": "mob-autumn-1",
+      "png": "monsters/seasons/mob-autumn-1.png",
+      "sha256": "b60943996c9fcce1d7185bac1c2bfed276ee993fa56e083fdd977060af8beaf8",
+      "runtime": "../b/monsters/seasons/mob-autumn-1.webp"
+    },
+    {
+      "id": "mob-autumn-2",
+      "png": "monsters/seasons/mob-autumn-2.png",
+      "sha256": "d9e700a0a77b82b128905a1e7a219c523f59a21f6748852448b5136b91fa0a9a",
+      "runtime": "../b/monsters/seasons/mob-autumn-2.webp"
+    },
+    {
+      "id": "mob-autumn-legacy-returned",
+      "png": "monsters/seasons/mob-autumn-legacy-returned.png",
+      "sha256": "85ecf76b277c816d9c7593aaf8d484f56cde3368d5b32987b6a21e6bcc8e6d36",
+      "runtime": "../b/monsters/seasons/mob-autumn-legacy-returned.webp"
+    },
+    {
+      "id": "mob-spring-1-returned",
+      "png": "monsters/seasons/mob-spring-1-returned.png",
+      "sha256": "d5d55b875846072df127a5c68820cccaa5768ef5ebc12b202f7345b879912616",
+      "runtime": "../b/monsters/seasons/mob-spring-1-returned.webp"
+    },
+    {
+      "id": "mob-spring-1",
+      "png": "monsters/seasons/mob-spring-1.png",
+      "sha256": "c3919d192a85f34b4a50da6922cbb573d1e749345b087e51de5423248492ba36",
+      "runtime": "../b/monsters/seasons/mob-spring-1.webp"
+    },
+    {
+      "id": "mob-spring-2-returned",
+      "png": "monsters/seasons/mob-spring-2-returned.png",
+      "sha256": "78acdab981fe092c32ed1707e5226923319e30fedce6780b8ef896c91ebf6753",
+      "runtime": "../b/monsters/seasons/mob-spring-2-returned.webp"
+    },
+    {
+      "id": "mob-spring-2",
+      "png": "monsters/seasons/mob-spring-2.png",
+      "sha256": "e2a65d5604bfb8a09182c50e00a9dd2a1fc46130b6837e3b36957f579aad8904",
+      "runtime": "../b/monsters/seasons/mob-spring-2.webp"
+    },
+    {
+      "id": "mob-spring-legacy-returned",
+      "png": "monsters/seasons/mob-spring-legacy-returned.png",
+      "sha256": "f43bf8aa46c8f5ed023a286f6c9a6a298a139c3db9d564f46ee0b70b572e1b1a",
+      "runtime": "../b/monsters/seasons/mob-spring-legacy-returned.webp"
+    },
+    {
+      "id": "mob-summer-1-returned",
+      "png": "monsters/seasons/mob-summer-1-returned.png",
+      "sha256": "3750b29927befef3a9f8aaad34d1d0adbf065a9c24696b0ec06fd6e90269591f",
+      "runtime": "../b/monsters/seasons/mob-summer-1-returned.webp"
+    },
+    {
+      "id": "mob-summer-1",
+      "png": "monsters/seasons/mob-summer-1.png",
+      "sha256": "f0b6d3a4500aa3e49bff936c229cb41c04daf7a94fb7c1154f51067386354bf9",
+      "runtime": "../b/monsters/seasons/mob-summer-1.webp"
+    },
+    {
+      "id": "mob-summer-2",
+      "png": "monsters/seasons/mob-summer-2.png",
+      "sha256": "72e244c754b3ac117045f1ecda7425cc2760631fc901f76197dc580289268c8f",
+      "runtime": "../b/monsters/seasons/mob-summer-2.webp"
+    },
+    {
+      "id": "mob-summer-3",
+      "png": "monsters/seasons/mob-summer-3.png",
+      "sha256": "316b2600c1ee96f9dfb3c2fb9fd7e4e1706954c84c060176f4f64c72105d4ef1",
+      "runtime": "../b/monsters/seasons/mob-summer-3.webp"
+    },
+    {
+      "id": "mob-winter-1",
+      "png": "monsters/seasons/mob-winter-1.png",
+      "sha256": "39effc4db1c7e94fe273bc7c8abef79b8ad1ed589f7b3533d4abcfcb437b5bc9",
+      "runtime": "../b/monsters/seasons/mob-winter-1.webp"
+    },
+    {
+      "id": "mob-winter-2-returned",
+      "png": "monsters/seasons/mob-winter-2-returned.png",
+      "sha256": "15c8ed9eba24506b9b58f5950b64fd0d1f012bd45543dff7fb4f58096f9fcbbc",
+      "runtime": "../b/monsters/seasons/mob-winter-2-returned.webp"
+    },
+    {
+      "id": "mob-winter-2",
+      "png": "monsters/seasons/mob-winter-2.png",
+      "sha256": "466eefacf195d6ab80b024c185c3431977d99d94b69f45f70ac42e5ff862c7cf",
+      "runtime": "../b/monsters/seasons/mob-winter-2.webp"
+    },
+    {
+      "id": "mob-winter-3-returned",
+      "png": "monsters/seasons/mob-winter-3-returned.png",
+      "sha256": "9b033908d75c6666f35c4d03f486b8895c22052e36cc3094facffc8e5e01811a",
+      "runtime": "../b/monsters/seasons/mob-winter-3-returned.webp"
+    },
+    {
+      "id": "mob-winter-3",
+      "png": "monsters/seasons/mob-winter-3.png",
+      "sha256": "96b9f64c39b608597b39874eb524e94248c1d0ae2f75bd497044b36093b5301a",
+      "runtime": "../b/monsters/seasons/mob-winter-3.webp"
+    },
+    {
+      "id": "scene-autumn-boss",
+      "png": "backgrounds/scene-autumn-boss.png",
+      "sha256": "b271c184f3a5a3a6eed7384b570418cc197c4e060df7db07f227c4217b5f7a24",
+      "runtime": "../b/backgrounds/scene-autumn-boss.webp"
+    },
+    {
+      "id": "scene-autumn-event",
+      "png": "backgrounds/scene-autumn-event.png",
+      "sha256": "076bf713bf86faebc858c461595672acb8182554a6f47493f92cf6367e2c24e2",
+      "runtime": "../b/backgrounds/scene-autumn-event.webp"
+    },
+    {
+      "id": "scene-spring-boss",
+      "png": "backgrounds/scene-spring-boss.png",
+      "sha256": "d090e24d883f0f458bca9b01ce3858374a1f131fa20d98ef2310ebedda9073ba",
+      "runtime": "../b/backgrounds/scene-spring-boss.webp"
+    },
+    {
+      "id": "scene-spring-event",
+      "png": "backgrounds/scene-spring-event.png",
+      "sha256": "037f82d4ee4e0f6443ccd95b0f05f2c51aff10d5b77f9ee710eac161fd0f1996",
+      "runtime": "../b/backgrounds/scene-spring-event.webp"
+    },
+    {
+      "id": "scene-summer-boss",
+      "png": "backgrounds/scene-summer-boss.png",
+      "sha256": "faac7bf1d7895b986e93f3cb71d6cef79e02e4e0ce55cf9b8194d9978553753b",
+      "runtime": "../b/backgrounds/scene-summer-boss.webp"
+    },
+    {
+      "id": "scene-summer-event",
+      "png": "backgrounds/scene-summer-event.png",
+      "sha256": "14f5e96181bfdbc40c6244460a2988791c15dabdb2f1763d885fbb5ed8ca33b0",
+      "runtime": "../b/backgrounds/scene-summer-event.webp"
+    },
+    {
+      "id": "scene-winter-boss",
+      "png": "backgrounds/scene-winter-boss.png",
+      "sha256": "f685ed3388f3f1f7b9f2abdf6222466831b619585a6d5f673b3f00874100444f",
+      "runtime": "../b/backgrounds/scene-winter-boss.webp"
+    },
+    {
+      "id": "scene-winter-event",
+      "png": "backgrounds/scene-winter-event.png",
+      "sha256": "0ba99314688ac7191c1d310bb540858678b6b040be1b3d77dcb4154617894ad6",
+      "runtime": "../b/backgrounds/scene-winter-event.webp"
+    },
+    {
+      "id": "seasonal-books",
+      "png": "items/seasonal-books.png",
+      "sha256": "ac4c83230dcfe1cc611c6476fdf32f53f15db6cf9bb1d7d3dd5ca9a997e5f2cb",
+      "runtime": "../b/items/seasonal-books.webp"
+    },
+    {
+      "id": "seasonal-particles",
+      "png": "particles/seasonal-particles.png",
+      "sha256": "9752c0cc6ecbf1035623f57e58f2e7605112b11f8e54e1636bb669627ef01605",
+      "runtime": "../b/particles/seasonal-particles.webp"
+    },
+    {
+      "id": "supporting-portraits",
+      "png": "portraits/supporting-portraits.png",
+      "sha256": "361e824380f88f3cd10a202fafc34bd507b830c076616a7c82a60655046a6c12",
+      "runtime": "../b/portraits/supporting-portraits.webp"
+    },
+    {
+      "id": "title-backdrop",
+      "png": "illustrations/title-backdrop.png",
+      "sha256": "e8e34051ecd3a34eb4bcb1758c92a1bdc33f2ee2d5def742b288edde1d9c94ce",
+      "runtime": "../b/illustrations/title-backdrop.webp"
+    },
+    {
+      "id": "ui-overlays",
+      "png": "ui/ui-overlays.png",
+      "sha256": "c5a7486d6042bdd40b0ce8f097e5e424f17a4c823df3fd937ad0170b51f6be78",
+      "runtime": "../b/ui/ui-overlays.webp"
+    },
+    {
+      "id": "ui-panels",
+      "png": "ui/ui-panels.png",
+      "sha256": "e6de41d41ba327fa711b83c504467b80c10a949b90fedbad28a45b7a123a4e79",
+      "runtime": "../b/ui/ui-panels.webp"
+    },
+    {
+      "id": "mob-autumn-2-returned",
+      "png": "monsters/seasons/mob-autumn-2-returned.png",
+      "sha256": "b51d441388ed69d891bace641a5ffba1edc90b9055652da7fd18fcaedcafabf0",
+      "runtime": "../b/monsters/seasons/mob-autumn-2-returned.webp"
+    },
+    {
+      "id": "mob-summer-2-returned",
+      "png": "monsters/seasons/mob-summer-2-returned.png",
+      "sha256": "4fd231a589dee8c17858ac27fcda97a14a876c09e69a270d07974140b27d0ffc",
+      "runtime": "../b/monsters/seasons/mob-summer-2-returned.webp"
+    },
+    {
+      "id": "mob-summer-3-returned",
+      "png": "monsters/seasons/mob-summer-3-returned.png",
+      "sha256": "53f708b4e6882518dbee2cdf99e4d18f7347fe423477893f5c9ab474a1962ee2",
+      "runtime": "../b/monsters/seasons/mob-summer-3-returned.webp"
+    },
+    {
+      "id": "mob-summer-legacy-returned",
+      "png": "monsters/seasons/mob-summer-legacy-returned.png",
+      "sha256": "2ed72b277d8923f729283dc036349109c82e4a454af7cd2588bc888e0c6a18c2",
+      "runtime": "../b/monsters/seasons/mob-summer-legacy-returned.webp"
+    },
+    {
+      "id": "mob-winter-1-returned",
+      "png": "monsters/seasons/mob-winter-1-returned.png",
+      "sha256": "0b9d2bc5e11d400477bb685ba2577413ccb55c279b186115310eb217f9b36eef",
+      "runtime": "../b/monsters/seasons/mob-winter-1-returned.webp"
+    },
+    {
+      "id": "scene-autumn-boss-returned",
+      "png": "backgrounds/scene-autumn-boss-returned.png",
+      "sha256": "533a8d8e858a7b0813a23826443b81630c3c1354e8c5fb3cca8fc7cbd7459112",
+      "runtime": "../b/backgrounds/scene-autumn-boss-returned.webp"
+    },
+    {
+      "id": "scene-autumn-event-returned",
+      "png": "backgrounds/scene-autumn-event-returned.png",
+      "sha256": "a19d3f860f5b9c8c9af683a1706eed53dad1e0165ffd38d8459f3ded2727b847",
+      "runtime": "../b/backgrounds/scene-autumn-event-returned.webp"
+    },
+    {
+      "id": "scene-spring-boss-returned",
+      "png": "backgrounds/scene-spring-boss-returned.png",
+      "sha256": "0c0b42c8fc61132375cc01beab21e68aa92850bd892ba327ff3c473224f7da62",
+      "runtime": "../b/backgrounds/scene-spring-boss-returned.webp"
+    },
+    {
+      "id": "scene-spring-event-returned",
+      "png": "backgrounds/scene-spring-event-returned.png",
+      "sha256": "df79b777dc70b97473129e84ceb993af2f58eb390a68f21e4cb090f54f099669",
+      "runtime": "../b/backgrounds/scene-spring-event-returned.webp"
+    },
+    {
+      "id": "scene-summer-boss-returned",
+      "png": "backgrounds/scene-summer-boss-returned.png",
+      "sha256": "57e56a4439d001d8b4ec3cec6a8df4a0307a7b2fa76452f98a54c737eb052b9c",
+      "runtime": "../b/backgrounds/scene-summer-boss-returned.webp"
+    },
+    {
+      "id": "scene-summer-event-returned",
+      "png": "backgrounds/scene-summer-event-returned.png",
+      "sha256": "a74b5d548aec09e4e3994981af53a37988485a3273630883da9da1a49b5c04f7",
+      "runtime": "../b/backgrounds/scene-summer-event-returned.webp"
+    },
+    {
+      "id": "scene-winter-boss-returned",
+      "png": "backgrounds/scene-winter-boss-returned.png",
+      "sha256": "cab4339fc53d4c7ae5913deb0861987a93c6c63648fb20b681f9ed0c17bbb07d",
+      "runtime": "../b/backgrounds/scene-winter-boss-returned.webp"
+    },
+    {
+      "id": "scene-winter-event-returned",
+      "png": "backgrounds/scene-winter-event-returned.png",
+      "sha256": "efe1d263d1b0b27f9626f73923fd0ddf8d3e889542af40a3bb5c4bcca32b05e4",
+      "runtime": "../b/backgrounds/scene-winter-event-returned.webp"
+    },
+    {
+      "id": "final-arena",
+      "png": "backgrounds/final-arena.png",
+      "sha256": "edd794051d57f01c5cbf976dd5cc5eb86c5787bee8af3377227ac439143b0f76",
+      "runtime": "../b/backgrounds/final-arena.webp"
+    },
+    {
+      "id": "final-boss",
+      "png": "monsters/final-boss.png",
+      "sha256": "81709e986ad999dafdb15e575f1e7ac56454b02175aa2318b6332284f1641fce",
+      "runtime": "../b/monsters/final-boss.webp"
+    },
+    {
+      "id": "portrait-former-lover",
+      "png": "portraits/former-lover.png",
+      "sha256": "a8c267475cb425c298f503097578b8a54b621b27135687e145ac5286075685ae",
+      "runtime": "../b/portraits/former-lover.webp"
+    },
+    {
+      "id": "portrait-mentor",
+      "png": "portraits/mentor.png",
+      "sha256": "b36b4e5306d25b17398eeea91cd325263487ba89a4f7ac630a057051341fa2ee",
+      "runtime": "../b/portraits/mentor.webp"
+    },
+    {
+      "id": "reunion-illustration",
+      "png": "illustrations/reunion.png",
+      "sha256": "b7f648624aebfce9edf49d50419f29eb906f643ed6443df842b2823ad5eb946e",
+      "runtime": "../b/illustrations/reunion.webp"
+    },
+    {
+      "id": "vignette-cache",
+      "png": "illustrations/vignette-cache.png",
+      "sha256": "d3b85ba47549f3b218174050fa8c79275ad5756352ef806b2112d23c3d6c1943",
+      "runtime": "../b/illustrations/vignette-cache.webp"
+    },
+    {
+      "id": "vignette-rest",
+      "png": "illustrations/vignette-rest.png",
+      "sha256": "300be89f5388654548ff88c6d22dfd702d0d6093a3988b6390c429d307b494a2",
+      "runtime": "../b/illustrations/vignette-rest.webp"
+    },
+    {
+      "id": "vignette-study",
+      "png": "illustrations/vignette-study.png",
+      "sha256": "a7e81a3f206441c1423480776681b90380d981251c5be9857e0d336dfbe7b13b",
+      "runtime": "../b/illustrations/vignette-study.webp"
+    },
+    {
+      "id": "vignette-workshop",
+      "png": "illustrations/vignette-workshop.png",
+      "sha256": "7cef51999f4e80cec3b01b04f6cc2b43f6d7d5a64fa15ef7de58b0d706a3778b",
+      "runtime": "../b/illustrations/vignette-workshop.webp"
+    }
+  ]
+}

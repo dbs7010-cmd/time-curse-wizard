@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "status": "DONE",
+  "sourceImagesModified": false,
+  "unit": "Canvas pixels; pixelRatio = canvas pixels / CSS pixels",
+  "defaults": {
+    "enabled": true,
+    "pixelRatio": 2,
+    "backgroundSaturation": 0.78,
+    "backgroundContrast": 0.88,
+    "backgroundBrightness": 0.97,
+    "backgroundWash": "#7b8582",
+    "backgroundWashAlpha": 0.035,
+    "contourCssPx": 0.55,
+    "contourColor": "#17232e",
+    "contourAlpha": 0.58,
+    "rimCssPx": 0.72,
+    "rimColor": "#e4d6b6",
+    "rimAlpha": 0.48,
+    "selectedCssPx": 0.95,
+    "selectedAlpha": 0.58,
+    "hitAlpha": 0.22,
+    "maxCachePixels": 3000000,
+    "maxCacheEntries": 24
+  },
+  "layers": [
+    "background-tone",
+    "thin-dark-contour",
+    "upper-left-rim",
+    "actor-original-colors",
+    "local-target-feedback",
+    "skill-effects",
+    "damage-numbers",
+    "DOM-HP-and-actions"
+  ],
+  "implementation": "runtime/battle-presentation.mjs",
+  "scope": "Reusable Canvas2D presentation, browser checked; Phaser game integration remains NEXT.",
+  "qa": "PRESENTATION_QA.json",
+  "manualReview": {
+    "nineComposites": true,
+    "thickWhiteHalo": false,
+    "sourceRastersModified": false,
+    "physicalDeviceTested": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "scene-summer-event",
+  "destination": "backgrounds/scene-summer-event.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. Landscape 3:2 full bleed production game background. a riverside abandoned waterwheel workshop with reeds, wooden decks and open toolshed. Seasonal colors deep emerald, storm teal, sunlit amber. Quiet lower middle negative space; main detail at edges and mid-distance. Cohesive B ink and cel materials, warm upper-left rim and cool shadows. No people, creatures, UI, particles or readable writing. Not a poster.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/backgrounds/bg-summer.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "status": "complete",
+  "season": "summer",
+  "role": "event",
+  "source": "/workspace/generated_images/exec-5b6562a8-e3cc-4363-888e-3caf1736e94f.png",
+  "sourceSha256": "c8deb7cec891a7fa3591339ba65605bbaed4c51166e34d9b95939784cbc80606",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 3040139
+}

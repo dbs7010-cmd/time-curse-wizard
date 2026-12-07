@@ -1,0 +1,29 @@
+{
+  "id": "final-arena",
+  "destination": "backgrounds/final-arena.png",
+  "prompt": "EDIT ONLY the distant exterior scenery seen through the big circular window in this original B game background. REMOVE the thin distant clock tower / spired building and its castle silhouette outside the window. Replace that distant building with simple soft forested hills and the same dawn sky, with no towers or buildings on the horizon. This room is already INSIDE the Time Tower, so another identical tower must not appear outside. Preserve everything else EXACTLY: 1536x1024 landscape canvas, all nearby architecture, broken round window frame, hanging brass pendulum, columns, gears, stone floor, warm upper-left sunlight, original ink lines and three-tone cel shading. Do not add people, monsters, text, numerals, UI or new structures. Full bleed opaque background.",
+  "refs": [
+    "/workspace/generated_images/exec-6583cba7-ea4a-476d-ae97-152fa766f073.png"
+  ],
+  "transparent": false,
+  "grid": null,
+  "dependsOn": [],
+  "facing": null,
+  "status": "complete",
+  "userAuthorizedAppearanceDesign": true,
+  "source": "/workspace/generated_images/exec-54076063-cb7f-46b5-a5b8-0870d34b2d6a.png",
+  "sourceSha256": "edd794051d57f01c5cbf976dd5cc5eb86c5787bee8af3377227ac439143b0f76",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "alphaExtrema": null,
+  "bytes": 2109269,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-6583cba7-ea4a-476d-ae97-152fa766f073.png",
+      "sourceSha256": "ae00f3b2a94d278ef8cf3b91dc2164890665c28e9852f70e48ce97cd6211d3e5",
+      "reason": "Remove duplicate distant Time Tower seen outside its own interior window; preserve the arena composition."
+    }
+  ],
+  "revision": 2
+}

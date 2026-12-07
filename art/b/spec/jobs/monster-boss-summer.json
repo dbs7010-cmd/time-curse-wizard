@@ -1,0 +1,22 @@
+{
+  "id": "monster-boss-summer",
+  "destination": "monsters/monster-boss-summer.png",
+  "prompt": "Match the attached APPROVED B board precisely: confident variable-width deep ink contours, crisp THREE-TONE CEL shading, small selected warm copper light edges, cool blue-grey shadows, matte material detail. Original sophisticated cartoon fantasy game art, clean readable forms, deliberate detail in eyes and material edges, not photorealism, 3D, soft watercolor, chibi or glossy mobile gacha. NO text, letters, labels, numbers, watermark, scenery or UI unless this request explicitly asks for scenery/UI. Production asset, not a poster or a comparison board.\nONE isolated MONSTER production battle portrait on truly transparent background. FACING LEFT toward a hero at left, upper-body/root mass with complete head, protrusions and attack limbs within 8 percent clear margin. Same upper-left warm light and cool shadows, same ink weight and three broad value groups as B. Menacing readable face/eye and clear attack direction, not a friendly animal or cute mascot. Compact deliberate silhouette; no forest floor, environment, rectangular background, text or effects baked around it. SUMMER guardian: a great heron-like forest spirit with a long angular pale gold beak pointing LEFT, swept golden crest, slate and ivory layered wing-shoulders, a few deep green leaf shapes at the collar. Amber eye, alert severe expression. No cute bird, jewelry or decorative crown. Whole beak and crest inside canvas.",
+  "refs": [
+    "/workspace/tcw-art-b/style/approved-B.png"
+  ],
+  "transparent": true,
+  "grid": null,
+  "facing": "left",
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-45bae9c4-eadc-4a71-a53d-b95f7b781e59.png",
+  "sourceSha256": "90130bcbd8310d385675ad44d327c5d0a0d78918d74bf17a278d17fb5032c40a",
+  "width": 1358,
+  "height": 1159,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2200646
+}

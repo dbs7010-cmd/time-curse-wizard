@@ -1,0 +1,61 @@
+{
+  "frames": {
+    "summer-lotusHydra": {
+      "frame": {
+        "x": 18,
+        "y": 33,
+        "w": 1284,
+        "h": 1154
+      },
+      "visibleBounds": [
+        0,
+        0,
+        1284,
+        1154
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 1284,
+        "h": 1154
+      },
+      "nameKo": "연꽃히드라",
+      "descriptionKo": "한 몸에 두 머리와 연꽃 모양 목지느러미를 가진 수룡.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-summer-3/summer-lotusHydra"
+    }
+  },
+  "meta": {
+    "image": "mob-summer-3.webp",
+    "size": {
+      "w": 1312,
+      "h": 1199
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        1312
+      ],
+      "rowBounds": [
+        0,
+        1199
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          1312
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}

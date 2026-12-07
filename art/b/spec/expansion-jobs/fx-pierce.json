@@ -1,0 +1,48 @@
+{
+  "id": "fx-pierce",
+  "destination": "fx/fx-pierce.png",
+  "prompt": "EDIT this same SIX frame ivory thrust VFX sheet. Preserve the exact existing clean sharp ivory streak and small shards in each corresponding frame. KEEP 1536x1024 canvas, 3 columns by 2 rows, same center and fixed pixel scale. REMOVE ALL rectangular grey haze, fog, cast shadows, gradients and soft background alpha from every frame. Only the hard-edged ivory streaks and sparse small shards may remain. Every pixel outside those actual drawn streaks/shards must be FULLY TRANSPARENT, including the entire center behind them. Flat solid cel energy shapes with dark ink outlines and edge antialias only: NO glow, blur, haze, soft shadow, grey patch, frame, cell line, scenery, person, hand, text or border. Keep 48px empty margin per cell. This is a transparent game overlay, not an illustration.",
+  "refs": [
+    "/workspace/generated_images/exec-ed8c640c-afac-441e-96f2-b04c6cb1c5e0.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "ids": [
+      "fx-pierce-1",
+      "fx-pierce-2",
+      "fx-pierce-3",
+      "fx-pierce-4",
+      "fx-pierce-5",
+      "fx-pierce-6"
+    ],
+    "frameMs": 40,
+    "mode": "once"
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "source": "/workspace/generated_images/exec-86365175-f660-40e9-b006-95859ad3f368.png",
+  "sourceSha256": "6bb1b32c7eee0a96080806909e541343e7ee372bdd3d882fd2c974828930b5ac",
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    254
+  ],
+  "bytes": 1103359,
+  "previousSources": [
+    {
+      "source": "/workspace/generated_images/exec-9591c3dd-594f-46df-b85f-80bce69e5dd3.png",
+      "sourceSha256": "21c05beacac30d825d2670966c7615c1b76b8d1474da53315b36546a1857fbba",
+      "reason": "Unwanted caster baked into VFX. Regenerate isolated effect only from clean VFX seed."
+    },
+    {
+      "source": "/workspace/generated_images/exec-ed8c640c-afac-441e-96f2-b04c6cb1c5e0.png",
+      "sourceSha256": "2781f0f70ff00d4d3b2b60d9aef293916377d5f3d4b1f36b556fe7484f8c0088",
+      "reason": "Faint grey rectangular haze visible on actual dark canvas. Remove background alpha contamination."
+    }
+  ],
+  "revision": 3
+}

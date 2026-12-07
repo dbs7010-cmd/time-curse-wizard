@@ -1,0 +1,34 @@
+{
+  "id": "mob-summer-2",
+  "destination": "monsters/seasons/mob-summer-2.png",
+  "prompt": "Match the approved original B cartoon fantasy art: confident variable-width deep ink contours, crisp three-tone cel shading, selected warm upper-left copper light, cool blue-grey shadows, matte materials, deliberate detail and clean large value shapes. No photorealism, 3D, watercolor, chibi or glossy gacha. NO letters, numbers, labels, signatures, watermark or UI text anywhere. The letter B on the style board is a comparison label and MUST NOT appear in any asset. MONSTER GAME CUTOUTS, genuinely transparent background. Every creature faces LEFT in a three-quarter battle portrait with complete head, attack limbs, wings and protrusions inside its own cell with 10 percent clear margin. Menacing readable face and distinct silhouette. No ground, floor shadow, scenic backdrop, cards, frames, labels, decorative separators or particles around them. EXACTLY 4 different creatures, 2 columns by 2 rows, ordered row-major. Square canvas, keep the grid and all margins. Seasonal design: deep emerald, storm teal, sunlit amber; humid wetlands, giant insects, storm predators, living water. Cell 1: predatory wetland bat with deep teal membrane sails and amber eyes. Cell 2: large river crab, rounded stone shell and one oversized dark teal claw. Cell 3: compact crocodile portrait, mossy ridged back, long wedge-shaped jaw. Cell 4: fierce small ape, dark fur and yellow fork-shaped cheek whiskers.",
+  "refs": [
+    "/workspace/tcw-art-b-expanded/characters/hero-mage.png"
+  ],
+  "transparent": true,
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "ids": [
+      "summer-sailfinBat",
+      "summer-riverCrab",
+      "summer-mireCrocodile",
+      "summer-thunderMacaque"
+    ]
+  },
+  "dependsOn": [],
+  "status": "complete",
+  "facing": "left",
+  "season": "summer",
+  "variant": "first",
+  "source": "/workspace/generated_images/exec-7e9dba48-60fb-4d0a-bcda-fcdf2fdaf3c0.png",
+  "sourceSha256": "72e244c754b3ac117045f1ecda7425cc2760631fc901f76197dc580289268c8f",
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "bytes": 2148747
+}

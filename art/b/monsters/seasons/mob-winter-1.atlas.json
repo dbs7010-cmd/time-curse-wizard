@@ -1,0 +1,165 @@
+{
+  "frames": {
+    "winter-rimeWolf": {
+      "frame": {
+        "x": 23,
+        "y": 81,
+        "w": 589,
+        "h": 493
+      },
+      "visibleBounds": [
+        0,
+        0,
+        589,
+        493
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 589,
+        "h": 493
+      },
+      "nameKo": "서리갈기늑대",
+      "descriptionKo": "푸른 얼음 갈기와 검은 주둥이의 회백색 늑대.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1/winter-rimeWolf"
+    },
+    "winter-snowLynx": {
+      "frame": {
+        "x": 645,
+        "y": 30,
+        "w": 583,
+        "h": 569
+      },
+      "visibleBounds": [
+        0,
+        0,
+        583,
+        569
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 583,
+        "h": 569
+      },
+      "nameKo": "설원스라소니",
+      "descriptionKo": "긴 검은 귀깃과 수정 뺨털의 흰 스라소니.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1/winter-snowLynx"
+    },
+    "winter-iceGolem": {
+      "frame": {
+        "x": 23,
+        "y": 642,
+        "w": 597,
+        "h": 580
+      },
+      "visibleBounds": [
+        0,
+        0,
+        597,
+        580
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 597,
+        "h": 580
+      },
+      "nameKo": "빙핵골렘",
+      "descriptionKo": "돌 어깨와 청록 가슴 핵을 가진 각진 얼음 골렘.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1/winter-iceGolem"
+    },
+    "winter-blackIceSpider": {
+      "frame": {
+        "x": 643,
+        "y": 662,
+        "w": 585,
+        "h": 563
+      },
+      "visibleBounds": [
+        0,
+        0,
+        585,
+        563
+      ],
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "rotated": false,
+      "trimmed": false,
+      "sourceSize": {
+        "w": 585,
+        "h": 563
+      },
+      "nameKo": "흑빙거미",
+      "descriptionKo": "여덟 수정 다리와 청록 눈 무리의 흑빙 거미.",
+      "layer": "actor",
+      "screens": [
+        "battle"
+      ],
+      "usageNote": "왼쪽을 향하는 적. 아틀라스 전체가 아니라 이 프레임을 사용. 머리·뿔·공격 부위가 잘리지 않도록 contain.",
+      "annotationKey": "frame:mob-winter-1/winter-blackIceSpider"
+    }
+  },
+  "meta": {
+    "image": "mob-winter-1.webp",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "grid": {
+      "columnBounds": [
+        0,
+        632,
+        1254
+      ],
+      "rowBounds": [
+        0,
+        621,
+        1254
+      ],
+      "columnBoundsPerRow": [
+        [
+          0,
+          629,
+          1254
+        ],
+        [
+          0,
+          632,
+          1254
+        ]
+      ]
+    },
+    "coordinates": "actual transparent gutters; do not redivide the image",
+    "annotationGuide": "../spec/asset-notes.json; qualified frame keys avoid frost skill/status collision"
+  }
+}
