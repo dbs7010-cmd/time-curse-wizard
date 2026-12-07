@@ -77,6 +77,20 @@ export function intent(state) {
   return { ...move, damage, hits: move.hits || 0, enraged,pressure,tier };
 }
 
+// Enemies no longer walk a fixed loop the player can memorise; each turn the next action is
+// drawn from the seeded run RNG (so reloading cannot reroll it) with a few readable habits:
+// no two heavy blows or two wind-ups in a row, and a wind-up always leads into a heavy blow.
+function nextMoveIndex(state,previous){
+  const enemy=enemyStats(state),b=state.battle;
+  const pattern=enemy.boss&&b.hp<=b.maxHp*0.35&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
+  const indices=pattern.map((_,i)=>i);
+  const heavy=indices.filter(i=>pattern[i].heavy);
+  if(previous?.preparing&&heavy.length)return heavy[Math.floor(random(state)*heavy.length)];
+  let pool=indices.filter(i=>!(previous?.heavy&&pattern[i].heavy)&&!(previous?.preparing&&pattern[i].preparing));
+  if(!pool.length)pool=indices;
+  return pool[Math.floor(random(state)*pool.length)];
+}
+
 function effect(state, values = {}) {
   const p = state.player;
   if (values.maxHp) p.maxHp = clamp(p.maxHp + values.maxHp, 1, 999);
@@ -263,8 +277,8 @@ function battleAction(state, id, events) {
   const outgoing=events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((n,e)=>n+e.amount,0),incoming=events.filter(e=>e.type==='hit'&&e.target==='player').reduce((n,e)=>n+e.amount,0);
   const actionName=SPELLS[id]?.name||{guard:'방어',focus:'집중',potion:'약초'}[id];
   const dodged=events.filter(e=>e.type==='dodge').length;
-  b.turnLog=[{side:'hero',icon:SPELLS[id]?.icon||{guard:'shield',focus:'spark',potion:'potion'}[id],text:actionName+(outgoing?' · '+outgoing:id==='focus'?' · '+(b.priority?'우선권':'다음 공격 ↑'):'')},{side:'enemy',icon:skip?'wind':move.preparing?'clock':move.heavy?'fire':'sword',text:skip?'행동 저지':move.preparing?'준비':dodged===move.hits?'회피'+(incoming?' · 독 −'+incoming:''):move.tier+' · '+incoming+(dodged?' · 회피 '+dodged:'')}];
-  b.index++; b.turn++; b.log = [...b.log, ...lines].slice(-40);
+  b.turnLog=[{side:'hero',icon:SPELLS[id]?.icon||{guard:'shield',focus:'spark',potion:'potion'}[id],text:actionName+(outgoing?' · '+outgoing:id==='focus'?' · '+(b.priority?'우선권':'다음 공격 ↑'):'')},{side:'enemy',icon:skip?'wind':move.preparing?'clock':move.heavy?'fire':'sword',text:skip?'행동 저지':move.preparing?move.name:dodged===move.hits?'회피'+(incoming?' · 독 −'+incoming:''):move.name+' · '+incoming+(dodged?' · 회피 '+dodged:'')}];
+  b.index=nextMoveIndex(state,move); b.turn++; b.log = [...b.log, ...lines].slice(-40);
   return state;
 }
 

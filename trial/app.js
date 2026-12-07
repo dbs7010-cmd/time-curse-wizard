@@ -1,6 +1,6 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary } from '../src/skills.js';
-import { SEASONS, CHAPTERS } from '../src/content.js';
+import { SEASONS, CHAPTERS, TELL_GUIDE } from '../src/content.js';
 import { remainingUses, maxUses } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshWithoutAd } from '../src/services.js';
@@ -105,20 +105,19 @@ function renderStatus(){
   if(enemyStates.childElementCount)title.append(enemyStates);
   enemy.append(title,health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp));
   if(state.scene==='battle'){
+    // Before the enemy acts only its prose tell is shown: no light/medium/heavy label and no
+    // damage number, in either the visible text or the accessible name. Numbers appear after.
     const move=intent(state),forecast=button('','forecast',()=>{
-      const content=dialog(move.tier+' · '+move.name);
-      content.append(h('p','',move.preparing?'다음 행동 뒤 보호막 '+move.shield+' 획득. 집중하면 다음 행동 우선권.':move.damage+' 피해'+(move.hits>1?' × '+move.hits:'')+' · 방어 적용 전. 방어 행동으로 받는 피해 70% 감소.'));
-      if(move.poison)content.append(h('p','','체력에 피해를 받으면 포자독 '+move.poison+'턴. 약초로 해독.'));
-      if(move.drain)content.append(h('p','','체력에 준 피해의 '+Math.round(move.drain*100)+'%를 흡수.'));
-      if(move.pierce)content.append(h('p','','보호막 '+Math.round(move.pierce*100)+'% 관통.'));
-      if(move.enraged)content.append(h('p','','격노 · 공격 패턴 변화'));
+      const content=dialog('적의 움직임');
+      content.append(h('p','tell-full',move.tell));
+      if(move.enraged)content.append(h('p','','수호자가 격노했다. 공격 패턴이 바뀐다.'));
+      content.append(h('h3','tell-guide-title','움직임을 읽는 법'));
+      const guide=h('ul','tell-guide');for(const line of TELL_GUIDE)guide.append(h('li','',line));
+      content.append(guide,h('p','','방어하면 받는 피해가 크게 줄어든다.'));
     });
-    forecast.dataset.tier=move.tier;forecast.dataset.resolving=String(busy);forecast.disabled=busy;
-    forecast.setAttribute('aria-label','다음 공격 · '+move.tier+' · '+move.name);
-    forecast.append(icon(move.preparing?'clock':move.heavy?'fire':'sword'),h('span','tier',move.tier),h('span','move-name',move.name),h('span','move-value',move.preparing?'보호막 '+move.shield:move.damage+(move.hits>1?' × '+move.hits:'')));
-    if(move.poison)forecast.append(status('leaf',move.poison,'포자독 '+move.poison+'턴'));
-    if(move.drain)forecast.append(status('heart',Math.round(move.drain*100)+'%','준 체력 피해의 '+Math.round(move.drain*100)+'% 흡수'));
-    if(move.pierce)forecast.append(status('shield','↗','보호막 '+Math.round(move.pierce*100)+'% 관통'));
+    forecast.dataset.resolving=String(busy);forecast.disabled=busy;
+    forecast.setAttribute('aria-label','적의 다음 움직임 · '+move.tell);
+    forecast.append(icon('eye'),h('span','tell',move.tell));
     enemy.append(forecast);
   }
   }
@@ -223,7 +222,7 @@ function compactResult(events,id,move){
   const heal=events.filter(e=>e.type==='heal').reduce((sum,e)=>sum+e.amount,0);
   return [
     {icon:SKILLS[id]?.icon||actionIcons[id]||'spark',text:(SKILLS[id]?.name||actionNames[id])+(outgoing?' · '+outgoing:heal?' · +'+heal:'')},
-    {icon:move.preparing?'clock':move.heavy?'fire':'sword',text:events.some(e=>e.type==='victory')?(enemyStats(state).boss?'수호자 격파':'전투 승리'):events.some(e=>e.type==='quick')?'즉시 · 예고 유지':events.some(e=>e.type==='priority')?'우선권 · 예고 유지':move.preparing?'준비':move.tier+' · '+incoming+(id==='guard'?' · 방어':'')},
+    {icon:move.preparing?'clock':move.heavy?'fire':'sword',text:events.some(e=>e.type==='victory')?(enemyStats(state).boss?'수호자 격파':'전투 승리'):events.some(e=>e.type==='quick')?'즉시 · 예고 유지':events.some(e=>e.type==='priority')?'우선권 · 예고 유지':move.preparing?move.name:move.name+' · '+incoming+(id==='guard'?' · 방어':'')},
   ];
 }
 const effectNames={cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};

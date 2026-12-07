@@ -43,7 +43,7 @@ test('preparation grants one priority action without ticking enemy intent, damag
   assert.equal(s.battle.burnTurns,before.battle.burnTurns);assert.equal(s.battle.poison,before.battle.poison);
   assert.equal(s.battle.cooldowns.comet,2);assert.equal(s.player.hp,before.player.hp);
   assert.ok(!result.events.some(e=>e.type==='enemyAttack'));assert.ok(validRun(s));
-  s=step(s,{type:'battle',id:'guard'}).state;assert.equal(s.battle.index,before.battle.index+1);
+  s=step(s,{type:'battle',id:'guard'}).state;assert.equal(s.battle.turn,before.battle.turn+1);assert.notEqual(intent(s).tier,'강공');
 });
 
 test('guard prepared in a priority window protects against the following enemy response',()=>{

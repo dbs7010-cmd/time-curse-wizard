@@ -14,7 +14,7 @@ with sync_playwright() as p:
   for stage,season in enumerate(['spring','summer','autumn','winter']):
    page.evaluate("""async ({talent,stage})=>{const e=await import('./src/engine.js');let s=e.newRun(3014,talent);for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=e.step(s,a).state;s.stage=stage;s.node=e.chapter(s).nodes.length-1;s.battle.enemyId=['spring','summer','autumn','winter'][stage];s.battle.maxHp=s.battle.hp=e.enemyStats(s).maxHp;s.battle.index=1;localStorage.setItem('tcw.journey.v1',JSON.stringify(s));}""",{'talent':talent,'stage':stage})
    page.reload(wait_until='networkidle');page.get_by_role('button',name='이어서 걷기',exact=True).click()
-   assert page.locator('.intent-detail').inner_text().startswith('강공')
+   assert not any(w in page.locator('.intent').inner_text() for w in ['강공','중공','약공'])
    assert page.locator('.player-health').bounding_box()['height']>=13
    assert page.locator('.enemy-health').bounding_box()['height']>=13
    assert not page.locator('.player-portrait,.sprite.hero').count()

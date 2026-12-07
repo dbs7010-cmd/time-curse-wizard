@@ -113,6 +113,6 @@ test('enemy intent preserves actionable light, medium, heavy and preparation lab
 
 test('a turn retains two concise outcome lines while the detailed battle archive is kept',()=>{
  let s=fight('mage');s=step(s,{type:'battle',id:'fireball'}).state;
- assert.equal(s.battle.turnLog.length,2);assert.ok(s.battle.turnLog[0].text.startsWith('파이어볼'));assert.ok(s.battle.turnLog[1].text.startsWith('강공'));
+ assert.equal(s.battle.turnLog.length,2);assert.ok(s.battle.turnLog[0].text.startsWith('파이어볼'));assert.ok(!/강공|중공|약공/.test(s.battle.turnLog[1].text));
  assert.ok(s.battle.turnLog.every(entry=>entry.text.length<35));assert.ok(s.battle.log.length>0);
 });

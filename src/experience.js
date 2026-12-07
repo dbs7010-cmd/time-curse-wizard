@@ -1,4 +1,4 @@
-import { SEASONS } from './content.js';
+import { SEASONS, TELL_GUIDE } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,rewardInfo,rewardSkill,skillLevel,skillSummary } from './skills.js';
 import { remainingUses,maxUses } from './resources.js';
 import { actionAvailability, chapter, currentNode, enemyStats, fireDamage, intent, knownSpells,primarySkill } from './engine.js';
@@ -100,10 +100,10 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     if(b.enemyShield)enemyStates.append(pill('shield',String(b.enemyShield),'shield','적 보호막 '+b.enemyShield));
     if(move.enraged)enemyStates.append(pill('fire','↑','burn','수호자 격노 · 공격 강화'));
     enemyName.append(enemyStates);enemyBox.append(enemyName,health('enemy',b.hp,b.maxHp));
-    const forecast=h('button','intent'+(move.heavy?' heavy':''));forecast.type='button';forecast.setAttribute('aria-label','다음 행동: '+move.name);forecast.title=move.name;forecast.onclick=()=>{const inner=openModal(move.name);inner.append(h('p','chapter-copy',move.preparing?'힘을 모읍니다. 집중하면 다음 행동 우선권을 얻습니다.':move.damage+' 피해'+(move.hits>1?' × '+move.hits:'')+' · 방어 전'+(move.pierce?' · 보호막 '+Math.round(move.pierce*100)+'% 관통':'')+(move.drain?' · 준 피해의 '+Math.round(move.drain*100)+'% 흡수':'')+(move.poison?' · 포자독':'')),h('p','account-note',move.pressure?'장기전 압박 +'+move.pressure:'방어는 받는 피해를 70% 줄입니다.'));};
-    forecast.append(icon(move.preparing?'clock':move.heavy?'fire':'sword'),h('span','intent-detail',move.tier+(move.preparing?'':' · '+move.damage+(move.hits>1?' × '+move.hits:''))),h('span','intent-move',move.name));
-    if(move.pierce)forecast.append(pill('shield','관통','','보호막 '+Math.round(move.pierce*100)+'% 관통'));if(move.drain)forecast.append(pill('heart','흡수'));
-    if(move.poison)forecast.append(pill('leaf','독','poison'));if(move.pressure)forecast.append(pill('clock','+'+move.pressure,'','장기전 압박 +'+move.pressure));
+    // Only the enemy's prose tell is shown before it acts; tier labels and damage stay hidden.
+    const forecast=h('button','intent');forecast.type='button';forecast.setAttribute('aria-label','적의 다음 움직임: '+move.tell);forecast.onclick=()=>{const inner=openModal('적의 움직임');inner.append(h('p','chapter-copy',move.tell));for(const line of TELL_GUIDE)inner.append(h('p','chapter-copy',line));};
+    forecast.append(icon('eye'),h('span','intent-move',move.tell));
+    if(move.pressure)forecast.append(pill('clock','+'+move.pressure,'','장기전 압박 +'+move.pressure));
     const journal=h('section','duel-journal'),feed=h('div','combat-feed battle-log');feed.id='combat-feed';feed.setAttribute('role','log');feed.setAttribute('aria-live','polite');feed.setAttribute('aria-label','직전 전투 결과');
     for(const entry of b.turnLog||[]){const line=h('p','combat-line '+entry.side);line.append(icon(entry.icon),h('span','',entry.text));feed.append(line);}
     if(!feed.childElementCount)feed.append(h('p','combat-placeholder','행동을 선택하세요'));

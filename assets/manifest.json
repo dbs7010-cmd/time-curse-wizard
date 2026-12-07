@@ -691,8 +691,8 @@
       "usedAt": "24 original SVG symbols used in actions, HUD, inventory and menus",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 3248,
-      "sha256": "afbca70c47f814615181171e653d179c7e1ca3e412366404d6eb83ad560f1f8c"
+      "bytes": 3396,
+      "sha256": "96d93f2187cecc1d9e6d49abb0b621a98479bbc53b81fad5b9c0edd1d99bc2f5"
     },
     {
       "file": "assets/ui/battle-glyphs.svg",
@@ -808,8 +808,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 6259,
-      "sha256": "0230ad899f63e2f5f948567af6d75531ca34f88d84172d747fb12947639ad8d4"
+      "bytes": 6618,
+      "sha256": "3a4e6a751c311316cb5348974116cd16a1547447478b7341a5a0bf2b1d418f65"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

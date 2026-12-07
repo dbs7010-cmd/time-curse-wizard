@@ -8,7 +8,9 @@ import { encodeSpringSave,decodeSpringSave,springStory } from '../trial/journey.
 import { ART,combatArt,episodeArt,villageArt,forestArt } from '../trial/assets.js';
 
 for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep legal art and round-trip saves, ending before an invented finale',()=>{
-  let s=newRun(1,talent),enemyId=null,seen=[];
+  // Enemies now pick seeded, readable actions instead of fixed loops, so a run can be lost;
+  // this checks art/save legality over a full eight-season run, not the win rate.
+  let s=newRun({mage:2,spellblade:1}[talent],talent),enemyId=null,seen=[];
   for(let n=0;n<900&&s.scene!=='threshold'&&s.scene!=='death';n++){
     assert.ok(validRun(s));
     const saved=decodeSpringSave(encodeSpringSave(s,{enemyId}));assert.deepEqual(saved.state,s);
@@ -55,7 +57,7 @@ test('an owned book can be learned at a chapter stop through an explicit replace
 });
 
 test('seasonal book learning never grants a missing book or upgrades an existing spell',()=>{
-  let s=newRun(1);
+  let s=newRun(2);
   while(s.scene!=='chapter')s=step(s,choosePolicy(s,2)).state;
   assert.throws(()=>step(s,{type:'studyBook',season:'winter'}));
   assert.throws(()=>step(s,{type:'studyBook',season:'spring'}));

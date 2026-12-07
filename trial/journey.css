@@ -76,3 +76,10 @@ body[data-reverse="true"] .trial-mark{color:#a7b9cb}
 .shop-talent svg:last-child{margin-left:auto;width:15px;color:#b5bc8f}
 body[data-mode="journey"] .chapter-heading{gap:8px}
 @media(max-width:350px){body[data-mode="journey"] .chapter-heading{gap:5px}body[data-mode="journey"] .chapter-heading .icon-button{width:29px;min-width:29px}}
+
+.forecast .tell{font-size:13px;line-height:1.45;color:#e3dcc4;flex:1;min-width:0}
+.forecast>svg{align-self:flex-start;margin-top:2px;color:#cdd6aa}
+.tell-full{font-size:15px;color:#efe6cc}
+.tell-guide-title{font-size:13px;margin:14px 0 4px;color:#cdd6aa;font-weight:600}
+.tell-guide{margin:0;padding-left:18px}
+.tell-guide li{font-size:13px;line-height:1.6}

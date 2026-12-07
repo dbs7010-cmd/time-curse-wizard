@@ -59,7 +59,7 @@ with sync_playwright() as api:
     check('Rapid second tap cannot submit a second turn',state(page)==expected)
     check('Uses and cooldown are visible together','3 / 4' in page.locator('[data-skill="ashBrand"]').inner_text() and '2턴' in page.locator('[data-skill="ashBrand"]').inner_text())
     check('HP bar equals the committed enemy HP',int(page.locator('#enemy-health').get_attribute('aria-valuenow'))==expected['battle']['hp'])
-    check('Next forecast is heavy attack',page.locator('.forecast').get_attribute('data-tier')=='강공')
+    check('Forecast shows only the prose tell, no tier label or number',not any(w in page.locator('.forecast').inner_text() for w in ['강공','중공','약공']) and not any(c.isdigit() for c in page.locator('.forecast').inner_text()))
     capture(page,'mobile-heavy-forecast.png')
     hp=state(page)['player']['hp'];action(page,'guard')
     check('Guard resolves the announced heavy attack and updates HP',0<hp-state(page)['player']['hp']<=9)
