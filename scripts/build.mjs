@@ -23,7 +23,9 @@ async function files(dir) {
   }
   return found;
 }
-const paths = await files(out);
+// Runtime B art: copied for on-demand loading, but never precached (see AGENTS.md).
+await cp(resolve(root, 'art-runtime'), resolve(out, 'art-runtime'), { recursive: true });
+const paths = (await files(out)).filter(path => !relative(out, path).startsWith('art-runtime'));
 const checksums = {};
 for (const path of paths) checksums[relative(out, path)] = createHash('sha256').update(await readFile(path)).digest('hex');
 const version = createHash('sha256').update(JSON.stringify(checksums)).update(await readFile(resolve(root,'scripts/build.mjs'))).digest('hex').slice(0, 12);
@@ -38,4 +40,5 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request
 `;
 await writeFile(resolve(out, 'sw.js'), worker);
 await writeFile(resolve(out, 'build-info.json'), JSON.stringify({ version, checksums }, null, 2));
-console.log(`Built ${paths.length} files → dist/ · ${version}`);
+const lazy = (await files(resolve(out, 'art-runtime'))).length;
+console.log(`Built ${paths.length} files → dist/ · ${version} (+${lazy} art files loaded on demand)`);

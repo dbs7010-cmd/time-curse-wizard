@@ -1,5 +1,5 @@
 .story-painting{aspect-ratio:4/3}
-.portrait-battle{aspect-ratio:9/7;background:#111d23}
+.portrait-battle{aspect-ratio:900/960;background:#111d23}
 body[data-mode="journey"] .result-strip{min-height:58px;margin:5px 0 8px}
 .quick-mark{color:#d8c79d}
 .reward-options[data-count]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -83,3 +83,20 @@ body[data-mode="journey"] .chapter-heading{gap:8px}
 .tell-guide-title{font-size:13px;margin:14px 0 4px;color:#cdd6aa;font-weight:600}
 .tell-guide{margin:0;padding-left:18px}
 .tell-guide li{font-size:13px;line-height:1.6}
+
+/* Battle composition: the enemy's name, HP and tell float over the top of the painted stage,
+   so the art fills the screen instead of sitting under a stack of panels. */
+.game{position:relative}
+body[data-scene="battle"] #enemy-status,body[data-scene="reward"] #enemy-status{position:absolute;top:69px;left:0;right:0;z-index:25;background:linear-gradient(180deg,#0b151cf0 0%,#0b151cc0 62%,#0b151c00 100%);box-shadow:none;padding-bottom:22px}
+body[data-scene="battle"] #enemy-status .identity h2{text-shadow:0 1px 3px #000}
+body[data-scene="battle"] .forecast{border-top:0;margin-top:8px;padding:8px 10px;background:#101c1fcc;border:1px solid #d8c99a44;border-left:3px solid #d8c99a;border-radius:3px}
+body[data-scene="battle"] .forecast .tell{font-size:13px}
+.portrait-battle .painting{object-fit:cover}
+
+/* HP: the fill drops at impact, a pale lag bar follows a moment later (motion-recipes.json). */
+.bar{position:relative}
+.bar .bar-fill{position:relative;z-index:1;transition:width .13s linear}
+.bar .bar-lag{position:absolute;left:0;top:0;bottom:0;background:#f3e2b0;transition:width .22s ease-out .14s}
+.health-line.hp-hit .hp-value{animation:hp-pop .25s ease-out}
+@keyframes hp-pop{0%{transform:scale(1.25);color:#ffd9c8}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bar .bar-lag,.bar .bar-fill{transition:none}.health-line.hp-hit .hp-value{animation:none}}

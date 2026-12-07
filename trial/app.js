@@ -1,6 +1,6 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary } from '../src/skills.js';
-import { SEASONS, CHAPTERS, TELL_GUIDE } from '../src/content.js';
+import { SEASONS, CHAPTERS, TELL_GUIDE, NORMAL_ENEMIES } from '../src/content.js';
 import { remainingUses, maxUses } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshWithoutAd } from '../src/services.js';
@@ -8,11 +8,12 @@ import { createCommerceView } from './commerce-view.js';
 import { createTrial } from './fixture.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
-import { portraitEpisode } from './portrait-assets.js';
-import { ART, combatArt, forestArt, villageArt, GLYPHS, ICONS } from './assets.js';
+import { B_MANIFEST, backgroundKey, episodeKeys } from './b-art.js';
+import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews } from './journey-view.js';
 
+const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,NORMAL_ENEMIES);
 const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
 const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;};
@@ -68,12 +69,13 @@ function syncPainting(){
   const combat=!menu&&['battle','reward'].includes(state?.scene);
   const id=state?.battle?.enemyId||lastEnemyId;
   const stageIndex=state?.stage||0;
-  const key=combat?combatArt(state.talent,id,stageIndex):menu||state?.scene==='death'?'village':currentNode(state)?.background==='forest'&&state.scene!=='chapter'?forestArt(stageIndex):villageArt(stageIndex);
-  if(!key)throw new Error('이 전투의 원화를 찾지 못했어요.');
+  // B art: chapter backgrounds (combat field, event courtyard, guardian arena) and portraits.
+  const boss=combat&&['spring','summer','autumn','winter'].includes(id);
+  const key=menu||!state?backgroundKey(0,'event'):combat?backgroundKey(stageIndex,boss?'boss':'combat'):state.scene==='death'?backgroundKey(0,'event'):currentNode(state)?.background==='forest'&&state.scene!=='chapter'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event');
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.classList.toggle('portrait-battle',combat);stage.dataset.art=key;
-  const image=stage.querySelector('.painting');if(image.dataset.art!==key){image.src=ART[key];image.dataset.art=key;}
-  image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 같은 숲에서 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+' 햇살이 드리운 '+(key.startsWith('village')?'물레방앗간 마을':'숲길');
-  if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id}:null});
+  const image=stage.querySelector('.painting');if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}
+  image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
+  if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':currentNode(state).location;
 }
 
@@ -81,13 +83,13 @@ function health(target,hp,max){
   const line=h('div','health-line');line.id=target+'-health';
   line.setAttribute('role','meter');line.setAttribute('aria-label',target==='enemy'?'적 체력':'마법사 체력');
   line.setAttribute('aria-valuemin','0');line.setAttribute('aria-valuemax',max);line.setAttribute('aria-valuenow',hp);
-  const track=h('div','bar '+target+'-bar'),fill=h('div','bar-fill');fill.style.width=(100*hp/max)+'%';track.append(fill);
+  const track=h('div','bar '+target+'-bar'),lag=h('div','bar-lag'),fill=h('div','bar-fill');lag.style.width=fill.style.width=(100*hp/max)+'%';track.append(lag,fill);
   const value=h('span','hp-value',hp+' / '+max);value.id=target+'-hp';line.append(track,value);return line;
 }
 function updateHealth(target,hp){
   const line=$('#'+target+'-health');if(!line)return;
   const max=Number(line.getAttribute('aria-valuemax'));
-  line.setAttribute('aria-valuenow',hp);line.querySelector('.bar-fill').style.width=(100*hp/max)+'%';
+  line.setAttribute('aria-valuenow',hp);line.querySelector('.bar-fill').style.width=(100*hp/max)+'%';const lag=line.querySelector('.bar-lag');if(lag)lag.style.width=(100*hp/max)+'%';line.classList.remove('hp-hit');void line.offsetWidth;line.classList.add('hp-hit');
   $('#'+target+'-hp').textContent=hp+' / '+max;
 }
 function status(symbol,text,label){const chip=h('span','status-item');chip.append(icon(symbol),h('span','',String(text)));chip.setAttribute('aria-label',label);chip.title=label;return chip;}
