@@ -100,3 +100,5 @@ body[data-scene="battle"] .forecast .tell{font-size:13px}
 .health-line.hp-hit .hp-value{animation:hp-pop .25s ease-out}
 @keyframes hp-pop{0%{transform:scale(1.25);color:#ffd9c8}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.bar .bar-lag,.bar .bar-fill{transition:none}.health-line.hp-hit .hp-value{animation:none}}
+
+.reward-option[data-upgrade="true"] .reward-rarity{color:#e6c98a}

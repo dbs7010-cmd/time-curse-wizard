@@ -3,7 +3,7 @@ import { SKILL_USES,talentOf,skillLevel } from './skills.js';
 // Uses belong to this journey, never to account entitlements. A new season
 // restocks them; resting restores two uses, not an unlimited combat loop.
 export function maxUses(state,id,rank=skillLevel(state,id)||1){return id===talentOf(state).start?Infinity:(SKILL_USES[id]||4)+rank-1;}
-export function guardCapacity(state){return (state.talent==='guardian'?16:12)+Math.max(0,state.player.maxMana-talentOf(state).mana);}
+export function guardCapacity(state){return (state.talent==='guardian'?13:12)+Math.max(0,state.player.maxMana-talentOf(state).mana);}
 export function normalizeResources(state){
   if(!state.build||!state.player)return;
   state.build.uses??={};

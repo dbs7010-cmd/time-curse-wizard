@@ -186,7 +186,10 @@ function renderConclusion(panel){
       const copy=h('span');copy.append(h('strong','',data.title),h('small','',data.brief||data.text));
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       if(readiness&&!readiness.ready)copy.append(h('small','reward-condition',(data.type==='equipment'?'추가 효과 · ':'')+readiness.note));
-      choice.append(h('small','reward-rarity',data.rarity),icon(data.icon),copy);offers.append(choice);
+      // Say plainly whether this upgrades something already owned or adds something new.
+      const tag=data.level?'강화 Lv.'+data.level+' → '+(data.level+1):data.type==='active'?'새 기술 · '+data.rarity:data.type==='passive'?'새 패시브 · '+data.rarity:data.rarity;
+      if(data.level)choice.dataset.upgrade='true';
+      choice.append(h('small','reward-rarity',tag),icon(data.icon),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate){const detail=button('효과 자세히','text-button',()=>{dialog(candidate.title).append(h('p','',candidate.text));});detail.disabled=busy;view.append(detail);}

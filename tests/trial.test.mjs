@@ -13,5 +13,5 @@ test('reference trial reaches the guardian through legal Fireball-only-start pla
   assert.deepEqual(createTrial(),state);
   assert.equal(state.scene,'battle');
   assert.equal(state.battle.enemyId,'spring');
-  assert.deepEqual(knownSpells(state),['fireball','wardWeave']);
+  assert.deepEqual(knownSpells(state),['fireball','mend']);
 });

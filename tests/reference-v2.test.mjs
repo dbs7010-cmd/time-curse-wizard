@@ -84,7 +84,14 @@ test('sixteen actual pre-expansion saves preserve their scene, health, random st
   assert.equal(fixture.sourceCommit,'6e6a14b');assert.equal(fixture.saves.length,16);
   for(const {stage,node,scene,saved} of fixture.saves){
     const restored=decodeSpringSave(JSON.stringify(saved));assert.ok(restored,stage+':'+node+' '+scene);const s=restored.state;
-    assert.equal(s.contentVersion,2);assert.equal(s.scene,scene);assert.equal(currentNode(s).legacyIndex,node);assert.deepEqual(s.player,saved.state.player);assert.equal(s.rng,saved.state.rng);assert.deepEqual(s.build,saved.state.build);assert.deepEqual(s.battle,saved.state.battle);assert.deepEqual(s.reward,saved.state.reward);assert.deepEqual(s.outcome,saved.state.outcome);assert.deepEqual(normalizeRun(s),s);
+    assert.equal(s.contentVersion,2);assert.equal(s.scene,scene);assert.equal(currentNode(s).legacyIndex,node);
+    // A death save is rebuilt as a fresh run under the current rules, from the same seed.
+    if(scene==='death'){assert.equal(s.rng,saved.state.rng);assert.equal(s.talent,saved.state.talent);continue;}
+    assert.deepEqual(s.player,saved.state.player);assert.equal(s.rng,saved.state.rng);assert.deepEqual(s.build,saved.state.build);if(saved.state.battle){
+      // Balance v4 retuned enemy growth: the enemy keeps its health proportion, everything else is untouched.
+      const {hp,maxHp,...rest}=s.battle,{hp:oldHp,maxHp:oldMax,...oldRest}=saved.state.battle;
+      assert.deepEqual(rest,oldRest);assert.ok(Math.abs(hp/maxHp-oldHp/oldMax)<.02,'enemy health proportion kept');
+    }else assert.equal(s.battle,saved.state.battle);assert.deepEqual(s.reward,saved.state.reward);assert.deepEqual(s.outcome,saved.state.outcome);assert.deepEqual(normalizeRun(s),s);
     assert.deepEqual(decodeSpringSave(encodeSpringSave(s,{enemyId:restored.enemyId})).state,s);
   }
 });

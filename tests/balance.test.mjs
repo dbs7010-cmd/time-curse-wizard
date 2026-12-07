@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newRun, step, enemyStats, normalizeRun, validRun, chapter } from '../src/engine.js';
+import { ROUTE } from '../src/content.js';
+
+function at(stage,enemyId){
+  let s=newRun(5,'mage');
+  for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:0},{type:'continue'}])s=step(s,a).state;
+  s.stage=stage;s.node=chapter(s).nodes.length-1;s.battle.enemyId=enemyId;s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;
+  return s;
+}
+
+test('each guardian is tougher than the one before it, so the route gets harder instead of easier',()=>{
+  let previous=null;
+  for(let stage=0;stage<ROUTE.length;stage++){
+    const s=at(stage,ROUTE[stage]),stats=enemyStats(s);
+    if(previous){assert.ok(stats.maxHp>previous.maxHp,'guardian health must rise at stage '+stage);assert.ok(stats.attack>=previous.attack,'guardian attack must not fall at stage '+stage);}
+    previous=stats;
+  }
+});
+
+test('ordinary enemies keep pace with the hero across the route',()=>{
+  const first=enemyStats(at(0,'thorn'),'thorn'),last=enemyStats(at(7,'thorn'),'thorn');
+  assert.ok(last.attack>=first.attack*3,'late ordinary enemies must hit much harder');
+  assert.ok(last.maxHp>=first.maxHp*4,'late ordinary enemies must last longer');
+});
+
+test('a battle saved under balance v3 keeps its enemy health proportion after the v4 retune, exactly once',()=>{
+  const s=at(3,'winter');
+  s.balanceVersion=3;s.battle.maxHp=175+3*50+2*2*12;s.battle.hp=Math.round(s.battle.maxHp*.5);
+  const migrated=normalizeRun(s);
+  assert.equal(migrated.balanceVersion,4);
+  assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);
+  assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
+  assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
+});

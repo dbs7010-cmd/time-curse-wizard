@@ -37,41 +37,41 @@ export const RANDOM_EVENTS = [
 ];
 
 export const ENEMIES = {
-  thorn: { name: '뒤엉킨 가시뿌리', sprite: 1, hp: 40, attack: 7, description: '길을 막은 뿌리가 작은 불씨를 향해 몸을 일으킨다.', pattern: [
+  thorn: { name: '뒤엉킨 가시뿌리', sprite: 1, hp: 40, attack: 9, description: '길을 막은 뿌리가 작은 불씨를 향해 몸을 일으킨다.', pattern: [
     { name: '잔가지 채찍', multiplier: 1, hits: 1 }, { name: '뿌리를 움켜쥔다', multiplier: 0, shield: 5, preparing: true }, { name: '가시 돌진', multiplier: 2, hits: 1, heavy: true },
   ] },
-  mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 9, description: '모자 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
+  mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 11, description: '모자 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
     { name: '포자 흩뿌리기', multiplier: 0.7, hits: 1, poison: 2 }, { name: '모자 내려치기', multiplier: 1.35, hits: 1, heavy: true }, { name: '이끼 탄환', multiplier: 0.55, hits: 2 },
   ] },
   spring: { name: '꽃뿔의 수호자', sprite: 3, facing: 'right', hp: 154, attack: 14, boss: true, description: '꽃을 피운 뿔 사이, 보랏빛 저주의 조각이 흔들린다.', pattern: [
     { name: '꽃잎의 예고', multiplier: 0, shield: 8, preparing: true }, { name: '꽃뿔 돌진', multiplier: 2, hits: 1, heavy: true }, { name: '흩날리는 가시', multiplier: 0.5, hits: 3 }, { name: '뿌리의 파동', multiplier: 1.1, hits: 1 },
   ] },
-  summer: { name: '햇살깃의 수호자', sprite: 4, facing: 'right', hp: 156, attack: 13, boss: true, description: '금빛 날개가 숲의 그림자를 길게 펼친다.', pattern: [
+  summer: { name: '햇살깃의 수호자', sprite: 4, facing: 'right', hp: 185, attack: 14, boss: true, description: '금빛 날개가 숲의 그림자를 길게 펼친다.', pattern: [
     { name: '깃을 세운다', multiplier: 0, shield: 8, preparing: true }, { name: '한낮의 섬광', multiplier: 1.9, hits: 1, heavy: true }, { name: '금빛 깃비', multiplier: 0.65, hits: 3 }, { name: '푸른 바람', multiplier: 1.0, hits: 1 },
   ] },
-  autumn: { name: '낙엽관의 수호자', sprite: 5, facing: 'left', hp: 165, attack: 14, boss: true, description: '오래된 낙엽이 망토처럼 숲을 감싼다.', pattern: [
+  autumn: { name: '낙엽관의 수호자', sprite: 5, facing: 'left', hp: 205, attack: 15, boss: true, description: '오래된 낙엽이 망토처럼 숲을 감싼다.', pattern: [
     { name: '낙엽을 모은다', multiplier: 0, shield: 10, preparing: true }, { name: '붉은 바람', multiplier: 2.0, hits: 1, heavy: true }, { name: '마른 잎의 칼날', multiplier: 0.65, hits: 2, poison: 2 }, { name: '가지의 울림', multiplier: 1.0, hits: 1 },
   ] },
-  winter: { name: '서리날개의 수호자', sprite: 6, facing: 'right', hp: 175, attack: 15, boss: true, description: '깊은 눈 속에서 푸른 눈동자가 열린다.', pattern: [
+  winter: { name: '서리날개의 수호자', sprite: 6, facing: 'right', hp: 225, attack: 16, boss: true, description: '깊은 눈 속에서 푸른 눈동자가 열린다.', pattern: [
     { name: '눈보라의 전조', multiplier: 0, shield: 10, preparing: true }, { name: '서리날개', multiplier: 2.0, hits: 1, heavy: true }, { name: '얼음 깃털', multiplier: 0.6, hits: 3 }, { name: '고요의 파동', multiplier: 1.1, hits: 1 },
   ] },
 };
 
 // Original balance, not a claimed reconstruction of the reference's formulas.
 // Extra growth begins after summer, when the twelve-step route has supplied more loot.
-export const ENCOUNTER_SCALING={normal:{hp:20,hpCurve:4,attack:3,attackCurve:2},guardian:{hp:50,hpCurve:12,attack:3,attackCurve:3}};
+export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore'];
 Object.assign(ENEMIES,{
- needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:6,description:'가는 가지를 연달아 뻗는다. 작은 타격 여러 번에 대비해야 한다.',pattern:[
+ needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:8,description:'가는 가지를 연달아 뻗는다. 작은 타격 여러 번에 대비해야 한다.',pattern:[
   {name:'바늘가지',multiplier:.6,hits:3},{name:'가지를 꼰다',multiplier:0,shield:4,preparing:true},{name:'꼬인 가지 돌진',multiplier:2,hits:1,heavy:true},
  ]},
- huskRoot:{name:'수피 감긴 뿌리',sprite:1,hp:42,attack:6,description:'수피를 포개어 보호막을 두른다. 준비하는 동안 힘을 모을 수 있다.',pattern:[
+ huskRoot:{name:'수피 감긴 뿌리',sprite:1,hp:42,attack:8,description:'수피를 포개어 보호막을 두른다. 준비하는 동안 힘을 모을 수 있다.',pattern:[
   {name:'수피를 포갠다',multiplier:0,shield:16,preparing:true},{name:'수피 내려치기',multiplier:1.1,hits:1},{name:'쪼개진 뿌리',multiplier:1.8,hits:1,heavy:true,pierce:.15},
  ]},
- leechSpore:{name:'흡수등불 버섯',sprite:2,hp:52,attack:8,description:'체력에 닿은 피해를 흡수한다. 방어와 보호막으로 흡수를 줄일 수 있다.',pattern:[
+ leechSpore:{name:'흡수등불 버섯',sprite:2,hp:52,attack:10,description:'체력에 닿은 피해를 흡수한다. 방어와 보호막으로 흡수를 줄일 수 있다.',pattern:[
   {name:'흡수 포자',multiplier:.9,hits:1,drain:.5},{name:'마른 포자',multiplier:.65,hits:1,poison:2},{name:'등불을 부풀린다',multiplier:0,shield:5,preparing:true},
  ]},
- dartSpore:{name:'탄환갓 버섯',sprite:2,hp:44,attack:7,description:'짧은 연사와 큰 일격을 번갈아 쓴다.',pattern:[
+ dartSpore:{name:'탄환갓 버섯',sprite:2,hp:44,attack:9,description:'짧은 연사와 큰 일격을 번갈아 쓴다.',pattern:[
   {name:'포자 연사',multiplier:.6,hits:3},{name:'굵은 이끼 탄환',multiplier:1.8,hits:1,heavy:true},{name:'탄환을 모은다',multiplier:0,shield:4,preparing:true},
  ]},
 });

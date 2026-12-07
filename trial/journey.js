@@ -27,12 +27,16 @@ export function decodeSpringSave(raw) {
   try{
     const saved=JSON.parse(raw);
     if(saved?.format!==1||typeof saved.death!=='boolean')return null;
+    if(saved.death){
+      // A death save stands for a brand-new run: rebuild it from its seed and talent under the
+      // current rules, so a balance change never strands a player on the death screen.
+      const rng=saved.state?.rng,talent=saved.state?.talent;
+      if(!Number.isInteger(rng)||rng<=0||rng>0xffffffff||!FREE_TALENTS.includes(talent))return null;
+      const state=newRun(rng,talent);state.scene='death';
+      return {state,enemyId:null};
+    }
     const state=normalizeRun(saved.state);
     if(!state||!FREE_TALENTS.includes(state.talent)||state.stage>MAX_PLAYABLE_STAGE||!validRun(state))return null;
-    if(saved.death){
-      if(!sameRun(state,newRun(state.rng,state.talent)))return null;
-      state.scene='death';
-    }
     const enemyId=saved.enemyId||null;
     if(enemyId&&!ENEMIES[enemyId])return null;
     if(state.scene==='reward'){

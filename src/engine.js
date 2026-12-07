@@ -15,7 +15,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage') {
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:3, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:4, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{}},events:{},relations:{},
@@ -47,15 +47,26 @@ export function normalizeRun(input){
   if(!s.build&&s.player)s.build={actives:Object.fromEntries(['fireball',...(s.player.books||[]).map(book=>SEASONS[book]?.spell).filter(Boolean)].map(id=>[id,1])),passives:{}};
   normalizeResources(s);
   if(s.battle&&!s.rulesVersion&&ENEMIES[s.battle.enemyId]){
-    const b=s.battle,base=ENEMIES[b.enemyId],legacy=(b.enemyId==='spring'?142:base.hp)+s.stage*(base.boss?41:17),current=enemyStats(s).maxHp;
+    const b=s.battle,base=ENEMIES[b.enemyId],legacy=(b.enemyId==='spring'?142:LEGACY_HP[b.enemyId]??base.hp)+s.stage*(base.boss?41:17),current=enemyStats(s).maxHp;
     if(b.maxHp===legacy&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=legacy){b.hp=Math.max(1,Math.ceil(b.hp*current/legacy));b.maxHp=current;}
   }else if(s.battle&&!s.balanceVersion&&ENEMIES[s.battle.enemyId]){
-    const b=s.battle,base=ENEMIES[b.enemyId],previous=base.hp+s.stage*(base.boss?50:20),current=enemyStats(s).maxHp;
+    const b=s.battle,base=ENEMIES[b.enemyId],previous=(LEGACY_HP[b.enemyId]??base.hp)+s.stage*(base.boss?50:20),current=enemyStats(s).maxHp;
+    if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
+  }else if(s.battle&&s.balanceVersion===3&&ENEMIES[s.battle.enemyId]){
+    // Balance v4 retuned enemy growth: a battle saved under v3 keeps its health proportion.
+    const b=s.battle,previous=balanceV3MaxHp(s),current=enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }
-  s.rulesVersion??=2;s.balanceVersion??=3;
+  s.rulesVersion??=2;s.balanceVersion=4;
   if(s.battle)normalizeCombat(s.battle,s.talent);
   return s;
+}
+// Guardian base health before balance v4, used only to migrate saves made under older rules.
+const LEGACY_HP={summer:156,autumn:165,winter:175};
+function balanceV3MaxHp(state){
+  const id=state.battle.enemyId,base=ENEMIES[id],late=Math.max(0,state.stage-1);
+  const growth=base.boss?{hp:50,hpCurve:12}:{hp:20,hpCurve:4};
+  return Math.round((LEGACY_HP[id]??base.hp)+state.stage*growth.hp+late*late*growth.hpCurve);
 }
 export function enemyStats(state, id = state.battle?.enemyId) {
   const base = ENEMIES[id];
@@ -360,7 +371,7 @@ export function validRun(s) {
   try {
     if (!s || s.version !== VERSION || typeof s.id !== 'string' || !/^journey-[0-9a-f]+$/.test(s.id)) return false;
     if(s.contentVersion!==undefined&&s.contentVersion!==2)return false;
-    if(s.balanceVersion!==undefined&&s.balanceVersion!==3)return false;
+    if(s.balanceVersion!==undefined&&s.balanceVersion!==4)return false;
     if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if (!['story','outcome','battle','reward','chapter','threshold'].includes(s.scene) || !Number.isInteger(s.rng) || s.rng <= 0 || s.rng > 0xffffffff || !Number.isSafeInteger(s.revision) || s.revision < 0) return false;
     if(s.talent!==undefined&&!TALENTS[s.talent])return false;
