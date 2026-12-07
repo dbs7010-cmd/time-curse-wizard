@@ -16,5 +16,14 @@
   "castAnchorChecks": 9,
   "newBArtGameIntegration": false,
   "nativeBuildVerified": false,
-  "note": "GitHub main publication contains game plus art; metadata does not claim gameplay integration."
+  "note": "GitHub main publication contains game plus art; metadata does not claim gameplay integration.",
+  "assetVerifier": "python3 tools/verify-handoff.py",
+  "assetVerifierSha256Checks": 242,
+  "publicationLayout": {
+    "runtime": "art/b/",
+    "selectedOriginalPNGs": "art/b-source/",
+    "claudeEntry": "CLAUDE.md",
+    "handoff": "docs/handoff/"
+  },
+  "uploadBatchesVerified": 23
 }
