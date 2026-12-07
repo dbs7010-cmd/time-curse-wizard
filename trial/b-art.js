@@ -26,8 +26,8 @@ export function backgroundKey(stage = 0, kind = 'combat') {
   return 'b:bg:' + (art.backgrounds[kind] || art.backgrounds.combat);
 }
 
-// The engine still reuses six ordinary enemy kinds in every season. Until each season gets its
-// own roster, show the drawing of the same lineage; returning seasons show the stronger form.
+// Each season has its own roster (src/bestiary.js); returning seasons show the stronger form.
+// The scripted first spring also meets autumn's mushroom, which falls back to its own season.
 export function enemyKey(id, stage = 0, boss = false) {
   const art = chapterArt(stage);
   if (boss) return 'b:monster:' + art.boss;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {newRun,step,intent,enemyStats,chapter,validRun} from '../src/engine.js';
 import {learnSkill} from '../src/combat-skills.js';
 import {SYNERGIES,EQUIPMENT,activeSynergies,hasSynergy,equipmentPool} from '../src/builds.js';
-import {NORMAL_ENEMIES} from '../src/content.js';
+import {NORMAL_ENEMIES,SEASON_ROSTERS} from '../src/content.js';
 import {rewardInfo,skillPool} from '../src/skills.js';
 
 function fight(talent='mage',boss=true){let s=newRun(3014,talent);for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,a).state;if(boss){s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;}s.battle.index=0;return s;}
@@ -24,7 +24,7 @@ test('거울의 응수 heals once for a reflected enemy action',()=>{const s=ass
 test('교차 문장 awards protection for alternating a blade into rune magic',()=>{const s=assembled('crossedRunes');s.battle.lastKind='blade';assert.equal(act(s,'runeEdge').state.battle.shield,12);});
 test('수피의 숨 heals a surviving caster when an enemy action breaks the barrier',()=>{const s=assembled('barkBreath');s.player.hp=60;s.battle.shield=1;s.battle.index=1;const r=act(s,'focus');assert.ok(r.events.some(e=>e.type==='heal'&&e.amount===3));assert.equal(r.state.battle.shield,0);});
 test('잔물결 retains three quarters of the shield after its damaging conversion',()=>{const s=assembled('stillWater');s.battle.shield=20;assert.equal(act(s,'returnStrike').state.battle.shield,15);});
-test('상처의 가시 increases reflection while injured without needing health damage through the barrier',()=>{const s=assembled('woundedThorns');s.player.hp=55;s.battle.index=2;const r=act(s,'bastion');assert.ok(hits(r).filter(e=>e.spell==='counter').every(e=>e.amount===11));assert.equal(hits(r).filter(e=>e.spell==='counter').length,3);});
+test('상처의 가시 increases reflection while injured without needing health damage through the barrier',()=>{const s=assembled('woundedThorns');s.player.hp=35;s.battle.index=2;const r=act(s,'bastion');assert.ok(hits(r).filter(e=>e.spell==='counter').every(e=>e.amount===11));assert.equal(hits(r).filter(e=>e.spell==='counter').length,3);});
 test('깊은 각인 raises the curse ceiling, with ordinary turns still decaying stacks',()=>{let s=assembled('deepInscription');s.battle.curse=9;s=act(s,'bloodPact').state;assert.equal(s.battle.curse,14);s.battle.index=0;s=act(s,'guard').state;assert.equal(s.battle.curse,13);});
 test('돌려받는 숨 turns otherwise wasted drain healing into a bounded shield',()=>{const s=assembled('borrowedBreath');const r=act(s,'drainThread');assert.equal(r.state.battle.shield,8);assert.equal(r.state.player.hp,s.player.hp);});
 test('밤의 합창 attacks a second time after surviving a heavy attack',()=>{const s=assembled('nightChoir');s.battle.summons=1;s.battle.index=1;const r=act(s,'guard'),summons=hits(r).filter(e=>e.spell==='summon');assert.equal(summons.length,2);assert.equal(summons[1].amount,4);});
@@ -52,7 +52,7 @@ test('a curse absorbed by a barrier cannot generate healing from zero actual dam
 test('the wounded-thorn conjunction strengthens a triggered counter, not an entirely absorbed non-counter action',()=>{const s=assembled('woundedThorns');s.player.hp=60;s.battle.shield=40;s.battle.index=1;const r=act(s,'focus');assert.ok(!hits(r).some(e=>e.spell==='counter'));assert.equal(r.state.player.hp,60);});
 
 
-test('later seasons vary six normal combat roles while keeping the first spring route stable',()=>{
+test('each later season draws from its own roster of ten creatures while keeping the first spring route stable',()=>{
  const seen=new Set();for(let seed=1;seed<=100;seed++){let s=newRun(seed*9973+23);s.stage=1;s.node=0;s.battle=null;s.scene='story';s=step(s,{type:'choose',index:0}).state;s=step(s,{type:'continue'}).state;seen.add(s.battle.enemyId);assert.ok(NORMAL_ENEMIES.includes(s.battle.enemyId));assert.ok(validRun(s));assert.deepEqual(step(structuredClone(s),{type:'battle',id:'fireball'}),step(s,{type:'battle',id:'fireball'}));}
- assert.equal(seen.size,6);assert.equal(fight('mage',false).battle.enemyId,'thorn');
+ assert.equal(seen.size,10);for(const id of seen)assert.ok(SEASON_ROSTERS.summer.includes(id));assert.equal(fight('mage',false).battle.enemyId,'thorn');
 });

@@ -1,3 +1,5 @@
+import { BESTIARY, SEASON_ROSTERS } from './bestiary.js';
+export { SEASON_ROSTERS };
 export const SEASONS = {
   spring: { name: '봄', subtitle: '꽃이 기억하지 못하는 길', mark: '❀', color: '#bed5a6', book: '싹을 틔우는 마법서', spell: 'bloom' },
   summer: { name: '여름', subtitle: '햇빛이 머무는 숲', mark: '☀', color: '#c8dc91', book: '햇살을 엮는 마법서', spell: 'sunburst' },
@@ -60,7 +62,8 @@ export const ENEMIES = {
 // Original balance, not a claimed reconstruction of the reference's formulas.
 // Extra growth begins after summer, when the twelve-step route has supplied more loot.
 export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
-export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore'];
+// Every ordinary creature of every season (bestiary.js adds one per drawn monster).
+export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];
 Object.assign(ENEMIES,{
  needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:8,description:'가는 가지를 연달아 뻗는다. 작은 타격 여러 번에 대비해야 한다.',pattern:[
   {name:'바늘가지',multiplier:.6,hits:3},{name:'가지를 꼰다',multiplier:0,shield:4,preparing:true},{name:'꼬인 가지 돌진',multiplier:2,hits:1,heavy:true},
@@ -272,4 +275,6 @@ export const TELL_GUIDE=[
  '여러·잇달아·두 개는 작은 타격이 이어진다는 뜻이다.',
  '탁하거나 썩은 기운은 독, 빨아들이려 하면 흡수, 송곳·뚫을 기세는 막을 뚫는 공격이다.',
 ];
+Object.assign(ENEMIES,BESTIARY);
+for(const enemy of Object.values(BESTIARY))for(const move of enemy.pattern){if(MOVE_TELLS[move.name]&&MOVE_TELLS[move.name]!==move.tell)throw new Error('같은 이름의 행동에 다른 묘사: '+move.name);MOVE_TELLS[move.name]=move.tell;}
 for(const enemy of Object.values(ENEMIES))for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])])move.tell??=MOVE_TELLS[move.name]||'다음 움직임을 살핀다.';

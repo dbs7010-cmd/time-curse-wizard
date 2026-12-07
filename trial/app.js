@@ -1,6 +1,6 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary } from '../src/skills.js';
-import { SEASONS, CHAPTERS, TELL_GUIDE, NORMAL_ENEMIES } from '../src/content.js';
+import { SEASONS, CHAPTERS, TELL_GUIDE, ROUTE, SEASON_ROSTERS } from '../src/content.js';
 import { remainingUses, maxUses } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshWithoutAd } from '../src/services.js';
@@ -13,7 +13,7 @@ import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews } from './journey-view.js';
 
-const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,NORMAL_ENEMIES);
+const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]);
 const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
 const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;};

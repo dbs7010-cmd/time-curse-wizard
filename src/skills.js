@@ -4,9 +4,9 @@ import { REWARDS, SPELLS } from './content.js';
 export const TALENTS = {
   mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'세 번째 공격 마법마다 공명 피해 +5'},
   spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:88,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'검술과 마법을 번갈아 쓰면 다음 피해 +20%'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:90,mana:5,armor:1,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'몸을 낮추면 보호막 +2, 타격마다 1 반격'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:78,mana:5,armor:1,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'몸을 낮추면 보호막 +2, 타격마다 1 반격'},
   necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:84,mana:7,armor:0,tag:'흑마법 재능',summary:'저주·흡수·소환 사이의 위험 관리',paths:['저주 축적','생명력 흡수','망령 소환'],signature:'저주가 피해를 줄 때 체력 1 회복'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:110,mana:6,armor:0,tag:'기계의 재능',summary:'장치를 설치하고 충전을 폭발로 전환',paths:['자동 장치','폭발 연계','장치 강화'],signature:'기본 장치 1개. 충전 1을 써서 턴마다 장치 피해'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:120,mana:6,armor:0,tag:'기계의 재능',summary:'장치를 설치하고 충전을 폭발로 전환',paths:['자동 장치','폭발 연계','장치 강화'],signature:'기본 장치 1개. 충전 1을 써서 턴마다 장치 피해'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -44,9 +44,9 @@ export const SKILLS = {
   graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
-  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',14,2,{charge:2,rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다.'}),
+  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',17,2,{charge:2,rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
-  detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',18,3,{detonate:7,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해.'}),
+  detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
   gearTrain:passive('맞물린 톱니','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 2 증가한다.'),
   blastSalt:passive('붉은 촉매','alchemist','폭발 연계','fire','폭발의 충전당 피해 +3, 화상 +2. 레벨마다 증가한다.'),

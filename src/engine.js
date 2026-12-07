@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,SEASON_ROSTERS } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
@@ -74,7 +74,8 @@ export function enemyStats(state, id = state.battle?.enemyId) {
   const season=ROUTE[state.stage];
   const names={thorn:{spring:'뒤엉킨 가시뿌리',summer:'번지는 가시덩굴',autumn:'낙엽 속 가시뿌리',winter:'서리 감긴 가시뿌리'},mushroom:{spring:'이끼등불 버섯',summer:'초록등불 버섯',autumn:'낙엽등불 버섯',winter:'푸른등불 버섯'}};
   const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,state.stage-1);
-  return { ...base, name:names[id]?.[season]||base.name, maxHp: Math.round(base.hp+state.stage*growth.hp+late*late*growth.hpCurve), attack:base.attack+state.stage*growth.attack+late*growth.attackCurve };
+  const returned=state.stage>=4&&!base.boss;
+  return { ...base, name:(returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round(base.hp+state.stage*growth.hp+late*late*growth.hpCurve), attack:base.attack+state.stage*growth.attack+late*growth.attackCurve };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -129,7 +130,7 @@ function beginNode(state, events) {
   if (!node) throw new Error('다음 장면을 찾지 못했어요.');
   if (node.type === 'battle') {
     let id = state.pendingEnemy || node.enemy;
-    if(!state.pendingEnemy&&state.stage>0&&NORMAL_ENEMIES.includes(id)){const pool=[id,...NORMAL_ENEMIES];id=pool[Math.floor(random(state)*pool.length)];}
+    if(!state.pendingEnemy&&state.stage>0&&NORMAL_ENEMIES.includes(id)){const pool=SEASON_ROSTERS[ROUTE[state.stage]]||NORMAL_ENEMIES;id=pool[Math.floor(random(state)*pool.length)];}
     if(id !== node.enemy && !node.alternates?.includes(id)&&!(state.stage>0&&NORMAL_ENEMIES.includes(id))) throw new Error('이 길에서 만날 수 없는 적이에요.');
     startBattle(state,id,events);
   } else state.scene = 'story';
