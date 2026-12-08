@@ -63,7 +63,11 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
     if(state.scene==='death')view.append(h('span','eyebrow','시간 회귀'),h('h2','','다시, 첫 번째 봄'),h('p','','이 여정의 성장과 선택은 모두 사라졌다.'));
-    else if(state.scene==='threshold')view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 마지막 문 앞에 섰다.'),h('p','preview-boundary','현재 플레이 범위는 여기까지입니다. 최종 장은 준비 중입니다.'));
+    else if(state.scene==='threshold'){
+      view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 떠난 자리에서 다시 탑 앞에 섰다.'),h('p','','지나온 계절을 모두 되짚었다. 이번에는 문이 열려 있다.'));
+      const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
+    }
+    else if(state.scene==='finale')view.append(h('span','eyebrow','시간의 탑 꼭대기'),h('h2','','진자가 멈춘 방'),h('p','','가면의 수호자가 무릎을 꿇었다. 금 간 가면 너머로, 아직 아무 말도 들리지 않는다.'),h('p','preview-boundary','이 뒤의 이야기는 아직 쓰는 중이에요. 결말이 정해지면 이어집니다.'));
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();view.append(travel);

@@ -312,5 +312,19 @@ export const TELL_GUIDE=[
  '탁하거나 썩은 기운은 독, 빨아들이려 하면 흡수, 송곳·뚫을 기세는 막을 뚫는 공격이다.',
 ];
 Object.assign(ENEMIES,BESTIARY);
-for(const enemy of Object.values(BESTIARY))for(const move of enemy.pattern){if(MOVE_TELLS[move.name]&&MOVE_TELLS[move.name]!==move.tell)throw new Error('같은 이름의 행동에 다른 묘사: '+move.name);MOVE_TELLS[move.name]=move.tell;}
+
+// The ninth step: the guardian at the top of the Tower of Time. Its identity, its words and the
+// ending are not decided yet (docs/story/STORY_CORE.md); only the fight is built.
+ENEMIES.final={name:'가면의 수호자',sprite:6,facing:'left',hp:360,attack:19,boss:true,final:true,description:'가면과 황동 고리를 두른 존재가 탑 꼭대기를 지킨다. 가면 뒤의 얼굴은 보이지 않는다.',pattern:[
+ {name:'진자의 예고',multiplier:0,shield:14,preparing:true,tell:'탑의 진자가 멈추고, 가면 뒤에서 숨을 모은다.'},
+ {name:'황동 고리 낙하',multiplier:2.1,hits:1,heavy:true,tell:'황동 고리를 머리 위로 한껏 치켜든다.'},
+ {name:'흩어진 초침',multiplier:.5,hits:4,tell:'부서진 초침 여러 개가 잇달아 떠오른다.'},
+ {name:'갑주의 일격',multiplier:1.1,hits:1,tell:'어두운 갑주가 한 걸음 다가온다.'},
+],phaseTwo:[
+ {name:'금 간 가면',multiplier:0,shield:18,preparing:true,tell:'갈라진 가면을 손으로 감싸며 몸을 웅크린다.'},
+ {name:'멈춘 시간의 무게',multiplier:2.3,hits:1,heavy:true,pierce:.25,tell:'탑 전체의 무게를 온몸에 싣는다.'},
+ {name:'거꾸로 도는 고리',multiplier:.75,hits:3,tell:'고리 여러 개가 잇달아 거꾸로 돈다.'},
+ {name:'잔향 흡수',multiplier:1,hits:1,drain:.5,tell:'가면의 틈으로 주변의 빛을 빨아들이려 한다.'},
+]};
+for(const enemy of [...Object.values(BESTIARY),ENEMIES.final])for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])]){if(MOVE_TELLS[move.name]&&MOVE_TELLS[move.name]!==move.tell)throw new Error('같은 이름의 행동에 다른 묘사: '+move.name);MOVE_TELLS[move.name]=move.tell;}
 for(const enemy of Object.values(ENEMIES))for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])])move.tell??=MOVE_TELLS[move.name]||'다음 움직임을 살핀다.';

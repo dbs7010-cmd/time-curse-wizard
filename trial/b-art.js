@@ -37,6 +37,7 @@ export function backgroundKey(stage = 0, kind = 'combat') {
 // Each season has its own roster (src/bestiary.js); returning seasons show the stronger form.
 // The scripted first spring also meets autumn's mushroom, which falls back to its own season.
 export function enemyKey(id, stage = 0, boss = false) {
+  if (id === 'final') return INDEX.monsters['final-boss'] ? 'b:monster:final-boss' : null;
   const art = chapterArt(stage);
   if (boss) return 'b:monster:' + art.boss;
   const season = ROUTE[stage] || 'spring', suffix = art.returned ? '-returned' : '';
@@ -45,7 +46,13 @@ export function enemyKey(id, stage = 0, boss = false) {
   return alias ? 'b:monster:' + alias : null;
 }
 
-export function enemyIsBoss(id) { return ['spring', 'summer', 'autumn', 'winter'].includes(id); }
+export function enemyIsBoss(id) { return ['spring', 'summer', 'autumn', 'winter', 'final'].includes(id); }
+
+// The battle field for an enemy: the tower's guardian fights inside the one Tower of Time.
+export function battleBackgroundKey(id, stage = 0) {
+  if (id === 'final' && INDEX.backgrounds['final-arena']) return 'b:bg:final-arena';
+  return backgroundKey(stage, enemyIsBoss(id) ? 'boss' : 'combat');
+}
 
 export const castAnchor = talent => INDEX.anchors[talent]?.cast || [0.85, 0.5];
 export const hitAnchor = talent => INDEX.anchors[talent]?.hit || [0.5, 0.55];
@@ -63,6 +70,8 @@ export function episodeKeys(talent, stage = 0, enemies = []) {
   keys.add(heroKey(talent));
   keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true));
   for (const id of enemies) keys.add(enemyKey(id, stage, enemyIsBoss(id)));
+  // The last chapter also readies the tower, so climbing it needs no wait.
+  if (stage >= INDEX.chapters.length - 1) { keys.add(battleBackgroundKey('final')); keys.add(enemyKey('final')); }
   for (const family of ['firebolt', 'ascend', 'fire-impact', 'blade-slash', 'heavy-claw', 'pierce', 'ward', 'heal', 'spore', 'curse', 'spark', 'frost']) if (INDEX.fx[family]) keys.add('b:fx:' + family);
   return [...keys].filter(Boolean);
 }

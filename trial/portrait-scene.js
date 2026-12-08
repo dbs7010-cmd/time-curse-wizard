@@ -1,6 +1,6 @@
 import * as Phaser from './vendor/phaser.esm.js';
 import {SKILLS} from '../src/skills.js';
-import {B_MANIFEST,backgroundKey,heroKey,enemyKey,enemyIsBoss,castAnchor,hitAnchor,skillFx,fxFrames} from './b-art.js';
+import {B_MANIFEST,battleBackgroundKey,heroKey,enemyKey,enemyIsBoss,castAnchor,hitAnchor,skillFx,fxFrames} from './b-art.js';
 
 // Combat stage: the approved B art (background, the talent's fixed portrait, the enemy) with
 // short, readable feedback. Every number, HP change and outcome still comes from engine events;
@@ -178,7 +178,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
       else{
         const stage=encounter?.stage||0,boss=enemyIsBoss(encounter?.enemy);
-        const background=backgroundKey(stage,boss?'boss':'combat'),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss);
+        const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss);
         if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화를 불러오지 못했어요.');
         fitBackground(background,height);
         fitActor(hero,heroArt,{x:-50,y:height-690,w:550,h:690});

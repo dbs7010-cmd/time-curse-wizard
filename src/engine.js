@@ -166,6 +166,11 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
   return [...new Set([pick(active.length?active:stats),pick(passive.length?passive:stats),pick(stats),...stats.filter(id=>!exclude.includes(id))])].slice(0,3);
 }
 function win(state, events) {
+  if(state.battle.finale){
+    // The tower's guardian falls. The ending itself is not written yet, so the run rests here.
+    state.player.xp+=14;state.battle=null;state.scene='finale';
+    events.push({type:'victory',text:'탑의 진자가 멈춘다.'});return;
+  }
   const boss = Boolean(enemyStats(state).boss);
   state.player.xp+=boss?14:6;
   while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,{maxHp:4,heal:4,power:1});events.push({type:'upgrade'});}
@@ -361,6 +366,11 @@ export function step(previous, action) {
     const spell=SEASONS[action.season].spell;
     if(state.build.actives[spell])throw new Error('이미 익힌 마법이에요.');
     learnSkill(state,spell,action.replace);events.push({type:'upgrade'});
+  } else if (action.type === 'ascend') {
+    if(state.scene!=='threshold')throw new Error('아직 탑에 오를 수 없어요.');
+    state.player.hp=state.player.maxHp;restock(state,true);
+    startBattle(state,'final',events);state.battle.finale=true;
+    events.push({type:'chapter'});
   } else if (action.type === 'travel') {
     if (state.scene !== 'chapter') throw new Error('아직 다음 계절로 갈 수 없어요.');
     if (!CHAPTERS[state.stage + 1]) state.scene = 'threshold';
@@ -376,7 +386,7 @@ export function validRun(s) {
     if(s.contentVersion!==undefined&&s.contentVersion!==2)return false;
     if(s.balanceVersion!==undefined&&s.balanceVersion!==4)return false;
     if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
-    if (!['story','outcome','battle','reward','chapter','threshold'].includes(s.scene) || !Number.isInteger(s.rng) || s.rng <= 0 || s.rng > 0xffffffff || !Number.isSafeInteger(s.revision) || s.revision < 0) return false;
+    if (!['story','outcome','battle','reward','chapter','threshold','finale'].includes(s.scene) || !Number.isInteger(s.rng) || s.rng <= 0 || s.rng > 0xffffffff || !Number.isSafeInteger(s.revision) || s.revision < 0) return false;
     if(s.talent!==undefined&&!TALENTS[s.talent])return false;
     if(s.events&&Object.values(s.events).some(value=>!Number.isInteger(value)||value<0||value>=RANDOM_EVENTS.length))return false;
     if(s.player?.level!==undefined&&(!Number.isInteger(s.player.level)||s.player.level<1||s.player.level>30||!Number.isInteger(s.player.xp)||s.player.xp<0||s.player.xp>1000))return false;
@@ -403,7 +413,7 @@ export function validRun(s) {
     }else if(s.outcome!=null)return false;
     if (s.scene === 'battle') {
       const b = s.battle;
-      const node=currentNode(s),allowed=b&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId));
+      const node=currentNode(s),finalStep=!CHAPTERS[s.stage+1]&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
       if (!b || !allowed || b.maxHp !== enemyStats(s,b.enemyId).maxHp || !Number.isInteger(b.hp) || b.hp <= 0 || b.hp > b.maxHp) return false;
       for (const key of ['index','turn','shield','enemyShield','poison','burn','burnTurns']) if (!Number.isInteger(b[key]) || b[key] < 0 || b[key] > 100000) return false;
       for(const [key,max] of Object.entries({priority:1,stanceCounter:100,curse:14,summons:3,devices:3,charges:chargeLimit(s),deviceBoost:3,casts:100000,bladeStreak:3}))if(b[key]!==undefined&&(!Number.isInteger(b[key])||b[key]<0||b[key]>max))return false;
@@ -414,7 +424,8 @@ export function validRun(s) {
     if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || s.reward.offers.length !== (s.reward.kind==='skill'?2:3) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some(id => !rewardInfo(s,id)) || ![undefined,'legacy','skill','item'].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
-    if (['chapter','threshold'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
+    if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
+    if (s.scene==='finale' && CHAPTERS[s.stage+1]) return false;
     return true;
   } catch (_) { return false; }
 }
