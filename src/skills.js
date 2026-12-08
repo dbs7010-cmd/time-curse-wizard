@@ -19,6 +19,8 @@ function passive(name,talent,path,icon,description,options={}) {
 // Guard is a basic skill: always in its slot, never replaced, upgraded through rewards (Lv.1-3).
 // Free slots take any active skill: the talent's own, common ones, or another talent's.
 export const BASIC_SKILLS=['guard'];
+// Korean particle by the last syllable: josa('가시뿌리','이','가') → '가'.
+export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
 export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:4,base:0,cooldown:0,kind:'magic',description};}
@@ -94,6 +96,16 @@ export function legendOptions(id){return id==='focus'?LEGENDS.focus:LEGENDS[skil
 export function legendName(id,key){const option=legendOptions(id).find(o=>o.key===key);return option?option.name+'의 '+SKILLS[id].name:SKILLS[id].name;}
 export function fusable(state){return [...Object.keys(state.build?.actives||{}),'guard'].filter(id=>skillLevel(state,id)>=EPIC&&!legendOf(state,id));}
 export const fuseOfferId=id=>'fuse:'+id;
+// Spellbooks between seasons: 'tome:<skill>:<grade>' teaches or raises a skill to that grade;
+// 'fuse:<skill>' turns an epic skill legendary.
+export function parseTome(id){const m=/^tome:([A-Za-z]+):([2-4])$/.exec(id);return m?{skill:m[1],grade:Number(m[2])}:null;}
+export function tomeInfo(state,id){
+  if(id.startsWith('fuse:'))return rewardInfo(state,id);
+  const t=parseTome(id);const data=t&&SKILLS[t.skill];if(!data||!['active','basic'].includes(data.type))return null;
+  const level=skillLevel(state,t.skill),next=Math.min(data.maxLevel,Math.max(level+1,t.grade));
+  if(level>=data.maxLevel)return null;
+  return {type:'tome',skill:t.skill,grade:t.grade,level,next,title:data.name,icon:data.icon,role:skillRole(t.skill),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:''};
+}
 export const focusBoost=state=>.2+.1*((state.build?.actives?.focus||1)-1)+(legendOf(state,'focus')==='clarity'?.4:0);
 export const potionHeal=()=>34;
 // Every skill belongs to one family: attack, guard or heal. Shown in rewards and details.

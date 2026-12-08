@@ -1,9 +1,39 @@
-import { SKILLS, TALENTS, skillSummary, gradeName } from '../src/skills.js';
+import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS } from '../src/content.js';
 import { springStory } from './journey.js';
 
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart}) {
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{}}) {
+  // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
+  let tomeKey='',pick=null,replace='',legend='';
+  function tomes(view,state){
+    if(!state.tomes||state.tomes.taken||!state.tomes.offers.length)return;
+    const key=state.tomes.offers.join('|');if(key!==tomeKey){tomeKey=key;pick=null;replace='';legend='';}
+    const grid=h('div','tome-options');grid.setAttribute('aria-label','마법서');
+    state.tomes.offers.forEach((id,index)=>{
+      const info=tomeInfo(state,id);if(!info)return;
+      const card=button('','tome-option',()=>{if(pick!==index){replace='';legend='';}pick=index;rerender();});
+      card.dataset.grade=String(info.type==='fusion'?5:info.next);card.setAttribute('aria-pressed',String(pick===index));card.disabled=isBusy();
+      const art=skillArt(info.skill)||icon(info.icon||'star');
+      card.append(h('small','tome-grade',info.type==='fusion'?'레전더리 마법서':GRADES[info.next-1]+' 마법서'),art,h('strong','',info.title.replace(/ 합성$/,'')),h('small','tome-note',info.type==='fusion'?'합성':info.level?GRADES[info.level-1]+' → '+GRADES[info.next-1]:ROLE_NAMES[info.role]+(info.foreign?' · '+info.foreign:'')));
+      grid.append(card);
+    });
+    view.append(grid);
+    const chosen=pick===null?null:tomeInfo(state,state.tomes.offers[pick]);
+    if(chosen?.type==='fusion'){
+      const forms=h('div','legend-forms');
+      chosen.options.forEach((option,i)=>{const b=button('','legend-form',()=>{legend=String(i);rerender();});b.setAttribute('aria-pressed',String(legend===String(i)));b.disabled=isBusy();b.append(h('strong','',legendName(chosen.skill,option.key)),h('small','',option.text));forms.append(b);});
+      view.append(forms);
+    }
+    const full=chosen?.type==='tome'&&!chosen.level&&chosen.skill!=='guard'&&Object.keys(state.build.actives).length>=ACTIVE_LIMIT;
+    if(full){
+      const select=h('select');select.setAttribute('aria-label','바꿀 기술');const blank=h('option','','바꿀 기술');blank.value='';select.append(blank);
+      for(const id of Object.keys(state.build.actives).filter(id=>id!==primarySkill(state))){const o=h('option','',SKILLS[id].name);o.value=id;select.append(o);}
+      select.value=replace;select.disabled=isBusy();select.onchange=()=>{replace=select.value;rerender();};view.append(select);
+    }
+    const take=button(chosen?.type==='fusion'?'합성':'가져가기','primary',()=>dispatch({type:'tome',index:pick,...(chosen?.type==='fusion'?{legend:Number(legend)}:{}),...(replace?{replace}:{})}));
+    take.dataset.tome='take';take.disabled=isBusy()||pick===null||(chosen?.type==='fusion'&&legend==='')||(full&&!replace);view.append(take);
+  }
   function effects(values={}){
     const list=h('span','choice-effects');
     const names={heal:['heart','회복'],damage:['heart','체력'],potions:['potion','약초'],armor:['shield','방어'],coins:['coin','은화'],maxHp:['heart','최대'],power:['spark','마력'],maxMana:['shield','방어 한도'],fireball:['spark','기본 피해']};
@@ -69,7 +99,9 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
       if(state.stage===0)view.append(h('p','','돌다리 위에서 그녀가 손을 흔든다. 돌아오겠다고 말하고, 그는 봄을 떠난다.'));
-      const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();view.append(travel);
+      tomes(view,state);
+      const pending=state.tomes&&!state.tomes.taken&&state.tomes.offers.length;
+      const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);
       panel.append(view);return;
     }
     const again=button(state.scene==='death'?'처음부터 다시 걷기':'새로운 여정','primary',restart);again.id='retry';again.disabled=isBusy();view.append(again);panel.append(view);

@@ -217,3 +217,45 @@ body[data-mode="journey"] .legend-form strong{font-size:14px;color:#f7c06a}
 body[data-mode="journey"] .legend-form small{font-size:12px;line-height:1.35;color:#e6d6b4}
 body[data-mode="journey"] .legend-form[aria-pressed="true"]{border-color:#f0a23a;box-shadow:0 0 0 2px #f0a23a66;background:#3a2810}
 .legend-note{margin:6px 0 0;font-size:12px;color:#f0b65a;font-weight:600}
+/* v5 battle — a text-RPG reading order: the enemy's stage, its name/health/tell, the action
+   log (the largest text on screen), the hero's framed bust and health, then the skill bar. */
+body[data-mode="journey"][data-scene="battle"] #battle-painting{order:1;min-height:170px;max-height:min(92vw,420px)}
+body[data-mode="journey"][data-scene="battle"] #enemy-status{order:2;border-top:1px solid #d8c99a33}
+body[data-mode="journey"][data-scene="battle"] .commands{order:3;display:flex;flex-direction:column;padding-top:6px}
+body[data-mode="journey"][data-scene="battle"] .game>header{order:0}
+body[data-mode="journey"][data-scene="battle"] .result-strip{order:1;height:auto;min-height:0;margin:0 0 8px;padding:9px 12px 9px 14px;border-radius:8px;background:#efe4c8;border:1px solid #b79a5c;box-shadow:inset 0 1px 0 #fff8e6,0 2px 6px #0006;overflow:hidden}
+body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:calc(4 * 1.42em + 9px);font-size:14.5px;overflow:hidden}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line{margin:0;line-height:1.42;color:#5e5442;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:nth-last-child(-n+2){color:#2b2418;font-weight:650;white-space:normal}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{color:#1c160d}
+body[data-mode="journey"][data-scene="battle"] .result-strip #history-open{color:#5e5442}
+body[data-mode="journey"][data-scene="battle"] #player-status{order:2;display:grid;grid-template-columns:62px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;margin-bottom:8px}
+body[data-mode="journey"][data-scene="battle"] #player-status .hero-bust{grid-row:1 / span 2;width:62px;height:62px;object-fit:cover;object-position:50% 8%;border-radius:10px;border:2px solid #c9a95e;background:radial-gradient(circle at 50% 30%,#3a5450,#14222a);box-shadow:0 2px 8px #0008}
+body[data-mode="journey"][data-scene="battle"] #player-status .identity{min-width:0}
+body[data-mode="journey"][data-scene="battle"] #action-panel{order:3}
+.hero-bust.bust-hit{animation:bust-hit .32s ease-out}
+.hero-bust.bust-block{animation:bust-block .32s ease-out}
+.hero-bust.bust-heal{animation:bust-heal .5s ease-out}
+.hero-bust.bust-cast{animation:bust-cast .36s ease-out}
+@keyframes bust-hit{0%{transform:translateX(0);filter:none}20%{transform:translateX(-6px);filter:brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}100%{transform:none;filter:none}}
+@keyframes bust-block{0%,100%{box-shadow:0 2px 8px #0008}40%{box-shadow:0 0 0 3px #9fc4e6,0 0 14px #9fc4e6}}
+@keyframes bust-heal{0%,100%{filter:none}40%{filter:brightness(1.25) sepia(.4) hue-rotate(50deg) saturate(2)}}
+@keyframes bust-cast{0%,100%{transform:none}35%{transform:translateY(-4px) scale(1.04);box-shadow:0 0 14px #f0d48a}}
+@media (prefers-reduced-motion:reduce){.hero-bust[class*="bust-"]{animation:none}}
+@media (max-height:700px){
+ body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{height:calc(3 * 1.4em + 6px);font-size:13.5px}
+ body[data-mode="journey"][data-scene="battle"] #player-status{grid-template-columns:48px 1fr}
+ body[data-mode="journey"][data-scene="battle"] #player-status .hero-bust{width:48px;height:48px}
+ body[data-mode="journey"][data-scene="battle"] #battle-painting{min-height:130px}
+}
+/* Reward: the empty field as a short banner, then the choice; no enemy, no spent health bar. */
+body[data-mode="journey"][data-scene="reward"] #battle-painting{flex:0 0 auto;height:clamp(110px,20vh,190px);min-height:0;max-height:none}
+body[data-mode="journey"][data-scene="reward"] .commands{flex:1 1 auto;overflow-y:auto}
+/* Spellbooks between seasons: three graded books, rim coloured by grade. */
+body[data-mode="journey"] .tome-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px}
+body[data-mode="journey"] .tome-option{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border:2px solid var(--grade);border-radius:10px;background:linear-gradient(180deg,#1d2a2c,#121c1f);color:#f2ead4;text-align:center}
+body[data-mode="journey"] .tome-option[aria-pressed="true"]{background:linear-gradient(180deg,#2c3a33,#18241f);box-shadow:0 0 0 2px var(--grade),0 0 14px color-mix(in srgb,var(--grade) 50%,transparent)}
+body[data-mode="journey"] .tome-option .tome-art{width:52px;height:52px}
+body[data-mode="journey"] .tome-option strong{font-size:14px;line-height:1.25}
+body[data-mode="journey"] .tome-grade{font-size:11px;font-weight:700;color:var(--grade)}
+body[data-mode="journey"] .tome-note{font-size:11.5px;color:#cfc6ad}

@@ -1,4 +1,4 @@
-import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf } from './skills.js';
+import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
 
@@ -9,7 +9,7 @@ export function gainShield(state,amount) {
   const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*(1+.25*passiveLevel(state,'reservoir')))));
 }
 export function chargeLimit(state){return 3+passiveLevel(state,'capacitor');}
-export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines}) {
+export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyName='적'}) {
   const p=state.player,b=state.battle,data=SKILLS[id],level=skillLevel(state,id)||1,legend=legendOf(state,id);
   const healMul=legend==='spring'?1.6:1,shieldMul=legend==='bulwark'?1.6:1;
   const healSkill=amount=>{const before=p.hp;heal(Math.round(amount*healMul));if(legend==='ward')gainShield(state,Math.round((p.hp-before)/2));};
@@ -62,7 +62,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines}) {
     if(data.curse)b.curse=Math.min(hasSynergy(state,'deepInscription')?14:10,b.curse+data.curse+passiveLevel(state,'graveInk'));
     if(data.drain){const amount=Math.round(totalDamage*(data.drain+.05*(level-1)));if(hasSynergy(state,'borrowedBreath'))gainShield(state,Math.min(8,Math.max(0,amount-(p.maxHp-p.hp))));heal(amount);}
   }
-  lines.push(data.name+(totalDamage?' · '+totalDamage+' 피해':''));
+  lines.push(totalDamage?data.name+josa(data.name,'이','가')+' '+enemyName+'에게 꽂혔다. '+totalDamage+' 피해.':data.name+josa(data.name,'을','를')+' 펼쳤다.');
   return {guard:Boolean(data.guard),skip:id==='gale',counter:(data.counter||0)+(data.counter?3*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0)};
 }
 

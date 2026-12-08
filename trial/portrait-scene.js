@@ -29,7 +29,10 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
 
   // Anchors are measured inside each portrait (spec/battle-layout.json), not guessed from the box.
   function anchor(target,kind='hit'){
-    const sprite=actor(target);if(!sprite?.visible)return {x:W/2,y:stageH/2};
+    const sprite=actor(target);
+    // In battle the hero is not on the stage (a bust below the log): hits on the hero land on the
+    // stage's lower edge, and spells rise from below it.
+    if(!sprite?.visible)return target==='enemy'?{x:W/2,y:stageH/2}:kind==='hand'?{x:W*.5,y:stageH+30}:{x:W*.5,y:stageH-70};
     const left=sprite.x-sprite.displayWidth/2,top=sprite.y-sprite.displayHeight;
     const point=target==='enemy'?(kind==='face'?[.4,.35]:[.45,.5]):kind==='hand'?castAnchor(encounter?.talent):kind==='face'?[.5,.25]:hitAnchor(encounter?.talent);
     return {x:left+sprite.displayWidth*point[0],y:top+sprite.displayHeight*point[1]};
@@ -84,9 +87,11 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
 
   async function lunge(target,distance=40){
     if(!motion())return;
-    const sprite=actor(target),x=sprite.x;
-    await tween(sprite,{x:x+(target==='enemy'?-distance:distance),duration:90,ease:'Quad.easeIn'});
-    scene.tweens.add({targets:sprite,x,duration:duration(160),ease:'Quad.easeOut'});
+    const sprite=actor(target);if(!sprite.visible)return;
+    // The enemy lunges toward the viewer (where the hero stands): a quick swell, then back.
+    const s=sprite.getData('scale'),grow=1+distance/600;
+    await tween(sprite,{scaleX:s*grow,scaleY:s*grow,duration:90,ease:'Quad.easeIn'});
+    scene.tweens.add({targets:sprite,scaleX:s,scaleY:s,duration:duration(160),ease:'Quad.easeOut'});
   }
 
   async function projectile(spell){
@@ -191,9 +196,10 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         // The portraits are roughly square, so width is the real limit: about half the stage each.
         // Both share one ground line near the bottom. The hero is a half-length portrait, so its cut
         // edge sits on the very bottom (hidden in the floor shade); the enemy's feet sit on the line.
-        const heroH=Math.min(height*.78,560),enemyH=Math.min(height*(boss?.74:.58),boss?540:430),ground=height-Math.round(height*.035);
-        fitActor(hero,heroArt,{x:0,y:height-heroH+6,w:470,h:heroH});
-        fitActor(enemy,enemyArt,boss?{x:W-12-480,y:ground-enemyH,w:480,h:enemyH}:{x:W-24-420,y:ground-enemyH,w:420,h:enemyH});
+        // The stage holds the enemy alone, whole and centred on a ground line; the hero is shown
+        // below the action log, so the two never crowd one frame.
+        const ground=height-Math.round(height*.07),enemyH=Math.min(height*(boss?.86:.74),boss?640:520),enemyW=boss?620:540;
+        fitActor(enemy,enemyArt,{x:(W-enemyW)/2,y:ground-enemyH,w:enemyW,h:enemyH});
         enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.72,Math.max(18,enemy.displayWidth*.09)).setVisible(true);
       }
       paintShades(height);startIdle();prune();

@@ -21,7 +21,7 @@ for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep 
     const keys=episodeArt(talent,s.stage);assert.ok(keys.length<=6);assert.ok(keys.every(key=>ART[key]));
     assert.ok(keys.includes(villageArt(s.stage))&&keys.includes(forestArt(s.stage)));
     if(s.battle){enemyId=s.battle.enemyId;assert.ok(keys.includes(combatArt(talent,enemyId,s.stage)));}
-    if(s.scene==='chapter')seen.push(ROUTE[s.stage]);
+    if(s.scene==='chapter'&&seen.length===s.stage)seen.push(ROUTE[s.stage]);
     if(s.scene==='story'&&s.stage>0){
       const copy=springStory(s);assert.ok(copy.text.every(line=>typeof line==='string'&&line.length>0));
       assert.deepEqual(copy.choices.map(c=>c.effect),currentNode(s).choices.map(c=>c.effect));

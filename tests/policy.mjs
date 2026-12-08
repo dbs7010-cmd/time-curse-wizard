@@ -1,5 +1,5 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
-import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT } from '../src/skills.js';
+import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
 
 export function rewardScore(s,id,path,ban=''){
   const data=rewardInfo(s,id);if(!data)return -100;
@@ -21,7 +21,18 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
   if(s.scene==='story'){const choices=currentNode(s).choices;const research=choices.findIndex(c=>c.effect?.power===3&&c.requires?.coins===20);return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
   if(s.scene==='outcome')return {type:'continue'};
-  if(s.scene==='chapter')return {type:'travel'};
+  if(s.scene==='chapter'){
+    if(s.tomes&&!s.tomes.taken){
+      const infos=s.tomes.offers.map(id=>tomeInfo(s,id));
+      const score=info=>!info?-1:info.type==='fusion'?100:info.level?10+info.next:knownSpells(s).length<ACTIVE_LIMIT||info.skill==='guard'?5+info.next:info.next>=4?3:-1;
+      const scores=infos.map(score),best=Math.max(...scores);
+      if(best>=0){const index=scores.indexOf(best),info=infos[index];
+        if(info.type==='fusion')return {type:'tome',index,legend:0};
+        const full=!info.level&&info.skill!=='guard'&&knownSpells(s).length>=ACTIVE_LIMIT;
+        return {type:'tome',index,...(full?{replace:knownSpells(s).filter(id=>id!==primary).sort((a,b)=>skillLevel(s,a)-skillLevel(s,b))[0]}:{})};}
+    }
+    return {type:'travel'};
+  }
   if(s.scene==='reward'){
     const scores=s.reward.offers.map(id=>rewardScore(s,id,path,ban));
     if(rerolls&&(rerolls===true||s.stage===0)&&(s.reward.rerolls??1)>0&&Math.max(...scores)<11)return {type:'reroll',adRewarded:s.stage>0};

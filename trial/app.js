@@ -8,7 +8,7 @@ import { createCommerceView } from './commerce-view.js';
 import { createTrial } from './fixture.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
-import { B_MANIFEST, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
+import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
 import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews } from './journey-view.js';
@@ -44,7 +44,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0
 const actionNames={guard:'방어',focus:'집중',potion:'약초'};
 const actionIcons={guard:'shield',focus:'spark',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
-const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart});
+const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>renderActions()});
 
 function button(label,cls,run){const node=h('button',cls,label);node.type='button';node.onclick=run;return node;}
 function dialog(title){$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
@@ -84,7 +84,9 @@ function syncPainting(){
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
   const bust=stage.querySelector('.npc-portrait'),face=node?.portrait?portraitUrl(node.portrait):null;
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
-  if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex}:null});
+  // After a win the field stays, but empty: no beaten enemy and no spent health bar beside the choice.
+  const fight=combat&&state.scene==='battle';
+  if(paintingReady)renderer.show(key,{story:!fight,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:fight?{talent:state.talent,enemy:id,stage:stageIndex}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
@@ -104,7 +106,7 @@ function updateHealth(target,hp){
 function status(symbol,text,label){const chip=h('span','status-item');chip.append(icon(symbol),h('span','',String(text)));chip.setAttribute('aria-label',label);chip.title=label;return chip;}
 function renderStatus(){
   const enemy=$('#enemy-status'),player=$('#player-status');enemy.replaceChildren();player.replaceChildren();
-  player.hidden=menu||!state;enemy.hidden=menu||!state||(journeyMode&&!['battle','reward'].includes(state.scene));
+  player.hidden=menu||!state;enemy.hidden=menu||!state||(journeyMode&&state.scene!=='battle');
   if(menu||!state)return;
   if(!enemy.hidden){
   const data=enemyStats(state,state.battle?.enemyId||lastEnemyId);
@@ -130,6 +132,10 @@ function renderStatus(){
     enemy.append(forecast);
   }
   }
+  if(journeyMode&&state.scene==='battle'){
+    // The hero stands below the log as a framed bust; the stage above belongs to the enemy.
+    const bust=h('img','hero-bust');bust.id='hero-bust';bust.alt='';bust.src=B_MANIFEST[heroKey(state.talent)]||'';bust.decoding='async';player.append(bust);
+  }
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
   if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
   if(state.battle?.shield)states.append(status('shield',state.battle.shield,'보호막 '+state.battle.shield));
@@ -149,6 +155,13 @@ function renderStatus(){
 }
 function renderLog(lines){
   const feed=$('#turn-log');feed.replaceChildren();
+  // A text RPG reads its fight: the last few lines of what actually happened, newest at the bottom.
+  if(journeyMode&&state?.battle&&!menu){
+    feed.dataset.prose='true';
+    for(const text of state.battle.log.slice(-4))feed.append(h('p','prose-line',text));
+    return;
+  }
+  delete feed.dataset.prose;
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
   if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 읽고 행동을 선택하세요.'));
 }
@@ -300,11 +313,14 @@ async function act(action){
         document.body.dataset.event=event.type;document.body.dataset.eventIndex=index;
         const effect=cue(event),atImpact=['hit','heal','enemyHeal'].includes(event.type);
         if(effect&&!atImpact)void sound.effect(effect);
+        if(['cast','guard','focus','item'].includes(event.type)){const bust=$('#hero-bust');if(bust){bust.classList.remove('bust-cast');void bust.offsetWidth;bust.classList.add('bust-cast');}}
         await renderer.event(event,()=>{
           if(atImpact){
             if(effect)void sound.effect(effect);
             updateHealth(event.target||(event.type==='heal'?'player':'enemy'),event.hp);
             $('#floating-feedback').textContent=event.amount+(event.type==='hit'?' 피해':' 회복');
+            const bust=$('#hero-bust'),who=event.target||(event.type==='heal'?'player':'enemy');
+            if(bust&&who==='player'){const cls=event.type==='heal'?'bust-heal':event.amount>0?'bust-hit':'bust-block';bust.classList.remove('bust-hit','bust-heal','bust-block');void bust.offsetWidth;bust.classList.add(cls);}
           }
         });
       }
