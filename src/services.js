@@ -3,6 +3,9 @@ export const FREE_TALENTS=['mage','spellblade'];
 export function emptyProfile(){return {version:1,gems:0,unlockedTalents:[...FREE_TALENTS],removeAds:false,monthlyPass:null};}
 export function normalizeProfile(value){return {...value,unlockedTalents:[...new Set([...FREE_TALENTS,...value.unlockedTalents])]};}
 export function refreshWithoutAd(profile,now=Date.now()){return profile.removeAds||Boolean(profile.monthlyPass?.expiresAt>now);}
+// Journey refresh (as in the reference's structure): free in the first act, gems afterwards.
+// An active monthly pass covers the refresh. Its exact terms are not decided yet.
+export function refreshIncluded(profile,now=Date.now()){return Boolean(profile.monthlyPass?.expiresAt>now);}
 export function validProfile(value){return Boolean(value&&value.version===1&&Number.isSafeInteger(value.gems)&&value.gems>=0&&Array.isArray(value.unlockedTalents)&&value.unlockedTalents.includes('mage')&&value.unlockedTalents.every(id=>['mage','spellblade','guardian','necromancer','alchemist'].includes(id))&&typeof value.removeAds==='boolean'&&(value.monthlyPass==null||(Number.isSafeInteger(value.monthlyPass.expiresAt)&&value.monthlyPass.expiresAt>=0)));}
 export class CommerceServices {
   constructor({ads=null,store=null,ledger=null}={}){this.ads=ads;this.store=store;this.ledger=ledger;}

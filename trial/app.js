@@ -3,7 +3,7 @@ import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, 
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
-import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshWithoutAd } from '../src/services.js';
+import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
 import { createTrial } from './fixture.js';
 import { createRenderer } from './scene.js';
@@ -44,7 +44,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0
 const actionNames={guard:'방어',focus:'집중',potion:'약초'};
 const actionIcons={guard:'shield',focus:'spark',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
-const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>renderActions(),heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero});
+const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>renderActions(),heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue});
+function showPrologue(on){const box=$('#menu-prologue');if(box)box.hidden=!on;}
 function showHero(id){const img=$('#talent-hero');if(!img)return;img.hidden=!id;if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}
 
 function button(label,cls,run){const node=h('button',cls,label);node.type='button';node.onclick=run;return node;}
@@ -120,7 +121,7 @@ function renderStatus(){
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','수호자 격노'));
   if(enemyStates.childElementCount)title.append(enemyStates);
   enemy.append(title,health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp));
-  if(state.scene==='battle'){
+  if(state.scene==='battle'&&!journeyMode){
     // Before the enemy acts only its prose tell is shown: no light/medium/heavy label and no
     // damage number, in either the visible text or the accessible name. Numbers appear after.
     const move=intent(state),forecast=button('','forecast',()=>{
@@ -157,7 +158,9 @@ function renderLog(lines){
   // A text RPG reads its fight: the last few lines of what actually happened, newest at the bottom.
   if(journeyMode&&state?.battle&&!menu){
     feed.dataset.prose='true';
-    for(const text of state.battle.log.slice(-4))feed.append(h('p','prose-line',text));
+    for(const text of state.battle.log.slice(-3))feed.append(h('p','prose-line',text));
+    // The enemy's next move closes the log as prose: no tier and no number before it acts.
+    if(state.scene==='battle'){const tell=h('p','prose-tell');tell.append(icon('eye'),h('span','tell',intent(state).tell));tell.setAttribute('aria-label','적의 다음 움직임 · '+intent(state).tell);feed.append(tell);}
     return;
   }
   delete feed.dataset.prose;
@@ -252,11 +255,10 @@ function renderConclusion(panel){
     }
     const fusing=candidate?.type==='fusion';
     const confirm=button(fusing?'합성':'선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');view.append(confirm);
-    // Refresh: free in the first spring; afterwards a rewarded ad or gems. A monthly pass or
-    // ad removal skips the ad. Gem cost is decided and deducted by the server ledger.
-    const more=h('div','reward-more'),free=state.stage===0||refreshWithoutAd(profile),left=state.reward.rerolls;
-    const reroll=button(free?'새로고침':'광고 새로고침','text-button',()=>requestReroll('ad'));reroll.disabled=busy||!left;reroll.id='reroll-reward';more.append(reroll);
-    if(!free){const gem=button('보석 새로고침 · 보유 '+profile.gems,'text-button gem-refresh',()=>requestReroll('gem'));gem.id='gem-reroll';gem.disabled=busy||!left;more.append(gem);}
+    // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
+    // The gem cost is decided and deducted by the server ledger.
+    const more=h('div','reward-more'),free=state.stage===0||refreshIncluded(profile),left=state.reward.rerolls;
+    const reroll=button(free?'새로고침 · 무료':'새로고침 · 보석 (보유 '+profile.gems+')','text-button'+(free?'':' gem-refresh'),()=>requestReroll());reroll.disabled=busy||!left;reroll.id='reroll-reward';more.append(reroll);
     more.append(button('호흡 · 최대 체력 +10','text-button',()=>act({type:'restReward'})));view.append(more);
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 장비, 선택의 흔적이 사라졌다.'));
@@ -273,6 +275,8 @@ function render(){
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
   $('.result-strip').hidden=menu||(journeyMode&&state.scene!=='battle');
   if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'사계절':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+  // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
+  if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
@@ -287,14 +291,13 @@ function compactResult(events,id,move){
   ];
 }
 const effectNames={cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
-async function requestReroll(mode='ad'){
+async function requestReroll(){
   if(busy||state.scene!=='reward'||!state.reward.rerolls)return;
-  if(state.stage===0||refreshWithoutAd(profile)){await act({type:'reroll',paid:state.stage>0});return;}
+  if(state.stage===0||refreshIncluded(profile)){await act({type:'reroll',paid:state.stage>0});return;}
   busy=true;notice='';render();
-  const result=mode==='gem'?await commerce.gemRefresh():await commerce.rewardedRefresh();
+  const result=await commerce.gemRefresh();
   busy=false;
-  if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
-  if(result.status==='earned'||result.status==='spent')await act({type:'reroll',paid:true});
+  if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}await act({type:'reroll',paid:true});}
   else{notice=result.message;render();}
 }
 async function act(action){
@@ -357,12 +360,12 @@ async function restart(){
 async function startJourney(talent,difficulty){
   if(busy)return;
   busy=true;notice='';render();
-  try{const next=createSpringRun(freshSeed(),talent,difficulty);await renderer.prepare(portraitEpisode(talent,0));state=next;menu=false;journeyViews.resetMenu();showHero(null);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
+  try{const next=createSpringRun(freshSeed(),talent,difficulty);await renderer.prepare(portraitEpisode(talent,0));state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
 }
-function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMenu();showHero(null);render();$('#game').scrollIntoView({behavior:'instant',block:'start'});}
+function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);render();$('#game').scrollIntoView({behavior:'instant',block:'start'});}
 $('#history-open').onclick=()=>{
   const content=dialog('전투 기록');
   if(!history.length&&state?.battle?.log.length){for(const line of state.battle.log)content.append(h('p','history-line',line));}

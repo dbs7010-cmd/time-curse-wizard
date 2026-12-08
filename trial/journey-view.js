@@ -3,7 +3,7 @@ import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/content.js';
 import { springStory } from './journey.js';
 
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{}}) {
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{}}) {
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
   let tomeKey='',pick=null,replace='',legend='',level=null;
   function tomes(view,state){
@@ -50,7 +50,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>['mage','spellblade'].includes(id);
   function menu(panel){
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
-    showHero(step==='talent'?talent:null);
+    showHero(step==='talent'?talent:null);showPrologue(step==='difficulty');
     if(step==='title'){
       view.append(h('span','eyebrow','사계절의 마법서를 찾아'),h('h2','','시간과 저주와 마법사'));
       if(state){
@@ -61,11 +61,12 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }else if(step==='talent'){
       const data=TALENTS[talent],free=isFree(talent);
       view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary));
-      const row=h('div','talent-row');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','재능');
+      const row=h('div','talent-cards');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','재능');
       for(const id of TALENT_ORDER){
-        const pick=button('','talent-thumb',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));
+        const pick=button('','talent-card',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));
         pick.setAttribute('aria-label',TALENTS[id].name+(isFree(id)?'':' · 잠김'));pick.disabled=isBusy();
-        const face=h('img');face.src=heroArt(id);face.alt='';face.decoding='async';pick.append(face);
+        const face=h('img');face.src=heroArt(id);face.alt='';face.decoding='async';
+        pick.append(face,h('span','talent-card-name',TALENTS[id].name));
         if(!isFree(id)){const lock=icon('lock');lock.classList.add('talent-lock');pick.append(lock);}
         row.append(pick);
       }
@@ -75,16 +76,18 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }else{
       level??=state?.difficulty||DEFAULT_DIFFICULTY;
       view.append(h('span','eyebrow',TALENTS[talent].name),h('h2','','난이도'));
-      const levels=h('div','difficulty-choices');levels.setAttribute('role','radiogroup');levels.setAttribute('aria-label','난이도');
-      for(let n=1;n<DIFFICULTIES.length;n++){
-        const pickLevel=button('','difficulty-choice',()=>{level=n;rerender();});
-        pickLevel.dataset.level=String(n);pickLevel.setAttribute('role','radio');pickLevel.setAttribute('aria-checked',String(level===n));pickLevel.disabled=isBusy();
-        const pips=h('span','difficulty-pips');pips.setAttribute('aria-hidden','true');pips.textContent='◆'.repeat(n)+'◇'.repeat(5-n);
-        pickLevel.append(h('strong','',DIFFICULTIES[n].name),pips);levels.append(pickLevel);
-      }
+      // A slider, not a list: drag or tap a label. The page is not rebuilt while dragging.
+      const box=h('div','difficulty-slider');box.dataset.level=String(level);
+      const name=h('strong','difficulty-name',DIFFICULTIES[level].name);
+      const range=h('input');range.type='range';range.min='1';range.max=String(DIFFICULTIES.length-1);range.step='1';range.value=String(level);range.id='difficulty';range.setAttribute('aria-label','난이도');range.setAttribute('aria-valuetext',DIFFICULTIES[level].name);range.disabled=isBusy();
+      const marks=h('div','difficulty-marks');
+      const set=n=>{level=n;range.value=String(n);box.dataset.level=String(n);name.textContent=DIFFICULTIES[n].name;range.setAttribute('aria-valuetext',DIFFICULTIES[n].name);for(const m of marks.children)m.setAttribute('aria-current',String(Number(m.dataset.level)===n));};
+      range.oninput=()=>set(Number(range.value));
+      for(let n=1;n<DIFFICULTIES.length;n++){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
+      box.append(name,range,marks);view.append(box);
       const go=button(isBusy()?'숲을 준비하는 중…':'여정 시작','primary',()=>start(talent,level));go.id='start-journey';go.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='talent';rerender();});
-      view.append(levels,go,back);
+      view.append(go,back);
     }
     panel.append(view);
   }
