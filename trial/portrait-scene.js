@@ -7,6 +7,8 @@ import {B_MANIFEST,battleBackgroundKey,heroKey,enemyKey,enemyIsBoss,castAnchor,h
 // this file only shows them. Hero on the left faces right, enemy on the right faces left, both
 // placed with contain-bottom so faces, hands, blades and horns are never cropped.
 const W=900,COMBAT_H=960,STORY_H=675;
+// The battle stage takes whatever height the page leaves it, so its game height follows the box.
+let stageH=COMBAT_H;
 // The enemy name, HP and tell sit over the top ~230 canvas units of the combat stage, so actors
 // are boxed below that band.
 const MAGIC_TINT={fireball:0xffb066,ashBrand:0xff9a6a,comet:0xc8b8ff,splitSpark:0xffd08a,sunburst:0xffe08a,gale:0xb8e6c4,frost:0xbfe6ff,bloom:0xc8f0a8};
@@ -27,7 +29,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
 
   // Anchors are measured inside each portrait (spec/battle-layout.json), not guessed from the box.
   function anchor(target,kind='hit'){
-    const sprite=actor(target);if(!sprite?.visible)return {x:W/2,y:COMBAT_H/2};
+    const sprite=actor(target);if(!sprite?.visible)return {x:W/2,y:stageH/2};
     const left=sprite.x-sprite.displayWidth/2,top=sprite.y-sprite.displayHeight;
     const point=target==='enemy'?(kind==='face'?[.4,.35]:[.45,.5]):kind==='hand'?castAnchor(encounter?.talent):kind==='face'?[.5,.25]:hitAnchor(encounter?.talent);
     return {x:left+sprite.displayWidth*point[0],y:top+sprite.displayHeight*point[1]};
@@ -148,8 +150,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       this.time.addEvent({delay:1500,loop:true,callback:()=>{
         if(!motion()||story||particles>=5)return;
         const summer=season==='summer',winter=season==='winter',autumn=season==='autumn';
-        const mote=keep(scene.add.ellipse(W*(.1+Math.random()*.85),summer?COMBAT_H*.75:-10,winter?5:summer?6:10,winter?5:6,winter?0xeef6ff:summer?0xffe7a0:autumn?0xd9944f:0xf6d4e0,.7).setDepth(8));particles++;
-        tween(mote,{x:mote.x-(summer?30:110),y:summer?mote.y-160:COMBAT_H*.95,alpha:0,angle:summer||winter?0:160,duration:3600}).then(()=>{if(live.has(mote)){particles--;discard(mote);}});
+        const mote=keep(scene.add.ellipse(W*(.1+Math.random()*.85),summer?stageH*.75:-10,winter?5:summer?6:10,winter?5:6,winter?0xeef6ff:summer?0xffe7a0:autumn?0xd9944f:0xf6d4e0,.7).setDepth(8));particles++;
+        tween(mote,{x:mote.x-(summer?30:110),y:summer?mote.y-160:stageH*.95,alpha:0,angle:summer||winter?0:160,duration:3600}).then(()=>{if(live.has(mote)){particles--;discard(mote);}});
       }});resolveReady();
     },
   }});
@@ -157,8 +159,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
   function paintShades(height){
     shadeTop.clear();shadeBottom.clear();
     if(story)return;
-    // Darken the top band (enemy status sits over it) and the floor, keep the middle clear.
-    for(let i=0;i<14;i++){shadeTop.fillStyle(0x0b151c,.09*(14-i)/14);shadeTop.fillRect(0,i*20,W,20);}
+    // A light top fade and a darker floor; the enemy panel is above the stage now, not over it.
+    for(let i=0;i<6;i++){shadeTop.fillStyle(0x0b151c,.05*(6-i)/6);shadeTop.fillRect(0,i*20,W,20);}
     for(let i=0;i<10;i++){shadeBottom.fillStyle(0x0b151c,.05*i/10*2);shadeBottom.fillRect(0,height-200+i*20,W,20);}
   }
 
@@ -172,17 +174,22 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     },
     show(key,{story:nextStory=false,season:nextSeason='spring',reverse:nextReverse=false,encounter:nextEncounter=null}={}){
       if(!scene)return;season=nextSeason;reverse=nextReverse;
-      if(art===key&&story===nextStory&&JSON.stringify(encounter)===JSON.stringify(nextEncounter)){prune();return;}
+      const box=host.getBoundingClientRect(),fitted=nextStory?STORY_H:Math.round(Math.min(1500,Math.max(420,W*(box.height||COMBAT_H)/Math.max(1,box.width||W))));
+      if(art===key&&story===nextStory&&fitted===stageH&&JSON.stringify(encounter)===JSON.stringify(nextEncounter)){prune();return;}
       clear();hero.setVisible(false);enemy.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
-      const height=story?STORY_H:COMBAT_H;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
+      const height=stageH=fitted;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
       if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
       else{
         const stage=encounter?.stage||0,boss=enemyIsBoss(encounter?.enemy);
         const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss);
         if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화를 불러오지 못했어요.');
         fitBackground(background,height);
-        fitActor(hero,heroArt,{x:-50,y:height-690,w:550,h:690});
-        fitActor(enemy,enemyArt,boss?{x:380,y:height-720,w:540,h:705}:{x:470,y:height-630,w:440,h:590});
+        // Whole figures, never cut: the hero (a half-length portrait) stands on the bottom edge on the
+        // left, the enemy on a ground line on the right. Boxes scale with the stage height.
+        // The portraits are roughly square, so width is the real limit: about half the stage each.
+        const heroH=Math.min(height*.8,560),enemyH=Math.min(height*(boss?.78:.62),boss?560:450),ground=height-Math.round(height*.04);
+        fitActor(hero,heroArt,{x:8,y:height-heroH,w:480,h:heroH});
+        fitActor(enemy,enemyArt,boss?{x:W-8-490,y:ground-enemyH,w:490,h:enemyH}:{x:W-20-430,y:ground-enemyH,w:430,h:enemyH});
       }
       paintShades(height);startIdle();prune();
     },

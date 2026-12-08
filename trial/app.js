@@ -66,6 +66,8 @@ function persist(next=state,enemyId=lastEnemyId){
   catch{notice='이 기기에 여정을 저장하지 못했어요. 창을 닫기 전에 저장 공간을 확인해주세요.';}
 }
 function persistSettings(){if(journeyMode)try{localStorage.setItem(SPRING_SETTINGS_KEY,JSON.stringify(settings));}catch{}}
+// The battle stage follows the screen height; refit it when the window changes size.
+let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(journeyMode&&state)syncPainting();},120);});
 function syncPainting(){
   if(!journeyMode)return;
   const combat=!menu&&['battle','reward'].includes(state?.scene);
@@ -179,7 +181,7 @@ function renderActions(){
     action.disabled=busy||Boolean(actionAvailability(state,id));action.title=actionAvailability(state,id)||{guard:'받는 피해 70% 감소',focus:'다음 공격 +20% · 준비 중인 적에게 우선권',potion:'체력 34 회복 · 해독'}[id];
     action.append(icon(actionIcons[id]),h('span','',actionNames[id]),h('small','',String(stock)));utility.append(action);
   }
-  panel.append(skills,utility,h('p','input-note',notice||(busy?'행동 중…':'')));
+  panel.append(skills,utility,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
 function renderConclusion(panel){
   const view=h('section','conclusion');

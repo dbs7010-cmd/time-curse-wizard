@@ -87,10 +87,7 @@ body[data-mode="journey"] .chapter-heading{gap:8px}
 /* Battle composition: the enemy's name, HP and tell float over the top of the painted stage,
    so the art fills the screen instead of sitting under a stack of panels. */
 .game{position:relative}
-body[data-scene="battle"] #enemy-status,body[data-scene="reward"] #enemy-status{position:absolute;top:69px;left:0;right:0;z-index:25;background:linear-gradient(180deg,#0b151cf0 0%,#0b151cc0 62%,#0b151c00 100%);box-shadow:none;padding-bottom:22px}
-body[data-scene="battle"] #enemy-status .identity h2{text-shadow:0 1px 3px #000}
-body[data-scene="battle"] .forecast{border-top:0;margin-top:8px;padding:8px 10px;background:#101c1fcc;border:1px solid #d8c99a44;border-left:3px solid #d8c99a;border-radius:3px}
-body[data-scene="battle"] .forecast .tell{font-size:13px}
+
 .portrait-battle .painting{object-fit:cover}
 
 /* HP: the fill drops at impact, a pale lag bar follows a moment later (motion-recipes.json). */
@@ -111,3 +108,46 @@ body[data-scene="battle"] .forecast .tell{font-size:13px}
 .skill-art.skill-emblem{width:40px;height:40px;border-radius:6px;opacity:1}
 .skill:disabled .skill-art{filter:grayscale(.85) brightness(.7)}
 .reward-option .reward-art{width:46px;height:46px;border-radius:6px;flex:none}
+
+/* Battle always fits one screen: header, enemy panel, the painted stage (takes what is left),
+   then the commands. Text sits on solid panels, never over the painting. */
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]){padding:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .chapter-heading{flex:none;height:50px;padding-block:4px}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .chapter-heading h1{font-size:18px}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #enemy-status{position:relative;top:auto;flex:none;z-index:2;padding:8px 14px 9px;background:#0e1a1f;border-bottom:1px solid #d8c99a33;box-shadow:none}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #enemy-status .identity h2{font-size:16px;font-weight:700;color:#f4ecd6;margin:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #enemy-status .health-line{margin-top:5px}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #enemy-status .hp-value{font-size:13px;color:#f1e6c8;font-variant-numeric:tabular-nums}
+body[data-mode="journey"] .forecast{margin-top:7px;padding:7px 10px;background:#18282c;border:0;border-left:3px solid #d8c99a;border-radius:3px;display:flex;align-items:center;gap:8px}
+body[data-mode="journey"] .forecast .tell{font-size:14px;line-height:1.45;color:#f6eed8}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #battle-painting{flex:1 1 0;min-height:140px;height:auto;aspect-ratio:auto}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .scene-label{display:none}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .commands{flex:none;padding:6px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #d8c99a33}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .trial-footer{display:none}
+body[data-mode="journey"][data-scene="battle"] .result-strip{min-height:40px;margin:2px 0 6px}
+body[data-mode="journey"][data-scene="battle"] #turn-log{font-size:13px;line-height:1.5;color:#e8e2cc;padding:2px 0}
+body[data-mode="journey"][data-scene="battle"] .skill-grid{gap:6px}
+body[data-mode="journey"][data-scene="battle"] .skill{height:62px;gap:3px;padding:4px 2px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid[data-count="1"] .skill{height:56px}
+body[data-mode="journey"][data-scene="battle"] .skill-art.skill-emblem{width:30px;height:30px}
+body[data-mode="journey"][data-scene="battle"] .skill-name{font-size:12px;line-height:1.2;color:#f3ecd5}
+body[data-mode="journey"][data-scene="battle"] .skill-stock{font-size:10px;color:#d6d0b4}
+body[data-mode="journey"][data-scene="battle"] .utility-grid{margin-top:6px;gap:6px}
+body[data-mode="journey"][data-scene="battle"] .utility{min-height:40px;height:40px}
+body[data-mode="journey"][data-scene="battle"] .input-note{margin:3px 0 0;min-height:0;font-size:11px}
+body[data-mode="journey"][data-scene="battle"] .input-note:empty{display:none}
+@media (max-height:700px){
+ body[data-mode="journey"][data-scene="battle"] .skill{height:52px}
+ body[data-mode="journey"][data-scene="battle"] .skill-art.skill-emblem{width:24px;height:24px}
+ body[data-mode="journey"][data-scene="battle"] .result-strip{min-height:34px;margin:0 0 4px}
+ body[data-mode="journey"][data-scene="battle"] #turn-log{font-size:12px}
+ body[data-mode="journey"][data-scene="battle"] #player-status{margin-bottom:0}
+}
+/* Keep the battle layout still from turn to turn: the tell always reserves two lines and the
+   busy/notice note floats instead of pushing the stage around. */
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .forecast{min-height:56px;box-sizing:border-box}
+body[data-mode="journey"][data-scene="battle"] .result-strip{height:42px;min-height:0;overflow:hidden}
+body[data-mode="journey"][data-scene="battle"] .commands{position:relative}
+body[data-mode="journey"][data-scene="battle"] .input-note{position:absolute;left:12px;right:12px;top:-30px;margin:0;padding:4px 8px;background:#0e1a1fe6;border-radius:3px;text-align:center;pointer-events:none}
+@media (max-height:700px){body[data-mode="journey"][data-scene="battle"] .result-strip{height:36px}}
