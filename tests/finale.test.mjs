@@ -58,3 +58,11 @@ test('the spring girl frames the journey: met at the bridge, gone by the second 
   assert.equal(ENEMIES.final.name,'시간의 악마');
   const all=JSON.stringify(STORY_BEATS)+JSON.stringify(ENEMIES.final);assert.doesNotMatch(all,/장난/,'the reason for the curse at thirteen stays unsaid');
 });
+
+import {ENDING} from '../src/content.js';
+test('the epilogue keeps the story rules: the demon\'s last words, no years, no name, no spoken cure',()=>{
+  const text=ENDING.lines.join(' ');
+  assert.ok(text.includes(ENDING.lastWords));assert.ok(text.includes('돌다리'));assert.ok(text.includes('리본'));
+  assert.ok(!/[0-9]/.test(text),'no numbers of years');
+  assert.ok(!/저주(가|는)? ?(풀|끝)/.test(text),'the lifted curse is shown, not stated');
+});

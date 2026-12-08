@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
@@ -216,9 +216,9 @@ function learnAtGrade(state,id,grade,replace){
 }
 function win(state, events) {
   if(state.battle.finale){
-    // The tower's guardian falls. The ending itself is not written yet, so the run rests here.
+    // The tower's guardian falls; its last words open the epilogue (ENDING in content.js).
     state.player.xp+=14;state.battle=null;state.scene='finale';
-    events.push({type:'victory',text:'탑의 진자가 멈춘다.'});return;
+    events.push({type:'victory',text:ENDING.lastWords});return;
   }
   const boss = Boolean(enemyStats(state).boss);
   state.player.xp+=boss?14:6;

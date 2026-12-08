@@ -341,3 +341,17 @@ ENEMIES.final={name:'시간의 악마',sprite:6,facing:'left',hp:360,attack:19,b
 ]};
 for(const enemy of [...Object.values(BESTIARY),ENEMIES.final])for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])]){if(MOVE_TELLS[move.name]&&MOVE_TELLS[move.name]!==move.tell)throw new Error('같은 이름의 행동에 다른 묘사: '+move.name);MOVE_TELLS[move.name]=move.tell;}
 for(const enemy of Object.values(ENEMIES))for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])])move.tell??=MOVE_TELLS[move.name]||'다음 움직임을 살핀다.';
+
+// Epilogue (user-approved 2026-12-08: candidates A+B mixed, with the demon's last words).
+// Rules from docs/story/STORY_CORE.md: no numbers of years, the girl has no name,
+// and the lifted curse is shown, never stated.
+export const ENDING={
+  lastWords:'빼앗은 것은 너희였지.',
+  lines:[
+    '가면이 벗겨진다. 시간의 악마는 오래 갇혀 있던 목소리로 한마디만 한다. “빼앗은 것은 너희였지.”',
+    '진자가 거꾸로 흔들리기 시작한다. 탑이 붙잡고 있던 계절들이 한꺼번에 풀려 나간다. 눈길과 낡은 기록실과 여름의 불빛이 한 장면씩 스쳐 간다.',
+    '눈을 뜨자 돌다리 위다. 봄을 떠나던 그날 아침. 소매에 묶인 리본은 끝이 잘려 있다.',
+    '다리 건너에서 리본을 맨 소녀가 손을 흔든다. “돌아왔네. 어느 길이었는지 말해 줘.”',
+    '그는 대답 대신 소매의 리본을 풀어 그녀 손에 쥐여 준다. 이번에는 길을 떠나지 않고, 다리를 건넌다.'
+  ]
+};
