@@ -91,14 +91,17 @@ def main():
 
     # Title, death and between-battle vignettes: opaque scene paintings for the story window.
     for path in sorted((SRC / 'illustrations').glob('*.webp')):
-        if path.stem == 'reunion':
-            continue  # tied to the unwritten ending; not shipped until that story is decided
         image = fit(Image.open(path).convert('RGB'), 1200)
         name = 'illus/' + path.name
         save(image, OUT / name, 80, False)
         index['illustrations'][path.stem] = {'file': name, 'w': image.width, 'h': image.height}
 
-    # Supporting cast busts (the mentor and former lover stay out until their story is decided).
+    # The spring girl (former lover) has her own bust; the mentor stays out until decided.
+    lover = fit(Image.open(SRC / 'portraits' / 'former-lover.webp').convert('RGBA'), 640)
+    save(lover, OUT / 'portrait' / 'former-lover.webp', 84, True)
+    index['portraits']['former-lover'] = {'file': 'portrait/former-lover.webp', 'w': lover.width, 'h': lover.height}
+
+    # Supporting cast busts.
     atlas = json.loads((SRC / 'portraits' / 'supporting-portraits.atlas.json').read_text())
     sheet = Image.open(SRC / 'portraits' / 'supporting-portraits.webp').convert('RGBA')
     for key, data in atlas['frames'].items():

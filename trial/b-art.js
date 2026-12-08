@@ -71,7 +71,7 @@ export function episodeKeys(talent, stage = 0, enemies = []) {
   keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true));
   for (const id of enemies) keys.add(enemyKey(id, stage, enemyIsBoss(id)));
   // The last chapter also readies the tower, so climbing it needs no wait.
-  if (stage >= INDEX.chapters.length - 1) { keys.add(battleBackgroundKey('final')); keys.add(enemyKey('final')); }
+  if (stage >= INDEX.chapters.length - 1) { keys.add(battleBackgroundKey('final')); keys.add(enemyKey('final')); keys.add(illustrationKey('reunion')); }
   for (const family of ['firebolt', 'ascend', 'fire-impact', 'blade-slash', 'heavy-claw', 'pierce', 'ward', 'heal', 'spore', 'curse', 'spark', 'frost']) if (INDEX.fx[family]) keys.add('b:fx:' + family);
   return [...keys].filter(Boolean);
 }

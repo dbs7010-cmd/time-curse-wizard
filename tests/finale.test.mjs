@@ -15,7 +15,7 @@ function atThreshold(talent='mage'){
   throw new Error('no seed reached the tower');
 }
 
-test('after the eighth season the tower can be climbed into a fight with its guardian, and only from there',()=>{
+test('after the eighth season the tower can be climbed into a fight with the Demon of Time, and only from there',()=>{
   const gate=atThreshold();
   assert.throws(()=>step(newRun(5),{type:'ascend'}));
   const {state:s}=step(gate,{type:'ascend'});
@@ -26,7 +26,7 @@ test('after the eighth season the tower can be climbed into a fight with its gua
   const forged=structuredClone(gate);forged.scene='battle';forged.battle={...s.battle,finale:undefined};assert.equal(validRun(forged),false);
 });
 
-test('beating the tower guardian rests the run at an unwritten ending, not an invented one',()=>{
+test('beating the Demon of Time ends the run in the epilogue, with no reward screen',()=>{
   let s=step(atThreshold('spellblade'),{type:'ascend'}).state;
   s.battle.hp=1;s.battle.enemyShield=0;
   for(let n=0;n<20&&s.scene==='battle';n++)s=step(s,choosePolicy(s,1)).state;
@@ -35,7 +35,7 @@ test('beating the tower guardian rests the run at an unwritten ending, not an in
   assert.throws(()=>step(s,{type:'ascend'}));
 });
 
-test('the tower guardian is read from prose like every other enemy and changes its habits when wounded',()=>{
+test('the Demon of Time is read from prose like every other enemy and changes its habits when wounded',()=>{
   const e=ENEMIES.final;assert.ok(e.boss&&e.phaseTwo.length>=3);
   for(const move of [...e.pattern,...e.phaseTwo])assert.ok(move.tell&&!/\d|강공|중공|약공|준비/.test(move.tell));
   const s=step(atThreshold(),{type:'ascend'}).state;
@@ -47,5 +47,14 @@ test('the tower fight uses the tower art and is ready before the climb',()=>{
   assert.equal(battleBackgroundKey('final',7),'b:bg:final-arena');
   assert.equal(enemyKey('final',7,true),'b:monster:final-boss');
   const keys=episodeKeys('mage',7,[]);assert.ok(keys.includes('b:bg:final-arena')&&keys.includes('b:monster:final-boss'));
+  assert.ok(keys.includes('b:illus:reunion'),'the epilogue painting is ready before the climb');
   assert.ok(!episodeKeys('mage',3,[]).includes('b:monster:final-boss'));
+});
+
+test('the spring girl frames the journey: met at the bridge, gone by the second spring, waiting in the epilogue',async()=>{
+  const { CHAPTERS, STORY_BEATS } = await import('../src/content.js');
+  const bridge=CHAPTERS[0].nodes.find(n=>n.location==='낮은 돌다리');assert.equal(bridge.portrait,'former-lover');
+  assert.match(STORY_BEATS[7].arrival.join(' '),/비석/);assert.match(STORY_BEATS[7].arrival.join(' '),/처음 보는 얼굴이네/);
+  assert.equal(ENEMIES.final.name,'시간의 악마');
+  const all=JSON.stringify(STORY_BEATS)+JSON.stringify(ENEMIES.final);assert.doesNotMatch(all,/장난/,'the reason for the curse at thirteen stays unsaid');
 });

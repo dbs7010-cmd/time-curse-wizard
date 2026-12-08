@@ -808,8 +808,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 8730,
-      "sha256": "9e51ae9f73c3aacd4ca0080ba91ac2b14166c69a48aaff202992ce96e335259c"
+      "bytes": 12712,
+      "sha256": "d11f1e64e460316b9825bd4667fed6e4fcbc1b6ae0dd14b6ade61b6b431455d4"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

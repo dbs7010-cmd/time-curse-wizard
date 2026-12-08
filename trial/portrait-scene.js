@@ -128,7 +128,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const source=scene.textures.get(key).getSourceImage(),scale=Math.max(W/source.width,height/source.height);
     // Keep the left-top light of the painting: anchor slightly left of centre rather than flipping.
     // Tall title/death paintings keep their lower subject (path, hourglass) in the window.
-    backdrop.setTexture(key).setOrigin(0).setDisplaySize(source.width*scale,source.height*scale).setPosition((W-source.width*scale)*.45,(height-source.height*scale)*(source.height>source.width?.6:.5));
+    backdrop.setTexture(key).setOrigin(0).setDisplaySize(source.width*scale,source.height*scale).setPosition((W-source.width*scale)*.45,(height-source.height*scale)*(source.height>source.width?.7:.5));
   }
   // contain-bottom inside a box, origin at the bottom centre so breathing scales from the feet.
   function fitActor(sprite,key,box){

@@ -114,7 +114,7 @@ export const CHAPTERS = [{
       { label: '여행복의 단추를 고쳐 단다', detail: '방어 +1', effect: { armor: 1 }, flag: 'mended-coat', result: '약초사가 여행복을 단단히 여며준다. 작은 가시쯤은 막아줄 것이다.' },
     ] },
     { type: 'battle', enemy: 'thorn', background: 'forest', location: '숲의 입구', title: '길을 막은 뿌리' },
-    { type: 'story', location: '낮은 돌다리', title: '물소리와 꽃잎', background: 'village', text: ['맑은 물 위로 흰 꽃잎이 흘러간다. 다리 건너 이끼숲에서는 포자가 반짝이고, 강기슭의 지름길에는 움직이는 가시뿌리가 보인다.', '따뜻한 강둑에서 쉰 뒤 다리를 건널까. 아니면 시린 물을 건너 지름길로 갈까.'], choices: [
+    { type: 'story', location: '낮은 돌다리', title: '물소리와 꽃잎', background: 'village', portrait: 'former-lover', text: ['맑은 물 위로 흰 꽃잎이 흘러간다. 다리 건너 이끼숲에서는 포자가 반짝이고, 강기슭의 지름길에는 움직이는 가시뿌리가 보인다.', '따뜻한 강둑에서 쉰 뒤 다리를 건널까. 아니면 시린 물을 건너 지름길로 갈까.'], choices: [
       { label: '쉬어간 뒤 이끼숲으로 향한다', detail: '체력 16 회복 · 기술 횟수 +2 · 방어 +4 · 다음 적: 이끼등불 버섯', effect: { heal: 16, refill: true }, result: '강둑에서 숨을 고른 뒤 다리를 건넜다. 이끼 사이에서 작은 등불이 흔들린다.' },
       { label: '물속의 돌을 건져 가시길로 간다', detail: '체력 6 소모 · 은화 +12 · 방어 한도 +1 · 다음 적: 가시뿌리', effect: { damage: 6, coins: 12, maxMana: 1, refill: true }, nextEnemy: 'thorn', result: '발을 헛디뎌 조금 다쳤지만 마력이 스민 돌과 은화를 건졌다. 강기슭의 가시길로 들어선다.' },
     ] },
@@ -174,7 +174,7 @@ export const STORY_BEATS=[
  {arrival:['열세 살에 받은 시간의 저주. 내게 한 해가 흐르는 동안, 세상에는 백 년이 흐른다.','스승들은 나보다 먼저 늙어 떠났고, 남은 것은 연구 노트 한 권. 스물셋의 봄, 혼자 길을 나선다.'],
   stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','손끝을 대면 힘이 스미지만, 몸에 부담이 남는다.'],
   training:['꽃잎 사이로 불씨를 다듬는다. 혼자 익힌 마법이지만, 다가올 싸움에는 충분해야 한다.'],
-  camp:['나무 그늘 너머로 꽃뿔이 보인다. 뿔 사이에 보랏빛 조각이 박혀 있다.','수호자를 만나기 전, 마지막으로 숨을 고른다.']},
+  camp:['나무 그늘 너머로 꽃뿔이 보인다. 뿔 사이에 보랏빛 조각이 박혀 있다.','소매에 묶인 리본을 한 번 쥐고, 마지막으로 숨을 고른다.']},
  {arrival:['여름의 땅. 사람들은 물을 긷고 짐을 나를 때도 마법을 쓴다.','봄의 책을 품고 협곡으로 들어선다. 아무도 그가 어디서 왔는지 묻지 않는다.'],
   stone:['표석에 오래된 문자가 새겨져 있다. 악마의 마법을 길들였다는 기록이다.','지금 손끝의 불씨도 같은 뿌리에서 왔다.'],
   training:['햇살 아래 마법을 다듬는다. 이 힘이 원래 누구의 것이었든, 지금은 살아남는 데 필요하다.'],
@@ -199,10 +199,10 @@ export const STORY_BEATS=[
   stone:['네 권의 마법서와 시간 연구가 하나의 뿌리로 이어진다.','악마를 쓰러뜨리는 것과 저주를 푸는 것은 같은 일일까.'],
   training:['햇살 아래, 빌려 쓴 힘이 아니라 내 것이 된 마법을 다듬는다.'],
   camp:['금빛 깃의 수호자가 다시 내려앉는다.','이제 돌아갈 곳이 하나 남았다.']},
- {arrival:['처음 떠난 자리로 돌아왔다. 약초사의 뜰에서는 낯선 아이가 물을 주고 있다.','“처음 보는 얼굴이네.” 그 말을 기억하는 사람은 그뿐이다.'],
+ {arrival:['처음 떠난 자리로 돌아왔다. 돌다리 옆 작은 비석에 그녀의 이름이 새겨져 있다.','다리 위에서 같은 리본을 맨 아이가 묻는다. “처음 보는 얼굴이네.” 그 말을 기억하는 사람은 그뿐이다.'],
   stone:['처음 지나친 표석이다. 이제는 문양의 뜻을 안다.','스승들의 술식을 완성할 마지막 준비를 한다.'],
   training:['한 점의 불씨, 네 계절의 문장. 처음과 같은 손으로, 처음과 다른 마법을 다듬는다.'],
-  camp:['꽃뿔의 수호자. 보랏빛 조각이 뿔 전체로 번져 있다.','이번 귀환은 스스로 고른 길이다.']},
+  camp:['꽃뿔의 수호자. 보랏빛 조각이 뿔 전체로 번져 있다.','그녀가 살았던 봄은 이미 지나갔다. 그래도 탑 꼭대기에는 아직 시간이 멈춰 있다.']},
 ];
 for(const [stage,legacy] of [[0,'arrival'],[5,'training'],[6,'camp']].map(([i,k])=>[i,k]))CHAPTERS[0].nodes[stage].text=STORY_BEATS[0][legacy];
 
@@ -313,9 +313,9 @@ export const TELL_GUIDE=[
 ];
 Object.assign(ENEMIES,BESTIARY);
 
-// The ninth step: the guardian at the top of the Tower of Time. Its identity, its words and the
-// ending are not decided yet (docs/story/STORY_CORE.md); only the fight is built.
-ENEMIES.final={name:'가면의 수호자',sprite:6,facing:'left',hp:360,attack:19,boss:true,final:true,description:'가면과 황동 고리를 두른 존재가 탑 꼭대기를 지킨다. 가면 뒤의 얼굴은 보이지 않는다.',pattern:[
+// The ninth step: the Demon of Time at the top of the tower (docs/story/STORY_CORE.md).
+// Why it cursed the boy at thirteen is deliberately left unsaid in the game.
+ENEMIES.final={name:'시간의 악마',sprite:6,facing:'left',hp:360,attack:19,boss:true,final:true,description:'가면과 황동 시간 고리를 두른 시간의 악마. 오래 갇혀 있던 탑 꼭대기에서 눈을 뜬다.',pattern:[
  {name:'진자의 예고',multiplier:0,shield:14,preparing:true,tell:'탑의 진자가 멈추고, 가면 뒤에서 숨을 모은다.'},
  {name:'황동 고리 낙하',multiplier:2.1,hits:1,heavy:true,tell:'황동 고리를 머리 위로 한껏 치켜든다.'},
  {name:'흩어진 초침',multiplier:.5,hits:4,tell:'부서진 초침 여러 개가 잇달아 떠오른다.'},

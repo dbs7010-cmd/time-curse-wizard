@@ -1852,6 +1852,11 @@ export default {
    "w": 800,
    "h": 1200
   },
+  "reunion": {
+   "file": "illus/reunion.webp",
+   "w": 800,
+   "h": 1200
+  },
   "title-backdrop": {
    "file": "illus/title-backdrop.webp",
    "w": 800,
@@ -1879,6 +1884,11 @@ export default {
   }
  },
  "portraits": {
+  "former-lover": {
+   "file": "portrait/former-lover.webp",
+   "w": 640,
+   "h": 585
+  },
   "travelling-merchant": {
    "file": "portrait/travelling-merchant.webp",
    "w": 640,

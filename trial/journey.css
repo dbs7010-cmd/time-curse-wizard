@@ -151,3 +151,4 @@ body[data-mode="journey"][data-scene="battle"] .result-strip{height:42px;min-hei
 body[data-mode="journey"][data-scene="battle"] .commands{position:relative}
 body[data-mode="journey"][data-scene="battle"] .input-note{position:absolute;left:12px;right:12px;top:-30px;margin:0;padding:4px 8px;background:#0e1a1fe6;border-radius:3px;text-align:center;pointer-events:none}
 @media (max-height:700px){body[data-mode="journey"][data-scene="battle"] .result-strip{height:36px}}
+.ending-mark{text-align:center;color:#d8c99a;letter-spacing:.2em;margin-top:18px}

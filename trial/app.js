@@ -78,14 +78,14 @@ function syncPainting(){
   // Story steps with a vignette (camp, cache, study, workshop) show that close-up instead of the
   // courtyard; title and death have their own paintings. Battles always keep the field.
   const node=!menu&&state&&!combat&&['story','outcome'].includes(state.scene)?currentNode(state):null;
-  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='finale'?battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
+  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='finale'?illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.classList.toggle('portrait-battle',combat);stage.dataset.art=key;
   const image=stage.querySelector('.painting');if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
   const bust=stage.querySelector('.npc-portrait'),face=node?.portrait?portraitUrl(node.portrait):null;
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
   if(paintingReady)renderer.show(key,{story:!combat,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex}:null});
-  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?'시간의 탑 꼭대기':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
+  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
 function health(target,hp,max){
@@ -225,7 +225,7 @@ function render(){
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
   $('.result-strip').hidden=menu||(journeyMode&&state.scene!=='battle');
-  if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'사계절':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+  if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'사계절':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   renderStatus();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);

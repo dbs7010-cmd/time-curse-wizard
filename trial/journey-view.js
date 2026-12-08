@@ -67,9 +67,10 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 떠난 자리에서 다시 탑 앞에 섰다.'),h('p','','지나온 계절을 모두 되짚었다. 이번에는 문이 열려 있다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
     }
-    else if(state.scene==='finale')view.append(h('span','eyebrow','시간의 탑 꼭대기'),h('h2','','진자가 멈춘 방'),h('p','','가면의 수호자가 무릎을 꿇었다. 금 간 가면 너머로, 아직 아무 말도 들리지 않는다.'),h('p','preview-boundary','이 뒤의 이야기는 아직 쓰는 중이에요. 결말이 정해지면 이어집니다.'));
+    else if(state.scene==='finale')view.append(h('span','eyebrow','에필로그'),h('h2','','다시, 그 봄'),h('p','','시간의 악마가 쓰러지자, 멈춰 있던 진자가 거꾸로 흔들리기 시작한다. 탑이 붙잡고 있던 계절들이 한꺼번에 풀려 나간다.'),h('p','','눈을 뜨자 돌다리 위다. 봄을 떠나던 그날 아침.'),h('p','','다리 건너에서 리본을 맨 소녀가 손을 흔든다. “돌아왔네. 어느 길이었는지 말해 줘.”'),h('p','ending-mark','— 끝 —'));
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
+      if(state.stage===0)view.append(h('p','','돌다리 위에서 그녀가 손을 흔든다. 돌아오겠다고 말하고, 그는 봄을 떠난다.'));
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();view.append(travel);
       const unlearned=state.player.books.filter(id=>!state.build.actives[SEASONS[id].spell]);
       if(unlearned.length){
