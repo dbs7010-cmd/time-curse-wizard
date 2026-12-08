@@ -1,8 +1,8 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,SEASON_ROSTERS } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId } from './skills.js';
+import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,guardFactor,focusBoost,potionHeal,BASIC_SKILLS } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
-import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
+import { normalizeResources,remainingUses,maxUses,guardCapacity,focusCapacity,restock } from './resources.js';
 
 export const VERSION = 1;
 export const RUN_KEY = 'tcw.journey.v1';
@@ -148,7 +148,8 @@ function die(state, events) {
 
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
-  const active=skillPool(state,'active').map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS),...equipmentPool(state)];
+  // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
+  const active=[...skillPool(state,'active'),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS),...equipmentPool(state)];
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
@@ -223,9 +224,9 @@ function battleAction(state, id, events) {
     state.supplies.focus--;gainShield(state,3);b.focused=true;
     if(move.preparing&&!priority)b.priority=1;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
-    events.push({ type: 'focus',priority:move.preparing&&!priority }); lines.push(move.preparing&&!priority?'집중 · 다음 행동 우선권':'집중 · 다음 공격 +20%');
+    events.push({ type: 'focus',priority:move.preparing&&!priority }); lines.push(move.preparing&&!priority?'집중 · 다음 행동 우선권':'집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%');
   } else if (id === 'potion') {
-    p.potions--; heal(34); b.poison = 0;
+    p.potions--; heal(potionHeal(state)); b.poison = 0;
     events.push({ type: 'item' }); lines.push('약초로 체력을 회복하고 독을 씻었다.');
   } else {
     const result=resolveSkill(state,id,{random:()=>random(state),hurtEnemy,heal,events,lines});
@@ -266,7 +267,7 @@ function battleAction(state, id, events) {
       landed++;
       const incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
       let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*.55)));
-      if (guard) damage = Math.max(0, Math.ceil(damage * 0.3));
+      if (guard) damage = Math.max(0, Math.ceil(damage * guardFactor(state)));
       const piercing=Math.ceil(damage*(move.pierce||0));
       const absorbed = Math.min(b.shield, damage-piercing); b.shield -= absorbed; damage -= absorbed;if(absorbed>0&&b.shield===0)shieldBroke=true;
       p.hp = Math.max(0, p.hp - damage); total += damage;
@@ -393,9 +394,10 @@ export function validRun(s) {
     if(s.build){
       if(!s.build.actives||!s.build.passives||Object.keys(s.build.actives).length<1||Object.keys(s.build.actives).length>5||!s.build.actives[talentOf(s).start])return false;
       for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')))return false;
+      if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>3)))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
-    if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>3))return false;
+    if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>focusCapacity(s)))return false;
     const p = s.player;
     const limits = { hp:[1,999],maxHp:[1,999],mana:[0,30],maxMana:[1,30],fireball:[1,20],power:[0,300],armor:[0,20],regen:[0,20],burn:[0,30],potions:[0,20],coins:[0,100000] };
     for (const [key,[min,max]] of Object.entries(limits)) if (!Number.isInteger(p[key]) || p[key] < min || p[key] > max) return false;

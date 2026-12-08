@@ -193,19 +193,6 @@ body[data-mode="journey"][data-scene="battle"] .utility-count{font-size:13px;col
  body[data-mode="journey"][data-scene="battle"] .utility svg{width:15px;height:15px}
  body[data-mode="journey"][data-scene="battle"] .utility-label small{letter-spacing:-.02em}
 }
-/* v4 battle: every action (guard/focus/herb included) is a skill icon, grouped into
-   attack / defend / recover rows with a coloured label so the role reads at a glance. */
-body[data-mode="journey"][data-scene="battle"] .skill-groups{--icon:min(54px,calc((100vw - 104px) / 6));display:flex;flex-wrap:wrap;gap:6px}
-body[data-mode="journey"][data-scene="battle"] .skill-row{display:flex;flex:1 1 auto;gap:6px;align-items:center;padding:4px 6px 4px 0;border-radius:6px;background:linear-gradient(90deg,var(--role-tint),transparent 85%)}
-body[data-mode="journey"][data-scene="battle"] .skill-row[data-role="attack"]{flex-basis:100%}
-body[data-mode="journey"][data-scene="battle"] .skill-row .skill-role{flex:none;width:34px}
-body[data-mode="journey"][data-scene="battle"] .skill-row .skill-cell{flex:none;width:var(--icon)}
-body[data-mode="journey"][data-scene="battle"] .skill-row[data-role="attack"]{--role-tint:#5a2a1a66;--role-ink:#f0b08a}
-body[data-mode="journey"][data-scene="battle"] .skill-row[data-role="guard"]{--role-tint:#1c3c5266;--role-ink:#a9c9e6}
-body[data-mode="journey"][data-scene="battle"] .skill-row[data-role="heal"]{--role-tint:#1f4a2a66;--role-ink:#aedc9c}
-body[data-mode="journey"][data-scene="battle"] .skill-role{writing-mode:horizontal-tb;font-size:13px;font-weight:700;color:var(--role-ink);text-align:center;letter-spacing:.02em}
-body[data-mode="journey"][data-scene="battle"] .skill-row .skill{width:100%;aspect-ratio:1;height:auto;padding:3px}
-body[data-mode="journey"][data-scene="battle"] .skill-row .skill .skill-emblem{max-width:none;max-height:none;width:100%;height:100%}
-body[data-mode="journey"][data-scene="battle"] .skill-row .skill-badge{font-size:11px;min-width:18px;right:2px;bottom:2px}
-body[data-mode="journey"][data-scene="battle"] .skill-row .skill[data-quick="true"]::after{font-size:9px}
+/* v4 battle: guard/focus/herb are ordinary tiles in the one skill bar; badge reads uses left / max. */
+body[data-mode="journey"][data-scene="battle"] .skill-badge{font-size:11px;padding:1px 4px;letter-spacing:-.02em}
 .skill-role-note{margin:0 0 6px;font-size:12px;color:#d8c99a;font-weight:600}

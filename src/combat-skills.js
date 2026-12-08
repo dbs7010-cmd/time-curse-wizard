@@ -1,4 +1,4 @@
-import { SKILLS, passiveLevel, skillLevel, talentOf } from './skills.js';
+import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
 
@@ -32,7 +32,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines}) {
     if(id==='returnStrike'){base+=Math.min(35,b.shield*data.shieldDamage);b.shield=Math.floor(b.shield*(hasSynergy(state,'stillWater')?.75:.5));}
     if(data.detonate){if(hasSynergy(state,'combustion')){base+=Math.floor(b.burn*b.burnTurns*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*3);b.charges=0;}
     let boost=1;
-    const focused=b.focused;if(focused)boost+=.2+.25*passiveLevel(state,'focusLens');
+    const focused=b.focused;if(focused)boost+=focusBoost(state)+.25*passiveLevel(state,'focusLens');
     const piercing=focused&&id==='comet'&&hasSynergy(state,'glassFocus');
     if(data.kind==='blade'){
       b.bladeStreak=Math.min(3,b.bladeStreak+1);
@@ -66,6 +66,13 @@ export function learnSkill(state,id,replace) {
   const data=SKILLS[id];if(!data)throw new Error('알 수 없는 기술이에요.');
   if(data.talent!=='common'&&data.talent!==(state.talent||'mage'))throw new Error('이 재능의 기술이 아니에요.');
   if(data.book&&!state.player.books.includes(data.book))throw new Error('아직 그 계절의 책을 찾지 못했어요.');
+  if(data.type==='basic'){
+    state.build.basics??={guard:1,focus:1,potion:1};
+    const level=state.build.basics[id]||1;if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
+    state.build.basics[id]=level+1;
+    if(id==='guard')state.supplies.guard+=3;else if(id==='focus')state.supplies.focus+=1;else state.player.potions=Math.min(20,state.player.potions+1);
+    return;
+  }
   const pool=data.type==='passive'?state.build.passives:state.build.actives;
   const level=pool[id]||0;
   if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
