@@ -48,11 +48,8 @@ export function decodeSpringSave(raw) {
 }
 
 const prose={
-  0:['열세 살에 받은 시간의 저주. 내게 한 해가 흐르면, 바깥세상에는 백 년이 흐른다.','스물셋이 된 지금, 단서를 찾아 시간의 탑으로 향한다.'],
-  1:['“숲의 가시가 움직여. 꽃뿔의 수호자도 평소와 달라.”','약초사는 작은 주머니와 바늘을 내려놓았다.'],
+  1:['“처음 보는 얼굴이네. 숲의 가시가 요즘 움직여. 꽃뿔의 수호자도 평소와 달라.”','그가 기억하는 물레방앗간 주인은 이제 없다. 약초사는 작은 주머니와 바늘을 내려놓았다.'],
   3:['돌다리 너머에서는 포자가 빛난다. 강기슭의 지름길에는 가시뿌리가 움직인다.'],
-  5:['꽃잎 사이로 마법의 결을 다듬는다. 다가올 싸움에 무엇을 준비할까.'],
-  6:['나무 그늘 너머로 꽃뿔이 보인다. 수호자를 만나기 전, 마지막으로 숨을 고른다.'],
 };
 const labels={
   0:['숲길을 묻는다','천천히 길을 나선다'],
@@ -66,9 +63,8 @@ const labels={
 export function springStory(state) {
   const node=currentNode(state),legacy=node.legacyIndex;
   if(state.stage>0){
-    const season=CHAPTERS[state.stage].season,reverse=CHAPTERS[state.stage].reverse;
-    const arrival={summer:'짙어진 나뭇잎 아래, 돌다리에 짧은 그림자가 드리운다. 봄의 책을 품고 여름의 숲으로 향한다.',autumn:'붉은 잎이 돌다리를 덮는다. 바람이 넘기는 가을의 문장을 찾아 숲으로 들어간다.',winter:'강물이 얼고 발자국 소리가 또렷해진다. 마지막 마법서가 잠든 눈의 숲으로 향한다.'};
-    const copy={0:reverse?node.text.slice(0,1):[arrival[season]],4:['손끝의 결을 다듬는다. 다가올 싸움에 무엇을 준비할까.'],5:['나무 너머에서 수호자의 기척이 느껴진다. 마지막으로 짐을 정리한다.']};
+    // Story copy now lives in content.js (STORY_BEATS); only the choice labels are shortened here.
+    const copy={};
     return {...node,text:node.random?node.text:copy[legacy]||node.text,choices:node.choices?.map((choice,index)=>({...choice,label:legacy===0?['숲으로 향한다','책장을 살핀다'][index]:legacy===4&&index===0?SKILLS[primarySkill(state)].name+' 다듬기':choice.label.replaceAll('파이어볼',SKILLS[primarySkill(state)].name),result:legacy===0&&index===0?'돌길을 따라 숲으로 들어섰다.':choice.result}))};
   }
   return {

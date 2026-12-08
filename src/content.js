@@ -135,50 +135,81 @@ export const CHAPTERS = [{
 const seasonalStories = {
   summer: {
     arrival: '햇빛이 머무는 길', place: '깊은 녹음의 마을',
-    outward: ['잎은 더 짙어지고, 돌다리에 드리운 그림자는 짧아졌다. 마법서의 첫 장이 가방 안에서 조용히 빛난다.', '여름의 숲에는 날개가 햇빛처럼 빛나는 수호자가 있다는 이야기가 들린다.'],
-    returning: ['같은 물레방앗간이 초록빛 그늘 아래 서 있다. 네 권의 책을 품고 돌아오는 길, 익숙한 돌들도 조금 다른 빛을 띤다.', '덥고 고요한 숲에서 금빛 깃이 다시 흔들린다. 이번 여정에서 얻은 마법들을 떠올려본다.'],
     event: '녹음 아래의 작은 샘', eventText: ['나무 그늘 안쪽에 맑은 샘이 있다. 차가운 물 옆에는 여행자가 놓고 간 천 주머니가 보인다.', '서두르기보다 손에 남은 것과 필요한 것을 살펴볼 시간이다.'],
     gift: '샘물을 마시고 쉰다', giftResult: '차가운 샘물이 몸과 손끝의 열기를 가라앉혔다.',
     risk: '주머니를 찾아 바위를 오른다', riskResult: '바위에 조금 긁혔지만 은화와 튼튼한 천 조각을 찾았다.',
-    training: '햇살로 불씨를 가늠하다', trainingText: '나뭇잎 사이로 내려오는 빛 속에서 불꽃의 모양을 다듬는다. 수호자를 만나기 전에 한 가지 준비를 더 할 수 있다.',
+    training: '햇살로 불씨를 가늠하다',
     camp: '저녁 바람이 오기 전', bossPlace: '금빛 깃의 공터',
   },
   autumn: {
     arrival: '바람이 넘기는 페이지', place: '황금빛 강둑',
-    outward: ['바람이 불 때마다 숲 전체가 천천히 한 장씩 넘어간다. 다리 아래의 물 위로 붉은 잎이 떠간다.', '금빛 잎 사이에는 아직 읽지 못한 가을의 문장이 숨어 있다.'],
-    returning: ['눈빛을 벗어난 길에 다시 황금색 나뭇잎이 나타난다. 이번에 지나온 길을 거꾸로 걸으며 가을의 공기를 들이마신다.', '낙엽이 두껍게 쌓인 길 너머, 수호자의 뿔이 오후 햇살을 받는다.'],
     event: '낙엽에 덮인 돌의자', eventText: ['한낮의 온기가 남은 돌의자 위에 낙엽이 쌓여 있다. 그 옆에는 길을 잃은 작은 상자 하나가 놓였다.', '해가 기울기 전에 쉴 곳을 정해야 한다.'],
     gift: '낙엽을 털고 앉는다', giftResult: '조용한 바람 속에서 몸을 쉬었다. 불씨도 서서히 숨을 고른다.',
     risk: '가시덤불 속 상자를 꺼낸다', riskResult: '손등에 작은 상처가 생겼지만 은화와 두꺼운 천을 건졌다.',
-    training: '흩어지는 불꽃을 모으다', trainingText: '바람에 흩어지는 불꽃을 한 점으로 모은다. 낙엽은 쉽게 타오르니 조심스럽게 손을 움직인다.',
+    training: '흩어지는 불꽃을 모으다',
     camp: '저녁빛의 빈터', bossPlace: '낙엽관의 정원',
   },
   winter: {
     arrival: '눈 아래 잠든 문장', place: '눈 덮인 물레방앗간',
-    outward: ['눈이 지붕을 둥글게 덮었다. 강물은 가느다란 길 하나만 남기고 얼어붙었다. 발밑의 소리가 선명해진다.', '마지막 계절의 마법서는 차갑고 고요한 숲 안쪽에 잠들어 있다.'],
-    returning: ['네 권의 책을 모두 품었지만 눈은 여전히 내린다. 숲에서 돌아오는 길에도 또 하나의 겨울이 펼쳐진다.', '차가운 숨을 고르고 발자국을 잇는다. 바람 속에서 서리날개의 그림자가 모습을 드러낸다.'],
     event: '얼음 사이의 따뜻한 돌', eventText: ['강둑 아래, 얼지 않은 물 한 줄기가 바위 사이를 흐른다. 돌 틈에서는 희미한 온기가 올라온다.', '눈 쌓인 바위 너머에는 누군가 떨어뜨린 여행 가방이 걸려 있다.'],
     gift: '온기 곁에서 손을 녹인다', giftResult: '손끝에 감각이 돌아왔다. 불씨가 차분하게 다시 살아난다.',
     risk: '눈길을 건너 가방을 건진다', riskResult: '미끄러운 길에서 조금 다쳤지만 은화와 방한 천을 구했다.',
-    training: '고요 속에서 불씨를 지키다', trainingText: '차가운 바람 속에서 작은 불씨를 지켜낸다. 더 선명한 불꽃과 더 든든한 몸 중 무엇을 준비할까.',
+    training: '고요 속에서 불씨를 지키다',
     camp: '눈보라를 피한 나무 아래', bossPlace: '서리날개의 뜰',
   },
   spring: {
     arrival: '봄빛을 향해 돌아오는 길', place: '다시 만난 돌다리',
-    outward: [],
-    returning: ['눈도 낙엽도 짙은 녹음도 지나고, 강둑에 여린 새싹이 보인다. 이번 여정을 시작했던 마을에 봄빛이 고여 있다.', '가방 안에는 네 권의 책이 있다. 처음과는 다른 힘으로, 마지막 숲길을 건널 시간이다.'],
     event: '물 위로 흐르는 꽃잎', eventText: ['돌다리 아래로 작은 꽃잎이 흘러간다. 마을은 저마다의 아침을 시작하고 있다.', '멀리 있는 마지막 길을 향하기 전, 숨을 고르고 짐을 정리한다.'],
     gift: '햇볕 아래에서 쉬어간다', giftResult: '따뜻한 빛과 물소리 속에서 몸의 긴장이 풀렸다.',
     risk: '가시 사이의 주머니를 건진다', riskResult: '가지에 긁혔지만 마지막 길에 쓸 은화와 천을 챙겼다.',
-    training: '한 점의 불씨, 네 계절의 빛', trainingText: '처음 여행을 시작했을 때와 같은 작은 불씨. 이제 그 둘레에는 네 계절의 문장이 흐른다.',
+    training: '한 점의 불씨, 네 계절의 빛',
     camp: '마지막 숲길 앞에서', bossPlace: '다시 찾은 꽃뿔의 정원',
   },
 };
 
+// Story beats per stage, following docs/story/STORY_CORE.md. Time shows only as scenes
+// (worn buildings, strangers, inherited memories), never as counted years.
+// The lover, the curse's motive and the accident at 13 are left for the ending.
+export const STORY_BEATS=[
+ {arrival:['열세 살에 받은 시간의 저주. 내게 한 해가 흐르는 동안, 세상에는 백 년이 흐른다.','스승들은 나보다 먼저 늙어 떠났고, 남은 것은 연구 노트 한 권. 스물셋의 봄, 혼자 길을 나선다.'],
+  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','손끝을 대면 힘이 스미지만, 몸에 부담이 남는다.'],
+  training:['꽃잎 사이로 불씨를 다듬는다. 혼자 익힌 마법이지만, 다가올 싸움에는 충분해야 한다.'],
+  camp:['나무 그늘 너머로 꽃뿔이 보인다. 뿔 사이에 보랏빛 조각이 박혀 있다.','수호자를 만나기 전, 마지막으로 숨을 고른다.']},
+ {arrival:['여름의 땅. 사람들은 물을 긷고 짐을 나를 때도 마법을 쓴다.','봄의 책을 품고 협곡으로 들어선다. 아무도 그가 어디서 왔는지 묻지 않는다.'],
+  stone:['표석에 오래된 문자가 새겨져 있다. 악마의 마법을 길들였다는 기록이다.','지금 손끝의 불씨도 같은 뿌리에서 왔다.'],
+  training:['햇살 아래 마법을 다듬는다. 이 힘이 원래 누구의 것이었든, 지금은 살아남는 데 필요하다.'],
+  camp:['협곡 위로 금빛 깃이 스친다. 수호자가 지키는 것은 숲이 아니라 책이다.','마지막으로 짐을 정리한다.']},
+ {arrival:['가을의 땅. 풍차가 돌고, 기록실 창마다 오래된 종이 냄새가 난다.','스승의 연구에 빠진 조각이 여기 어딘가에 있다.'],
+  stone:['표석 옆 기록 조각에 낯익은 이름이 있다. 스승의 이름, 그리고 아주 오래된 날짜.','스승들이 남기려 한 것은 지식만이 아니었다.'],
+  training:['낙엽이 넘기는 페이지처럼, 배운 것을 하나씩 되짚는다.'],
+  camp:['붉은 갈기의 수호수가 기록실 뒤 정원을 지킨다.','스승들은 내게 살아갈 길을 남기려 했다.']},
+ {arrival:['겨울의 땅. 눈 덮인 산길 끝에 시간의 탑이 보인다.','네 번째 책이 가까이 있다. 탑의 문도.'],
+  stone:['관측소에 연구자의 기록이 남아 있다. 악마를 가둔 이유가 인간의 말로 적혀 있다.','그 말이 전부일까.'],
+  training:['고요 속에서 불씨를 지킨다. 탑 앞에서는 작은 실수도 크다.'],
+  camp:['서리날개가 탑으로 가는 길을 막고 있다.','문을 열어도 끝이 아닐 것 같은 예감이 든다.']},
+ {arrival:['네 권의 책을 모았지만 탑의 문은 열리지 않았다. 문에는 한 줄이 새겨져 있었다. “지나온 계절을 되짚어라.”','같은 눈길인데 빙하가 훨씬 두꺼워졌다. 그사이 세상은 또 흘렀다.'],
+  stone:['얼음 속에 다른 기록이 묻혀 있다. 이번에는 악마 쪽에서 본 역사, 빼앗긴 쪽의 기억이다.','이해할 수 있다고 해서 용서할 수 있는 것은 아니다.'],
+  training:['차가운 바람 속에서 불씨를 지킨다.'],
+  camp:['세월에 갈라진 서리날개가 다시 길을 막는다.','같은 상대, 다른 무게.']},
+ {arrival:['기록실의 문패가 바뀌었다. 안내하는 사람은 할머니께 들었다며 스승의 이름을 찾던 청년 이야기를 한다.','그 청년이 자신이라는 것을, 그는 말하지 않는다.'],
+  stone:['예전에 읽은 스승의 연구를 다시 펼친다. 그때는 몰랐던 문장이 이제야 읽힌다.','서로 다른 시간에 놓인 장소를 같은 시간대에 묶는 술식.'],
+  training:['되짚은 문장 하나하나를 손끝에 새긴다.'],
+  camp:['낙엽관의 수호자가 더 깊은 낙엽 속에서 일어선다.','스승들의 연구는 끝나지 않았다. 마지막 장은 내가 쓴다.']},
+ {arrival:['수차 부두는 낡았고, 마법 도구 가게는 주인이 바뀌었다.','사람들은 여전히 마법을 쓴다. 그 마법이 어디서 왔는지 아는 사람은 없다.'],
+  stone:['네 권의 마법서와 시간 연구가 하나의 뿌리로 이어진다.','악마를 쓰러뜨리는 것과 저주를 푸는 것은 같은 일일까.'],
+  training:['햇살 아래, 빌려 쓴 힘이 아니라 내 것이 된 마법을 다듬는다.'],
+  camp:['금빛 깃의 수호자가 다시 내려앉는다.','이제 돌아갈 곳이 하나 남았다.']},
+ {arrival:['처음 떠난 자리로 돌아왔다. 약초사의 뜰에서는 낯선 아이가 물을 주고 있다.','“처음 보는 얼굴이네.” 그 말을 기억하는 사람은 그뿐이다.'],
+  stone:['처음 지나친 표석이다. 이제는 문양의 뜻을 안다.','스승들의 술식을 완성할 마지막 준비를 한다.'],
+  training:['한 점의 불씨, 네 계절의 문장. 처음과 같은 손으로, 처음과 다른 마법을 다듬는다.'],
+  camp:['꽃뿔의 수호자. 보랏빛 조각이 뿔 전체로 번져 있다.','이번 귀환은 스스로 고른 길이다.']},
+];
+for(const [stage,legacy] of [[0,'arrival'],[5,'training'],[6,'camp']].map(([i,k])=>[i,k]))CHAPTERS[0].nodes[stage].text=STORY_BEATS[0][legacy];
+
 for(let index=1;index<ROUTE.length;index++) {
   const season=ROUTE[index], data=seasonalStories[season], reverse=index>=4;
   CHAPTERS.push({season,title:data.arrival,location:data.place,reverse,nodes:[
-    {type:'story',location:data.place,title:data.arrival,background:'village',text:reverse?data.returning:data.outward,choices:[
+    {type:'story',location:data.place,title:data.arrival,background:'village',text:STORY_BEATS[index].arrival,choices:[
       {label:'불씨를 품고 숲으로 향한다',detail:'체력 10 회복',effect:{heal:10},result:'나뭇잎 사이로 열린 길을 따라 걸었다.'},
       {label:'책장을 읽으며 잠시 머문다',detail:'방어 한도 +1 · 기술 횟수 +2 · 방어 +4',effect:{maxMana:1,refill:true},result:'책 속의 문장을 읽자 손끝에 새로운 흐름이 느껴졌다.'},
     ]},
@@ -188,11 +219,11 @@ for(let index=1;index<ROUTE.length;index++) {
       {label:data.risk,detail:'체력 6 소모 · 은화 +12 · 방어 +1',effect:{damage:6,coins:12,armor:1},result:data.riskResult},
     ]},
     {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
-    {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',vignette:'study',text:[data.trainingText],choices:[
+    {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',vignette:'study',text:STORY_BEATS[index].training,choices:[
       {label:'파이어볼을 더욱 선명하게 한다',detail:'공격 숙련 +1 · 기본 피해 +3',effect:{fireball:1},result:'동작을 가다듬자 공격 기술의 기본 위력이 높아졌다.'},
       {label:'여행복을 손질하고 체력을 다진다',detail:'최대 체력 +18 · 체력 18 회복',effect:{maxHp:18,heal:18},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
     ]},
-    {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',vignette:'rest',text:['숲이 잠깐 고요해진다. 멀리 수호자의 기척이 느껴진다.','다음 싸움에 들어가기 전, 몸과 마음을 정리한다.'],choices:[
+    {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',vignette:'rest',text:STORY_BEATS[index].camp,choices:[
       {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
       {label:'지나가는 약초꾼에게 약초를 구한다',detail:'은화 8 소모 · 회복약 +1 · 체력 24 회복 · 기술 횟수 +2 · 방어 +4',requires:{coins:8},effect:{coins:-8,potions:1,heal:24,refill:true},result:'약초를 가방에 넣었다. 준비를 마치고 걸음을 옮긴다.'},
       {label:'재료를 써서 마력을 다듬는다',detail:'은화 20 소모 · 마력 +3 · 체력 16 회복',requires:{coins:20},effect:{coins:-20,power:3,heal:16},result:'남은 재료를 쓰며 마력을 다듬었다. 휴식 대신 다음 싸움의 힘을 택했다.'},
@@ -207,7 +238,7 @@ const AMBUSHERS=['needleRoot','reedSerpent','leafMantis','snowLynx','shardHare',
 // Only the 12-step structure comes from the reference. These events are original.
 for(const [stage,chapter] of CHAPTERS.entries()){
   const old=chapter.nodes.map((node,legacyIndex)=>({...node,legacyIndex}));
-  const study={type:'story',background:'forest',vignette:'study',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:['표석에 마력이 남아 있다. 손끝을 대면 힘을 얻지만, 몸에 부담이 남는다.'],choices:[
+  const study={type:'story',background:'forest',vignette:'study',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:STORY_BEATS[stage].stone,choices:[
     {label:'남은 마력을 받아들인다',detail:'체력 −8 · 마력 +1',effect:{damage:8,power:1},result:'손끝이 저렸지만 마법의 결이 선명해졌다.'},
     {label:'안전한 길로 돌아간다',detail:'체력 8 회복',effect:{heal:8},result:'조용한 길에서 숨을 골랐다.'},
   ]};
