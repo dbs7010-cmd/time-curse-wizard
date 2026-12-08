@@ -39,3 +39,14 @@ test('after the first spring a refresh needs an ad or gems; gems are only spent 
   let s = newRun(5, 'mage', 4); s.stage = 1; s.scene = 'reward'; s.reward = { kind: 'skill', offers: ['focus'], rerolls: 1 };
   assert.throws(() => step(s, { type: 'reroll' }));
 });
+
+test('one free refresh per reward; gem refreshes are unlimited after the first spring',async()=>{
+  const {newRun:fresh,step:go}=await import('../src/engine.js');
+  let s=fresh(9,'mage');let k=0;while(!(s.scene==='reward'&&s.stage>0)&&k++<3000){const {choosePolicy}=await import('./policy.mjs');s=go(s,choosePolicy(s,0)).state;if(s.scene==='death')break;}
+  if(s.scene!=='reward')return;
+  assert.throws(()=>go(s,{type:'reroll'}),/보석/);
+  let r=go(s,{type:'reroll',paid:true}).state;assert.equal(r.reward.rerolls,0);
+  assert.throws(()=>go(r,{type:'reroll',paid:true}),/무료 새로고침은 한 번/);
+  for(let i=0;i<5;i++)r=go(r,{type:'reroll',gems:true}).state;
+  assert.equal(r.scene,'reward');assert.equal(r.reward.offers.length,s.reward.offers.length);
+});

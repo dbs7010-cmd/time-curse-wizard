@@ -278,7 +278,7 @@ function renderConclusion(panel){
     const confirm=button(fusing?'합성':'선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');view.append(confirm);
     // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
     // The gem cost is decided and deducted by the server ledger.
-    const more=h('div','reward-more'),free=state.stage===0||refreshIncluded(profile),left=state.reward.rerolls;
+    const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0,left=true;
     const reroll=button(free?'새로고침 · 무료':'새로고침 · 보석 '+GEM_COSTS.refresh+' (보유 '+profile.gems+')','text-button'+(free?'':' gem-refresh'),()=>requestReroll());reroll.disabled=busy||!left;reroll.id='reroll-reward';more.append(reroll);
     more.append(button('호흡 · 최대 체력 +10','text-button',()=>act({type:'restReward'})));view.append(more);
   }else if(state.scene==='death'){
@@ -313,12 +313,12 @@ function compactResult(events,id,move){
 }
 const effectNames={cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
 async function requestReroll(){
-  if(busy||state.scene!=='reward'||!state.reward.rerolls)return;
-  if(state.stage===0||refreshIncluded(profile)){await act({type:'reroll',paid:state.stage>0});return;}
+  if(busy||state.scene!=='reward')return;
+  if((state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0){await act({type:'reroll',paid:state.stage>0});return;}
   busy=true;notice='';render();
   const result=await commerce.gemRefresh();
   busy=false;
-  if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}await act({type:'reroll',paid:true});}
+  if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}await act({type:'reroll',gems:true});}
   else{notice=result.message;render();}
 }
 async function act(action){

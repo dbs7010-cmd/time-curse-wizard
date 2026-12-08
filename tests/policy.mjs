@@ -1,8 +1,10 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
 import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
 
+const GEM_SPENT=new Map();
 export function rewardScore(s,id,path,ban=''){
   const data=rewardInfo(s,id);if(!data)return -100;
+  if(process.env.SKILLED)return skilledScore(s,id,data,path,ban);
   if(data.skill===ban)return -100;
   if(data.type==='fusion')return 20;
   let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
@@ -15,6 +17,20 @@ export function rewardScore(s,id,path,ban=''){
   if(['vitality','renewal','ironhide','runeLeech','recovery'].includes(data.skill))score+=2;
   if(['heart','dew','bark'].includes(id))score+=2;
   if(id==='heart'&&s.player.hp<s.player.maxHp*.5)score+=5;
+  return score;
+}
+// A seasoned player's pick: grow what the build already relies on, take raw power and health,
+// and avoid spreading over new skills that compete for the three free slots.
+function skilledScore(s,id,data,path,ban){
+  if(data.skill===ban)return -100;if(data.type==='fusion')return 30;
+  const owned=data.skill&&skillLevel(s,data.skill),primary=data.skill===primarySkill(s);
+  let score=0;
+  if(data.type==='equipment')score=12;
+  else if(data.type==='stat')score=id==='ember'?11:id==='heart'?(s.player.hp<s.player.maxHp*.6?14:9):6;
+  else if(data.type==='passive')score=(data.talent===s.talent?8:5)+(owned?4:0)+(data.path===path?4:0);
+  else if(data.type==='active')score=owned?(primary?16:11)+(data.path===path?3:0):knownSpells(s).length<ACTIVE_LIMIT?(data.path===path?10:4)+(SKILLS[data.skill]?.base>0?1:0):-2;
+  else score=3;
+  if(data.skill==='mend'&&!owned&&!knownSpells(s).some(k=>['mend','bloom','drainThread'].includes(k)))score+=6;
   return score;
 }
 export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
@@ -40,6 +56,8 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     }
     const scores=s.reward.offers.map(id=>rewardScore(s,id,path,ban));
     if(rerolls&&(rerolls===true||s.stage===0)&&(s.reward.rerolls??1)>0&&Math.max(...scores)<11)return {type:'reroll',adRewarded:s.stage>0};
+    // A spender refreshes with gems until a strong option shows up (capped per reward).
+    if(typeof rerolls==='number'&&s.stage>0&&Math.max(...scores)<(Number(process.env.RRBAR)||13)){const used=GEM_SPENT.get(s.id+':'+s.stage+':'+s.node)||0;if(used<rerolls){GEM_SPENT.set(s.id+':'+s.stage+':'+s.node,used+1);return {type:'reroll',gems:true};}}
     const index=scores.indexOf(Math.max(...scores)),data=rewardInfo(s,s.reward.offers[index]);
     let replace;
     if(data.type==='active'&&!skillLevel(s,data.skill)&&knownSpells(s).length>=ACTIVE_LIMIT){
