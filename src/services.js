@@ -1,3 +1,4 @@
+import { GEM_COSTS } from './catalog.js';
 export const PROFILE_KEY='tcw.account-rights.v1';
 export const FREE_TALENTS=['mage','spellblade'];
 export function emptyProfile(){return {version:1,gems:0,unlockedTalents:[...FREE_TALENTS],removeAds:false,monthlyPass:null};}
@@ -37,7 +38,7 @@ export class CommerceServices {
   // Gem refresh: the server ledger decides the cost and deducts it. Without a ledger nothing is spent.
   async gemRefresh(){
     if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 새로고침을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
-    try{const result=await this.ledger.spendGems({purpose:'reward-redraw'});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
+    try{const result=await this.ledger.spendGems({purpose:'reward-redraw',amount:GEM_COSTS.refresh});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
     catch(_){return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
   }
   async restore(){

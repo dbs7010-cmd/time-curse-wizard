@@ -5,6 +5,7 @@ import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
+import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
@@ -278,7 +279,7 @@ function renderConclusion(panel){
     // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
     // The gem cost is decided and deducted by the server ledger.
     const more=h('div','reward-more'),free=state.stage===0||refreshIncluded(profile),left=state.reward.rerolls;
-    const reroll=button(free?'새로고침 · 무료':'새로고침 · 보석 (보유 '+profile.gems+')','text-button'+(free?'':' gem-refresh'),()=>requestReroll());reroll.disabled=busy||!left;reroll.id='reroll-reward';more.append(reroll);
+    const reroll=button(free?'새로고침 · 무료':'새로고침 · 보석 '+GEM_COSTS.refresh+' (보유 '+profile.gems+')','text-button'+(free?'':' gem-refresh'),()=>requestReroll());reroll.disabled=busy||!left;reroll.id='reroll-reward';more.append(reroll);
     more.append(button('호흡 · 최대 체력 +10','text-button',()=>act({type:'restReward'})));view.append(more);
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 장비, 선택의 흔적이 사라졌다.'));
