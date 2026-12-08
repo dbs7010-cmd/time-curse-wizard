@@ -92,7 +92,8 @@ test('sixteen actual pre-expansion saves preserve their scene, health, random st
     if(oldCount<4){const {focus,...actives}=s.build.actives,{focus:focusUses,...uses}=s.build.uses;assert.equal(focus,1);assert.equal(focusUses,3);assert.deepEqual({...s.build,actives,uses},old);}
     else{assert.equal(Object.keys(s.build.actives).length,4);assert.ok(Object.entries(s.build.actives).every(([id,level])=>old.actives[id]===level));assert.deepEqual(s.build.passives,old.passives);}if(saved.state.battle){
       // Balance v4 retuned enemy growth: the enemy keeps its health proportion, everything else is untouched.
-      const {hp,maxHp,...rest}=s.battle,{hp:oldHp,maxHp:oldMax,...oldRest}=saved.state.battle;
+      // Necromancer/alchemist build fields are added with their empty defaults.
+      const {hp,maxHp,toxin,weaken,evade,reagentA,reagentB,...rest}=s.battle;assert.deepEqual({toxin,weaken,evade,reagentA,reagentB},{toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false});const {hp:oldHp,maxHp:oldMax,...oldRest}=saved.state.battle;
       assert.deepEqual(rest,oldRest);assert.ok(Math.abs(hp/maxHp-oldHp/oldMax)<.02,'enemy health proportion kept');
     }else assert.equal(s.battle,saved.state.battle);assert.deepEqual(s.reward,saved.state.reward);assert.deepEqual(s.outcome,saved.state.outcome);assert.deepEqual(normalizeRun(s),s);
     assert.deepEqual(decodeSpringSave(encodeSpringSave(s,{enemyId:restored.enemyId})).state,s);

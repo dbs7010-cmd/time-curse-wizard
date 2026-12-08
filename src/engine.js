@@ -21,7 +21,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1,focus:1},passives:{}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };normalizeResources(state);return state;
+  };if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
 
 function random(state) {
@@ -37,7 +37,7 @@ export function primarySkill(state) {return talentOf(state).start;}
 export function fireDamage(state) { return SPELLS.fireball.base + (state.player.fireball - 1) * 3 + state.player.power; }
 export function normalizeRun(input){
   if(!input||typeof input!=='object')return input;
-  const s=clone(input);s.talent??='mage';s.difficulty??=DEFAULT_DIFFICULTY;s.events??={};s.relations??={};
+  const s=clone(input);s.talent??='mage';s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};
   if(s.contentVersion===undefined){
     const mapped=CHAPTERS[s.stage]?.nodes.findIndex(node=>node.legacyIndex===s.node);
     if(mapped>=0)s.node=mapped;
@@ -218,6 +218,11 @@ function win(state, events) {
   const node=currentNode(state),ordinal=chapter(state).nodes.slice(0,state.node+1).filter(n=>n.type==='battle').length;
   const kind=node.rewardKind||(boss||ordinal%2===1?'skill':'item');
   state.reward = { offers: offers(state,[],kind),kind,boss,rerolls: 1 };
+  if(state.talent==='necromancer'){
+    // Corpses that survive a battle grow stronger and mend a little.
+    for(const m of state.minions||[]){if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
+    if(!boss)state.reward.corpse=state.battle.enemyId;
+  }
   state.battle = null;
   state.scene = 'reward';
   events.push({ type: 'victory', text: boss ? '수호자의 저주가 잦아든다.' : '숲에 고요가 돌아온다.' });
@@ -294,6 +299,10 @@ function battleAction(state, id, events) {
   }
   if(b.curse>0){const damage=hurtEnemy(b.curse,'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.10*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
   if(b.summons>0){const damage=hurtEnemy(b.summons*(3+2*passiveLevel(state,'wispChorus'))+Math.floor(p.power/5),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
+  // Alchemist toxin on the enemy: deals its stacks, then fades by one.
+  if(b.toxin>0){const damage=hurtEnemy(b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');b.toxin--;if(b.hp<=0){win(state,events);return state;}}
+  // Necromancer corpses: each raised corpse strikes every turn.
+  for(const m of (state.minions||[]).filter(m=>m.hp>0)){const damage=hurtEnemy(m.attack+Math.floor(p.power*TALENT_RULES.corpsePower),'corpse');lines.push(m.name+' 시체가 덤벼든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
   // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
   if(b.devices>0&&(b.charges>0||TALENT_RULES.idleDevice>0)){const charged=b.charges>0;if(charged)b.charges--;const boosted=b.deviceBoost>0;const damage=hurtEnemy(Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+2*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0)),'device');if(boosted){b.deviceBoost--;if(hasSynergy(state,'closedCircuit'))gainShield(state,Math.min(6,b.devices*3));}lines.push('자동 장치 · '+damage+' 피해');if(b.hp<=0){win(state,events);return state;}}
   if (skip) { events.push({ type: 'stun' }); lines.push('소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.'); }
@@ -302,11 +311,21 @@ function battleAction(state, id, events) {
     events.push({ type: 'enemyPrepare' }); lines.push(foe+josa(foe,'이','가')+' 숨을 죽이고 힘을 모은다.');
   } else {
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits });
-    let total = 0,reflectedOnce=false,shieldBroke=false,landed=0;
+    let total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     for (let i = 0; i < move.hits; i++) {
-      if(passiveLevel(state,'evasion')&&random(state)<passiveLevel(state,'evasion')*.06){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
+      const dodge=(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.06:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
+      if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
       landed++;
-      const incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
+      let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
+      if(b.weaken>0)incoming=Math.max(1,Math.round(incoming*(1-TALENT_RULES.weaken)));
+      // Raised corpses stand in front and take most of the blow; a fallen corpse is lost for good.
+      const front=(state.minions||[]).find(m=>m.hp>0);
+      if(front){
+        const share=Math.min(front.hp,Math.ceil(incoming*TALENT_RULES.corpseShare)),taken=guard?Math.max(0,Math.ceil(share*guardFactor(state))):share;front.hp=Math.max(0,front.hp-taken);corpseTotal+=taken;incoming-=share;
+        events.push({type:'minionHit',name:front.name,amount:taken,hp:front.hp,hit:i,hits:move.hits});
+        if(front.hp<=0){state.minions=state.minions.filter(m=>m!==front);events.push({type:'minionLost',name:front.name});lines.push(front.name+' 시체가 무너졌다. 다시는 일어나지 않는다.');}
+        if(incoming<=0)continue;
+      }
       let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*TALENT_RULES.armorCap)));
       if (guard) damage = Math.max(0, Math.ceil(damage * guardFactor(state)));
       const piercing=Math.ceil(damage*(move.pierce||0));
@@ -325,10 +344,11 @@ function battleAction(state, id, events) {
     if(p.hp>0&&shieldBroke&&hasSynergy(state,'barkBreath'))heal(3);
     if(p.hp>0&&b.hp>0&&move.heavy&&b.summons&&hasSynergy(state,'nightChoir'))hurtEnemy(Math.round(b.summons*(3+2*passiveLevel(state,'wispChorus'))*.5),'summon');
     if (move.poison && !guard && landed) b.poison = Math.max(b.poison, move.poison);
-    lines.push(foe+josa(foe,'의','의')+' '+move.name+'! '+(total?(guard?'막아 내고 '+total+' 피해만 입었다.':total+' 피해를 입었다.'):'상처 없이 버텼다.'));
+    lines.push(foe+josa(foe,'의','의')+' '+move.name+'! '+(corpseTotal&&!total?'시체가 대신 '+corpseTotal+' 피해를 받았다.':total?(guard?'막아 내고 '+total+' 피해만 입었다.':total+' 피해를 입었다.'):'상처 없이 버텼다.'));
     if (p.hp <= 0) return die(state, events);
     if (b.hp <= 0) {win(state,events);return state;}
   }
+  if(!skip){if(b.weaken>0)b.weaken--;if(b.evade>0)b.evade--;}
   if (b.poison > 0) {
     const damage = 3; p.hp = Math.max(0, p.hp - damage); b.poison--;
     events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, poison: true });
@@ -374,6 +394,13 @@ export function step(previous, action) {
   } else if (action.type === 'battle') {
     if (state.scene !== 'battle') throw new Error('지금은 전투 중이 아니에요.');
     return { state: battleAction(state, action.id, events), events };
+  } else if(action.type === 'raise') {
+    if(state.scene!=='reward'||!state.reward?.corpse||state.talent!=='necromancer')throw new Error('일으킬 시체가 없어요.');
+    state.minions??=[];
+    if(state.minions.length>=TALENT_RULES.corpseLimit){if(!Number.isInteger(action.replace)||!state.minions[action.replace])throw new Error('보낼 시체를 먼저 골라주세요.');state.minions.splice(action.replace,1);}
+    const e=enemyStats(state,state.reward.corpse);
+    state.minions.push({id:state.reward.corpse,name:e.name,level:1,maxHp:Math.max(1,Math.round(e.maxHp*TALENT_RULES.corpseHp)),hp:Math.max(1,Math.round(e.maxHp*TALENT_RULES.corpseHp)),attack:Math.max(1,Math.round(e.attack*TALENT_RULES.corpseAttack))});
+    state.reward.corpse=null;events.push({type:'raise',text:e.name});
   } else if(action.type === 'reroll') {
     if(state.scene!=='reward'||!state.reward)throw new Error('지금은 보상을 바꿀 수 없어요.');
     if((state.reward.rerolls??1)<1)throw new Error('이 선물은 한 번만 바꿔볼 수 있어요.');
@@ -435,6 +462,8 @@ export function validRun(s) {
     if (!s || s.version !== VERSION || typeof s.id !== 'string' || !/^journey-[0-9a-f]+$/.test(s.id)) return false;
     if(s.contentVersion!==undefined&&s.contentVersion!==2)return false;
     if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
+    if(s.minions!==undefined&&(s.talent!=='necromancer'||!Array.isArray(s.minions)||s.minions.length>TALENT_RULES.corpseLimit||s.minions.some(m=>!m||!ENEMIES[m.id]||ENEMIES[m.id].boss||typeof m.name!=='string'||![m.level,m.hp,m.maxHp,m.attack].every(Number.isInteger)||m.level<1||m.level>TALENT_RULES.corpseLevelMax||m.maxHp<1||m.maxHp>999||m.hp<1||m.hp>m.maxHp||m.attack<1||m.attack>300)))return false;
+    if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
     if(s.balanceVersion!==undefined&&s.balanceVersion!==4)return false;
     if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;

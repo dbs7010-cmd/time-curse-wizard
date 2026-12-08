@@ -10,9 +10,15 @@ export const TALENT_RULES={
   shieldCounter:2,shieldCounterPower:.1,     // 수호자 반격: each blow caught on the shield answers 2 + 10% power
   curseHeal:.5,                              // 네크로맨서 저주: curse ticks heal half their damage
   deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
-  armorCap:.55,reservoir:.1};
+  armorCap:.55,reservoir:.1,
+  corpseLimit:2,corpseHp:.25,corpseAttack:.15,corpsePower:.1,  // 네크로맨서 시체: from a fallen normal enemy
+  corpseShare:.15,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 15% of each blow; +4% per win up to Lv.8
+  weaken:.2,                                 // 쇠약: enemy damage −20%
+  reagentBurst:1.5,                          // 연금술사 약물: both reagents on the enemy → detonation +150%
+  evadeChance:.4,                            // 독 안개 회피: 40% per hit
+  toxinPower:.2};                            // 독: each tick adds 20% of power
 export function normalizeCombat(b,talent) {
-  for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false}))if(b[key]===undefined)b[key]=value;
+  for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
 }
 export function gainShield(state,amount) {
   const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*(1+TALENT_RULES.reservoir*passiveLevel(state,'reservoir')))));
@@ -35,14 +41,19 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(data.device){b.devices=Math.min(3,b.devices+data.device);if(hasSynergy(state,'modularNest'))gainShield(state,6);}
   if(data.charge)b.charges=Math.min(chargeLimit(state),b.charges+data.charge);
   if(id==='overclock')b.deviceBoost=3;
+  if(data.evade)b.evade=Math.max(b.evade,data.evade);
+  if(data.corpseMend)for(const m of state.minions||[])m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*data.corpseMend));
   const hits=data.hits||1;
   let totalDamage=0;
   if(data.base>0){
     let base=data.base*hits+p.power+(p.fireball-1)*3;
     base*=1+(level-1)*.2;
     if(id==='returnStrike'){base+=Math.min(35,b.shield*data.shieldDamage);b.shield=Math.floor(b.shield*(hasSynergy(state,'stillWater')?.75:.5));}
+    // Alchemist — 약물: a red and a blue reagent on the enemy make the next detonation burst.
+    const burst=Boolean(data.detonate&&b.reagentA&&b.reagentB);if(burst){b.reagentA=b.reagentB=false;lines.push('두 시약이 엉겨 붙어 터진다.');}
     if(data.detonate){if(hasSynergy(state,'combustion')){base+=Math.floor(b.burn*b.burnTurns*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*3);b.charges=0;}
     let boost=1;
+    if(burst)boost+=TALENT_RULES.reagentBurst;
     if(legend==='surge')boost+=.6;
     const focused=b.focused;if(focused)boost+=focusBoost(state)+.25*passiveLevel(state,'focusLens');
     const piercing=focused&&id==='comet'&&hasSynergy(state,'glassFocus');
@@ -73,6 +84,9 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     let burn=p.burn+passiveLevel(state,'embers')*2+(data.burn||0)+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*2:0);
     if(resonance)burn=Math.max(burn,TALENT_RULES.resonanceBurn);
     if(burn){b.burn=Math.max(b.burn,burn);b.burnTurns=3;}
+    if(data.reagent){if(!b.reagentA)b.reagentA=true;else b.reagentB=true;}
+    if(data.toxin)b.toxin=Math.min(20,b.toxin+data.toxin);
+    if(data.weaken)b.weaken=Math.max(b.weaken,data.weaken);
     if(data.curse)b.curse=Math.min(hasSynergy(state,'deepInscription')?14:10,b.curse+data.curse+passiveLevel(state,'graveInk'));
     if(data.drain){const amount=Math.round(totalDamage*(data.drain+.05*(level-1)));if(hasSynergy(state,'borrowedBreath'))gainShield(state,Math.min(8,Math.max(0,amount-(p.maxHp-p.hp))));heal(amount);}
   }
@@ -82,7 +96,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
 
 export function learnSkill(state,id,replace) {
   const data=SKILLS[id];if(!data)throw new Error('알 수 없는 기술이에요.');
-  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&(data.type!=='active'||isTalentStart(id)))throw new Error('이 재능의 기술이 아니에요.');
+  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&(data.type!=='active'||isTalentStart(id)||data.bound))throw new Error('이 재능의 기술이 아니에요.');
   if(data.book&&!state.player.books.includes(data.book))throw new Error('아직 그 계절의 책을 찾지 못했어요.');
   if(data.type==='basic'){
     state.build.basics??={};

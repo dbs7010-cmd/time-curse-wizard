@@ -118,6 +118,9 @@ function renderStatus(){
   const enemyStates=h('div','status-list');
   if(state.battle?.burnTurns)enemyStates.append(status('fire',state.battle.burn+'·'+state.battle.burnTurns,'화상 '+state.battle.burn+' · '+state.battle.burnTurns+'턴'));
   if(state.battle?.enemyShield)enemyStates.append(status('shield',state.battle.enemyShield,'적 보호막 '+state.battle.enemyShield));
+  if(state.battle?.toxin)enemyStates.append(status('leaf',state.battle.toxin,'독 '+state.battle.toxin+' · 턴마다 말라 간다'));
+  if(state.battle?.weaken)enemyStates.append(status('wind',state.battle.weaken,'쇠약 '+state.battle.weaken+'턴 · 적 피해 −20%'));
+  if(state.battle?.reagentA||state.battle?.reagentB)enemyStates.append(status('drop',(state.battle.reagentA?'붉':'')+(state.battle.reagentB?'·푸':''),state.battle.reagentA&&state.battle.reagentB?'시약 둘 · 다음 폭발 피해 +150%':'붉은 시약 · 푸른 시약을 더하면 폭발이 커진다'));
   if(state.battle?.curse)enemyStates.append(status('skull',state.battle.curse,'저주 '+state.battle.curse+' · 턴마다 '+state.battle.curse+' 피해'));
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','수호자 격노'));
   if(enemyStates.childElementCount)title.append(enemyStates);
@@ -149,6 +152,8 @@ function renderStatus(){
   if(b&&state.talent==='spellblade'&&b.lastKind)states.append(status(b.lastKind==='blade'?'spark':'sword','연계',b.lastKind==='blade'?'연계 · 다음 마법 피해 +25%':'연계 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices+'·'+b.charges,'장치 '+b.devices+' · 충전 '+b.charges));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
+  for(const m of state.minions||[])states.append(status('skull',m.hp,'시체 '+m.name+' Lv.'+m.level+' · 체력 '+m.hp+'/'+m.maxHp));
+  if(b?.evade)states.append(status('leaf',b.evade,'회피 '+b.evade+'턴 · 공격을 40% 확률로 피한다'));
   if(state.battle?.runeBonus)states.append(status('sword','↑','다음 검술 피해 +25%'));
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
@@ -230,6 +235,15 @@ function renderConclusion(panel){
   const view=h('section','conclusion');
   if(state.scene==='reward'){
     view.append(h('span','eyebrow',state.reward.boss?'수호자 격파':'전투 승리'),h('h2','',state.reward.kind==='skill'?'기술 선택':state.reward.kind==='item'?'물품 선택':'남겨진 힘'));
+    // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
+    if(state.reward.corpse&&state.talent==='necromancer'){
+      const foe=enemyStats(state,state.reward.corpse),minions=state.minions||[],raise=h('div','corpse-raise');
+      const note=h('p','corpse-note');note.append(icon('skull'),h('strong','','시체 '+minions.length+' / 2'));
+      raise.append(note,h('p','corpse-copy',foe.name+'의 몸이 아직 식지 않았다. 일으키면 앞에서 대신 맞고 매 턴 덤벼든다. 보상을 고르면 흩어진다.'));
+      if(minions.length<2){const b=button('시체로 일으키기','primary corpse-button',()=>act({type:'raise'}));b.id='raise-corpse';b.disabled=busy;raise.append(b);}
+      else minions.forEach((m,i)=>{const b=button(m.name+' 보내고 일으키기 (Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+')','text-button corpse-button',()=>act({type:'raise',replace:i}));b.disabled=busy;raise.append(b);});
+      view.append(raise);
+    }
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;
     state.reward.offers.forEach((id,index)=>{
       const data=rewardInfo(state,id),choice=button('','reward-option',()=>{if(selected!==index)replacement='';selected=index;void sound.effect('tap');renderActions();});

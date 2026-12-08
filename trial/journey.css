@@ -364,3 +364,11 @@ body[data-mode="journey"][data-scene="menu"] .trial-footer{display:none}
 @media (max-height:760px){.talent-card img{aspect-ratio:1}.journey-menu .talent-summary{margin-bottom:8px}.talent-cards{gap:6px}}
 @media (max-height:700px){.talent-card img{aspect-ratio:5/4}.menu-prologue p{font-size:14px}}
 .menu-prologue p,.journey-menu p{word-break:keep-all}
+
+/* v9 — necromancer corpse raise on the reward screen */
+.corpse-raise{display:grid;gap:8px;margin:4px 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,#9fb4a3 40%,transparent);border-radius:12px;background:color-mix(in srgb,#0d1512 70%,transparent)}
+.corpse-note{display:flex;align-items:center;gap:6px;margin:0;font-size:15px}
+.corpse-note svg{width:18px;height:18px}
+.corpse-copy{margin:0;font-size:15px;line-height:1.5;color:var(--muted,#c9cfc4)}
+.corpse-button{min-height:44px}
+.corpse-raise .text-button.corpse-button{margin:0;padding:8px 12px;min-height:44px;border:1px solid color-mix(in srgb,#c9a95e 45%,transparent);border-radius:10px;font-size:15px;text-align:left}

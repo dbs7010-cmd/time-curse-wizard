@@ -5,8 +5,8 @@ export const TALENTS = {
   mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
   spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:88,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +25%, 보호막 3'},
   guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:66,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:84,mana:7,armor:0,tag:'흑마법 재능',summary:'저주·흡수·소환 사이의 위험 관리',paths:['저주 축적','생명력 흡수','망령 소환'],signature:'흡수 · 저주 피해의 절반만큼 체력 회복'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:120,mana:6,armor:0,tag:'기계의 재능',summary:'장치를 설치하고 충전을 폭발로 전환',paths:['자동 장치','폭발 연계','장치 강화'],signature:'장치 · 충전이 있으면 장치가 매 턴 자동 공격'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:56,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 앞에서 맞고 매 턴 공격, 쓰러지면 영영 사라진다'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:120,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +150%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -49,14 +49,18 @@ export const SKILLS = {
   reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 10% 증가한다.'),
   thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 2 반격. 보호막이 전부 막으면 발동하지 않는다.',{rarity:'희귀'}),
   wither:active('시드는 매듭','necromancer','저주 축적','skull',13,2,{curse:1,rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
-  drainThread:active('생명의 실','necromancer','생명력 흡수','drop',22,3,{drain:.4,cooldown:1,description:'피해의 40%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
+  drainThread:active('생명의 실','necromancer','생명력 흡수','drop',16,3,{drain:.3,cooldown:1,description:'피해의 30%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
   boneWisp:active('작은 망령','necromancer','망령 소환','skull',3,3,{summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
   bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
+  rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 2턴 쇠약하게 한다(적 피해 −20%).'}),
+  graveCall:active('시체의 부름','necromancer','망령 소환','skull',0,3,{bound:true,corpseMend:.4,cooldown:3,rarity:'희귀',description:'일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
   graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
-  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',17,2,{charge:2,rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다.'}),
+  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',17,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
+  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:2,cooldown:2,description:'적에게 독 6을 남기고, 2턴 동안 공격을 40% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 20%만큼 피해를 주고 1씩 줄어든다.'}),
+  emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'불을 붙이고(잔불 5) 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
   gearTrain:passive('맞물린 톱니','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 2 증가한다.'),
@@ -73,7 +77,7 @@ export const SKILLS = {
   precision:passive('흔들리지 않는 눈','common','정밀','spark','선명한 일격 확률이 레벨당 7% 증가한다.'),
 };
 
-export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4};
+export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
 export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
@@ -146,7 +150,7 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)&&!data.bound))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){
