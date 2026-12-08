@@ -118,6 +118,7 @@ function renderStatus(){
   const enemyStates=h('div','status-list');
   if(state.battle?.burnTurns)enemyStates.append(status('fire',state.battle.burn+'·'+state.battle.burnTurns,'화상 '+state.battle.burn+' · '+state.battle.burnTurns+'턴'));
   if(state.battle?.enemyShield)enemyStates.append(status('shield',state.battle.enemyShield,'적 보호막 '+state.battle.enemyShield));
+  if(state.battle?.curse)enemyStates.append(status('skull',state.battle.curse,'저주 '+state.battle.curse+' · 턴마다 '+state.battle.curse+' 피해'));
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','수호자 격노'));
   if(enemyStates.childElementCount)title.append(enemyStates);
   enemy.append(title,health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp));
@@ -142,7 +143,12 @@ function renderStatus(){
   if(state.battle?.focused)states.append(status('spark','↑','다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
   if(state.battle?.priority)states.append(status('clock','1','다음 행동 우선권'));
   if(state.battle?.poison)states.append(status('leaf',state.battle.poison,'포자독 '+state.battle.poison+'턴'));
-  if(state.battle&&state.talent==='mage')states.append(status('spark',(state.battle.casts%3)+'/3','세 번째 공격 마법 공명'));
+  // Each talent's rule, always on screen while it matters.
+  const b=state.battle;
+  if(b&&state.talent==='mage')states.append(status('spark',(b.casts%3)+'/3',b.casts%3===2?'공명 · 다음 공격 마법이 터진다':'공명 · 세 번째 공격 마법마다 피해 2배'));
+  if(b&&state.talent==='spellblade'&&b.lastKind)states.append(status(b.lastKind==='blade'?'spark':'sword','연계',b.lastKind==='blade'?'연계 · 다음 마법 피해 +25%':'연계 · 다음 검술 피해 +25%'));
+  if(b&&state.talent==='alchemist')states.append(status('gear',b.devices+'·'+b.charges,'장치 '+b.devices+' · 충전 '+b.charges));
+  if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
   if(state.battle?.runeBonus)states.append(status('sword','↑','다음 검술 피해 +25%'));
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.

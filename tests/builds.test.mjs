@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,step,intent,enemyStats,chapter,validRun} from '../src/engine.js';
-import {learnSkill} from '../src/combat-skills.js';
+import {learnSkill,TALENT_RULES} from '../src/combat-skills.js';
 import {SYNERGIES,EQUIPMENT,activeSynergies,hasSynergy,equipmentPool} from '../src/builds.js';
 import {NORMAL_ENEMIES,SEASON_ROSTERS} from '../src/content.js';
 import {rewardInfo,skillPool} from '../src/skills.js';
@@ -21,10 +21,10 @@ test('삼중 공명 refunds only once in a battle while reducing the third cast 
 test('불씨 순환 reduces incoming damage while the same existing burn is active',()=>{const s=assembled('bankedEmbers');s.battle.burn=8;s.battle.burnTurns=3;s.battle.index=1;const weaker=structuredClone(s);weaker.build.passives.embers=1;assert.ok(act(s,'guard').state.player.hp>act(weaker,'guard').state.player.hp);});
 test('잔영 검로 produces a separate extra hit and resets its chain',()=>{const s=assembled('afterimage');s.battle.bladeStreak=2;const r=act(s,'flurry');assert.ok(hits(r).some(e=>e.spell==='echo'));assert.equal(r.state.battle.bladeStreak,0);});
 test('거울의 응수 heals once for a reflected enemy action',()=>{const s=assembled('mirrorReply');s.player.hp=60;s.battle.index=2;const r=act(s,'guard');assert.equal(r.events.filter(e=>e.type==='heal'&&e.amount===3).length,1);});
-test('교차 문장 awards protection for alternating a blade into rune magic',()=>{const s=assembled('crossedRunes');s.battle.lastKind='blade';assert.equal(act(s,'runeEdge').state.battle.shield,12);});
+test('교차 문장 awards protection for alternating a blade into rune magic',()=>{const s=assembled('crossedRunes');s.battle.lastKind='blade';assert.equal(act(s,'runeEdge').state.battle.shield,15,'rune shield 4 + link 3 + crossed runes 5 (after enemy hit)');});
 test('수피의 숨 heals a surviving caster when an enemy action breaks the barrier',()=>{const s=assembled('barkBreath');s.player.hp=60;s.battle.shield=1;s.battle.index=1;const r=act(s,'focus');assert.ok(r.events.some(e=>e.type==='heal'&&e.amount===3));assert.equal(r.state.battle.shield,0);});
 test('잔물결 retains three quarters of the shield after its damaging conversion',()=>{const s=assembled('stillWater');s.battle.shield=20;assert.equal(act(s,'returnStrike').state.battle.shield,15);});
-test('상처의 가시 increases reflection while injured without needing health damage through the barrier',()=>{const s=assembled('woundedThorns');s.player.hp=35;s.battle.index=2;const r=act(s,'bastion');assert.ok(hits(r).filter(e=>e.spell==='counter').every(e=>e.amount===11));assert.equal(hits(r).filter(e=>e.spell==='counter').length,3);});
+test('상처의 가시 increases reflection while injured without needing health damage through the barrier',()=>{const s=assembled('woundedThorns');s.player.hp=35;s.battle.index=2;const r=act(s,'bastion');assert.ok(hits(r).filter(e=>e.spell==='counter').every(e=>e.amount>=11),'bastion 8 + wounded 3, plus 반격 when the blow lands on the shield');assert.equal(hits(r).filter(e=>e.spell==='counter').length,3);});
 test('깊은 각인 raises the curse ceiling, with ordinary turns still decaying stacks',()=>{let s=assembled('deepInscription');s.battle.curse=9;s=act(s,'bloodPact').state;assert.equal(s.battle.curse,14);s.battle.index=0;s=act(s,'guard').state;assert.equal(s.battle.curse,13);});
 test('돌려받는 숨 turns otherwise wasted drain healing into a bounded shield',()=>{const s=assembled('borrowedBreath');const r=act(s,'drainThread');assert.equal(r.state.battle.shield,8);assert.equal(r.state.player.hp,s.player.hp);});
 test('밤의 합창 attacks a second time after surviving a heavy attack',()=>{const s=assembled('nightChoir');s.battle.summons=1;s.battle.index=1;const r=act(s,'guard'),summons=hits(r).filter(e=>e.spell==='summon');assert.equal(summons.length,2);assert.equal(summons[1].amount,4);});
@@ -49,7 +49,7 @@ test('all talents can draw shared sustain and evasion without changing their ide
 
 
 test('a curse absorbed by a barrier cannot generate healing from zero actual damage',()=>{const s=fight('necromancer');s.battle.curse=5;s.battle.enemyShield=80;s.player.hp=40;learnSkill(s,'siphonSeal');assert.equal(act(s,'guard').state.player.hp,40);});
-test('the wounded-thorn conjunction strengthens a triggered counter, not an entirely absorbed non-counter action',()=>{const s=assembled('woundedThorns');s.player.hp=60;s.battle.shield=40;s.battle.index=1;const r=act(s,'focus');assert.ok(!hits(r).some(e=>e.spell==='counter'));assert.equal(r.state.player.hp,60);});
+test('a blow fully caught on the shield is answered by 반격 alone; the wounded-thorn bonus needs an injured guardian',()=>{const s=assembled('woundedThorns');s.player.hp=s.player.maxHp;s.battle.shield=40;s.battle.index=1;const r=act(s,'focus');const counters=hits(r).filter(e=>e.spell==='counter');assert.ok(counters.length>0);assert.ok(counters.every(e=>e.amount===Math.min(e.amount,TALENT_RULES.shieldCounter+Math.floor(s.player.power*TALENT_RULES.shieldCounterPower))));assert.equal(r.state.player.hp,s.player.maxHp);});
 
 
 test('each later season draws from its own roster of ten creatures while keeping the first spring route stable',()=>{

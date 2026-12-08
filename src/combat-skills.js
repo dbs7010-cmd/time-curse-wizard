@@ -2,11 +2,20 @@ import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, i
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
 
+// Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
+export const TALENT_RULES={
+  resonanceBoost:1,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
+  linkBoost:.25,linkShield:3,                // 마법기사 연계: blade↔magic switch +25% and shield 3
+  guardShield:1,guardCounter:1,              // 수호자: guarding adds shield 1 and counter 1
+  shieldCounter:2,shieldCounterPower:.1,     // 수호자 반격: each blow caught on the shield answers 2 + 10% power
+  curseHeal:.5,                              // 네크로맨서 저주: curse ticks heal half their damage
+  deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
+  armorCap:.55,reservoir:.1};
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false}))if(b[key]===undefined)b[key]=value;
 }
 export function gainShield(state,amount) {
-  const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*(1+.25*passiveLevel(state,'reservoir')))));
+  const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*(1+TALENT_RULES.reservoir*passiveLevel(state,'reservoir')))));
 }
 export function chargeLimit(state){return 3+passiveLevel(state,'capacitor');}
 export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyName='적'}) {
@@ -42,9 +51,13 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
       boost+=.08*b.bladeStreak*passiveLevel(state,'edgeDrive');
       if(b.runeBonus){boost+=.25;b.runeBonus=false;}
     }else b.bladeStreak=0;
-    if(b.lastKind&&b.lastKind!==data.kind&&state.talent==='spellblade'){boost+=.2+.15*passiveLevel(state,'pairedRunes');if(hasSynergy(state,'crossedRunes'))gainShield(state,5);}
+    // Talent rules, each visible in the hero's status and named in the log.
+    // Spellblade — 연계: switching between blade and magic strikes harder and raises a small shield.
+    if(b.lastKind&&b.lastKind!==data.kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.15*passiveLevel(state,'pairedRunes');gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0));lines.push('검과 마법이 맞물린다.');}
     b.lastKind=data.kind;b.focused=false;b.casts++;
-    if(state.talent==='mage'&&b.casts%3===0)base+=5;
+    // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
+    const resonance=state.talent==='mage'&&b.casts%3===0;
+    if(resonance){boost+=TALENT_RULES.resonanceBoost;lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
       const critical=random()<.12+.07*passiveLevel(state,'precision');
@@ -58,6 +71,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(b.casts%3===0&&hasSynergy(state,'braidEcho')){for(const key of Object.keys(b.cooldowns))b.cooldowns[key]=Math.max(0,b.cooldowns[key]-1);if(!b.echoRefundUsed&&Number.isFinite(remainingUses(state,id))){state.build.uses[id]=Math.min(maxUses(state,id),state.build.uses[id]+1);b.echoRefundUsed=true;}}
     if(id==='runeEdge')b.runeBonus=true;
     let burn=p.burn+passiveLevel(state,'embers')*2+(data.burn||0)+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*2:0);
+    if(resonance)burn=Math.max(burn,TALENT_RULES.resonanceBurn);
     if(burn){b.burn=Math.max(b.burn,burn);b.burnTurns=3;}
     if(data.curse)b.curse=Math.min(hasSynergy(state,'deepInscription')?14:10,b.curse+data.curse+passiveLevel(state,'graveInk'));
     if(data.drain){const amount=Math.round(totalDamage*(data.drain+.05*(level-1)));if(hasSynergy(state,'borrowedBreath'))gainShield(state,Math.min(8,Math.max(0,amount-(p.maxHp-p.hp))));heal(amount);}

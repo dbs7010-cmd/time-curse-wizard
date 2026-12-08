@@ -1,6 +1,6 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
-import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill } from './combat-skills.js';
+import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
 
@@ -255,7 +255,7 @@ function battleAction(state, id, events) {
   };
   if (id === 'guard') {
     guard = true;state.supplies.guard--;
-    if(state.talent==='guardian'){gainShield(state,2);counter+=1;}
+    if(state.talent==='guardian'){gainShield(state,TALENT_RULES.guardShield);counter+=TALENT_RULES.guardCounter;}
     if(legendOf(state,'guard')==='thorn')counter+=5;
     counter+=passiveLevel(state,'mirrorEdge')*3;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
@@ -292,9 +292,10 @@ function battleAction(state, id, events) {
     if (!b.burnTurns) b.burn = 0;
     if (b.hp <= 0) { win(state, events); return state; }
   }
-  if(b.curse>0){const damage=hurtEnemy(b.curse,'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?1:0)+Math.floor(damage*.10*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
+  if(b.curse>0){const damage=hurtEnemy(b.curse,'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.10*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
   if(b.summons>0){const damage=hurtEnemy(b.summons*(3+2*passiveLevel(state,'wispChorus'))+Math.floor(p.power/5),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
-  if(b.devices>0&&b.charges>0){b.charges--;const boosted=b.deviceBoost>0;const damage=hurtEnemy(Math.round(b.devices*(3+2*passiveLevel(state,'gearTrain'))*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0)),'device');if(boosted){b.deviceBoost--;if(hasSynergy(state,'closedCircuit'))gainShield(state,Math.min(6,b.devices*3));}lines.push('자동 장치 · '+damage+' 피해');if(b.hp<=0){win(state,events);return state;}}
+  // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
+  if(b.devices>0&&(b.charges>0||TALENT_RULES.idleDevice>0)){const charged=b.charges>0;if(charged)b.charges--;const boosted=b.deviceBoost>0;const damage=hurtEnemy(Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+2*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0)),'device');if(boosted){b.deviceBoost--;if(hasSynergy(state,'closedCircuit'))gainShield(state,Math.min(6,b.devices*3));}lines.push('자동 장치 · '+damage+' 피해');if(b.hp<=0){win(state,events);return state;}}
   if (skip) { events.push({ type: 'stun' }); lines.push('소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.'); }
   else if (move.preparing) {
     b.enemyShield += move.shield || 0;
@@ -306,14 +307,16 @@ function battleAction(state, id, events) {
       if(passiveLevel(state,'evasion')&&random(state)<passiveLevel(state,'evasion')*.06){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
       landed++;
       const incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
-      let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*.55)));
+      let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*TALENT_RULES.armorCap)));
       if (guard) damage = Math.max(0, Math.ceil(damage * guardFactor(state)));
       const piercing=Math.ceil(damage*(move.pierce||0));
       const absorbed = Math.min(b.shield, damage-piercing); b.shield -= absorbed; damage -= absorbed;if(absorbed>0&&b.shield===0)shieldBroke=true;
       p.hp = Math.max(0, p.hp - damage); total += damage;
       events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, absorbed, hit: i, hits: move.hits, guarded: guard });
       if(p.hp<=0)break;
-      const baseReflection=counter+(damage>0?passiveLevel(state,'thorns')*2:0);
+      // Guardian — 반격: every blow caught on the shield is answered.
+      const riposte=state.talent==='guardian'&&absorbed>0?TALENT_RULES.shieldCounter+Math.floor(p.power*TALENT_RULES.shieldCounterPower):0;
+      const baseReflection=counter+riposte+(damage>0?passiveLevel(state,'thorns')*2:0);
       const reflected=baseReflection+(baseReflection>0&&hasSynergy(state,'woundedThorns')&&p.hp<=p.maxHp*.65?3:0);
       if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(b.hp<=0)break;}
     }

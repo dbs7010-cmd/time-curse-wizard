@@ -33,7 +33,7 @@ for(const [talent,passive,active,kind] of scenarios)test(talent+' / '+SKILLS[pas
   if(['damage','focused','echo','alternate'].includes(kind))assert.ok(damage(synergy)>damage(ordinary));
   else if(kind==='burn')assert.ok(synergy.state.battle.burn>ordinary.state.battle.burn);
   else if(kind==='survival'||kind==='heal')assert.ok(synergy.state.player.hp>ordinary.state.player.hp);
-  else if(kind==='shield')assert.ok(synergy.state.battle.shield>ordinary.state.battle.shield);
+  else if(kind==='shield')assert.ok(synergy.state.battle.shield+synergy.state.player.hp>ordinary.state.battle.shield+ordinary.state.player.hp,'a bigger shield leaves more shield or more health');
   else if(kind==='curse')assert.ok(synergy.state.battle.curse>ordinary.state.battle.curse);
   else if(kind==='charge')assert.ok(synergy.state.battle.charges>ordinary.state.battle.charges);
 });

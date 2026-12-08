@@ -2,11 +2,11 @@ import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL } from './builds.js';
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
-  mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'세 번째 공격 마법마다 공명 피해 +5'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:88,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'검술과 마법을 번갈아 쓰면 다음 피해 +20%'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:78,mana:5,armor:1,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'몸을 낮추면 보호막 +2, 타격마다 1 반격'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:84,mana:7,armor:0,tag:'흑마법 재능',summary:'저주·흡수·소환 사이의 위험 관리',paths:['저주 축적','생명력 흡수','망령 소환'],signature:'저주가 피해를 줄 때 체력 1 회복'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:120,mana:6,armor:0,tag:'기계의 재능',summary:'장치를 설치하고 충전을 폭발로 전환',paths:['자동 장치','폭발 연계','장치 강화'],signature:'기본 장치 1개. 충전 1을 써서 턴마다 장치 피해'},
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:88,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +25%, 보호막 3'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:66,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:84,mana:7,armor:0,tag:'흑마법 재능',summary:'저주·흡수·소환 사이의 위험 관리',paths:['저주 축적','생명력 흡수','망령 소환'],signature:'흡수 · 저주 피해의 절반만큼 체력 회복'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:120,mana:6,armor:0,tag:'기계의 재능',summary:'장치를 설치하고 충전을 폭발로 전환',paths:['자동 장치','폭발 연계','장치 강화'],signature:'장치 · 충전이 있으면 장치가 매 턴 자동 공격'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -41,17 +41,17 @@ export const SKILLS = {
   edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','공격을 검술로 이어가면 피해 +8%씩, 최대 3회. 일반 행동에는 유지되고 마법 공격 시 초기화. 레벨마다 효과가 커진다.'),
   mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 3 증가한다.'),
   pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 공격 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
-  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',11,2,{shield:3,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
+  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',13,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
   bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
   denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','레벨마다 모든 타격의 피해를 1 더 줄인다.'),
-  reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 25% 증가한다.'),
+  reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 10% 증가한다.'),
   thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 2 반격. 보호막이 전부 막으면 발동하지 않는다.',{rarity:'희귀'}),
-  wither:active('시드는 매듭','necromancer','저주 축적','skull',11,2,{curse:1,rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
+  wither:active('시드는 매듭','necromancer','저주 축적','skull',13,2,{curse:1,rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
   drainThread:active('생명의 실','necromancer','생명력 흡수','drop',22,3,{drain:.4,cooldown:1,description:'피해의 40%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
   boneWisp:active('작은 망령','necromancer','망령 소환','skull',3,3,{summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
-  bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:6,curse:3,cooldown:2,rarity:'희귀',description:'체력 6을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
+  bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
   graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
