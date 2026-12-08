@@ -10,7 +10,7 @@ export const TALENTS = {
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
-  return {name,talent,path,icon,type:'active',rarity:'고급',maxLevel:3,base,cost,cooldown:0,kind:'magic',description:'',...options};
+  return {name,talent,path,icon,type:'active',rarity:'고급',maxLevel:4,base,cost,cooldown:0,kind:'magic',description:'',...options};
 }
 function passive(name,talent,path,icon,description,options={}) {
   return {name,talent,path,icon,type:'passive',rarity:'일반',maxLevel:PASSIVE_MAX_LEVEL,description,...options};
@@ -21,11 +21,11 @@ function passive(name,talent,path,icon,description,options={}) {
 export const BASIC_SKILLS=['guard'];
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
 export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
-function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:3,base:0,cooldown:0,kind:'magic',description};}
+function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:4,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
   focus:active('집중','common','기본','spark',0,0,{role:'attack',rarity:'일반',description:'숨을 골라 다음 공격을 강하게 한다. 적이 준비 중이면 먼저 움직인다.'}),
-  ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
+  ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:4,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','집중 폭발','spark',32,4,{cooldown:2,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다.'}),
   splitSpark:active('세 갈래 불씨','mage','연속 시전','fire',8,3,{hits:3,cooldown:1,description:'작은 불씨 세 개를 연달아 명중시킨다.'}),
   ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 3턴의 강한 화상을 남긴다.'}),
@@ -76,8 +76,25 @@ export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,ripo
 export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
-export const guardFactor=state=>[.3,.25,.2][basicLevel(state,'guard')-1];
-export const focusBoost=state=>.2+.1*((state.build?.actives?.focus||1)-1);
+export const guardFactor=state=>legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1];
+// Grades: picking the same skill again raises it 일반 → 고급 → 희귀 → 에픽 (Lv.1-4).
+// An epic skill can be fused into one of two legendary forms (grade 5).
+export const GRADES=['일반','고급','희귀','에픽','레전더리'];
+export const EPIC=4;
+export const legendOf=(state,id)=>state.build?.legend?.[id]||'';
+export function gradeOf(state,id){return legendOf(state,id)?5:Math.max(1,skillLevel(state,id));}
+export const gradeName=(state,id)=>GRADES[gradeOf(state,id)-1];
+const LEGENDS={
+  attack:[{key:'surge',name:'격류',text:'피해 +60%'},{key:'echo',name:'메아리',text:'명중 뒤 절반 위력으로 한 번 더 · 계절 횟수 +2'}],
+  guard:[{key:'bulwark',name:'불굴',text:'보호 효과 +60% (방어는 받는 피해 −90%)'},{key:'thorn',name:'가시',text:'쓸 때마다 반격 +5'}],
+  heal:[{key:'spring',name:'샘',text:'회복 +60%'},{key:'ward',name:'수호',text:'회복량의 절반만큼 보호막'}],
+  focus:[{key:'clarity',name:'명경',text:'다음 공격 강화 +40%p 추가'},{key:'initiative',name:'선수',text:'언제나 다음 행동 우선권'}],
+};
+export function legendOptions(id){return id==='focus'?LEGENDS.focus:LEGENDS[skillRole(id)];}
+export function legendName(id,key){const option=legendOptions(id).find(o=>o.key===key);return option?option.name+'의 '+SKILLS[id].name:SKILLS[id].name;}
+export function fusable(state){return [...Object.keys(state.build?.actives||{}),'guard'].filter(id=>skillLevel(state,id)>=EPIC&&!legendOf(state,id));}
+export const fuseOfferId=id=>'fuse:'+id;
+export const focusBoost=state=>.2+.1*((state.build?.actives?.focus||1)-1)+(legendOf(state,'focus')==='clarity'?.4:0);
 export const potionHeal=()=>34;
 // Every skill belongs to one family: attack, guard or heal. Shown in rewards and details.
 export const ROLE_NAMES={attack:'공격',guard:'방어',heal:'회복'};
@@ -97,6 +114,7 @@ export function skillReadiness(state,id){
 export function skillOfferId(id) { return 'skill:'+id; }
 export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
 export function rewardInfo(state,id) {
+  if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:'레전더리 둘 중 하나 선택'};}
   if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=SKILLS[item.passive].maxLevel)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;

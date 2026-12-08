@@ -4,6 +4,7 @@ import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT } from '../src/skills
 export function rewardScore(s,id,path,ban=''){
   const data=rewardInfo(s,id);if(!data)return -100;
   if(data.skill===ban)return -100;
+  if(data.type==='fusion')return 20;
   let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
   if(data.talent===s.talent)score+=1;
   if(data.path===path)score+=8;
@@ -29,7 +30,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     if(data.type==='active'&&!skillLevel(s,data.skill)&&knownSpells(s).length>=ACTIVE_LIMIT){
       replace=knownSpells(s).filter(id=>id!==primary).sort((a,b)=>rewardScore(s,'skill:'+a,path,ban)-rewardScore(s,'skill:'+b,path,ban))[0];
     }
-    return {type:'take',index,replace};
+    return data.type==='fusion'?{type:'take',index,legend:0}:{type:'take',index,replace};
   }
   if(s.scene!=='battle')throw new Error('No policy for '+s.scene);
   const p=s.player,b=s.battle,move=intent(s),ready=id=>id!==ban&&!actionAvailability(s,id),act=id=>({type:'battle',id});

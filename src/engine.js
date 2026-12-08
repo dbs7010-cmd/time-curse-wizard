@@ -1,5 +1,5 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,SEASON_ROSTERS } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart } from './skills.js';
+import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
@@ -156,7 +156,9 @@ function die(state, events) {
 }
 
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
-  const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
+  const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
+    // With only three free slots, owned skills come back more often so builds can climb grades.
+    if(data?.skill&&data.type==='active'){if(state.build.actives[data.skill])weight*=2.2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
@@ -164,6 +166,11 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
+  // An epic skill can be fused: the fusion takes the first offer of a skill reward.
+  const fuse=fusable(state).map(fuseOfferId).filter(id=>!exclude.includes(id));
+  if(kind==='skill'&&fuse.length&&!(state.stage===0&&state.node===2&&state.talent==='spellblade')){
+    const pool=[...active,...passive],other=pool.length?pick(pool):pick(stats);return [pick(fuse),other];
+  }
   if(kind==='skill'){
     if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(['skill:runeEdge']),pick(blades)];
     const pool=[...active,...passive],first=pick(active.length?active:pool.length?pool:stats),other=pool.filter(id=>id!==first);
@@ -228,12 +235,13 @@ function battleAction(state, id, events) {
   if (id === 'guard') {
     guard = true;state.supplies.guard--;
     if(state.talent==='guardian'){gainShield(state,2);counter+=1;}
+    if(legendOf(state,'guard')==='thorn')counter+=5;
     counter+=passiveLevel(state,'mirrorEdge')*3;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     events.push({ type: 'guard' }); lines.push('몸을 낮춰 공격에 대비했다.');
   } else if (id === 'focus') {
     state.build.uses.focus=remainingUses(state,'focus')-1;gainShield(state,3);b.focused=true;
-    if(move.preparing&&!priority)b.priority=1;
+    if((move.preparing||legendOf(state,'focus')==='initiative')&&!priority)b.priority=1;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     events.push({ type: 'focus',priority:move.preparing&&!priority }); lines.push(move.preparing&&!priority?'집중 · 다음 행동 우선권':'집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%');
   } else if (id === 'potion') {
@@ -355,6 +363,12 @@ export function step(previous, action) {
       const id=state.reward.offers[action.index];
       const reward=rewardInfo(state,id);if(!reward)throw new Error('존재하지 않는 보상이에요.');
       const skill=rewardSkill(id);
+      if(id.startsWith('fuse:')){
+        const key=id.slice(5),option=reward.options[action.legend];if(!option)throw new Error('레전더리 형태를 하나 골라주세요.');
+        state.build.legend??={};state.build.legend[key]=option.key;
+        if(option.key==='echo'&&Number.isFinite(remainingUses(state,key)))state.build.uses[key]=Math.min(maxUses(state,key),remainingUses(state,key)+2);
+        events.push({type:'upgrade'});
+      }else
       if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);effect(state,EQUIPMENT[id].effect);state.inventory.push(id);}else if(skill)learnSkill(state,skill,action.replace);else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
     }
@@ -405,7 +419,8 @@ export function validRun(s) {
     if(s.build){
       if(!s.build.actives||!s.build.passives||Object.keys(s.build.actives).length<1||Object.keys(s.build.actives).length>ACTIVE_LIMIT||!s.build.actives[talentOf(s).start])return false;
       for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||isTalentStart(id))))return false;
-      if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>3)))return false;
+      if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;
+      if(s.build.legend!==undefined&&(!s.build.legend||typeof s.build.legend!=='object'||Object.entries(s.build.legend).some(([id,key])=>(id==='guard'?(s.build.basics?.guard||1):s.build.actives[id])!==EPIC||!legendOptions(id)?.some(o=>o.key===key))))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
     if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>5))return false;

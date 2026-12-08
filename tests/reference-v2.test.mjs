@@ -52,7 +52,7 @@ test('skill rewards have two options, item rewards three; passive growth reaches
     if(s.reward){seen.add(s.reward.kind);assert.equal(s.reward.offers.length,s.reward.kind==='skill'?2:3);assert.equal(new Set(s.reward.offers).size,s.reward.offers.length);const next=step(s,{type:'reroll'}).state;assert.equal(next.reward.kind,s.reward.kind);assert.equal(next.reward.offers.length,s.reward.offers.length);}
     s=step(s,choosePolicy(s,2)).state;
   }assert.deepEqual(seen,new Set(['skill','item']));
-  const grown=newRun(1);for(let n=0;n<7;n++)learnSkill(grown,'focusLens');assert.equal(grown.build.passives.focusLens,7);assert.equal(SKILLS.focusLens.maxLevel,7);assert.ok(!skillPool(grown,'passive').some(skill=>skill.id==='focusLens'));assert.throws(()=>learnSkill(grown,'focusLens'));assert.equal(SKILLS.fireball.maxLevel,3);
+  const grown=newRun(1);for(let n=0;n<7;n++)learnSkill(grown,'focusLens');assert.equal(grown.build.passives.focusLens,7);assert.equal(SKILLS.focusLens.maxLevel,7);assert.ok(!skillPool(grown,'passive').some(skill=>skill.id==='focusLens'));assert.throws(()=>learnSkill(grown,'focusLens'));assert.equal(SKILLS.fireball.maxLevel,4);
 });
 
 test('an event fight stays on its event step until reward, while avoidance skips the fight and cannot forge a different enemy',()=>{

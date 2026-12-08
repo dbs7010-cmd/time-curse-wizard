@@ -1,5 +1,5 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
-import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal } from '../src/skills.js';
+import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName } from '../src/skills.js';
 import { SEASONS, CHAPTERS, TELL_GUIDE, ROUTE, SEASON_ROSTERS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -155,8 +155,10 @@ function renderLog(lines){
   if(!feed.childElementCount)feed.append(h('p','',journeyMode?'적의 예고를 보고 고르세요. 기술은 길게 눌러 설명.':'예고를 읽고 행동을 선택하세요.'));
 }
 function showSkill(id){
-  const content=dialog(SKILLS[id].name);
-  content.append(h('p','skill-role-note',ROLE_NAMES[skillRole(id)]+' 계열'+(SKILLS[id].type==='basic'?' · 기본 기술':'')+' · Lv.'+(skillLevel(state,id)||1)),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
+  const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):SKILLS[id].name);
+  content.append(h('p','skill-role-note',gradeName(state,id)+' · '+ROLE_NAMES[skillRole(id)]+' 계열'+(SKILLS[id].type==='basic'?' · 기본 기술':'')),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
+  if(legend)content.append(h('p','legend-note','레전더리 · '+legendOptions(id).find(o=>o.key===legend).text));
+  else if(gradeOf(state,id)===4)content.append(h('p','legend-note','에픽 · 보상에서 레전더리로 합성할 수 있어요.'));
 }
 function renderActions(){
   const panel=$('#action-panel');panel.replaceChildren();
@@ -174,11 +176,11 @@ function renderActions(){
   };
   const skillTile=id=>{
     const data=SKILLS[id],cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
-    action.dataset.skill=id;const remaining=remainingUses(state,id),unavailable=actionAvailability(state,id),cd=state.battle.cooldowns[id]||0;
+    action.dataset.skill=id;action.dataset.grade=String(gradeOf(state,id));const remaining=remainingUses(state,id),unavailable=actionAvailability(state,id),cd=state.battle.cooldowns[id]||0;
     const linked=state.talent==='spellblade'&&state.battle.lastKind&&data.base>0&&data.kind!==state.battle.lastKind;
     action.dataset.linked=String(Boolean(linked));
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||data.name;
-    action.setAttribute('aria-label',data.name+' · '+(cd?cd+'턴 대기':Number.isFinite(remaining)?remaining+'회 남음':'무제한'));
+    action.setAttribute('aria-label',(legendOf(state,id)?legendName(id,legendOf(state,id)):data.name)+' · '+gradeName(state,id)+' · '+(cd?cd+'턴 대기':Number.isFinite(remaining)?remaining+'회 남음':'무제한'));
     const emblem=skillArt(id,icon(symbols[data.icon]||'star',true));emblem.classList.add('skill-emblem');
     // In battle a skill is just its icon: uses left as a corner badge, cooldown as a dark veil.
     // The name stays in aria-label/title; holding the button opens the full description.
@@ -191,7 +193,7 @@ function renderActions(){
   };
   const guardTile=id=>{
     const cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
-    action.dataset.skill=id;action.dataset.basic='true';
+    action.dataset.skill=id;action.dataset.basic='true';action.dataset.grade=String(gradeOf(state,id));
     const stock=state.supplies.guard,cap=guardCapacity(state),unavailable=actionAvailability(state,id);
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||actionNames[id];
     action.setAttribute('aria-label',actionNames[id]+' · '+stock+'회 남음');
@@ -219,19 +221,29 @@ function renderConclusion(panel){
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       if(readiness&&!readiness.ready)copy.append(h('small','reward-condition',(data.type==='equipment'?'추가 효과 · ':'')+readiness.note));
       // Say plainly whether this upgrades something already owned or adds something new.
-      const tag=data.level?'강화 Lv.'+data.level+' → '+(data.level+1):data.type==='active'?'새 '+ROLE_NAMES[skillRole(data.skill||id)]+' 기술 · '+data.rarity:data.type==='passive'?'새 패시브 · '+data.rarity:data.rarity;
+      // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
+      const grade=data.skill&&data.type!=='passive'&&data.type!=='fusion'&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
+      const tag=data.type==='fusion'?'에픽 → 레전더리 · 합성':grade?'등급 상승 · '+grade:data.level?'강화 Lv.'+data.level+' → '+(data.level+1):data.type==='active'?'새 '+ROLE_NAMES[skillRole(data.skill||id)]+' 기술'+(data.foreign?' · '+data.foreign+' 기술':''):data.type==='passive'?'새 패시브':data.rarity;
+      choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
-      choice.append(h('small','reward-rarity',tag),['active','passive','basic'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate){const detail=button('효과 자세히','text-button',()=>{dialog(candidate.title).append(h('p','',candidate.text));});detail.disabled=busy;view.append(detail);}
+    if(candidate?.type==='fusion'){
+      // Fusion: pick one of the two legendary forms before confirming.
+      const forms=h('div','legend-forms');forms.setAttribute('role','radiogroup');forms.setAttribute('aria-label','레전더리 형태');
+      candidate.options.forEach((option,i)=>{const pick=button('','legend-form',()=>{replacement=String(i);void sound.effect('tap');renderActions();});pick.setAttribute('aria-pressed',String(replacement===String(i)));pick.disabled=busy;pick.append(h('strong','',legendName(candidate.skill,option.key)),h('small','',option.text));forms.append(pick);});
+      view.append(forms);
+    }
     const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=4;
     if(needsSlot){
       const label=h('label','replace-label','바꿀 기술'),select=h('select');select.id='replace-skill';const blank=h('option','','기술 선택');blank.value='';select.append(blank);
       for(const id of knownSpells(state).filter(id=>id!==TALENTS[state.talent].start)){const option=h('option','',SKILLS[id].name);option.value=id;select.append(option);}select.value=replacement;select.disabled=busy;
       select.onchange=()=>{replacement=select.value;renderActions();};label.append(select);view.append(label);
     }
-    const confirm=button('선택','primary',()=>act({type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement);view.append(confirm);
+    const fusing=candidate?.type==='fusion';
+    const confirm=button(fusing?'합성':'선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');view.append(confirm);
     const more=h('div','reward-more'),reroll=button('새로고침 · '+(state.stage===0||refreshWithoutAd(profile)?'무료 ':'광고 ')+state.reward.rerolls,'text-button',requestReroll);reroll.disabled=busy||!state.reward.rerolls;reroll.id='reroll-reward';
     more.append(reroll,button('호흡 · 최대 체력 +10','text-button',()=>act({type:'restReward'})));view.append(more);
   }else if(state.scene==='death'){

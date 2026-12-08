@@ -20,14 +20,14 @@ test('upgrading guard raises its level, protection and uses', () => {
   assert.equal(skillLevel(s, 'guard'), 1); assert.equal(guardFactor(s), .3);
   learnSkill(s, 'guard');
   assert.deepEqual(s.build.basics, { guard: 2 }); assert.equal(guardCapacity(s), cap + 3); assert.equal(s.supplies.guard, cap + 3); assert.equal(guardFactor(s), .25);
-  learnSkill(s, 'guard'); assert.throws(() => learnSkill(s, 'guard'));
+  learnSkill(s, 'guard'); learnSkill(s, 'guard'); assert.equal(guardFactor(s), .15); assert.throws(() => learnSkill(s, 'guard'));
   assert.ok(validRun(s)); assert.ok(!skillPool(s, 'basic').includes('guard'));
   learnSkill(s, 'focus'); assert.ok(Math.abs(focusBoost(s) - .3) < 1e-9); assert.equal(rewardInfo(s, 'skill:focus').level, 2);
 });
 
 test('saves with impossible guard levels are rejected', () => {
   const s = newRun(7, 'mage');
-  assert.ok(!validRun({ ...s, build: { ...s.build, basics: { guard: 4 } } }));
+  assert.ok(!validRun({ ...s, build: { ...s.build, basics: { guard: 5 } } }));
   assert.ok(!validRun({ ...s, build: { ...s.build, basics: { fireball: 2 } } }));
 });
 
