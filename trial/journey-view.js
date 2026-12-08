@@ -80,7 +80,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
           replacement.setAttribute('aria-label',SEASONS[id].name+' 마법으로 바꿀 기술');replacement.dataset.bookReplace=id;
           const blank=h('option','','바꿀 기술');blank.value='';replacement.append(blank);
           for(const key of Object.keys(state.build.actives).filter(key=>key!==primarySkill(state))){const option=h('option','',SKILLS[key].name);option.value=key;replacement.append(option);}
-          const full=Object.keys(state.build.actives).length>=5;learn.disabled=isBusy()||full;learn.dataset.studyBook=id;
+          const full=Object.keys(state.build.actives).length>=4;learn.disabled=isBusy()||full;learn.dataset.studyBook=id;
           replacement.onchange=()=>{learn.disabled=isBusy()||(full&&!replacement.value);};replacement.disabled=isBusy();
           const row=h('div','book-study-row');if(full)row.append(replacement);row.append(learn);books.append(row);
         }view.append(books);

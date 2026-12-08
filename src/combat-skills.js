@@ -1,4 +1,4 @@
-import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost } from './skills.js';
+import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
 
@@ -64,20 +64,19 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines}) {
 
 export function learnSkill(state,id,replace) {
   const data=SKILLS[id];if(!data)throw new Error('알 수 없는 기술이에요.');
-  if(data.talent!=='common'&&data.talent!==(state.talent||'mage'))throw new Error('이 재능의 기술이 아니에요.');
+  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&(data.type!=='active'||isTalentStart(id)))throw new Error('이 재능의 기술이 아니에요.');
   if(data.book&&!state.player.books.includes(data.book))throw new Error('아직 그 계절의 책을 찾지 못했어요.');
   if(data.type==='basic'){
-    state.build.basics??={guard:1,focus:1,potion:1};
+    state.build.basics??={};
     const level=state.build.basics[id]||1;if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
-    state.build.basics[id]=level+1;
-    if(id==='guard')state.supplies.guard+=3;else if(id==='focus')state.supplies.focus+=1;else state.player.potions=Math.min(20,state.player.potions+1);
+    state.build.basics[id]=level+1;state.supplies.guard+=3;
     return;
   }
   const pool=data.type==='passive'?state.build.passives:state.build.actives;
   const level=pool[id]||0;
   if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
   if(data.type==='passive'&&!level&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('패시브는 10종까지 배울 수 있어요. 배운 능력은 계속 강화할 수 있습니다.');
-  if(data.type==='active'&&!level&&Object.keys(pool).length>=5){
+  if(data.type==='active'&&!level&&Object.keys(pool).length>=ACTIVE_LIMIT){
     if(!replace||replace===talentOf(state).start||!pool[replace])throw new Error('교체할 기존 기술을 먼저 골라주세요.');
     delete pool[replace];delete state.build.uses[replace];
   }

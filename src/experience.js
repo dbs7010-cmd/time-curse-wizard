@@ -126,7 +126,7 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     const panel=h('section','battle-panel compact-actions');
     const slots=h('div','skill-slots');slots.setAttribute('aria-label','장착한 기술');slots.dataset.count=String(knownSpells(state).length);slots.style.setProperty('--skill-count',String(knownSpells(state).length));
     for(const id of knownSpells(state))slots.append(actionButton(id));
-    for(let i=knownSpells(state).length;i<5;i++){const empty=h('div','empty-skill','·');empty.setAttribute('aria-label','빈 기술 칸');slots.append(empty);}panel.append(slots);
+    for(let i=knownSpells(state).length;i<4;i++){const empty=h('div','empty-skill','·');empty.setAttribute('aria-label','빈 기술 칸');slots.append(empty);}panel.append(slots);
     const utility=h('div','utility-actions');for(const id of ['guard','focus','potion'])utility.append(actionButton(id,true));
     const guide=button('','combat-link',()=>showAction(primarySkill(state)),'book');guide.setAttribute('aria-label','행동 설명');utility.append(guide);panel.append(utility);
     const fragment=document.createDocumentFragment();arena.append(panel);fragment.append(arena);return fragment;
@@ -146,7 +146,7 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     if(selected!==null){const data=rewardInfo(state,state.reward.offers[selected]),more=h('details'),summary=h('summary','','자세히');more.append(summary,h('p','',data.text));detail.append(more);}
     view.append(detail);
     const confirm=button('선택','primary',()=>dispatch({type:'take',index:selected,replace:replacement}),'check');confirm.id='confirm-reward';const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
-    const needsSlot=candidate?.type==='active'&&!skillLevel(state,candidate.skill)&&Object.keys(state.build.actives).length>=5;
+    const needsSlot=candidate?.type==='active'&&!skillLevel(state,candidate.skill)&&Object.keys(state.build.actives).length>=4;
     if(needsSlot){const label=h('label','replacement-label','바꿀 기술'),select=h('select');select.id='replace-skill';const blank=h('option','','교체할 기술 선택');blank.value='';select.append(blank);for(const id of Object.keys(state.build.actives).filter(id=>id!==primarySkill(state))){const option=h('option','',SPELLS[id].name);option.value=id;select.append(option);}select.value=replacement;select.onchange=()=>{replacement=select.value;confirm.disabled=!replacement;};label.append(select);view.append(label);}
     confirm.disabled=selected===null||(needsSlot&&!replacement);view.append(confirm);
     const alternatives=h('div','reward-alternatives'),reroll=button((state.reward.rerolls??1)?(state.stage===0?'새로고침 · 무료 1':refreshFree()?'새로고침 · 광고 면제':'광고 · 새로고침'):'새로고침 · 0','small-button',requestReroll,'spark');reroll.id='reroll-reward';reroll.disabled=(state.reward.rerolls??1)===0;

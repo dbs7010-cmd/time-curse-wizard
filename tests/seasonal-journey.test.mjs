@@ -44,7 +44,7 @@ for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep 
 test('an owned book can be learned at a chapter stop through an explicit replacement, never mid-battle',()=>{
   let s=newRun(1);
   for(let n=0;n<400&&!(s.scene==='chapter'&&s.stage===3);n++)s=step(s,choosePolicy(s,2,{rerolls:'free'})).state;
-  assert.equal(s.stage,3);assert.equal(s.scene,'chapter');assert.equal(knownSpells(s).length,5);
+  assert.equal(s.stage,3);assert.equal(s.scene,'chapter');assert.equal(knownSpells(s).length,4);
   assert.ok(s.player.books.includes('winter'));assert.ok(!s.build.actives.frost);
   const before=structuredClone(s);
   assert.throws(()=>step(s,{type:'studyBook',season:'winter'}));
@@ -53,7 +53,7 @@ test('an owned book can be learned at a chapter stop through an explicit replace
   assert.deepEqual(s,before);
   const replaced=knownSpells(s).find(id=>id!=='fireball');
   s=step(s,{type:'studyBook',season:'winter',replace:replaced}).state;
-  assert.equal(s.build.actives.frost,1);assert.ok(!s.build.actives[replaced]);assert.equal(knownSpells(s).length,5);
+  assert.equal(s.build.actives.frost,1);assert.ok(!s.build.actives[replaced]);assert.equal(knownSpells(s).length,4);
   assert.equal(s.build.uses.frost,maxUses(s,'frost'));assert.deepEqual(s.player,before.player);
   assert.throws(()=>step(s,{type:'studyBook',season:'winter',replace:'ashBrand'}));
   s=step(s,{type:'travel'}).state;

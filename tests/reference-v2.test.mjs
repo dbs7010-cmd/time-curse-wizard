@@ -87,7 +87,10 @@ test('sixteen actual pre-expansion saves preserve their scene, health, random st
     assert.equal(s.contentVersion,2);assert.equal(s.scene,scene);assert.equal(currentNode(s).legacyIndex,node);
     // A death save is rebuilt as a fresh run under the current rules, from the same seed.
     if(scene==='death'){assert.equal(s.rng,saved.state.rng);assert.equal(s.talent,saved.state.talent);continue;}
-    assert.deepEqual(s.player,saved.state.player);assert.equal(s.rng,saved.state.rng);assert.deepEqual(s.build,saved.state.build);if(saved.state.battle){
+    assert.deepEqual(s.player,saved.state.player);assert.equal(s.rng,saved.state.rng);// The five-slot bar gives old builds the focus skill in a free slot; nothing else in the build changes.
+    const old=saved.state.build,oldCount=Object.keys(old.actives).length;
+    if(oldCount<4){const {focus,...actives}=s.build.actives,{focus:focusUses,...uses}=s.build.uses;assert.equal(focus,1);assert.equal(focusUses,3);assert.deepEqual({...s.build,actives,uses},old);}
+    else{assert.equal(Object.keys(s.build.actives).length,4);assert.ok(Object.entries(s.build.actives).every(([id,level])=>old.actives[id]===level));assert.deepEqual(s.build.passives,old.passives);}if(saved.state.battle){
       // Balance v4 retuned enemy growth: the enemy keeps its health proportion, everything else is untouched.
       const {hp,maxHp,...rest}=s.battle,{hp:oldHp,maxHp:oldMax,...oldRest}=saved.state.battle;
       assert.deepEqual(rest,oldRest);assert.ok(Math.abs(hp/maxHp-oldHp/oldMax)<.02,'enemy health proportion kept');

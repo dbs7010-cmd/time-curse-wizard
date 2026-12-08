@@ -1,7 +1,7 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
-import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, BASIC_SKILLS } from '../src/skills.js';
+import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal } from '../src/skills.js';
 import { SEASONS, CHAPTERS, TELL_GUIDE, ROUTE, SEASON_ROSTERS } from '../src/content.js';
-import { remainingUses, maxUses, guardCapacity, focusCapacity } from '../src/resources.js';
+import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshWithoutAd } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
@@ -135,11 +135,18 @@ function renderStatus(){
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
   if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
   if(state.battle?.shield)states.append(status('shield',state.battle.shield,'보호막 '+state.battle.shield));
-  if(state.battle?.focused)states.append(status('spark','↑','다음 공격 +20%'));
+  if(state.battle?.focused)states.append(status('spark','↑','다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
   if(state.battle?.priority)states.append(status('clock','1','다음 행동 우선권'));
   if(state.battle?.poison)states.append(status('leaf',state.battle.poison,'포자독 '+state.battle.poison+'턴'));
   if(state.battle&&state.talent==='mage')states.append(status('spark',(state.battle.casts%3)+'/3','세 번째 공격 마법 공명'));
   if(state.battle?.runeBonus)states.append(status('sword','↑','다음 검술 피해 +25%'));
+  if(state.scene==='battle'){
+    // Herbs are an item, not a skill slot: a small button beside the hero's status.
+    const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
+    herb.disabled=busy||Boolean(why);herb.title=why||'약초 · 체력 '+potionHeal(state)+' 회복 · 해독';
+    herb.setAttribute('aria-label','약초 '+state.player.potions+'개 · 체력 '+potionHeal(state)+' 회복');herb.dataset.skill='potion';
+    herb.append(icon('potion'),h('span','','약초 '+state.player.potions));states.append(herb);
+  }
   name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));
 }
 function renderLog(lines){
@@ -147,7 +154,6 @@ function renderLog(lines){
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
   if(!feed.childElementCount)feed.append(h('p','',journeyMode?'적의 예고를 보고 고르세요. 기술은 길게 눌러 설명.':'예고를 읽고 행동을 선택하세요.'));
 }
-// Battle actions are grouped by what they do: attack, defend, recover.
 function showSkill(id){
   const content=dialog(SKILLS[id].name);
   content.append(h('p','skill-role-note',ROLE_NAMES[skillRole(id)]+' 계열'+(SKILLS[id].type==='basic'?' · 기본 기술':'')+' · Lv.'+(skillLevel(state,id)||1)),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
@@ -158,11 +164,7 @@ function renderActions(){
   if(journeyMode&&['story','outcome'].includes(state.scene)){journeyViews.story(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['death','chapter','threshold','finale'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
-  // One skill bar, like any other skill: learned skills first, then the basic skills
-  // (guard, focus, herb). Each tile shows its icon and uses left / max.
   const skills=h('div','skill-grid');skills.setAttribute('aria-label','기술');
-  // Guard, focus and herb are cast like any other skill: same icon tile, uses badge and long-press info.
-  const basics=BASIC_SKILLS;
   const holdInfo=(action,show)=>{
     let hold=0,held=false;
     action.addEventListener('pointerdown',()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;show();},450);});
@@ -170,7 +172,7 @@ function renderActions(){
     action.addEventListener('click',event=>{if(held){event.stopImmediatePropagation();event.preventDefault();held=false;}},true);
     action.addEventListener('contextmenu',event=>event.preventDefault());
   };
-  for(const id of knownSpells(state)){
+  const skillTile=id=>{
     const data=SKILLS[id],cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
     action.dataset.skill=id;const remaining=remainingUses(state,id),unavailable=actionAvailability(state,id),cd=state.battle.cooldowns[id]||0;
     const linked=state.talent==='spellblade'&&state.battle.lastKind&&data.base>0&&data.kind!==state.battle.lastKind;
@@ -185,20 +187,23 @@ function renderActions(){
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     holdInfo(action,()=>showSkill(id));
-    cell.append(action);skills.append(cell);
-  }
-  for(const id of basics){
+    cell.append(action);return cell;
+  };
+  const guardTile=id=>{
     const cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
     action.dataset.skill=id;action.dataset.basic='true';
-    const stock=id==='potion'?state.player.potions:state.supplies[id],unavailable=actionAvailability(state,id);
+    const stock=state.supplies.guard,cap=guardCapacity(state),unavailable=actionAvailability(state,id);
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||actionNames[id];
-    const cap=id==='guard'?guardCapacity(state):id==='focus'?focusCapacity(state):0;
     action.setAttribute('aria-label',actionNames[id]+' · '+stock+'회 남음');
     const emblem=skillArt(id,icon(actionIcons[id],true));emblem.classList.add('skill-emblem');
-    action.append(emblem,h('span','skill-badge',cap?stock+'/'+cap:String(stock)));
+    action.append(emblem,h('span','skill-badge',stock+'/'+cap));
     holdInfo(action,()=>showSkill(id));
-    cell.append(action);skills.append(cell);
-  }
+    cell.append(action);return cell;
+  };
+  // Five slots: basic attack, guard, then three free slots (empty ones stay visible).
+  const start=TALENTS[state.talent].start,free=knownSpells(state).filter(id=>id!==start);
+  skills.append(skillTile(start),guardTile('guard'),...free.map(skillTile));
+  for(let i=free.length;i<3;i++){const empty=h('div','skill-cell empty-slot');empty.setAttribute('aria-label','빈 기술 칸');skills.append(empty);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
 function renderConclusion(panel){
@@ -220,7 +225,7 @@ function renderConclusion(panel){
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate){const detail=button('효과 자세히','text-button',()=>{dialog(candidate.title).append(h('p','',candidate.text));});detail.disabled=busy;view.append(detail);}
-    const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=5;
+    const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=4;
     if(needsSlot){
       const label=h('label','replace-label','바꿀 기술'),select=h('select');select.id='replace-skill';const blank=h('option','','기술 선택');blank.value='';select.append(blank);
       for(const id of knownSpells(state).filter(id=>id!==TALENTS[state.talent].start)){const option=h('option','',SKILLS[id].name);option.value=id;select.append(option);}select.value=replacement;select.disabled=busy;

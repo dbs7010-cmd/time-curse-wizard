@@ -15,14 +15,16 @@ function active(name,talent,path,icon,base,cost,options={}) {
 function passive(name,talent,path,icon,description,options={}) {
   return {name,talent,path,icon,type:'passive',rarity:'일반',maxLevel:PASSIVE_MAX_LEVEL,description,...options};
 }
-// Guard, focus and herb are basic skills: always in the skill bar, never replaced,
-// and upgraded through rewards like any other skill (Lv.1 to 3).
-export const BASIC_SKILLS=['guard','focus','potion'];
+// The skill bar has five slots: the talent's basic attack, the guard skill, and three free slots.
+// Guard is a basic skill: always in its slot, never replaced, upgraded through rewards (Lv.1-3).
+// Free slots take any active skill: the talent's own, common ones, or another talent's.
+export const BASIC_SKILLS=['guard'];
+export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
+export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:3,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
-  focus:basic('집중','spark','attack','숨을 골라 다음 공격을 강하게 한다. 적이 준비 중이면 먼저 움직인다.'),
-  potion:basic('약초','potion','heal','약초로 체력을 회복하고 독을 씻는다.'),
+  focus:active('집중','common','기본','spark',0,0,{role:'attack',rarity:'일반',description:'숨을 골라 다음 공격을 강하게 한다. 적이 준비 중이면 먼저 움직인다.'}),
   ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','집중 폭발','spark',32,4,{cooldown:2,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다.'}),
   splitSpark:active('세 갈래 불씨','mage','연속 시전','fire',8,3,{hits:3,cooldown:1,description:'작은 불씨 세 개를 연달아 명중시킨다.'}),
@@ -69,14 +71,14 @@ export const SKILLS = {
   precision:passive('흔들리지 않는 눈','common','정밀','spark','선명한 일격 확률이 레벨당 7% 증가한다.'),
 };
 
-export const SKILL_USES={comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4};
+export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4};
 
 export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
 export const guardFactor=state=>[.3,.25,.2][basicLevel(state,'guard')-1];
-export const focusBoost=state=>.2+.1*(basicLevel(state,'focus')-1);
-export const potionHeal=state=>34+10*(basicLevel(state,'potion')-1);
+export const focusBoost=state=>.2+.1*((state.build?.actives?.focus||1)-1);
+export const potionHeal=()=>34;
 // Every skill belongs to one family: attack, guard or heal. Shown in rewards and details.
 export const ROLE_NAMES={attack:'공격',guard:'방어',heal:'회복'};
 export function skillRole(id){
@@ -99,15 +101,14 @@ export function rewardInfo(state,id) {
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;
   const level=skillLevel(state,key);
-  return {...data,title:data.name,role:skillRole(key),kind:data.type==='passive'?'패시브':data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
+  return {...data,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?'패시브':data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
 }
 export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   const data=SKILLS[id];if(data.type==='passive')return data.description;
   if(data.type==='basic'){
-    if(id==='guard')return '받는 피해 −'+(70+5*(rank-1))+'% · 레벨마다 계절 횟수 +3 · '+data.description;
-    if(id==='focus')return '다음 공격 +'+(20+10*(rank-1))+'% · 계절당 '+(3+rank-1)+'회 · '+data.description;
-    return '체력 '+(34+10*(rank-1))+' 회복 · 해독 · 레벨업 시 약초 +1 · '+data.description;
+    return '받는 피해 −'+(70+5*(rank-1))+'% · 레벨마다 계절 횟수 +3 · '+data.description;
   }
+  if(id==='focus')return '다음 공격 +'+(20+10*(rank-1))+'% · 계절당 '+((SKILL_USES.focus)+rank-1)+'회 · '+data.description;
   const parts=[],hits=data.hits||1;
   if(data.base>0){const damage=Math.round((data.base*hits+state.player.power+(state.player.fireball-1)*3)*(1+(rank-1)*.2)/hits);parts.push('기본 피해 '+damage+(hits>1?' × '+hits:''));}
   if(data.heal||id==='bloom')parts.push('회복 '+(id==='bloom'?25+Math.floor(state.player.power/2)+(rank-1)*5:data.heal+(rank-1)*5+Math.floor(state.player.power/4)));
@@ -115,7 +116,7 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

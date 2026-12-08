@@ -17,9 +17,9 @@ is preserved. It is not a claim that the requested full game is complete.
 - Typography: local Pretendard. No paragraphs or development terms in battle.
 - Verbs: read the forecast; cast, guard, focus or heal; inspect details only on demand.
 - Information order: enemy HP and next move, painting, player HP, two result lines,
-  then one skill bar: learned skills, then the basic skills guard, focus and herb
-  (always equipped, upgradable Lv.1-3 through rewards from the second season).
-  Every skill belongs to an attack / guard / heal family, named in rewards and details. The battle screen fits one screen without scrolling.
+  then the five-slot skill bar: basic attack | guard | three free slots. Free slots take
+  the talent's own skills, common skills, or (from the second season) other talents' skills.
+  Herbs are an item chip beside the hero's status, not a slot. The battle screen fits one screen without scrolling.
 - Motion: short projectiles, local impacts, separate damage numbers; no full-body
   sliding. Respect reduced motion and provide a faster combat option.
 - State: reuse the existing pure engine. Animation consumes returned events;

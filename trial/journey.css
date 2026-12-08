@@ -196,3 +196,8 @@ body[data-mode="journey"][data-scene="battle"] .utility-count{font-size:13px;col
 /* v4 battle: guard/focus/herb are ordinary tiles in the one skill bar; badge reads uses left / max. */
 body[data-mode="journey"][data-scene="battle"] .skill-badge{font-size:11px;padding:1px 4px;letter-spacing:-.02em}
 .skill-role-note{margin:0 0 6px;font-size:12px;color:#d8c99a;font-weight:600}
+/* Five-slot bar: empty free slots stay visible; herbs are an item chip beside the hero's status. */
+body[data-mode="journey"][data-scene="battle"] .empty-slot{aspect-ratio:1;border:1px dashed #d8c99a55;border-radius:6px;background:#0b141855}
+body[data-mode="journey"][data-scene="battle"] .herb-chip{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border:1px solid #6f9a6a;border-radius:15px;background:#1c3424;color:#e4f0d6;font-size:13px;font-weight:600}
+body[data-mode="journey"][data-scene="battle"] .herb-chip svg{width:15px;height:15px}
+body[data-mode="journey"][data-scene="battle"] .herb-chip:disabled{opacity:.45}

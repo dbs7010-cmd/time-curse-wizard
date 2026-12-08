@@ -9,8 +9,8 @@ function fight(talent,seed=23){let s=newRun(seed,talent);for(const action of [{t
 const damage=result=>result.events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((sum,e)=>sum+e.amount,0);
 
 for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct start, own and shared pools, three paths, complete death reset',()=>{
-  let s=newRun(99,talent);assert.deepEqual(knownSpells(s),[data.start]);assert.equal(s.player.hp,data.hp);
-  for(const type of ['active','passive']){const pool=skillPool(s,type);assert.ok(pool.some(id=>SKILLS[id].talent==='common'));assert.ok(pool.some(id=>SKILLS[id].talent===talent));assert.ok(pool.every(id=>SKILLS[id].talent==='common'||SKILLS[id].talent===talent));}
+  let s=newRun(99,talent);assert.deepEqual(knownSpells(s),[data.start,'focus']);assert.equal(s.player.hp,data.hp);
+  for(const type of ['active','passive']){const pool=skillPool(s,type);assert.ok(pool.some(id=>SKILLS[id].talent==='common'));assert.ok(pool.some(id=>SKILLS[id].talent===talent));if(type==='passive')assert.ok(pool.every(id=>SKILLS[id].talent==='common'||SKILLS[id].talent===talent));else{assert.ok(pool.some(id=>SKILLS[id].talent!=='common'&&SKILLS[id].talent!==talent),'other talents\' skills can appear');assert.ok(pool.every(id=>!Object.values(TALENTS).some(t=>t!==data&&t.start===id)),'no talent\'s basic attack is offered');}}
   for(const path of data.paths){assert.ok(Object.values(SKILLS).some(x=>x.talent===talent&&x.path===path&&x.type==='active'));assert.ok(Object.values(SKILLS).some(x=>x.talent===talent&&x.path===path&&x.type==='passive'));}
   s=fight(talent);s.player.hp=1;s.player.armor=0;s.battle.index=1;s.battle.shield=0;s.player.books=['spring'];s.relations={herbalist:4};s.flags={old:true};s.events={'1:2':1};
   const dead=step(s,{type:'battle',id:'focus'}).state;assert.equal(dead.scene,'death');assert.deepEqual(dead.player,newRun(1,talent).player);assert.deepEqual(dead.build,newRun(1,talent).build);assert.deepEqual(dead.relations,{});assert.deepEqual(dead.events,{});
@@ -38,11 +38,13 @@ for(const [talent,passive,active,kind] of scenarios)test(talent+' / '+SKILLS[pas
   else if(kind==='charge')assert.ok(synergy.state.battle.charges>ordinary.state.battle.charges);
 });
 
-test('five active slots require an explicit replacement and preserve the starting talent skill',()=>{
-  const s=newRun(9);for(const id of ['comet','splitSpark','ashBrand','mend'])learnSkill(s,id);
-  assert.equal(knownSpells(s).length,5);assert.throws(()=>learnSkill(s,'wardWeave'));assert.throws(()=>learnSkill(s,'wardWeave','fireball'));
-  learnSkill(s,'wardWeave','mend');assert.equal(knownSpells(s).length,5);assert.ok(!s.build.actives.mend);assert.ok(s.build.actives.fireball);
+test('the bar holds a basic attack and three free slots; a full bar needs an explicit replacement',()=>{
+  const s=newRun(9);for(const id of ['comet','mend'])learnSkill(s,id);
+  assert.equal(knownSpells(s).length,4);assert.throws(()=>learnSkill(s,'wardWeave'));assert.throws(()=>learnSkill(s,'wardWeave','fireball'));
+  learnSkill(s,'wardWeave','mend');assert.equal(knownSpells(s).length,4);assert.ok(!s.build.actives.mend);assert.ok(s.build.actives.fireball);
   assert.throws(()=>learnSkill(s,'wither'));
+  learnSkill(s,'drainThread','comet');assert.equal(s.build.actives.drainThread,1,'another talent\'s skill can fill a free slot');
+  assert.throws(()=>learnSkill(s,'arcslash','drainThread'),'another talent\'s basic attack cannot');
 });
 test('legacy progress migrates without changing health, money or books',()=>{
   const old=newRun(1);delete old.build;delete old.talent;delete old.player.level;delete old.player.xp;old.player.hp=64;old.player.coins=15;old.player.books=['spring'];

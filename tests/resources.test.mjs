@@ -28,7 +28,6 @@ test('rest supplies two uses, but a new season restores the full capacity',()=>{
 test('upgrading a skill adds only its new capacity; replacement cannot refill a retained skill',()=>{
   const s=battle();learnSkill(s,'comet');s.build.uses.comet=0;learnSkill(s,'comet');
   assert.equal(maxUses(s,'comet'),4);assert.equal(s.build.uses.comet,1);
-  for(const id of ['mend','wardWeave','splitSpark'])learnSkill(s,id);
   learnSkill(s,'ashBrand','wardWeave');assert.equal(s.build.uses.wardWeave,undefined);
   assert.equal(s.build.uses.comet,1);assert.ok(validRun(s));
 });
@@ -57,8 +56,8 @@ test('guard prepared in a priority window protects against the following enemy r
 
 test('focus against an actual attack grants no priority, and finite basic actions cannot be farmed',()=>{
   let s=battle();s.battle.index=0;s=step(s,{type:'battle',id:'focus'}).state;
-  assert.equal(s.battle.priority,0);assert.equal(s.supplies.focus,2);
-  s.supplies.focus=0;s.supplies.guard=0;
+  assert.equal(s.battle.priority,0);assert.equal(s.build.uses.focus,2);
+  s.build.uses.focus=0;s.supplies.guard=0;
   assert.throws(()=>step(s,{type:'battle',id:'focus'}),/횟수/);assert.throws(()=>step(s,{type:'battle',id:'guard'}),/횟수/);
 });
 

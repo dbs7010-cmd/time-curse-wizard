@@ -1,8 +1,8 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,SEASON_ROSTERS } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,guardFactor,focusBoost,potionHeal,BASIC_SKILLS } from './skills.js';
+import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
-import { normalizeResources,remainingUses,maxUses,guardCapacity,focusCapacity,restock } from './resources.js';
+import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
 
 export const VERSION = 1;
 export const RUN_KEY = 'tcw.journey.v1';
@@ -15,10 +15,10 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage') {
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:4, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:4, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
-    build:{actives:{[base.start]:1},passives:{}},events:{},relations:{},
+    build:{actives:{[base.start]:1,focus:1},passives:{}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
   };normalizeResources(state);return state;
 }
@@ -45,6 +45,15 @@ export function normalizeRun(input){
   }
   if(s.player){s.player.level??=1;s.player.xp??=0;}
   if(!s.build&&s.player)s.build={actives:Object.fromEntries(['fireball',...(s.player.books||[]).map(book=>SEASONS[book]?.spell).filter(Boolean)].map(id=>[id,1])),passives:{}};
+  if(s.build){
+    // Five-slot bar (basic attack, guard, three free): focus became a free-slot skill,
+    // and builds from the old five-active bar keep their basic attack and highest-level skills.
+    const actives=s.build.actives||{},start=talentOf(s).start;
+    if(s.skillBar!==2&&!actives.focus&&Object.keys(actives).length<ACTIVE_LIMIT)actives.focus=1;
+    const extra=Object.keys(actives).filter(id=>id!==start).sort((a,b)=>actives[b]-actives[a]).slice(ACTIVE_LIMIT-1);
+    for(const id of extra){delete actives[id];if(s.build.uses)delete s.build.uses[id];}
+    if(s.build.basics)for(const id of Object.keys(s.build.basics))if(!BASIC_SKILLS.includes(id))delete s.build.basics[id];
+  }
   normalizeResources(s);
   if(s.battle&&!s.rulesVersion&&ENEMIES[s.battle.enemyId]){
     const b=s.battle,base=ENEMIES[b.enemyId],legacy=(b.enemyId==='spring'?142:LEGACY_HP[b.enemyId]??base.hp)+s.stage*(base.boss?41:17),current=enemyStats(s).maxHp;
@@ -59,7 +68,7 @@ export function normalizeRun(input){
   }
   // Before the bestiary every ambush fork hid the spring needleRoot; later seasons now hide their own.
   if(s.stage>0&&s.outcome?.encounter==='needleRoot'){const e=currentNode(s)?.choices?.[s.outcome.index]?.encounter;if(e)s.outcome.encounter=e;}
-  s.rulesVersion??=2;s.balanceVersion=4;
+  s.rulesVersion??=2;s.balanceVersion=4;s.skillBar=2;
   if(s.battle)normalizeCombat(s.battle,s.talent);
   return s;
 }
@@ -147,9 +156,11 @@ function die(state, events) {
 }
 
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
-  const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
+  const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
-  const active=[...skillPool(state,'active'),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS),...equipmentPool(state)];
+  // From the second season the pool widens: guard upgrades and other talents' skills join it.
+  const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
+  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS),...equipmentPool(state)];
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
@@ -187,7 +198,7 @@ function win(state, events) {
 
 export function actionAvailability(state, id) {
   if (state.scene !== 'battle' || !state.battle) return '지금은 전투 중이 아니에요.';
-  if (id === 'guard' || id === 'focus') return state.supplies[id]>0?'':'이번 계절의 '+(id==='guard'?'방어':'집중')+' 횟수를 모두 썼어요.';
+  if (id === 'guard') return state.supplies.guard>0?'':'이번 계절의 방어 횟수를 모두 썼어요.';
   if (id === 'potion') return state.player.potions <= 0 ? '남은 약초가 없어요.' : state.player.hp >= state.player.maxHp && state.battle.poison === 0 ? '체력이 가득해요.' : '';
   if (!knownSpells(state).includes(id)) return '아직 배우지 않은 마법이에요.';
   if (state.battle.cooldowns[id] > 0) return state.battle.cooldowns[id] + '턴 후 사용 가능';
@@ -221,7 +232,7 @@ function battleAction(state, id, events) {
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     events.push({ type: 'guard' }); lines.push('몸을 낮춰 공격에 대비했다.');
   } else if (id === 'focus') {
-    state.supplies.focus--;gainShield(state,3);b.focused=true;
+    state.build.uses.focus=remainingUses(state,'focus')-1;gainShield(state,3);b.focused=true;
     if(move.preparing&&!priority)b.priority=1;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     events.push({ type: 'focus',priority:move.preparing&&!priority }); lines.push(move.preparing&&!priority?'집중 · 다음 행동 우선권':'집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%');
@@ -354,7 +365,7 @@ export function step(previous, action) {
       if (!state.player.books.includes(season)) {
         state.player.books.push(season);effect(state,{maxMana:1,power:1,refill:true});
         const spell=SEASONS[season].spell;
-        if(!state.build.actives[spell]&&Object.keys(state.build.actives).length<5){state.build.actives[spell]=1;normalizeResources(state);}
+        if(!state.build.actives[spell]&&Object.keys(state.build.actives).length<ACTIVE_LIMIT){state.build.actives[spell]=1;normalizeResources(state);}
         events.push({ type: 'book', season });
       }
       if (!state.completed.includes(state.stage)) state.completed.push(state.stage);
@@ -392,12 +403,12 @@ export function validRun(s) {
     if(s.events&&Object.values(s.events).some(value=>!Number.isInteger(value)||value<0||value>=RANDOM_EVENTS.length))return false;
     if(s.player?.level!==undefined&&(!Number.isInteger(s.player.level)||s.player.level<1||s.player.level>30||!Number.isInteger(s.player.xp)||s.player.xp<0||s.player.xp>1000))return false;
     if(s.build){
-      if(!s.build.actives||!s.build.passives||Object.keys(s.build.actives).length<1||Object.keys(s.build.actives).length>5||!s.build.actives[talentOf(s).start])return false;
-      for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')))return false;
+      if(!s.build.actives||!s.build.passives||Object.keys(s.build.actives).length<1||Object.keys(s.build.actives).length>ACTIVE_LIMIT||!s.build.actives[talentOf(s).start])return false;
+      for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||isTalentStart(id))))return false;
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>3)))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
-    if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>focusCapacity(s)))return false;
+    if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>5))return false;
     const p = s.player;
     const limits = { hp:[1,999],maxHp:[1,999],mana:[0,30],maxMana:[1,30],fireball:[1,20],power:[0,300],armor:[0,20],regen:[0,20],burn:[0,30],potions:[0,20],coins:[0,100000] };
     for (const [key,[min,max]] of Object.entries(limits)) if (!Number.isInteger(p[key]) || p[key] < min || p[key] > max) return false;

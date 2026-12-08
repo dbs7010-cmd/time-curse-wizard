@@ -1,5 +1,5 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
-import { SKILLS,TALENTS,rewardInfo,skillLevel } from '../src/skills.js';
+import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT } from '../src/skills.js';
 
 export function rewardScore(s,id,path,ban=''){
   const data=rewardInfo(s,id);if(!data)return -100;
@@ -9,7 +9,7 @@ export function rewardScore(s,id,path,ban=''){
   if(data.path===path)score+=8;
   if(data.skill&&skillLevel(s,data.skill))score+=1;
   if(data.skill===primarySkill(s))score+=4;
-  if(data.type==='active'&&data.base>0&&knownSpells(s).length===1)score+=3;
+  if(data.type==='active'&&data.base>0&&knownSpells(s).filter(id=>SKILLS[id].base>0).length===1)score+=3;
   if(data.skill==='mend'&&s.player.hp<s.player.maxHp*.65&&!knownSpells(s).some(id=>['mend','bloom','drainThread'].includes(id)))score+=12;
   if(['vitality','renewal','ironhide','runeLeech','recovery'].includes(data.skill))score+=2;
   if(['heart','dew','bark'].includes(id))score+=2;
@@ -26,7 +26,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     if(rerolls&&(rerolls===true||s.stage===0)&&(s.reward.rerolls??1)>0&&Math.max(...scores)<11)return {type:'reroll',adRewarded:s.stage>0};
     const index=scores.indexOf(Math.max(...scores)),data=rewardInfo(s,s.reward.offers[index]);
     let replace;
-    if(data.type==='active'&&!skillLevel(s,data.skill)&&knownSpells(s).length>=5){
+    if(data.type==='active'&&!skillLevel(s,data.skill)&&knownSpells(s).length>=ACTIVE_LIMIT){
       replace=knownSpells(s).filter(id=>id!==primary).sort((a,b)=>rewardScore(s,'skill:'+a,path,ban)-rewardScore(s,'skill:'+b,path,ban))[0];
     }
     return {type:'take',index,replace};
