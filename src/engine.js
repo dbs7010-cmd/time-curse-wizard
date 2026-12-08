@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,SEASON_ROSTERS } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
@@ -10,12 +10,13 @@ export const SETTINGS_KEY = 'tcw.settings.v1';
 const clone = value => structuredClone(value);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function newRun(seed = Date.now() >>> 0, talent = 'mage') {
+export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY) {
+  if(!DIFFICULTIES[difficulty])throw new Error('존재하지 않는 난이도예요.');
   seed = (seed >>> 0) || 712423;
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:4, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:4, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1,focus:1},passives:{}},events:{},relations:{},
@@ -36,7 +37,7 @@ export function primarySkill(state) {return talentOf(state).start;}
 export function fireDamage(state) { return SPELLS.fireball.base + (state.player.fireball - 1) * 3 + state.player.power; }
 export function normalizeRun(input){
   if(!input||typeof input!=='object')return input;
-  const s=clone(input);s.talent??='mage';s.events??={};s.relations??={};
+  const s=clone(input);s.talent??='mage';s.difficulty??=DEFAULT_DIFFICULTY;s.events??={};s.relations??={};
   if(s.contentVersion===undefined){
     const mapped=CHAPTERS[s.stage]?.nodes.findIndex(node=>node.legacyIndex===s.node);
     if(mapped>=0)s.node=mapped;
@@ -86,7 +87,8 @@ export function enemyStats(state, id = state.battle?.enemyId) {
   const names={thorn:{spring:'뒤엉킨 가시뿌리',summer:'번지는 가시덩굴',autumn:'낙엽 속 가시뿌리',winter:'서리 감긴 가시뿌리'},mushroom:{spring:'이끼등불 버섯',summer:'초록등불 버섯',autumn:'낙엽등불 버섯',winter:'푸른등불 버섯'}};
   const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,state.stage-1);
   const returned=state.stage>=4&&!base.boss;
-  return { ...base, name:(returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round(base.hp+state.stage*growth.hp+late*late*growth.hpCurve), attack:base.attack+state.stage*growth.attack+late*growth.attackCurve };
+  const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
+  return { ...base, name:(returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack) };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -149,7 +151,7 @@ function beginNode(state, events) {
 
 function die(state, events) {
   events.push({ type: 'death', text: '불씨가 꺼지고, 시간은 첫 번째 봄으로 돌아간다.' });
-  const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage');
+  const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage',state.difficulty||DEFAULT_DIFFICULTY);
   reset.trial=Boolean(state.trial);
   reset.scene = 'death';
   return reset;
@@ -341,7 +343,7 @@ function battleAction(state, id, events) {
 }
 
 export function step(previous, action) {
-  if (action.type === 'restart') {const state=newRun(action.seed,action.talent||previous?.talent||'mage');state.trial=Boolean(previous?.trial&&state.talent===previous.talent);return {state,events:[{type:'rewind'}]};}
+  if (action.type === 'restart') {const state=newRun(action.seed,action.talent||previous?.talent||'mage',action.difficulty||previous?.difficulty||DEFAULT_DIFFICULTY);state.trial=Boolean(previous?.trial&&state.talent===previous.talent);return {state,events:[{type:'rewind'}]};}
   const state = normalizeRun(previous), events = [];
   state.revision++;
   if (action.type === 'choose') {
@@ -429,6 +431,7 @@ export function validRun(s) {
   try {
     if (!s || s.version !== VERSION || typeof s.id !== 'string' || !/^journey-[0-9a-f]+$/.test(s.id)) return false;
     if(s.contentVersion!==undefined&&s.contentVersion!==2)return false;
+    if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
     if(s.balanceVersion!==undefined&&s.balanceVersion!==4)return false;
     if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;

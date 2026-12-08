@@ -1,11 +1,11 @@
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
-import { CHAPTERS, SEASONS } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/content.js';
 import { springStory } from './journey.js';
 
 export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{}}) {
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
-  let tomeKey='',pick=null,replace='',legend='';
+  let tomeKey='',pick=null,replace='',legend='',level=null;
   function tomes(view,state){
     if(!state.tomes||state.tomes.taken||!state.tomes.offers.length)return;
     const key=state.tomes.offers.join('|');if(key!==tomeKey){tomeKey=key;pick=null;replace='';legend='';}
@@ -50,12 +50,19 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     view.append(h('span','eyebrow','사계절의 마법서를 찾아'),h('h2','','시간과 저주와 마법사'));
     if(state){
       const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
-      view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
+      view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
     }
-    view.append(h('h3','menu-subtitle',isBusy()?'숲을 준비하는 중…':state?'새로운 여정':'재능을 고르세요'));
+    view.append(h('h3','menu-subtitle',isBusy()?'숲을 준비하는 중…':state?'새로운 여정':'난이도와 재능을 고르세요'));
+    level??=state?.difficulty||DEFAULT_DIFFICULTY;
+    const levels=h('div','difficulty-choices');levels.setAttribute('role','radiogroup');levels.setAttribute('aria-label','난이도');
+    for(let n=1;n<DIFFICULTIES.length;n++){
+      const pickLevel=button(DIFFICULTIES[n].name,'difficulty-choice',()=>{level=n;rerender();});
+      pickLevel.dataset.level=String(n);pickLevel.setAttribute('role','radio');pickLevel.setAttribute('aria-checked',String(level===n));pickLevel.disabled=isBusy();levels.append(pickLevel);
+    }
+    view.append(levels);
     const choices=h('div','talent-choices');
     for(const id of ['mage','spellblade','guardian','necromancer','alchemist']){
-      const data=TALENTS[id],free=['mage','spellblade'].includes(id),choice=button('','talent-choice',()=>start(id));
+      const data=TALENTS[id],free=['mage','spellblade'].includes(id),choice=button('','talent-choice',()=>start(id,level));
       choice.dataset.talent=id;choice.disabled=isBusy()||!free;
       choice.setAttribute('aria-label',free?data.name+'로 시작':data.name+' · 해금 준비 중');
       const copy=h('span','talent-copy');copy.append(h('strong','',data.name));

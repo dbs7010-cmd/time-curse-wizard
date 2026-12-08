@@ -61,6 +61,14 @@ export const ENEMIES = {
 
 // Original balance, not a claimed reconstruction of the reference's formulas.
 // Extra growth begins after summer, when the twelve-step route has supplied more loot.
+// Five difficulty levels. Only enemies change; the hero never gets permanent growth.
+export const DIFFICULTIES=[null,
+  {name:'쉬움',hp:.82,attack:.82},
+  {name:'보통',hp:1,attack:1},
+  {name:'어려움',hp:1.08,attack:1.05},
+  {name:'악몽',hp:1.2,attack:1.12},
+  {name:'종말',hp:1.3,attack:1.2}];
+export const DEFAULT_DIFFICULTY=2;
 export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];

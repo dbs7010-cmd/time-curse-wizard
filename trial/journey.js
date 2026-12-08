@@ -1,6 +1,6 @@
 import { newRun, normalizeRun, validRun, currentNode, primarySkill } from '../src/engine.js';
 import { SKILLS } from '../src/skills.js';
-import { ENEMIES, NORMAL_ENEMIES, CHAPTERS } from '../src/content.js';
+import { ENEMIES, NORMAL_ENEMIES, CHAPTERS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/content.js';
 import { FREE_TALENTS } from '../src/services.js';
 
 export const SPRING_SAVE_KEY='tcw.spring-preview.run.v1';
@@ -9,9 +9,9 @@ export const MAX_PLAYABLE_STAGE=CHAPTERS.length-1;
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
 const sameRun=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 
-export function createSpringRun(seed,talent='mage') {
+export function createSpringRun(seed,talent='mage',difficulty) {
   if(!FREE_TALENTS.includes(talent))throw new Error('이 버전에서는 마법사와 마법기사로 시작할 수 있어요.');
-  return newRun(seed,talent);
+  return newRun(seed,talent,difficulty);
 }
 
 export function encodeSpringSave(state,{enemyId=null}={}) {
@@ -19,7 +19,7 @@ export function encodeSpringSave(state,{enemyId=null}={}) {
   if(death)clean.scene='story';
   if(!FREE_TALENTS.includes(clean.talent)||clean.stage>MAX_PLAYABLE_STAGE||!validRun(clean))throw new Error('여정을 저장할 수 없어요.');
   // Death's engine result is a new, empty run. Never serialize the defeated run.
-  if(death&&!sameRun(clean,newRun(clean.rng,clean.talent)))throw new Error('초기화된 여정만 저장할 수 있어요.');
+  if(death&&!sameRun(clean,newRun(clean.rng,clean.talent,clean.difficulty)))throw new Error('초기화된 여정만 저장할 수 있어요.');
   return JSON.stringify({format:1,death,state:clean,enemyId:death?null:state.battle?.enemyId||enemyId});
 }
 
@@ -32,7 +32,9 @@ export function decodeSpringSave(raw) {
       // current rules, so a balance change never strands a player on the death screen.
       const rng=saved.state?.rng,talent=saved.state?.talent;
       if(!Number.isInteger(rng)||rng<=0||rng>0xffffffff||!FREE_TALENTS.includes(talent))return null;
-      const state=newRun(rng,talent);state.scene='death';
+      const level=saved.state?.difficulty??DEFAULT_DIFFICULTY;
+      if(!DIFFICULTIES[level]||!Number.isInteger(level))return null;
+      const state=newRun(rng,talent,level);state.scene='death';
       return {state,enemyId:null};
     }
     const state=normalizeRun(saved.state);

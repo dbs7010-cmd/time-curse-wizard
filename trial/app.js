@@ -353,10 +353,10 @@ async function restart(){
   finally{busy=false;render();}
   $('#game').scrollIntoView({behavior:settings.reducedMotion?'instant':'smooth',block:'start'});
 }
-async function startJourney(talent){
+async function startJourney(talent,difficulty){
   if(busy)return;
   busy=true;notice='';render();
-  try{const next=createSpringRun(freshSeed(),talent);await renderer.prepare(portraitEpisode(talent,0));state=next;menu=false;selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
+  try{const next=createSpringRun(freshSeed(),talent,difficulty);await renderer.prepare(portraitEpisode(talent,0));state=next;menu=false;selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
