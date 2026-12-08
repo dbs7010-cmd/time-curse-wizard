@@ -69,6 +69,9 @@ export const DIFFICULTIES=[null,
   {name:'악몽',hp:1.2,attack:1.12},
   {name:'종말',hp:1.3,attack:1.2}];
 export const DEFAULT_DIFFICULTY=2;
+// Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
+// (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
+export const FIGHT_PACE={hp:2.4,attack:.65,firstHp:1.7,firstAttack:.5};
 export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];

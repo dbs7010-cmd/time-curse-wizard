@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
@@ -16,7 +16,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:4, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1,focus:1},passives:{}},events:{},relations:{},
@@ -66,10 +66,14 @@ export function normalizeRun(input){
     // Balance v4 retuned enemy growth: a battle saved under v3 keeps its health proportion.
     const b=s.battle,previous=balanceV3MaxHp(s),current=enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
+  }else if(s.battle&&s.balanceVersion===4&&ENEMIES[s.battle.enemyId]){
+    // Balance v5 lengthened fights (sturdier enemies): a battle saved under v4 keeps its health proportion.
+    const b=s.battle,previous=enemyStats(s,b.enemyId,{paced:false}).maxHp,current=enemyStats(s).maxHp;
+    if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }
   // Before the bestiary every ambush fork hid the spring needleRoot; later seasons now hide their own.
   if(s.stage>0&&s.outcome?.encounter==='needleRoot'){const e=currentNode(s)?.choices?.[s.outcome.index]?.encounter;if(e)s.outcome.encounter=e;}
-  s.rulesVersion??=2;s.balanceVersion=4;s.skillBar=2;
+  s.rulesVersion??=2;s.balanceVersion=5;s.skillBar=2;
   if(s.battle)normalizeCombat(s.battle,s.talent);
   return s;
 }
@@ -80,7 +84,7 @@ function balanceV3MaxHp(state){
   const growth=base.boss?{hp:50,hpCurve:12}:{hp:20,hpCurve:4};
   return Math.round((LEGACY_HP[id]??base.hp)+state.stage*growth.hp+late*late*growth.hpCurve);
 }
-export function enemyStats(state, id = state.battle?.enemyId) {
+export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const base = ENEMIES[id];
   if (!base) throw new Error('존재하지 않는 적이에요.');
   const season=ROUTE[state.stage];
@@ -88,7 +92,7 @@ export function enemyStats(state, id = state.battle?.enemyId) {
   const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,state.stage-1);
   const returned=state.stage>=4&&!base.boss;
   const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
-  return { ...base, name:(returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack) };
+  return { ...base, name:(returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -464,7 +468,7 @@ export function validRun(s) {
     if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
     if(s.minions!==undefined&&(s.talent!=='necromancer'||!Array.isArray(s.minions)||s.minions.length>TALENT_RULES.corpseLimit||s.minions.some(m=>!m||!ENEMIES[m.id]||ENEMIES[m.id].boss||typeof m.name!=='string'||![m.level,m.hp,m.maxHp,m.attack].every(Number.isInteger)||m.level<1||m.level>TALENT_RULES.corpseLevelMax||m.maxHp<1||m.maxHp>999||m.hp<1||m.hp>m.maxHp||m.attack<1||m.attack>300)))return false;
     if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
-    if(s.balanceVersion!==undefined&&s.balanceVersion!==4)return false;
+    if(s.balanceVersion!==undefined&&s.balanceVersion!==5)return false;
     if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;
     if (!['story','outcome','battle','reward','chapter','threshold','finale'].includes(s.scene) || !Number.isInteger(s.rng) || s.rng <= 0 || s.rng > 0xffffffff || !Number.isSafeInteger(s.revision) || s.revision < 0) return false;

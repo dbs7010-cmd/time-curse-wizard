@@ -84,7 +84,7 @@ test('death resets uses, focus, guard, stance and learned skills with the whole 
 
 test('legacy enemy balance migrates once while preserving the remaining health proportion',()=>{
  let s=battle();s.node=11;s.battle.enemyId='spring';s.battle.maxHp=142;s.battle.hp=71;delete s.rulesVersion;
- s=normalizeRun(s);assert.equal(s.battle.maxHp,enemyStats(s).maxHp);assert.equal(s.battle.hp,77);assert.ok(validRun(s));
+ s=normalizeRun(s);assert.equal(s.battle.maxHp,enemyStats(s).maxHp);assert.equal(s.battle.hp,Math.ceil(71*s.battle.maxHp/142));assert.ok(validRun(s));
  assert.deepEqual(normalizeRun(s),s);s.battle.maxHp=99999;delete s.rulesVersion;assert.equal(validRun(normalizeRun(s)),false);
 });
 

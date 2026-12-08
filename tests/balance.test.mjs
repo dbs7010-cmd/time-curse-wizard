@@ -29,8 +29,18 @@ test('a battle saved under balance v3 keeps its enemy health proportion after th
   const s=at(3,'winter');
   s.balanceVersion=3;s.battle.maxHp=175+3*50+2*2*12;s.battle.hp=Math.round(s.battle.maxHp*.5);
   const migrated=normalizeRun(s);
-  assert.equal(migrated.balanceVersion,4);
+  assert.equal(migrated.balanceVersion,5);
   assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);
+  assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
+  assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
+});
+
+test('a battle saved under balance v4 keeps its enemy health proportion after fights were lengthened, exactly once',()=>{
+  const s=at(3,'winter');
+  s.balanceVersion=4;s.battle.maxHp=enemyStats(s,'winter',{paced:false}).maxHp;s.battle.hp=Math.round(s.battle.maxHp*.5);
+  const migrated=normalizeRun(s);
+  assert.equal(migrated.balanceVersion,5);
+  assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.ok(migrated.battle.maxHp>s.battle.maxHp*2);
   assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
   assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
 });

@@ -40,7 +40,7 @@ test('the alternate encounter keeps its actual art identity when reloading a rew
 });
 
 test('death saves only the reset spring and cannot restore the defeated build',()=>{
-  let s=createTrial();for(let i=0;i<120&&s.scene==='battle';i++)s=step(s,{type:'battle',id:['focus','guard','potion','wardWeave'].find(id=>!actionAvailability(s,id))||'fireball'}).state;
+  let s=createTrial();s.player.hp=3;for(let i=0;i<120&&s.scene==='battle';i++)s=step(s,{type:'battle',id:'fireball'}).state;
   assert.equal(s.scene,'death');
   const snapshot=decodeSpringSave(encodeSpringSave(s,{enemyId:'spring'}));
   assert.equal(snapshot.enemyId,null);

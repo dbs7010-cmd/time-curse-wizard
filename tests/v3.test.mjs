@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import {newRun,step,knownSpells,validRun,normalizeRun,intent,enemyStats} from '../src/engine.js';
 import {TALENTS,SKILLS,skillPool,rewardInfo} from '../src/skills.js';
 import {learnSkill} from '../src/combat-skills.js';
+import {FIGHT_PACE} from '../src/content.js';
 import {CommerceServices,emptyProfile,validProfile,normalizeProfile} from '../src/services.js';
+// Mechanic checks use the original one-to-one fight pace so their numbers stay readable;
+// the lengthened pace itself is covered by the balance and journey tests.
+Object.assign(FIGHT_PACE,{hp:1,attack:1,firstHp:1,firstAttack:1});
 
 function fight(talent,seed=23){let s=newRun(seed,talent);for(const action of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,action).state;s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.battle.index=1;return s;}
 const damage=result=>result.events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((sum,e)=>sum+e.amount,0);
