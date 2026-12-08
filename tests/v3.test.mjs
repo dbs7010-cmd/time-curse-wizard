@@ -30,7 +30,7 @@ const scenarios=[
 ];
 for(const [talent,passive,active,kind] of scenarios)test(talent+' / '+SKILLS[passive].path+': '+SKILLS[passive].name+' changes the actual combat result',()=>{
   const base=fight(talent);if(SKILLS[active]&&!base.build.actives[active])learnSkill(base,active);
-  base.player.mana=base.player.maxMana=10;base.player.hp=Math.min(base.player.hp,base.player.maxHp-25);
+  base.player.mana=base.player.maxMana=10;base.player.maxHp=Math.max(base.player.maxHp,90);base.player.hp=Math.min(base.player.maxHp,Math.max(base.player.hp,65));
   if(kind==='focused')base.battle.focused=true;if(kind==='echo')base.battle.casts=2;if(kind==='alternate')base.battle.lastKind='magic';if(kind==='heal')base.battle.curse=8;if(kind==='charge'||active==='detonate')base.battle.charges=2;
   const enhanced=structuredClone(base);learnSkill(enhanced,passive);learnSkill(enhanced,passive);
   const ordinary=step(base,{type:'battle',id:active}),synergy=step(enhanced,{type:'battle',id:active});

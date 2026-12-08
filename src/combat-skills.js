@@ -8,15 +8,16 @@ export const TALENT_RULES={
   linkBoost:.4,linkShield:5,                // 마법기사 연계: blade↔magic switch +40% and shield 5
   guardShield:1,guardCounter:1,              // 수호자: guarding adds shield 1 and counter 1
   shieldCounter:1,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
-  curseHeal:.35,                              // 네크로맨서 저주: curse ticks heal 35% of their damage
-  deviceBase:4,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 4 + 30% power each charged turn
+  curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
+  deviceBase:5,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 5 + 30% power each charged turn
   armorCap:.55,reservoir:.1,
-  corpseLimit:2,corpseHp:.25,corpseAttack:.15,corpsePower:.1,  // 네크로맨서 시체: from a fallen normal enemy
+  corpseLimit:2,corpseHp:.2,corpseAttack:.12,corpsePower:.1,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
-  reagentBurst:2,                          // 연금술사 약물: both reagents on the enemy → detonation +200%
-  evadeChance:.4,                            // 독 안개 회피: 40% per hit
-  toxinPower:.3};                            // 독: each tick adds 30% of power
+  reagentBurst:2.5,                          // 연금술사 약물: both reagents on the enemy → detonation +250%
+  evadeChance:.5,                            // 독 안개 회피: 50% per hit
+  toxinPower:.4,
+  throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
 }

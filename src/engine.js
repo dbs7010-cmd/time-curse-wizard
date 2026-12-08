@@ -255,7 +255,9 @@ function battleAction(state, id, events) {
   let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0;
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
-  const heal = amount => { const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + amount); if (p.hp > before) { events.push({ type: 'heal', amount: p.hp - before, hp: p.hp }); lines.push('체력 '+(p.hp-before)+' 회복'); } };
+  const heal = amount => { const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + amount); if (p.hp > before) { events.push({ type: 'heal', amount: p.hp - before, hp: p.hp }); lines.push('체력 '+(p.hp-before)+' 회복'); }
+    // 시체 군주: healing beyond full health flows into the raised corpses.
+    const spill=Math.floor((amount-(p.hp-before))*TALENT_RULES.throneSpill);if(spill>0&&passiveLevel(state,'corpseThrone')){let mended=0;for(const m of (state.minions||[]).filter(m=>m.hp>0&&m.hp<m.maxHp)){const add=Math.min(m.maxHp-m.hp,spill);m.hp+=add;mended+=add;}if(mended){events.push({type:'minionHeal',amount:mended});lines.push('넘친 생기가 시체를 메운다. '+mended+' 회복.');}} };
   const hurtEnemy = (amount, spell, critical = false, details={}) => {
     const absorbed = details.pierce?0:Math.min(b.enemyShield, amount); b.enemyShield -= absorbed;
     const damage = Math.min(b.hp,Math.max(0, amount - absorbed)); b.hp = Math.max(0, b.hp - damage);
@@ -306,7 +308,7 @@ function battleAction(state, id, events) {
   // Alchemist toxin on the enemy: deals its stacks, then fades by one.
   if(b.toxin>0){const damage=hurtEnemy(b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');b.toxin--;if(b.hp<=0){win(state,events);return state;}}
   // Necromancer corpses: each raised corpse strikes every turn.
-  for(const m of (state.minions||[]).filter(m=>m.hp>0)){const damage=hurtEnemy(m.attack+Math.floor(p.power*TALENT_RULES.corpsePower),'corpse');lines.push(m.name+' 시체가 덤벼든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
+  for(const m of (state.minions||[]).filter(m=>m.hp>0)){const damage=hurtEnemy(Math.round((m.attack+Math.floor(p.power*TALENT_RULES.corpsePower)+2*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone'))),'corpse');lines.push(m.name+' 시체가 덤벼든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
   // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
   if(b.devices>0&&(b.charges>0||TALENT_RULES.idleDevice>0)){const charged=b.charges>0;if(charged)b.charges--;const boosted=b.deviceBoost>0;const damage=hurtEnemy(Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+2*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0)),'device');if(boosted){b.deviceBoost--;if(hasSynergy(state,'closedCircuit'))gainShield(state,Math.min(6,b.devices*3));}lines.push('자동 장치 · '+damage+' 피해');if(b.hp<=0){win(state,events);return state;}}
   if (skip) { events.push({ type: 'stun' }); lines.push('소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.'); }
@@ -323,13 +325,18 @@ function battleAction(state, id, events) {
       let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
       if(b.weaken>0)incoming=Math.max(1,Math.round(incoming*(1-TALENT_RULES.weaken)));
       // Raised corpses stand in front and take most of the blow; a fallen corpse is lost for good.
-      const front=(state.minions||[]).find(m=>m.hp>0);
-      if(front){
-        const share=Math.min(front.hp,Math.ceil(incoming*TALENT_RULES.corpseShare)),taken=guard?Math.max(0,Math.ceil(share*guardFactor(state))):share;front.hp=Math.max(0,front.hp-taken);corpseTotal+=taken;incoming-=share;
+      // With 시체 군주 they take the whole blow, the next corpse stepping in when the front one falls.
+      const throne=passiveLevel(state,'corpseThrone');
+      let share=Math.ceil(incoming*(throne?1:TALENT_RULES.corpseShare));
+      for(let front=(state.minions||[]).find(m=>m.hp>0);front&&share>0;front=state.minions.find(m=>m.hp>0)){
+        const factor=Math.max(.1,1-TALENT_RULES.throneGuard*throne)*(guard?guardFactor(state):1);
+        const raw=Math.min(share,Math.ceil(front.hp/Math.max(.01,factor))),taken=Math.min(front.hp,Math.max(0,Math.ceil(raw*factor)));
+        front.hp-=taken;corpseTotal+=taken;incoming-=raw;share-=raw;
         events.push({type:'minionHit',name:front.name,amount:taken,hp:front.hp,hit:i,hits:move.hits});
         if(front.hp<=0){state.minions=state.minions.filter(m=>m!==front);events.push({type:'minionLost',name:front.name});lines.push(front.name+' 시체가 무너졌다. 다시는 일어나지 않는다.');}
-        if(incoming<=0)continue;
+        if(!throne)break;
       }
+      if(corpseTotal&&incoming<=0)continue;
       let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*TALENT_RULES.armorCap)));
       if (guard) damage = Math.max(0, Math.ceil(damage * guardFactor(state)));
       const piercing=Math.ceil(damage*(move.pierce||0));

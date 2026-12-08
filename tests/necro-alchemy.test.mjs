@@ -51,3 +51,12 @@ test('the new build skills stay with their own talent',()=>{
   for(const id of ['rot','graveCall','toxicMist','emberVial']){assert.ok(SKILLS[id].bound);assert.ok(!pool.includes(id),id);}
   assert.ok(TALENT_RULES.corpseLimit===2);
 });
+test('시체 군주: corpses take the whole blow, the next one stepping in, and surplus healing mends them',()=>{
+  let s=battle('necromancer');s.build.passives.corpseThrone=1;s.battle.hp=9999;s.battle.maxHp=9999;
+  s.minions=[{id:normal,name:'앞',level:1,maxHp:3,hp:3,attack:1},{id:normal,name:'뒤',level:1,maxHp:400,hp:400,attack:1}];
+  let r;for(let i=0;i<6;i++){r=step(s,{type:'battle',id:'wither'});if(r.events.some(e=>e.type==='enemyAttack'||e.type==='minionHit'))break;s=r.state;}
+  assert.ok(r.events.some(e=>e.type==='minionHit'));
+  assert.equal(r.state.player.hp,s.player.hp,'the hero takes nothing while a corpse stands');
+  const n=r.state;n.player.hp=n.player.maxHp;n.minions.at(-1).hp=10;n.build.actives.drainThread=1;n.build.uses.drainThread=5;
+  const healed=step(n,{type:'battle',id:'drainThread'}).state;assert.ok(healed.minions.at(-1).hp>10);
+});
