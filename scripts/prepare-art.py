@@ -25,9 +25,9 @@ FX_SCALE = 0.5
 START_SOURCE_MTIME = max(p.stat().st_mtime for p in (Path(__file__).resolve().parents[1] / 'art' / 'b').rglob('*.webp'))
 
 
-def save(image, path, quality, alpha):
+def save(image, path, quality, alpha, force=False):
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and path.stat().st_mtime >= START_SOURCE_MTIME:
+    if not force and path.exists() and path.stat().st_mtime >= START_SOURCE_MTIME:
         return  # already generated from the current art/b delivery
     image.save(path, 'WEBP', quality=quality, method=6, **({'exact': True} if alpha else {}))
 
@@ -50,11 +50,16 @@ def main():
         save(image, OUT / name, 80, False)
         index['backgrounds'][path.stem] = {'file': name, 'w': image.width, 'h': image.height}
 
+    trims = {}
     for path in sorted((SRC / 'characters').glob('hero-*.webp')):
-        image = fit(Image.open(path).convert('RGBA'), ACTOR_MAX)
+        image = Image.open(path).convert('RGBA')
+        # Trim to the visible figure (alpha > 8) so the cut edge sits exactly on the stage edge.
+        box = image.split()[-1].point(lambda v: 255 if v > 8 else 0).getbbox() or (0, 0, image.width, image.height)
         talent = path.stem.removeprefix('hero-')
+        trims[talent] = (box, image.size)
+        image = fit(image.crop(box), ACTOR_MAX)
         name = 'hero/' + path.name
-        save(image, OUT / name, 84, True)
+        save(image, OUT / name, 84, True, force=True)
         index['heroes'][talent] = {'file': name, 'w': image.width, 'h': image.height}
 
     monsters = json.loads((SRC / 'spec' / 'monster-assets.json').read_text())
@@ -124,7 +129,13 @@ def main():
             index['skillIcons'][key] = {'file': name}
 
     layout = json.loads((SRC / 'spec' / 'battle-layout.json').read_text())
-    index['anchors'] = {k: {'cast': v['cast'], 'hit': v['hit']} for k, v in layout['anchors'].items()}
+    def retarget(point, talent):
+        # Anchors are fractions of the original portrait; move them into the trimmed one.
+        if talent not in trims:
+            return point
+        (l, t, r, b), (w, h) = trims[talent]
+        return [round((point[0] * w - l) / (r - l), 4), round((point[1] * h - t) / (b - t), 4)]
+    index['anchors'] = {k: {'cast': retarget(v['cast'], k), 'hit': retarget(v['hit'], k)} for k, v in layout['anchors'].items()}
     chapters = json.loads((SRC / 'spec' / 'chapter-art-map.json').read_text())['chapters']
     index['chapters'] = [{'season': c['season'], 'returned': c['returned'], 'boss': c['boss'],
                           'ordinary': c['ordinaryMonsters'], 'backgrounds': c['backgrounds']} for c in chapters]

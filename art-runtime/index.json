@@ -131,27 +131,27 @@
   "alchemist": {
    "file": "hero/hero-alchemist.webp",
    "w": 900,
-   "h": 822
+   "h": 805
   },
   "guardian": {
    "file": "hero/hero-guardian.webp",
    "w": 900,
-   "h": 900
+   "h": 895
   },
   "mage": {
    "file": "hero/hero-mage.webp",
    "w": 900,
-   "h": 822
+   "h": 813
   },
   "necromancer": {
    "file": "hero/hero-necromancer.webp",
-   "w": 900,
+   "w": 885,
    "h": 900
   },
   "spellblade": {
    "file": "hero/hero-spellblade.webp",
    "w": 900,
-   "h": 900
+   "h": 872
   }
  },
  "monsters": {
@@ -1618,52 +1618,52 @@
  "anchors": {
   "mage": {
    "cast": [
-    0.93,
-    0.51
+    0.9584,
+    0.4929
    ],
    "hit": [
-    0.48,
-    0.55
+    0.485,
+    0.5354
    ]
   },
   "spellblade": {
    "cast": [
-    0.965,
-    0.215
+    0.9892,
+    0.1617
    ],
    "hit": [
-    0.47,
-    0.57
+    0.468,
+    0.5475
    ]
   },
   "guardian": {
    "cast": [
-    0.73,
-    0.67
+    0.7413,
+    0.6522
    ],
    "hit": [
-    0.48,
-    0.57
+    0.4786,
+    0.5466
    ]
   },
   "necromancer": {
    "cast": [
-    0.86,
-    0.95
+    0.9164,
+    0.9615
    ],
    "hit": [
-    0.46,
-    0.55
+    0.4776,
+    0.5299
    ]
   },
   "alchemist": {
    "cast": [
-    0.85,
-    0.4
+    0.8829,
+    0.3703
    ],
    "hit": [
-    0.47,
-    0.57
+    0.4799,
+    0.5546
    ]
   }
  },

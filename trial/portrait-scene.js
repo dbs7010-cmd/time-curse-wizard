@@ -15,7 +15,7 @@ const MAGIC_TINT={fireball:0xffb066,ashBrand:0xff9a6a,comet:0xc8b8ff,splitSpark:
 const FAMILY_TINT={'fire-impact':0xffb066,curse:0xb48cff,spark:0xffe27a,frost:0xbfe6ff,heal:0xc8f0a8,ward:0xcfe4ff,'blade-slash':0xe8f0ff};
 
 export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initialKeys=[]}={}){
-  let pendingHeavy=false,pendingHits=1,scene,backdrop,shadeTop,shadeBottom,hero,enemy,art='',story=true,season='spring',reverse=false,encounter=null,flash='',particles=0,idle=[];
+  let pendingHeavy=false,pendingHits=1,scene,backdrop,shadeTop,shadeBottom,hero,enemy,enemyShadow,art='',story=true,season='spring',reverse=false,encounter=null,flash='',particles=0,idle=[];
   let retained=new Set(initialKeys.filter(key=>B_MANIFEST[key]));
   const live=new Set(),variants=new Set();
   let resolveReady,rejectReady;
@@ -147,6 +147,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       scene=this;backdrop=this.add.image(0,0,'__DEFAULT').setOrigin(0);
       shadeTop=this.add.graphics().setDepth(1);shadeBottom=this.add.graphics().setDepth(1);
       hero=this.add.image(0,0,'__DEFAULT').setDepth(6).setVisible(false);enemy=this.add.image(0,0,'__DEFAULT').setDepth(5).setVisible(false);
+      // A soft contact shadow so the enemy stands on the ground instead of hovering over it.
+      enemyShadow=this.add.ellipse(0,0,10,10,0x05090b,.42).setDepth(4).setVisible(false);
       this.time.addEvent({delay:1500,loop:true,callback:()=>{
         if(!motion()||story||particles>=5)return;
         const summer=season==='summer',winter=season==='winter',autumn=season==='autumn';
@@ -161,7 +163,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     if(story)return;
     // A light top fade and a darker floor; the enemy panel is above the stage now, not over it.
     for(let i=0;i<6;i++){shadeTop.fillStyle(0x0b151c,.05*(6-i)/6);shadeTop.fillRect(0,i*20,W,20);}
-    for(let i=0;i<10;i++){shadeBottom.fillStyle(0x0b151c,.05*i/10*2);shadeBottom.fillRect(0,height-200+i*20,W,20);}
+    for(let i=0;i<10;i++){shadeBottom.fillStyle(0x0b151c,.07*i/10*2.4);shadeBottom.fillRect(0,height-160+i*16,W,16);}
   }
 
   return {
@@ -176,7 +178,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(!scene)return;season=nextSeason;reverse=nextReverse;
       const box=host.getBoundingClientRect(),fitted=nextStory?STORY_H:Math.round(Math.min(1500,Math.max(420,W*(box.height||COMBAT_H)/Math.max(1,box.width||W))));
       if(art===key&&story===nextStory&&fitted===stageH&&JSON.stringify(encounter)===JSON.stringify(nextEncounter)){prune();return;}
-      clear();hero.setVisible(false);enemy.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
+      clear();hero.setVisible(false);enemy.setVisible(false);enemyShadow.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
       const height=stageH=fitted;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
       if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
       else{
@@ -187,9 +189,12 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         // Whole figures, never cut: the hero (a half-length portrait) stands on the bottom edge on the
         // left, the enemy on a ground line on the right. Boxes scale with the stage height.
         // The portraits are roughly square, so width is the real limit: about half the stage each.
-        const heroH=Math.min(height*.8,560),enemyH=Math.min(height*(boss?.78:.62),boss?560:450),ground=height-Math.round(height*.04);
-        fitActor(hero,heroArt,{x:8,y:height-heroH,w:480,h:heroH});
-        fitActor(enemy,enemyArt,boss?{x:W-8-490,y:ground-enemyH,w:490,h:enemyH}:{x:W-20-430,y:ground-enemyH,w:430,h:enemyH});
+        // Both share one ground line near the bottom. The hero is a half-length portrait, so its cut
+        // edge sits on the very bottom (hidden in the floor shade); the enemy's feet sit on the line.
+        const heroH=Math.min(height*.78,560),enemyH=Math.min(height*(boss?.74:.58),boss?540:430),ground=height-Math.round(height*.035);
+        fitActor(hero,heroArt,{x:0,y:height-heroH+6,w:470,h:heroH});
+        fitActor(enemy,enemyArt,boss?{x:W-12-480,y:ground-enemyH,w:480,h:enemyH}:{x:W-24-420,y:ground-enemyH,w:420,h:enemyH});
+        enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.72,Math.max(18,enemy.displayWidth*.09)).setVisible(true);
       }
       paintShades(height);startIdle();prune();
     },

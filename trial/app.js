@@ -145,7 +145,7 @@ function renderStatus(){
 function renderLog(lines){
   const feed=$('#turn-log');feed.replaceChildren();
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
-  if(!feed.childElementCount)feed.append(h('p','','예고를 읽고 행동을 선택하세요.'));
+  if(!feed.childElementCount)feed.append(h('p','',journeyMode?'적의 예고를 보고 고르세요. 기술은 길게 눌러 설명.':'예고를 읽고 행동을 선택하세요.'));
 }
 function showSkill(id){
   const content=dialog(SKILLS[id].name);
@@ -166,20 +166,26 @@ function renderActions(){
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||data.name;
     action.setAttribute('aria-label',data.name+' · '+(cd?cd+'턴 대기':Number.isFinite(remaining)?remaining+'회 남음':'무제한'));
     const emblem=skillArt(id,icon(symbols[data.icon]||'star',true));emblem.classList.add('skill-emblem');
-    const stock=h('span','skill-stock');stock.append(h('span','',Number.isFinite(remaining)?remaining+' / '+maxUses(state,id):'∞'));
-    if(cd)stock.append(h('span','cooldown',' · '+cd+'턴'));
-    if(data.quick)stock.append(h('span','quick-mark',' · 즉시'));
-    if(linked)stock.append(h('span','combo-mark',' ↔'));
-    action.append(emblem,h('span','skill-name',data.name),stock);
-    const info=button('i','skill-info',()=>showSkill(id));info.setAttribute('aria-label',data.name+' 설명');info.disabled=busy;
-    cell.append(action,info);skills.append(cell);
+    // In battle a skill is just its icon: uses left as a corner badge, cooldown as a dark veil.
+    // The name stays in aria-label/title; holding the button opens the full description.
+    action.append(emblem);
+    if(Number.isFinite(remaining))action.append(h('span','skill-badge',String(remaining)));
+    if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
+    if(data.quick)action.dataset.quick='true';
+    let hold=0,held=false;
+    action.addEventListener('pointerdown',()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;showSkill(id);},450);});
+    for(const end of ['pointerup','pointerleave','pointercancel'])action.addEventListener(end,()=>clearTimeout(hold));
+    action.addEventListener('click',event=>{if(held){event.stopImmediatePropagation();event.preventDefault();held=false;}},true);
+    action.addEventListener('contextmenu',event=>event.preventDefault());
+    cell.append(action);skills.append(cell);
   }
   const utility=h('div','utility-grid');
   for(const id of ['guard','focus','potion']){
     const action=button('','utility',()=>act({type:'battle',id}));action.dataset.skill=id;
     const stock=id==='potion'?state.player.potions:state.supplies[id];
     action.disabled=busy||Boolean(actionAvailability(state,id));action.title=actionAvailability(state,id)||{guard:'받는 피해 70% 감소',focus:'다음 공격 +20% · 준비 중인 적에게 우선권',potion:'체력 34 회복 · 해독'}[id];
-    action.append(icon(actionIcons[id]),h('span','',actionNames[id]),h('small','',String(stock)));utility.append(action);
+    const label=h('span','utility-label');label.append(h('strong','',actionNames[id]),h('small','',{guard:'피해 감소',focus:'공격 강화',potion:'체력 회복'}[id]));
+    action.append(icon(actionIcons[id]),label,h('span','utility-count',String(stock)));utility.append(action);
   }
   panel.append(skills,utility,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
