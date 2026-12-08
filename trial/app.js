@@ -147,9 +147,19 @@ function renderLog(lines){
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
   if(!feed.childElementCount)feed.append(h('p','',journeyMode?'적의 예고를 보고 고르세요. 기술은 길게 눌러 설명.':'예고를 읽고 행동을 선택하세요.'));
 }
+// Battle actions are grouped by what they do: attack, defend, recover.
+const ROLE_NAMES={attack:'공격',guard:'방어',heal:'회복'};
+function skillRole(id){
+  if(id==='focus')return 'attack';if(id==='guard')return 'guard';if(id==='potion')return 'heal';
+  const data=SKILLS[id];if(!data)return 'attack';
+  if(data.heal||id==='bloom')return 'heal';
+  if(!data.base&&(data.shield||data.guard)&&!data.charge)return 'guard';
+  return 'attack';
+}
+const BASIC_INFO={guard:{short:'받는 피해 감소',long:'이번 턴 받는 피해를 크게 줄인다 (70% 감소)'},focus:{short:'다음 공격 강화',long:'다음 공격 +20%. 적이 준비 중이면 먼저 움직인다'},potion:{short:'체력 회복',long:'체력 34 회복, 독 해제'}};
 function showSkill(id){
   const content=dialog(SKILLS[id].name);
-  content.append(h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
+  content.append(h('p','skill-role-note',ROLE_NAMES[skillRole(id)]+' 기술'),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
 }
 function renderActions(){
   const panel=$('#action-panel');panel.replaceChildren();
@@ -157,7 +167,17 @@ function renderActions(){
   if(journeyMode&&['story','outcome'].includes(state.scene)){journeyViews.story(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['death','chapter','threshold','finale'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
-  const skills=h('div','skill-grid');skills.setAttribute('aria-label','장착한 기술');skills.dataset.count=knownSpells(state).length;
+  const skills=h('div','skill-groups');skills.setAttribute('aria-label','기술');
+  const groups=Object.fromEntries(Object.keys(ROLE_NAMES).map(role=>{const row=h('div','skill-row');row.dataset.role=role;row.setAttribute('role','group');row.setAttribute('aria-label',ROLE_NAMES[role]);row.append(h('span','skill-role',ROLE_NAMES[role]));return [role,row];}));
+  // Guard, focus and herb are cast like any other skill: same icon tile, uses badge and long-press info.
+  const basics=['focus','guard','potion'];
+  const holdInfo=(action,show)=>{
+    let hold=0,held=false;
+    action.addEventListener('pointerdown',()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;show();},450);});
+    for(const end of ['pointerup','pointerleave','pointercancel'])action.addEventListener(end,()=>clearTimeout(hold));
+    action.addEventListener('click',event=>{if(held){event.stopImmediatePropagation();event.preventDefault();held=false;}},true);
+    action.addEventListener('contextmenu',event=>event.preventDefault());
+  };
   for(const id of knownSpells(state)){
     const data=SKILLS[id],cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
     action.dataset.skill=id;const remaining=remainingUses(state,id),unavailable=actionAvailability(state,id),cd=state.battle.cooldowns[id]||0;
@@ -172,22 +192,22 @@ function renderActions(){
     if(Number.isFinite(remaining))action.append(h('span','skill-badge',String(remaining)));
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
-    let hold=0,held=false;
-    action.addEventListener('pointerdown',()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;showSkill(id);},450);});
-    for(const end of ['pointerup','pointerleave','pointercancel'])action.addEventListener(end,()=>clearTimeout(hold));
-    action.addEventListener('click',event=>{if(held){event.stopImmediatePropagation();event.preventDefault();held=false;}},true);
-    action.addEventListener('contextmenu',event=>event.preventDefault());
-    cell.append(action);skills.append(cell);
+    holdInfo(action,()=>showSkill(id));
+    cell.append(action);groups[skillRole(id)].append(cell);
   }
-  const utility=h('div','utility-grid');
-  for(const id of ['guard','focus','potion']){
-    const action=button('','utility',()=>act({type:'battle',id}));action.dataset.skill=id;
-    const stock=id==='potion'?state.player.potions:state.supplies[id];
-    action.disabled=busy||Boolean(actionAvailability(state,id));action.title=actionAvailability(state,id)||{guard:'받는 피해 70% 감소',focus:'다음 공격 +20% · 준비 중인 적에게 우선권',potion:'체력 34 회복 · 해독'}[id];
-    const label=h('span','utility-label');label.append(h('strong','',actionNames[id]),h('small','',{guard:'피해 감소',focus:'공격 강화',potion:'체력 회복'}[id]));
-    action.append(icon(actionIcons[id]),label,h('span','utility-count',String(stock)));utility.append(action);
+  for(const id of basics){
+    const cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
+    action.dataset.skill=id;action.dataset.basic='true';
+    const stock=id==='potion'?state.player.potions:state.supplies[id],unavailable=actionAvailability(state,id);
+    action.disabled=busy||Boolean(unavailable);action.title=unavailable||actionNames[id];
+    action.setAttribute('aria-label',actionNames[id]+' · '+BASIC_INFO[id].short+' · '+stock+'회 남음');
+    const emblem=skillArt(id,icon(actionIcons[id],true));emblem.classList.add('skill-emblem');
+    action.append(emblem,h('span','skill-badge',String(stock)));
+    holdInfo(action,()=>{const content=dialog(actionNames[id]);content.append(h('p','skill-role-note',ROLE_NAMES[skillRole(id)]+' · 기본 기술'),h('p','',BASIC_INFO[id].long+' · 남은 횟수 '+stock));});
+    cell.append(action);groups[skillRole(id)].firstChild.after(cell);
   }
-  panel.append(skills,utility,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
+  skills.append(...Object.values(groups));
+  panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
 function renderConclusion(panel){
   const view=h('section','conclusion');
@@ -202,7 +222,7 @@ function renderConclusion(panel){
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       if(readiness&&!readiness.ready)copy.append(h('small','reward-condition',(data.type==='equipment'?'추가 효과 · ':'')+readiness.note));
       // Say plainly whether this upgrades something already owned or adds something new.
-      const tag=data.level?'강화 Lv.'+data.level+' → '+(data.level+1):data.type==='active'?'새 기술 · '+data.rarity:data.type==='passive'?'새 패시브 · '+data.rarity:data.rarity;
+      const tag=data.level?'강화 Lv.'+data.level+' → '+(data.level+1):data.type==='active'?'새 '+ROLE_NAMES[skillRole(data.skill||id)]+' 기술 · '+data.rarity:data.type==='passive'?'새 패시브 · '+data.rarity:data.rarity;
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),data.type==='active'||data.type==='passive'?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
     });view.append(offers);

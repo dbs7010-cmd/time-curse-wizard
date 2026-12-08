@@ -13,7 +13,7 @@ Run:  python3 scripts/prepare-art.py
 """
 import json
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'art' / 'b'
@@ -127,6 +127,43 @@ def main():
             name = 'skill/' + key + '.webp'
             save(crop, OUT / name, 86, True)
             index['skillIcons'][key] = {'file': name}
+
+    # Guard, focus and herb are cast like skills, so they get skill-style icons too:
+    # a brass-rimmed teal tile built here, with the selected status/item art inside.
+    def basic_icon(sheet_dir, sheet_name, frame_key, out_key, glow, framed=False):
+        atlas = json.loads((SRC / sheet_dir / (sheet_name + '.atlas.json')).read_text())
+        sheet = Image.open(SRC / sheet_dir / (sheet_name + '.webp')).convert('RGBA')
+        data = atlas['frames'][frame_key]; f = data['frame']
+        l, t, r, b = data.get('visibleBoundsInCell') or data.get('visibleBounds') or [0, 0, f['w'], f['h']]
+        art = sheet.crop((f['x'] + l, f['y'] + t, f['x'] + r, f['y'] + b))
+        size = 224
+        tile = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+        mask = Image.new('L', (size, size), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), 22, fill=255)
+        bg = Image.new('RGBA', (size, size), (16, 34, 38, 255))
+        light = Image.new('L', (size, size), 0)
+        ImageDraw.Draw(light).ellipse((20, 14, size - 20, size - 26), fill=120)
+        light = light.filter(ImageFilter.GaussianBlur(28))
+        bg = Image.composite(Image.new('RGBA', (size, size), glow + (255,)), bg, light)
+        tile.paste(bg, (0, 0), mask)
+        if framed:
+            # Item art carries its own thin frame: crop inside it and fill the tile instead.
+            inset = round(min(art.size) * .07)
+            art = art.crop((inset, inset, art.width - inset, art.height - inset))
+        box = size - 12 if framed else 150
+        scale = min(box / art.width, box / art.height)
+        art = art.resize((max(1, round(art.width * scale)), max(1, round(art.height * scale))), Image.LANCZOS)
+        tile.alpha_composite(art, ((size - art.width) // 2, (size - art.height) // 2))
+        rim = ImageDraw.Draw(tile)
+        rim.rounded_rectangle((3, 3, size - 4, size - 4), 20, outline=(120, 92, 48, 255), width=10)
+        rim.rounded_rectangle((6, 6, size - 7, size - 7), 18, outline=(205, 170, 104, 255), width=4)
+        tile = tile.resize((112, 112), Image.LANCZOS)
+        name = 'skill/' + out_key + '.webp'
+        save(tile, OUT / name, 86, True, force=True)
+        index['skillIcons'][out_key] = {'file': name}
+    basic_icon('status', 'status-01', 'guard', 'guard', (52, 96, 104))
+    basic_icon('status', 'status-01', 'focus', 'focus', (96, 92, 60))
+    basic_icon('items', 'items-01', 'herb', 'potion', (54, 98, 62), framed=True)
 
     layout = json.loads((SRC / 'spec' / 'battle-layout.json').read_text())
     def retarget(point, talent):

@@ -2054,6 +2054,15 @@ export default {
   },
   "precision": {
    "file": "skill/precision.webp"
+  },
+  "guard": {
+   "file": "skill/guard.webp"
+  },
+  "focus": {
+   "file": "skill/focus.webp"
+  },
+  "potion": {
+   "file": "skill/potion.webp"
   }
  },
  "skillFx": {

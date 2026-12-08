@@ -17,8 +17,8 @@ is preserved. It is not a claim that the requested full game is complete.
 - Typography: local Pretendard. No paragraphs or development terms in battle.
 - Verbs: read the forecast; cast, guard, focus or heal; inspect details only on demand.
 - Information order: enemy HP and next move, painting, player HP, two result lines,
-  skills with uses/cooldowns, utility actions. Scroll is allowed; the forecast
-  remains visible when the player reaches the commands.
+  then every action as a skill icon (guard, focus and herb included) grouped into
+  attack / defend / recover rows. The battle screen fits one screen without scrolling.
 - Motion: short projectiles, local impacts, separate damage numbers; no full-body
   sliding. Respect reduced motion and provide a faster combat option.
 - State: reuse the existing pure engine. Animation consumes returned events;
