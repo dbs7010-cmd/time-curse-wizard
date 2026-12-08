@@ -3,7 +3,7 @@ import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/content.js';
 import { springStory } from './journey.js';
 
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{}}) {
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{}}) {
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
   let tomeKey='',pick=null,replace='',legend='',level=null;
   function tomes(view,state){
@@ -45,31 +45,50 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     if(values.refill){const item=h('span','choice-effect');item.append(icon('clock'),h('span','','기술·방어 보충'));list.append(item);}
     return list;
   }
+  // Start flow, one page each: title → character (portrait) → difficulty → the first spring.
+  let step='title',talent='mage';
+  const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>['mage','spellblade'].includes(id);
   function menu(panel){
-    const state=getState(),view=h('section','journey-menu');
-    view.append(h('span','eyebrow','사계절의 마법서를 찾아'),h('h2','','시간과 저주와 마법사'));
-    if(state){
-      const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
-      view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
+    const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
+    showHero(step==='talent'?talent:null);
+    if(step==='title'){
+      view.append(h('span','eyebrow','사계절의 마법서를 찾아'),h('h2','','시간과 저주와 마법사'));
+      if(state){
+        const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
+        view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
+      }
+      const fresh=button(isBusy()?'숲을 준비하는 중…':'새로운 여정',state?'secondary-button':'primary',()=>{step='talent';rerender();});fresh.id='new-journey';fresh.disabled=isBusy();view.append(fresh);
+    }else if(step==='talent'){
+      const data=TALENTS[talent],free=isFree(talent);
+      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary));
+      const row=h('div','talent-row');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','재능');
+      for(const id of TALENT_ORDER){
+        const pick=button('','talent-thumb',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));
+        pick.setAttribute('aria-label',TALENTS[id].name+(isFree(id)?'':' · 잠김'));pick.disabled=isBusy();
+        const face=h('img');face.src=heroArt(id);face.alt='';face.decoding='async';pick.append(face);
+        if(!isFree(id)){const lock=icon('lock');lock.classList.add('talent-lock');pick.append(lock);}
+        row.append(pick);
+      }
+      const next=button(free?'다음':'해금 준비 중','primary',()=>{step='difficulty';rerender();});next.id='talent-next';next.disabled=isBusy()||!free;
+      const back=button('뒤로','text-button',()=>{step='title';rerender();});
+      view.append(row,next,back);
+    }else{
+      level??=state?.difficulty||DEFAULT_DIFFICULTY;
+      view.append(h('span','eyebrow',TALENTS[talent].name),h('h2','','난이도'));
+      const levels=h('div','difficulty-choices');levels.setAttribute('role','radiogroup');levels.setAttribute('aria-label','난이도');
+      for(let n=1;n<DIFFICULTIES.length;n++){
+        const pickLevel=button('','difficulty-choice',()=>{level=n;rerender();});
+        pickLevel.dataset.level=String(n);pickLevel.setAttribute('role','radio');pickLevel.setAttribute('aria-checked',String(level===n));pickLevel.disabled=isBusy();
+        const pips=h('span','difficulty-pips');pips.setAttribute('aria-hidden','true');pips.textContent='◆'.repeat(n)+'◇'.repeat(5-n);
+        pickLevel.append(h('strong','',DIFFICULTIES[n].name),pips);levels.append(pickLevel);
+      }
+      const go=button(isBusy()?'숲을 준비하는 중…':'여정 시작','primary',()=>start(talent,level));go.id='start-journey';go.disabled=isBusy();
+      const back=button('뒤로','text-button',()=>{step='talent';rerender();});
+      view.append(levels,go,back);
     }
-    view.append(h('h3','menu-subtitle',isBusy()?'숲을 준비하는 중…':state?'새로운 여정':'난이도와 재능을 고르세요'));
-    level??=state?.difficulty||DEFAULT_DIFFICULTY;
-    const levels=h('div','difficulty-choices');levels.setAttribute('role','radiogroup');levels.setAttribute('aria-label','난이도');
-    for(let n=1;n<DIFFICULTIES.length;n++){
-      const pickLevel=button(DIFFICULTIES[n].name,'difficulty-choice',()=>{level=n;rerender();});
-      pickLevel.dataset.level=String(n);pickLevel.setAttribute('role','radio');pickLevel.setAttribute('aria-checked',String(level===n));pickLevel.disabled=isBusy();levels.append(pickLevel);
-    }
-    view.append(levels);
-    const choices=h('div','talent-choices');
-    for(const id of ['mage','spellblade','guardian','necromancer','alchemist']){
-      const data=TALENTS[id],free=['mage','spellblade'].includes(id),choice=button('','talent-choice',()=>start(id,level));
-      choice.dataset.talent=id;choice.disabled=isBusy()||!free;
-      choice.setAttribute('aria-label',free?data.name+'로 시작':data.name+' · 해금 준비 중');
-      const copy=h('span','talent-copy');copy.append(h('strong','',data.name));
-      choice.append(icon(data.icon),copy);if(!free){const lock=icon('lock');lock.classList.add('talent-lock');choice.append(lock);}choices.append(choice);
-    }
-    view.append(choices);panel.append(view);
+    panel.append(view);
   }
+  const resetMenu=()=>{step='title';};
   function story(panel){
     const state=getState(),node=springStory(state),view=h('section','story-scene');
     view.append(h('span','eyebrow',node.location),h('h2','',node.title));
@@ -126,5 +145,5 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     content.append(list);
     if(state.player.books.length)content.append(h('p','',state.player.books.map(id=>SEASONS[id].book).join(' · ')));
   }
-  return {menu,story,ending,bag};
+  return {menu,story,ending,bag,resetMenu};
 }

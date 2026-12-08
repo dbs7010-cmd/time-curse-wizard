@@ -31,6 +31,12 @@ export class CommerceServices {
     try{const result=await this.ads.showRewarded({placement:'reward-redraw'});return result?.completed===true&&result?.verified===true?{status:'earned',proof:result.proof}:{status:'cancelled',message:'시청이 완료되지 않아 보상은 바뀌지 않았습니다.'};}
     catch(_){return {status:'failed',message:'광고 연결에 실패했어요. 현재 선물로 계속할 수 있습니다.'};}
   }
+  // Gem refresh: the server ledger decides the cost and deducts it. Without a ledger nothing is spent.
+  async gemRefresh(){
+    if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 새로고침을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
+    try{const result=await this.ledger.spendGems({purpose:'reward-redraw'});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
+    catch(_){return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
+  }
   async restore(){
     if(!this.store)return {status:'unavailable',message:'구매 복원 서비스가 아직 연결되지 않았습니다. 실제 결제는 진행되지 않습니다.'};
     try{const result=await this.store.restoreVerifiedEntitlements();if(!validProfile(result))return {status:'failed',message:'검증된 구매 권한을 받지 못했습니다.'};return {status:'restored',profile:normalizeProfile(result)};}

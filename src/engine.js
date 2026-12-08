@@ -374,7 +374,7 @@ export function step(previous, action) {
   } else if(action.type === 'reroll') {
     if(state.scene!=='reward'||!state.reward)throw new Error('지금은 보상을 바꿀 수 없어요.');
     if((state.reward.rerolls??1)<1)throw new Error('이 선물은 한 번만 바꿔볼 수 있어요.');
-    if(state.stage>0&&!action.adRewarded)throw new Error('이 계절에서는 보상형 광고가 완료되어야 바꿀 수 있어요. 현재 선물은 그대로 고를 수 있습니다.');
+    if(state.stage>0&&!action.adRewarded&&!action.paid)throw new Error('봄이 지나면 광고나 보석으로 바꿀 수 있어요. 현재 선물은 그대로 고를 수 있습니다.');
     state.reward.offers=offers(state,state.reward.offers);state.reward.rerolls=0;events.push({type:'choice'});
   } else if (action.type === 'take' || action.type === 'restReward') {
     if (state.scene !== 'reward' || !state.reward) throw new Error('이미 보상을 선택했어요.');

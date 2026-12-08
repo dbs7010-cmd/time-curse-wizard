@@ -88,10 +88,11 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
   async function lunge(target,distance=40){
     if(!motion())return;
     const sprite=actor(target);if(!sprite.visible)return;
-    // The enemy lunges toward the viewer (where the hero stands): a quick swell, then back.
-    const s=sprite.getData('scale'),grow=1+distance/600;
-    await tween(sprite,{scaleX:s*grow,scaleY:s*grow,duration:90,ease:'Quad.easeIn'});
-    scene.tweens.add({targets:sprite,scaleX:s,scaleY:s,duration:duration(160),ease:'Quad.easeOut'});
+    // Each side steps along the diagonal toward the other: the enemy down-left and a little
+    // larger, the hero up-right. Then back.
+    const s=sprite.getData('scale'),x=sprite.x,y=sprite.y,enemySide=target==='enemy',grow=enemySide?1+distance/700:1;
+    await tween(sprite,{x:x+(enemySide?-1:1)*distance,y:y+(enemySide?.4:-.25)*distance,scaleX:s*grow,scaleY:s*grow,duration:90,ease:'Quad.easeIn'});
+    scene.tweens.add({targets:sprite,x,y,scaleX:s,scaleY:s,duration:duration(160),ease:'Quad.easeOut'});
   }
 
   async function projectile(spell){
@@ -179,9 +180,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(missing.length)await new Promise((resolve,reject)=>{let failed=false;const onError=()=>{failed=true;};scene.load.on('loaderror',onError);scene.load.once('complete',()=>{scene.load.off('loaderror',onError);failed?reject(new Error('원화를 불러오지 못했어요. 다시 시도해주세요.')):resolve();});for(const key of missing)scene.load.image(key,B_MANIFEST[key]);scene.load.start();});
       retained=next;
     },
-    show(key,{story:nextStory=false,season:nextSeason='spring',reverse:nextReverse=false,encounter:nextEncounter=null}={}){
+    show(key,{story:nextStory=false,fill=false,season:nextSeason='spring',reverse:nextReverse=false,encounter:nextEncounter=null}={}){
       if(!scene)return;season=nextSeason;reverse=nextReverse;
-      const box=host.getBoundingClientRect(),fitted=nextStory?STORY_H:Math.round(Math.min(1500,Math.max(420,W*(box.height||COMBAT_H)/Math.max(1,box.width||W))));
+      const box=host.getBoundingClientRect(),fitted=nextStory&&!fill?STORY_H:Math.round(Math.min(1500,Math.max(420,W*(box.height||COMBAT_H)/Math.max(1,box.width||W))));
       if(art===key&&story===nextStory&&fitted===stageH&&JSON.stringify(encounter)===JSON.stringify(nextEncounter)){prune();return;}
       clear();hero.setVisible(false);enemy.setVisible(false);enemyShadow.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
       const height=stageH=fitted;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
@@ -191,16 +192,16 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss);
         if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화를 불러오지 못했어요.');
         fitBackground(background,height);
-        // Whole figures, never cut: the hero (a half-length portrait) stands on the bottom edge on the
-        // left, the enemy on a ground line on the right. Boxes scale with the stage height.
-        // The portraits are roughly square, so width is the real limit: about half the stage each.
-        // Both share one ground line near the bottom. The hero is a half-length portrait, so its cut
-        // edge sits on the very bottom (hidden in the floor shade); the enemy's feet sit on the line.
-        // The stage holds the enemy alone, whole and centred on a ground line; the hero is shown
-        // below the action log, so the two never crowd one frame.
-        const ground=height-Math.round(height*.07),enemyH=Math.min(height*(boss?.86:.74),boss?640:520),enemyW=boss?620:540;
-        fitActor(enemy,enemyArt,{x:(W-enemyW)/2,y:ground-enemyH,w:enemyW,h:enemyH});
-        enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.72,Math.max(18,enemy.displayWidth*.09)).setVisible(true);
+        // Depth, not a line-up: the hero is near the viewer in the lower left (a half-length
+        // portrait whose cut edge sits on the bottom), the enemy stands farther back on the right on a
+        // higher ground line. The diagonal keeps a clear gap between them on a narrow phone.
+        const heroH=Math.min(height*.5,500),heroW=Math.min(W*.5,heroH*1.1);
+        fitActor(hero,heroArt,{x:-10,y:height-heroH,w:heroW,h:heroH});
+        const ground=Math.round(height*(boss?.74:.68)),enemyH=Math.min(height*(boss?.66:.54),boss?600:460),enemyW=boss?560:470;
+        fitActor(enemy,enemyArt,{x:W-enemyW-6,y:ground-enemyH,w:enemyW,h:enemyH});
+        enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.7,Math.max(16,enemy.displayWidth*.08)).setVisible(true);
+        // After a win the field stays with the hero alone; the beaten enemy is gone.
+        if(encounter?.defeated){enemy.setVisible(false);enemyShadow.setVisible(false);}
       }
       paintShades(height);startIdle();prune();
     },

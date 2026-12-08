@@ -28,3 +28,14 @@ test('difficulty survives saves, restarts and death resets, and bad values are r
   const death = JSON.stringify({ format: 1, death: true, state: { ...dying, scene: 'story' }, enemyId: null });
   assert.equal(decodeSpringSave(death).state.difficulty, 5);
 });
+
+test('after the first spring a refresh needs an ad or gems; gems are only spent through the server ledger', async () => {
+  const { CommerceServices } = await import('../src/services.js');
+  assert.equal((await new CommerceServices().gemRefresh()).status, 'unavailable');
+  assert.equal((await new CommerceServices({ ledger: { spendGems: async () => ({ spent: false }) } }).gemRefresh()).status, 'failed');
+  const profile = { version: 1, gems: 3, unlockedTalents: ['mage', 'spellblade'], removeAds: false, monthlyPass: null };
+  const ok = await new CommerceServices({ ledger: { spendGems: async () => ({ spent: true, profile }) } }).gemRefresh();
+  assert.equal(ok.status, 'spent'); assert.equal(ok.profile.gems, 3);
+  let s = newRun(5, 'mage', 4); s.stage = 1; s.scene = 'reward'; s.reward = { kind: 'skill', offers: ['focus'], rerolls: 1 };
+  assert.throws(() => step(s, { type: 'reroll' }));
+});

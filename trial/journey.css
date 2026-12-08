@@ -260,9 +260,54 @@ body[data-mode="journey"] .tome-option strong{font-size:14px;line-height:1.25}
 body[data-mode="journey"] .tome-grade{font-size:11px;font-weight:700;color:var(--grade)}
 body[data-mode="journey"] .tome-note{font-size:11.5px;color:#cfc6ad}
 
-/* Difficulty: five steps, picked before the talent. */
-.difficulty-choices{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 10px}
-.difficulty-choice{min-height:44px;padding:6px 2px;border:1px solid rgba(239,228,200,.28);border-radius:8px;background:rgba(10,18,16,.55);color:#e8dfc6;font:inherit;font-size:14px;font-weight:600}
-.difficulty-choice[aria-checked="true"]{background:#efe4c8;color:#1d2a26;border-color:#efe4c8}
-.difficulty-choice[data-level="4"][aria-checked="true"]{background:#c98a5a;border-color:#c98a5a}
+/* v6 battle: the hero is back on the stage (near, lower left) and the enemy stands farther back on
+   the right. The stage gets more height; the hero row below is plain status, no bust. */
+body[data-mode="journey"][data-scene="battle"] #battle-painting{max-height:min(104vw,470px);min-height:190px}
+body[data-mode="journey"][data-scene="battle"] #player-status{display:block;margin-bottom:8px}
+@media (max-height:700px){body[data-mode="journey"][data-scene="battle"] #battle-painting{min-height:150px}}
+
+/* v6 choice window: after a win the same field stays, blurs, and the choice rises over it as a
+   window. The season's spellbooks open the same way over the guardian's arena. */
+body[data-mode="journey"][data-overlay="true"] .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+body[data-mode="journey"][data-overlay="true"] .game>header{position:relative;z-index:3;background:linear-gradient(#0e1a1ff2,#0e1a1fcc)}
+body[data-mode="journey"][data-overlay="true"] #battle-painting{position:absolute;left:0;right:0;top:69px;bottom:0;height:auto;max-height:none;min-height:0;aspect-ratio:auto;z-index:0;background:#0e1a1f}
+body[data-mode="journey"][data-overlay="true"] #battle-painting .painting,body[data-mode="journey"][data-overlay="true"] #render-host{object-fit:cover;animation:field-blur .55s ease-out both}
+body[data-mode="journey"][data-overlay="true"] .npc-portrait,body[data-mode="journey"][data-overlay="true"] .scene-label,body[data-mode="journey"][data-overlay="true"] .trial-footer,body[data-mode="journey"][data-overlay="true"] #player-status{display:none}
+body[data-mode="journey"][data-overlay="true"] .commands{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:transparent;border:0}
+body[data-mode="journey"][data-overlay="true"] #action-panel{margin:0;padding:16px 14px 12px;border:1px solid #d8c99a66;border-radius:14px;background:linear-gradient(180deg,#14232aee,#0e191ef2);box-shadow:0 14px 40px #000c,inset 0 1px 0 #ffffff14;animation:window-in .38s .32s cubic-bezier(.2,.8,.25,1) both}
+body[data-mode="journey"][data-overlay="true"] .conclusion h2,body[data-mode="journey"][data-overlay="true"] .ending-scene h2{margin-top:2px}
+@keyframes field-blur{from{filter:none;transform:none}to{filter:blur(7px) brightness(.55) saturate(.85);transform:scale(1.05)}}
+@keyframes window-in{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+ body[data-mode="journey"][data-overlay="true"] #battle-painting .painting,body[data-mode="journey"][data-overlay="true"] #render-host{animation:none;filter:blur(7px) brightness(.55)}
+ body[data-mode="journey"][data-overlay="true"] #action-panel{animation:none}
+}
+.gem-refresh{color:#9fd3e8}
+
+/* Start flow: character select shows the chosen hero standing in the title painting; the next
+   page picks the difficulty. */
+.talent-hero{position:absolute;left:50%;bottom:0;height:94%;max-width:96%;object-fit:contain;object-position:bottom;transform:translateX(-50%);filter:drop-shadow(0 8px 18px #000a);pointer-events:none;z-index:2}
+.talent-hero.hero-enter{animation:hero-enter .32s ease-out}
+@keyframes hero-enter{from{opacity:0;transform:translateX(-46%)}to{opacity:1;transform:translateX(-50%)}}
+body[data-mode="journey"][data-scene="menu"] #battle-painting::after{content:'';position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,#14231fe6);z-index:1;pointer-events:none}
+.journey-menu .talent-name{font-size:24px;margin:2px 0 4px}
+.journey-menu .talent-summary{margin:0 0 12px;font-size:14px;color:#d9d2bb}
+.talent-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.talent-thumb{position:relative;aspect-ratio:1;padding:0;border:2px solid #d8c99a33;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a5450,#14222a)}
+.talent-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block}
+.talent-thumb[aria-checked="true"]{border-color:#efd58f;box-shadow:0 0 0 2px #efd58f55,0 0 12px #efd58f55}
+.talent-thumb .talent-lock{position:absolute;right:3px;bottom:3px;width:16px;height:16px;padding:2px;border-radius:50%;background:#0b1418dd;color:#e8dfc6}
+.talent-thumb:has(.talent-lock) img{filter:grayscale(.7) brightness(.6)}
+.journey-menu .text-button{display:block;margin:4px auto 0}
+.secondary-button{width:100%;min-height:46px;margin-top:10px;border:1px solid #b2a67d88;border-radius:3px;background:transparent;color:#f4ecd7;font-size:14px}
+.difficulty-choices{display:grid;gap:6px;margin:10px 0 12px}
+.difficulty-choice{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:8px 14px;border:1px solid #efe4c844;border-radius:10px;background:#0a1210aa;color:#e8dfc6;font:inherit}
+.difficulty-choice strong{font-size:16px}
+.difficulty-pips{font-size:12px;letter-spacing:.18em;color:#d8c99a99}
+.difficulty-choice[aria-checked="true"]{background:#efe4c8;border-color:#efe4c8;color:#1d2a26}
+.difficulty-choice[aria-checked="true"] .difficulty-pips{color:#6a5a34}
+.difficulty-choice[data-level="4"][aria-checked="true"]{background:#d49766;border-color:#d49766}
 .difficulty-choice[data-level="5"][aria-checked="true"]{background:#a8443c;border-color:#a8443c;color:#fff4ea}
+.difficulty-choice[data-level="5"][aria-checked="true"] .difficulty-pips{color:#ffd9cf}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:first-child:not(:nth-last-child(-n+2)){color:#6e634e}
+body[data-mode="journey"][data-overlay="true"] #battle-painting{top:0}
