@@ -1,4 +1,4 @@
-import { SKILLS, TALENTS, skillSummary } from '../src/skills.js';
+import { SKILLS, TALENTS, skillSummary, gradeName } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS } from '../src/content.js';
 import { springStory } from './journey.js';
@@ -28,7 +28,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const data=TALENTS[id],free=['mage','spellblade'].includes(id),choice=button('','talent-choice',()=>start(id));
       choice.dataset.talent=id;choice.disabled=isBusy()||!free;
       choice.setAttribute('aria-label',free?data.name+'로 시작':data.name+' · 해금 준비 중');
-      const copy=h('span','talent-copy');copy.append(h('strong','',data.name));if(free)copy.append(h('small','',id==='mage'?'불씨와 원소의 조합':'검술과 마법의 연계'));
+      const copy=h('span','talent-copy');copy.append(h('strong','',data.name));
       choice.append(icon(data.icon),copy);if(!free){const lock=icon('lock');lock.classList.add('talent-lock');choice.append(lock);}choices.append(choice);
     }
     view.append(choices);panel.append(view);
@@ -53,8 +53,6 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
         choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);if(delta.childElementCount)choice.append(delta);
-        if(data.encounter||node.encounters&&!data.effect)choice.append(h('small','route-preview',data.detail));
-        if(state.stage===0&&state.node===3)choice.append(h('small','route-preview',data.nextEnemy?'다음 · 가시뿌리':'다음 · 이끼등불 버섯'));
         choices.append(choice);
       });view.append(choices);
     }
@@ -72,19 +70,6 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
       if(state.stage===0)view.append(h('p','','돌다리 위에서 그녀가 손을 흔든다. 돌아오겠다고 말하고, 그는 봄을 떠난다.'));
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();view.append(travel);
-      const unlearned=state.player.books.filter(id=>!state.build.actives[SEASONS[id].spell]);
-      if(unlearned.length){
-        const books=h('details','book-study');books.append(h('summary','','마법서 펼치기'));
-        for(const id of unlearned){
-          const spell=SEASONS[id].spell,learn=button(SKILLS[spell].name+' 배우기','text-button',()=>dispatch({type:'studyBook',season:id,...(replacement.value?{replace:replacement.value}:{})})),replacement=h('select');
-          replacement.setAttribute('aria-label',SEASONS[id].name+' 마법으로 바꿀 기술');replacement.dataset.bookReplace=id;
-          const blank=h('option','','바꿀 기술');blank.value='';replacement.append(blank);
-          for(const key of Object.keys(state.build.actives).filter(key=>key!==primarySkill(state))){const option=h('option','',SKILLS[key].name);option.value=key;replacement.append(option);}
-          const full=Object.keys(state.build.actives).length>=4;learn.disabled=isBusy()||full;learn.dataset.studyBook=id;
-          replacement.onchange=()=>{learn.disabled=isBusy()||(full&&!replacement.value);};replacement.disabled=isBusy();
-          const row=h('div','book-study-row');if(full)row.append(replacement);row.append(learn);books.append(row);
-        }view.append(books);
-      }
       panel.append(view);return;
     }
     const again=button(state.scene==='death'?'처음부터 다시 걷기':'새로운 여정','primary',restart);again.id='retry';again.disabled=isBusy();view.append(again);panel.append(view);
@@ -94,18 +79,13 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     content.append(h('p','bag-stats','Lv.'+state.player.level+' · 마력 '+state.player.power+' · 방어 '+state.player.armor));
     const list=h('div','bag-list');
     for(const [id,level] of Object.entries(state.build.actives)){
-      const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · Lv.'+level);detail.append(summary,h('p','',skillSummary(state,id)));list.append(detail);
+      const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · '+gradeName(state,id));detail.append(summary,h('p','',skillSummary(state,id)));list.append(detail);
     }
     for(const [id,level] of Object.entries(state.build.passives)){
       const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · '+level+' / '+SKILLS[id].maxLevel);detail.append(summary,h('p','',SKILLS[id].description));list.append(detail);
     }
     content.append(list);
     if(state.player.books.length)content.append(h('p','',state.player.books.map(id=>SEASONS[id].book).join(' · ')));
-    const paths=h('details'),summary=h('summary','','성장 방향');paths.append(summary);
-    for(const path of TALENTS[state.talent].paths)paths.append(h('p','',path));content.append(paths);
-    const notes=h('details');notes.append(h('summary','','여정의 단서'));
-    for(const text of CHAPTERS[0].nodes[0].text)notes.append(h('p','',text.replaceAll('파이어볼',SKILLS[primarySkill(state)].name)));
-    content.append(notes);
   }
   return {menu,story,ending,bag};
 }

@@ -158,7 +158,7 @@ function die(state, events) {
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
     // With only three free slots, owned skills come back more often so builds can climb grades.
-    if(data?.skill&&data.type==='active'){if(state.build.actives[data.skill])weight*=2.2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
+    if(data?.skill&&data.type==='active'){if(state.build.actives[data.skill])weight*=2.2;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
@@ -387,11 +387,6 @@ export function step(previous, action) {
       state.player.mana = state.player.maxMana;
       state.scene = 'chapter';
     } else { state.node++; beginNode(state, events); }
-  } else if (action.type === 'studyBook') {
-    if(state.scene!=='chapter'||!state.player.books.includes(action.season)||!SEASONS[action.season])throw new Error('쉼터에서 가진 마법서만 펼칠 수 있어요.');
-    const spell=SEASONS[action.season].spell;
-    if(state.build.actives[spell])throw new Error('이미 익힌 마법이에요.');
-    learnSkill(state,spell,action.replace);events.push({type:'upgrade'});
   } else if (action.type === 'ascend') {
     if(state.scene!=='threshold')throw new Error('아직 탑에 오를 수 없어요.');
     state.player.hp=state.player.maxHp;restock(state,true);

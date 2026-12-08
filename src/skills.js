@@ -114,7 +114,7 @@ export function skillReadiness(state,id){
 export function skillOfferId(id) { return 'skill:'+id; }
 export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
 export function rewardInfo(state,id) {
-  if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:'레전더리 둘 중 하나 선택'};}
+  if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=SKILLS[item.passive].maxLevel)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;
@@ -124,9 +124,9 @@ export function rewardInfo(state,id) {
 export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   const data=SKILLS[id];if(data.type==='passive')return data.description;
   if(data.type==='basic'){
-    return '받는 피해 −'+(70+5*(rank-1))+'% · 레벨마다 계절 횟수 +3 · '+data.description;
+    return '받는 피해 −'+(70+5*(rank-1))+'%';
   }
-  if(id==='focus')return '다음 공격 +'+(20+10*(rank-1))+'% · 계절당 '+((SKILL_USES.focus)+rank-1)+'회 · '+data.description;
+  if(id==='focus')return '다음 공격 +'+(20+10*(rank-1))+'% · 계절당 '+((SKILL_USES.focus)+rank-1)+'회';
   const parts=[],hits=data.hits||1;
   if(data.base>0){const damage=Math.round((data.base*hits+state.player.power+(state.player.fireball-1)*3)*(1+(rank-1)*.2)/hits);parts.push('기본 피해 '+damage+(hits>1?' × '+hits:''));}
   if(data.heal||id==='bloom')parts.push('회복 '+(id==='bloom'?25+Math.floor(state.player.power/2)+(rank-1)*5:data.heal+(rank-1)*5+Math.floor(state.player.power/4)));
