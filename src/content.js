@@ -171,7 +171,7 @@ const seasonalStories = {
 // (worn buildings, strangers, inherited memories), never as counted years.
 // The lover, the curse's motive and the accident at 13 are left for the ending.
 export const STORY_BEATS=[
- {arrival:['열세 살에 받은 시간의 저주. 내게 한 해가 흐르는 동안, 세상에는 백 년이 흐른다.','스승들은 나보다 먼저 늙어 떠났고, 남은 것은 연구 노트 한 권. 스물셋의 봄, 혼자 길을 나선다.'],
+ {arrival:['열세 살에 받은 시간의 저주. 내게 한 해가 흐르는 동안, 세상에는 백 년이 흐른다.','마법사의 탑에서 나를 가르친 스승들은 먼저 늙어 떠났고, 남은 것은 연구 노트 한 권. 스물셋의 봄, 혼자 길을 나선다.'],
   stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','손끝을 대면 힘이 스미지만, 몸에 부담이 남는다.'],
   training:['꽃잎 사이로 불씨를 다듬는다. 혼자 익힌 마법이지만, 다가올 싸움에는 충분해야 한다.'],
   camp:['나무 그늘 너머로 꽃뿔이 보인다. 뿔 사이에 보랏빛 조각이 박혀 있다.','소매에 묶인 리본을 한 번 쥐고, 마지막으로 숨을 고른다.']},
