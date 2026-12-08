@@ -50,3 +50,10 @@ test('one free refresh per reward; gem refreshes are unlimited after the first s
   for(let i=0;i<5;i++)r=go(r,{type:'reroll',gems:true}).state;
   assert.equal(r.scene,'reward');assert.equal(r.reward.offers.length,s.reward.offers.length);
 });
+
+test('a gem refresh always shows an upgrade of an owned skill when one exists',async()=>{
+  const {newRun:fresh,step:go}=await import('../src/engine.js');const {choosePolicy}=await import('./policy.mjs');const {rewardInfo}=await import('../src/skills.js');
+  let s=fresh(9,'mage'),k=0;while(!(s.scene==='reward'&&s.stage>0&&s.reward.kind==='skill')&&k++<4000){s=go(s,choosePolicy(s,0)).state;if(s.scene==='death')break;}
+  assert.equal(s.scene,'reward');
+  for(let i=0;i<12;i++){s=go(s,{type:'reroll',gems:true}).state;assert.ok(s.reward.offers.some(id=>rewardInfo(s,id)?.level>0),JSON.stringify(s.reward.offers));}
+});

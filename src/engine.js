@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
@@ -161,10 +161,12 @@ function die(state, events) {
   return reset;
 }
 
-function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
+function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
     // With only three free slots, owned skills come back more often so builds can climb grades.
-    if(data?.skill&&data.type==='active'){if(state.build.actives[data.skill])weight*=2.2;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
+    if(data?.skill&&data.type==='active'){if(state.build.actives[data.skill])weight*=2.2;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;
+    // A gem refresh leans toward upgrades of skills the hero already owns.
+    if(ownedBoost!==1&&data?.skill&&(state.build.actives[data.skill]||state.build.passives[data.skill]||state.build.basics?.[data.skill]))weight*=ownedBoost;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
@@ -172,6 +174,10 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy') {
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
+  // A gem refresh always shows at least one upgrade of an owned skill when one is available.
+  const ownedIds=ownedBoost!==1&&!inner?[...active,...passive].filter(id=>{const k=rewardSkill(id);return k&&(state.build.actives[k]||state.build.passives[k]||state.build.basics?.[k])&&rewardInfo(state,id);}):[];
+  const withOwned=list=>!ownedIds.length||list.some(id=>ownedIds.includes(id))?list:[...list.slice(0,-1),pick(ownedIds.filter(id=>!list.includes(id)).length?ownedIds.filter(id=>!list.includes(id)):ownedIds)];
+  if(ownedIds.length&&kind!=='item')return withOwned(offers(state,exclude,kind,{ownedBoost,inner:true}));
   if(kind==='skill'){
     if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(['skill:runeEdge']),pick(blades)];
     const pool=[...active,...passive],first=pick(active.length?active:pool.length?pool:stats),other=pool.filter(id=>id!==first);
@@ -420,7 +426,7 @@ export function step(previous, action) {
       if(state.stage>0&&!action.adRewarded&&!action.paid)throw new Error('첫 번째 봄이 지나면 보석으로 바꿀 수 있어요. 현재 선물은 그대로 고를 수 있습니다.');
       state.reward.rerolls=0;
     }
-    state.reward.offers=offers(state,state.reward.offers);events.push({type:'choice'});
+    state.reward.offers=offers(state,state.reward.offers,undefined,action.gems?{ownedBoost:GEM_REFRESH.ownedBoost}:{});events.push({type:'choice'});
   } else if (action.type === 'take' || action.type === 'restReward') {
     if (state.scene !== 'reward' || !state.reward) throw new Error('이미 보상을 선택했어요.');
     const boss = state.reward.boss;
