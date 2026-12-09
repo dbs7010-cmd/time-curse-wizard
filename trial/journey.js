@@ -41,7 +41,7 @@ export function decodeSpringSave(raw) {
     if(!state||!FREE_TALENTS.includes(state.talent)||state.stage>MAX_PLAYABLE_STAGE||!validRun(state))return null;
     const enemyId=saved.enemyId||null;
     if(enemyId&&!ENEMIES[enemyId])return null;
-    if(state.scene==='reward'&&!['train','passive','shop'].includes(state.reward.kind)){
+    if(state.scene==='reward'&&!['train','passive','shop','shard'].includes(state.reward.kind)){
       const node=currentNode(state);
       if(enemyId!==node.enemy&&!node.alternates?.includes(enemyId)&&!node.encounters?.includes(enemyId)&&!(state.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(enemyId)))return null;
     }

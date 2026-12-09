@@ -62,7 +62,7 @@ test('guard is a finite basic action that cannot be farmed',()=>{
 test('passing a reward is a max-health growth choice that cannot be claimed twice',()=>{
   let s=battle();s.battle.hp=1;s=step(s,{type:'battle',id:'fireball'}).state;
   const before=s.player.maxHp;s=step(s,{type:'restReward'}).state;
-  assert.equal(s.player.maxHp,before+10);assert.throws(()=>step(s,{type:'restReward'}));
+  assert.equal(s.player.maxHp,before+20);assert.throws(()=>step(s,{type:'restReward'}));
 });
 
 test('invalid resource counts are rejected and legacy saves receive resources once',()=>{

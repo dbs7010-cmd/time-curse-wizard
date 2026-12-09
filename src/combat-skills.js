@@ -1,5 +1,5 @@
 import { branchOf,hasSigil } from './branches.js';
-import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
+import { SKILLS, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
 import { ENEMIES } from './content.js';
@@ -69,7 +69,7 @@ export function corpseStrike(state,m,{hurtEnemy,lines,boost=1}){
   return total;
 }
 // A raised corpse's blow.
-export function corpseBlow(state,m){return Math.round((m.attack+Math.floor(state.player.power*TALENT_RULES.corpsePower)+3*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone')+.1*passiveLevel(state,'deathPulse')));}
+export function corpseBlow(state,m){return Math.round((m.attack+Math.floor(state.player.power*TALENT_RULES.corpsePower)+3*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone')+.1*passiveLevel(state,'deathPulse')+(state.talent==='necromancer'?.1*(coreLevel(state)-1):0)));}
 export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyName='적'}) {
   const p=state.player,b=state.battle,data=SKILLS[id],level=skillLevel(state,id)||1,legend=legendOf(state,id);
   const healMul=legend==='spring'?1.6:1,shieldMul=legend==='bulwark'?1.6:1;
@@ -176,7 +176,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     const burst=Boolean(data.detonate&&b.reagentA&&b.reagentB);if(burst){b.reagentA=b.reagentB=false;lines.push('두 시약이 엉겨 붙어 터진다.');}
     if(data.detonate){if(hasSynergy(state,'combustion')){base+=Math.floor(burnLeft(b)*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*4);if(branch==='shockwave'&&b.charges>=3){skip=true;lines.push('충격파가 적을 묶는다.');}b.charges=branch==='relay'?Math.floor(b.charges/2):0;}
     let boost=1;
-    if(burst)boost+=TALENT_RULES.reagentBurst;
+    if(burst)boost+=TALENT_RULES.reagentBurst+.1*(coreLevel(state)-1);
     if(legend==='surge')boost+=.6;
     const focused=b.focused;if(focused)boost+=.35*passiveLevel(state,'focusLens');
     const piercing=focused&&id==='comet'&&hasSynergy(state,'glassFocus');
@@ -205,10 +205,10 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='boneSpear')boost+=.6*(state.minions||[]).filter(m=>m.hp>0).length;
     // Talent rules, each visible in the hero's status and named in the log.
     // Spellblade — 연계: switching between blade and magic strikes harder and raises a small shield.
-    if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.2*passiveLevel(state,'pairedRunes')+(branch==='edgeSurge'?.3:0);gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0)+(branch==='edgeShield'?3:0));lines.push('검과 마법이 맞물린다.');}
+    if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.1*(coreLevel(state)-1)+.2*passiveLevel(state,'pairedRunes')+(branch==='edgeSurge'?.3:0);gainShield(state,TALENT_RULES.linkShield+coreLevel(state)-1+(hasSynergy(state,'crossedRunes')?5:0)+(branch==='edgeShield'?3:0));lines.push('검과 마법이 맞물린다.');}
     b.lastKind=kind;b.focused=false;b.casts++;
     // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
-    const resonance=state.talent==='mage'&&(!state.build.path||state.build.path==='arcane')&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
+    const resonance=state.talent==='mage'&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
     // 얼음 창: a weakened enemy takes more.
     if(data.frostBite&&b.weaken>0)boost+=branch==='shatterIce'?.8:data.frostBite;
     // Sigils: rules that make a moment worth acting in.
@@ -220,7 +220,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='seed'){b.seeds++;if(b.seeds>=4){boost+=2;b.seeds=0;lines.push('심어 둔 불씨가 한꺼번에 터진다.');}}
     if(branch==='shatter'&&b.enemyShield>0){boost+=.8;}
     const scatter=hasSigil(state,'sigilScatter')&&hits>=2?2:0;
-    if(resonance){boost+=TALENT_RULES.resonanceBoost+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
+    if(resonance){boost+=TALENT_RULES.resonanceBoost+.15*(coreLevel(state)-1)+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
       const critical=random()<(p.crit??12)/100+.1*passiveLevel(state,'precision');
@@ -275,7 +275,7 @@ export function learnSkill(state,id,replace) {
   const pool=data.type==='passive'?state.build.passives:state.build.actives;
   const level=pool[id]||0;
   if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
-  if(data.type==='passive'&&!level&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('패시브는 10종까지 배울 수 있어요. 배운 능력은 계속 강화할 수 있습니다.');
+  if(data.type==='passive'&&!level&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('능력은 6종까지 가질 수 있어요. 가진 능력은 계속 올릴 수 있어요.');
   if(data.type==='active'&&!level&&Object.keys(pool).length>=ACTIVE_LIMIT){
     if(!replace||replace===talentOf(state).start||!pool[replace])throw new Error('교체할 기존 기술을 먼저 골라주세요.');
     delete pool[replace];delete state.build.uses[replace];if(state.build.legend)delete state.build.legend[replace];if(state.build.branch)delete state.build.branch[replace];

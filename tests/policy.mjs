@@ -1,5 +1,5 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
-import { shopPrice } from '../src/engine.js';
+import { shopPrice,startShardOffers } from '../src/engine.js';
 import { EQUIPMENT,equipmentPool } from '../src/builds.js';
 import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
 
@@ -9,6 +9,7 @@ export function rewardScore(s,id,path,ban=''){
   if(process.env.SKILLED)return skilledScore(s,id,data,path,ban);
   if(data.skill===ban)return -100;
   if(data.type==='fusion')return 20;
+  if(data.type==='shard')return data.skill?(data.skill===data.core?7:6):5;
   let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
   if(data.talent===s.talent)score+=1;
   if(data.path===path)score+=8;
@@ -39,6 +40,7 @@ function skilledScore(s,id,data,path,ban){
 }
 export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
+  const opening=startShardOffers(s);if(opening.length){let best=0;opening.forEach((id,i)=>{if(rewardScore(s,id,path,ban)>rewardScore(s,opening[best],path,ban))best=i;});return {type:'startShard',index:best};}
   if(s.scene==='story'){const choices=currentNode(s).choices;const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
   if(s.scene==='outcome')return {type:'continue'};
   if(s.scene==='chapter'){

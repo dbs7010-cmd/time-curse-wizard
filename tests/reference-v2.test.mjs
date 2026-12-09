@@ -90,8 +90,9 @@ test('sixteen actual pre-expansion saves preserve their scene, health, random st
     {const {crit,evade,...player}=s.player;assert.equal(crit,12);assert.equal(evade,5);assert.deepEqual(player,saved.state.player);}assert.equal(s.rng,saved.state.rng);// The retired focus skill is dropped from old builds; nothing else in the build changes.
     const old=saved.state.build,strip=b=>{const {focus:_a,...actives}=b.actives,{focus:_u,...uses}=b.uses||{};return {...b,actives,uses};};
     assert.equal(s.build.actives.focus,undefined);
-    if(Object.keys(strip(old).actives).length<=4)assert.deepEqual(strip(s.build),strip(old));
-    else{assert.equal(Object.keys(s.build.actives).length,4);assert.ok(Object.entries(s.build.actives).every(([id,level])=>old.actives[id]===level));assert.deepEqual(s.build.passives,old.passives);}if(saved.state.battle){
+    // The talent's own ability (2026-12-10) is added at Lv1; nothing else changes.
+    if(Object.keys(strip(old).actives).length<=4)assert.deepEqual(strip(s.build),{...strip(old),passives:{resonance:1,...strip(old).passives}});
+    else{assert.equal(Object.keys(s.build.actives).length,4);assert.ok(Object.entries(s.build.actives).every(([id,level])=>old.actives[id]===level));assert.deepEqual(s.build.passives,{resonance:1,...old.passives});}if(saved.state.battle){
       // Balance v4 retuned enemy growth: the enemy keeps its health proportion, everything else is untouched.
       // Necromancer/alchemist build fields are added with their empty defaults.
       const {hp,maxHp,toxin,weaken,evade,reagentA,reagentB,telegraphed,calmed,fbStack,seeds,lastSpell,eThorns,eCharge,eLast,hex,eMinions,eDevices,eReagent,poisonKind,...rest}=s.battle;assert.deepEqual({toxin,weaken,evade,reagentA,reagentB,telegraphed,calmed,fbStack,seeds,lastSpell,eThorns,eCharge,eLast,hex,eMinions,eDevices,eReagent,poisonKind},{toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:''});const {hp:oldHp,maxHp:oldMax,...oldRest}=saved.state.battle;

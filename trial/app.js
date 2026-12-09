@@ -1,4 +1,4 @@
-import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice } from '../src/engine.js';
+import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS } from '../src/content.js';
@@ -121,7 +121,7 @@ function syncPainting(){
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
   // Picks (rewards, gear, stone abilities, the pedlar) rise as a window in the middle of the
   // screen over the dimmed scene, not as cards under a big painting (user, 2026-12-09).
-  const overlay=!menu&&['reward','chapter'].includes(state?.scene);
+  const overlay=!menu&&(['reward','chapter'].includes(state?.scene)||Boolean(state&&startShardOffers(state).length));
   document.body.dataset.overlay=String(overlay);
   // The ending first lets the seasons slip by (snow road, old archive, summer lights), then settles on the bridge.
   if(!menu&&state.scene==='finale'&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
@@ -264,6 +264,7 @@ function renderActions(){
   const sceneKey=menu?'menu':state.stage+':'+state.node+':'+state.scene+':'+(state.reward?.kind||'');
   if(sceneKey!==panelScene){panelScene=sceneKey;if(!settings.reducedMotion){panel.classList.remove('scene-enter');void panel.offsetWidth;panel.classList.add('scene-enter');}}
   if(menu){journeyViews.menu(panel);if(notice)panel.append(h('p','notice',notice));return;}
+  if(journeyMode&&startShardOffers(state).length){renderOpening(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['story','outcome'].includes(state.scene)){journeyViews.story(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['death','chapter','threshold','finale'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
@@ -309,12 +310,24 @@ function renderActions(){
   for(let i=free.length;i<3;i++){const empty=h('div','skill-cell empty-slot');empty.setAttribute('aria-label','빈 기술 칸');skills.append(empty);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
+// The journey opens with one 시간의 조각 picked from three, in the same middle window as rewards.
+function renderOpening(panel){
+  const view=h('section','conclusion');view.append(h('h2','','시간의 조각'),h('span','eyebrow','길을 떠나기 전, 조각 하나를 고른다'));
+  const offers=h('div','reward-options');const list=startShardOffers(state);offers.dataset.count=list.length;
+  list.forEach((id,index)=>{
+    const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
+    choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.disabled=busy;
+    const copy=h('span');copy.append(h('strong','',data.title),h('small','',data.brief||data.text));
+    choice.append(h('small','reward-rarity','시간의 조각'),icon(data.icon),copy);offers.append(choice);
+  });
+  view.append(offers);panel.append(view);
+}
 function renderConclusion(panel){
   const view=h('section','conclusion');
   if(state.scene==='reward'){
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
-    const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 패시브를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
-    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':kind==='skill'?'기술':kind==='item'?'패시브':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
+    const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 능력을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
+    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':kind==='skill'?'기술':kind==='item'?'물품':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
@@ -374,7 +387,9 @@ function renderConclusion(panel){
     const reroll=extra('clock','새로고침',free?'무료 1회':'보석 '+GEM_COSTS.refresh+' · 보유 '+profile.gems,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
     if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
     // No stat pick here: growth comes from levels, rewards are about rules.
-    more.append(reroll);more.dataset.count='1';
+    // Skipping the pick gives maximum health instead.
+    const pass=extra('heart','포기','최대 체력 +20','reward-pass',()=>act({type:'restReward'}));pass.id='pass-reward';
+    more.append(reroll,pass);more.dataset.count='2';
     if(shop){const leave=button('행상과 헤어진다','primary shop-leave',()=>{void sound.effect('tap');act({type:'leave'});});leave.id='leave-shop';leave.disabled=busy;view.append(leave);}
     else if(!storyReward&&!state.reward.offers.some(id=>id.startsWith('path:')))view.append(more);
   }else if(state.scene==='death'){
@@ -445,7 +460,7 @@ function fitFrame(){
   body.style.setProperty('--frame',Math.max(110,Math.floor(stage-spill-2))+'px');
 }
 function render(){
-  document.body.dataset.scene=menu?'menu':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
+  document.body.dataset.scene=menu?'menu':startShardOffers(state).length?'reward':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
   const tabbar=$('#tabbar');if(tabbar){tabbar.hidden=menu||!state;for(const tab of tabbar.querySelectorAll('.tab'))tab.disabled=busy;}

@@ -682,6 +682,7 @@ body[data-mode="journey"] #enemy-status .identity{display:flex;flex-wrap:wrap;al
 .info-label{font-size:13px;opacity:.8}.info-value{font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
 .info-note{grid-column:1 / -1;font-size:11px;opacity:.65;margin-top:2px}
 .info-gear{font-size:13px;margin:0 0 8px}
+.info-section{font-size:12px;font-weight:700;color:#c4b183;margin:4px 0 2px;letter-spacing:.04em}
 
 /* v18 one screen, no scrolling (2026-12-09). Every journey screen fits a portrait phone without
    dragging: a slightly lower painting, tighter story text and cards, and app.js fitFrame() lowers

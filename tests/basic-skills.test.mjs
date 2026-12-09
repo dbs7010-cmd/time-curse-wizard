@@ -30,7 +30,7 @@ test('saves with impossible guard levels are rejected', () => {
   assert.ok(!validRun({ ...s, build: { ...s.build, basics: { fireball: 2 } } }));
 });
 
-test('guard upgrades and other talents\' skills are offered only after the first spring', () => {
+test('guard upgrades come after the first spring and other talents\' skills never appear', () => {
   let basic = false, foreign = false;
   for (let seed = 1; seed <= 20 && !(basic && foreign); seed++) {
     let s = newRun(seed, 'mage');
@@ -38,7 +38,7 @@ test('guard upgrades and other talents\' skills are offered only after the first
       if (s.scene === 'reward' && ['skill','item'].includes(s.reward.kind)) for (const id of s.reward.offers) {
         const info = rewardInfo(s, id);
         if (s.stage === 0) { assert.ok(id !== 'skill:guard'); assert.ok(!info.foreign); }
-        else { basic ||= id === 'skill:guard'; foreign ||= Boolean(info.foreign); }
+        else { basic ||= id === 'skill:guard'; assert.ok(!info.foreign); foreign = true; }
       }
       s = step(s, choosePolicy(s, 2, { rerolls: 'free' })).state;
     }

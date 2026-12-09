@@ -23,21 +23,22 @@ test('training raises the basic attack one grade on the spot, with no pick scree
   s=step(s,{type:'continue'}).state;assert.notEqual(s.scene,'reward');assert.equal(s.node,10);
 });
 
-test('a carved stone offers three passive cards for a little health',()=>{
+test('a carved stone offers time shards for a little health',()=>{
   let s=at(1,4);const hp=s.player.hp;s=step(s,{type:'choose',index:pickBy(s,'문양을 손끝에 새긴다')}).state;assert.equal(s.player.hp,hp-8);
-  s=step(s,{type:'continue'}).state;assert.equal(s.reward.kind,'passive');assert.equal(s.reward.offers.length,3);
-  const before=Object.keys(s.build.passives).length;const next=step(s,{type:'take',index:0}).state;assert.ok(Object.keys(next.build.passives).length>=before);assert.equal(next.node,5);
+  s=step(s,{type:'continue'}).state;assert.equal(s.reward.kind,'shard');assert.equal(s.reward.offers.length,3);assert.ok(s.reward.offers.every(id=>id.startsWith('shard:')));assert.ok(validRun(s));
+  const ability=s.reward.offers[0].slice(6),before=s.build.passives[ability]||0;const next=step(s,{type:'take',index:0}).state;assert.equal(next.build.passives[ability],Math.min(7,before+3));assert.deepEqual(next.shards,[ability]);assert.equal(next.node,5);assert.ok(validRun(next));
+  const battle=s.reward.offers.findIndex(id=>!SKILLS[id.slice(6)]);if(battle>=0){const kept=step(s,{type:'take',index:battle}).state;assert.ok(validRun(kept));assert.equal(kept.shards.length,1);}
 });
 
-test('the pedlar sells passives and potions for silver (no gear); several buys, then leave',()=>{
+test('the pedlar sells items and potions for silver; an item raises an ability and can come again',()=>{
   let s=at(1,0);s.player.coins=60;
   s=step(s,{type:'choose',index:pickBy(s,'마을 행상에게 들른다')}).state;s=step(s,{type:'continue'}).state;
   assert.equal(s.reward.kind,'shop');assert.ok(s.reward.offers.includes('potion'));assert.ok(validRun(s));
-  assert.ok(s.reward.offers.every(id=>id==='potion'||SKILLS[rewardSkill(id)]?.type==='passive'),'the pedlar sells passives and herbs, no gear');
-  assert.ok(!s.reward.offers.some(id=>EQUIPMENT[id]));
-  const gear=s.reward.offers.findIndex(id=>id!=='potion');const learned=rewardSkill(s.reward.offers[gear]);
+  assert.ok(s.reward.offers.every(id=>id==='potion'||EQUIPMENT[id]),'the pedlar sells items and herbs');
+  assert.ok(s.reward.offers.filter(id=>EQUIPMENT[id]).every(id=>['mage','common'].includes(EQUIPMENT[id].talent)));
+  const gear=s.reward.offers.findIndex(id=>EQUIPMENT[id]),item=EQUIPMENT[s.reward.offers[gear]],before=s.build.passives[item.passive]||0;
   s=step(s,{type:'take',index:gear}).state;assert.equal(s.player.coins,60-SHOP_PRICES.gear);assert.equal(s.scene,'reward');assert.ok(validRun(s));
-  assert.ok(s.build.passives[learned]);assert.throws(()=>step(s,{type:'take',index:gear}));
+  assert.equal(s.build.passives[item.passive],before+1);assert.throws(()=>step(s,{type:'take',index:gear}));
   const potions=s.player.potions,p=s.reward.offers.indexOf('potion');s=step(s,{type:'take',index:p}).state;assert.equal(s.player.potions,potions+1);
   s.player.coins=0;const left=s.reward.offers.findIndex((id,i)=>!s.reward.sold.includes(i));assert.throws(()=>step(s,{type:'take',index:left}),/은화/);
   s=step(s,{type:'leave'}).state;assert.equal(s.node,1);assert.equal(s.scene,'battle');
