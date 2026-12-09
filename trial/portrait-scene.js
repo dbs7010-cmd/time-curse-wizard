@@ -213,7 +213,10 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(event.type==='cast')return;
       if(event.type==='hit'){
         const dot=Boolean(event.label||event.poison||event.cost),heavy=event.target==='player'&&!dot&&pendingHeavy;
-        if(!dot&&event.target==='enemy')await heroAttack(event.spell);
+        // Corpses strike on their own: the hero stays put, a pale claw lands on the enemy.
+        const minion=event.spell==='corpse';
+        if(minion&&event.target==='enemy')void burst('heavy-claw',anchor('enemy').x,anchor('enemy').y,{size:300,tint:0x9ed6a0});
+        else if(!dot&&event.target==='enemy')await heroAttack(event.spell);
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
         onImpact();number(event.target,event.amount,event);
@@ -226,6 +229,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       else if(event.type==='enemyTell'){await wait(320);if(motion()){const sx=enemy.scaleX,sy=enemy.scaleY;await tween(enemy,{scaleX:sx*1.035,scaleY:sy*1.035,duration:170,yoyo:true});}await wait(180);}
       else if(event.type==='enemyPrepare'){await burst('ward',anchor('enemy').x,anchor('enemy').y,{size:440,tint:0xffd9a0});}
       else if(event.type==='enemyAttack'){pendingHeavy=Boolean(event.heavy);pendingHits=event.hits||1;}
+      // A blow taken by a corpse: the enemy lunges, the corpse card shakes (app.js).
+      else if(event.type==='minionHit'){if(!event.hit&&motion()){const x=enemy.x;await tween(enemy,{x:x-34,duration:110,yoyo:true});}}
       else if(event.type==='dodge'){number('player','회피');if(motion())await tween(hero,{alpha:.5,x:hero.x-30,duration:80,yoyo:true});}
       else if(event.type==='stun'){number('enemy','저지');}
       else if(event.type==='death'&&motion())await tween(hero,{alpha:.25,duration:260});

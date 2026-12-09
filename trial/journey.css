@@ -781,15 +781,21 @@ body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .conclusion
 body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] :is(.tabbar,.game>header){position:relative;z-index:3}
 @media (prefers-reduced-motion:reduce){body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] #action-panel{animation:none}}
 
-/* Raised corpses: small cards on the battlefield (top left, over the sky), one per corpse. */
-.corpse-row{position:absolute;left:6px;top:66px;z-index:4;display:flex;flex-direction:column;gap:5px;max-width:58%}
+/* Raised corpses: a strip of small cards above the hero's status, off the painting so they never
+   cover the hero or the enemy. A card lunges when its corpse attacks and shakes when it is hit. */
+.corpse-row{display:flex;gap:5px;margin:0 0 6px;min-width:0}
 .corpse-row[hidden]{display:none}
-.corpse-card{display:flex;align-items:center;gap:6px;padding:4px 7px 4px 4px;border:1px solid rgba(158,214,160,.55);border-radius:9px;background:rgba(14,24,18,.82);color:#e8f2e0;text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.corpse-card .corpse-art{width:54px;height:54px;object-fit:contain;filter:grayscale(.75) sepia(.35) hue-rotate(60deg) brightness(.85) contrast(1.1);flex:none}
-.corpse-card>svg{width:28px;height:28px;flex:none}
-.corpse-body{display:flex;flex-direction:column;gap:1px;min-width:0}
-.corpse-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.corpse-bar{display:block;width:108px;height:5px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.corpse-card{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;padding:3px 6px 3px 3px;border:1px solid rgba(158,214,160,.5);border-radius:9px;background:rgba(14,24,18,.85);color:#e8f2e0;text-align:left;font:inherit;cursor:pointer}
+.corpse-card .corpse-art{width:34px;height:34px;object-fit:contain;filter:grayscale(.75) sepia(.35) hue-rotate(60deg) brightness(.85) contrast(1.1);flex:none}
+.corpse-card>svg{width:22px;height:22px;flex:none}
+.corpse-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.corpse-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corpse-bar{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
 .corpse-fill{display:block;height:100%;background:#8fd18a}
-.corpse-line{font-size:11px;line-height:1.25;color:#cfe3c8;white-space:nowrap}
-.corpse-trait{align-self:flex-start;font-size:10.5px;padding:0 5px;border-radius:6px;background:rgba(143,209,138,.22);color:#bfe8b8}
+.corpse-line{font-size:11px;line-height:1.2;color:#cfe3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corpse-card.strike{animation:corpse-strike .4s ease-out}
+.corpse-card.hurt{animation:corpse-hurt .4s ease-out}
+.corpse-hit{position:absolute;right:6px;top:-10px;font-size:14px;font-weight:800;color:#ff9a7a;text-shadow:0 1px 2px #000;pointer-events:none;animation:corpse-hit .7s ease-out forwards}
+@keyframes corpse-strike{0%{transform:none}35%{transform:translateY(-6px) scale(1.05);border-color:#d8f5c8;box-shadow:0 0 10px rgba(158,214,160,.7)}100%{transform:none}}
+@keyframes corpse-hurt{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes corpse-hit{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}

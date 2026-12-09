@@ -211,7 +211,7 @@ function renderStatus(){
   name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));
   if(journeyMode&&state.scene==='reward')player.append(slotBar(state,true));
 }
-// Raised corpses stand on the battlefield as their own small cards: the creature they were,
+// Raised corpses show as a strip of small cards above the hero's status: the creature they were,
 // health, attack, the move they will use next when commanded, and the trait they kept.
 function renderCorpses(){
   const host=$('#corpse-row');if(!host)return;host.replaceChildren();
@@ -219,15 +219,14 @@ function renderCorpses(){
   host.hidden=!show;if(!show)return;
   const dark=state.build.path==='dark';
   minions.forEach((m,i)=>{
-    const card=h('button','corpse-card');card.type='button';const next=corpseNext(m),trait=corpseTrait(m),blow=corpseBlow(state,m);
+    const card=h('button','corpse-card');card.type='button';card.dataset.name=m.name;const next=corpseNext(m),trait=corpseTrait(m),blow=corpseBlow(state,m);
     const src=B_MANIFEST[enemyKey(m.id,state.stage)];
     if(src){const img=document.createElement('img');img.src=src;img.alt='';img.className='corpse-art';img.decoding='async';card.append(img);}else card.append(icon('skull'));
     const body=h('span','corpse-body');
     body.append(h('strong','corpse-name',(i===0?'앞 · ':'')+m.name));
     const bar=h('span','corpse-bar');const fill=h('span','corpse-fill');fill.style.width=Math.round(100*m.hp/m.maxHp)+'%';bar.append(fill);body.append(bar);
-    body.append(h('span','corpse-line',m.hp+'/'+m.maxHp+(m.shield?' · 보호막 '+m.shield:'')));
-    body.append(h('span','corpse-line',dark?'탱킹 · 공격 안 함':'⚔'+blow+' · 다음 '+next.name+((next.hits||1)>1?' ×'+next.hits:'')));
-    if(trait)body.append(h('span','corpse-trait',trait.name));
+    // One short line: health and attack. The next move and trait are in the card's tooltip.
+    body.append(h('span','corpse-line',m.hp+'/'+m.maxHp+(m.shield?' +'+m.shield:'')+(dark?' · 탱킹':' · ⚔'+blow)));
     card.append(body);
     const label=m.name+' 시체 Lv.'+m.level+' · 체력 '+m.hp+'/'+m.maxHp+(m.shield?' · 보호막 '+m.shield:'')+(dark?' · 흑마법 길에서는 공격하지 않고 피해를 대신 받는다':' · 공격 '+blow+' · 명령하면 '+next.name+(next.multiplier!==1?' (공격의 '+Math.round(next.multiplier*100)+'%'+((next.hits||1)>1?' ×'+next.hits:'')+')':''))+(trait?' · '+trait.name+': '+trait.text:'')+(i===0?' · 맨 앞에서 먼저 맞는다':'');
     card.setAttribute('aria-label',label);card.addEventListener('click',event=>{event.stopPropagation();showStatusTip(card,label);});
@@ -477,6 +476,13 @@ async function requestReroll(){
   if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}await act({type:'reroll',gems:true});}
   else{notice=result.message;render();}
 }
+// A corpse card lunges when its corpse attacks and shakes (with the damage) when it takes a blow.
+function corpseCue(name,kind,amount){
+  const card=[...document.querySelectorAll('#corpse-row .corpse-card')].find(c=>c.dataset.name===name);if(!card||settings.reducedMotion)return;
+  card.classList.remove('strike','hurt');void card.offsetWidth;card.classList.add(kind);
+  if(kind==='hurt'&&amount>0){const n=h('span','corpse-hit','-'+amount);card.append(n);setTimeout(()=>n.remove(),700);}
+  setTimeout(()=>card.classList.remove(kind),420);
+}
 async function act(action){
   if(busy)return;
   busy=true;notice='';void sound.unlock();
@@ -498,6 +504,8 @@ async function act(action){
       for(const [index,event] of result.events.entries()){
         document.body.dataset.event=event.type;document.body.dataset.eventIndex=index;
         const effect=cue(event),atImpact=['hit','heal','enemyHeal'].includes(event.type);
+        if(event.type==='hit'&&event.spell==='corpse'&&event.corpse)corpseCue(event.corpse,'strike');
+        if(event.type==='minionHit')corpseCue(event.name,'hurt',event.amount);
         if(effect&&!atImpact)void sound.effect(effect);
         await renderer.event(event,()=>{
           if(atImpact){
