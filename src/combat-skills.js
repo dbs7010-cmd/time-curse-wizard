@@ -6,17 +6,17 @@ import { maxUses,remainingUses } from './resources.js';
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
 export const TALENT_RULES={
   resonanceBoost:1,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
-  linkBoost:.4,linkShield:5,                // 마법기사 연계: blade↔magic switch +40% and shield 5
+  linkBoost:.8,linkShield:5,                // 마법기사 연계: blade↔magic switch +80% and shield 5
   guardShield:4,guardCounter:1,              // 수호자 버티기: shield 4 + power/4 (stacks) and counter 1
   parry:4,smokeTurns:2,                      // 마법기사 받아치기 counter 4 + 20% power; 연금술사 연막 evade 2 turns
   shieldCounter:1,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
-  deviceBase:5,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 5 + 30% power each charged turn
+  deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
   armorCap:.55,reservoir:.1,
   corpseLimit:2,corpseHp:.35,corpseAttack:.6,corpseBase:5,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
-  reagentBurst:2.5,                          // 연금술사 약물: both reagents on the enemy → detonation +250%
+  reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
   toxinPower:.4,
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left

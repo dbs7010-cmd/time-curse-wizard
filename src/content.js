@@ -68,12 +68,14 @@ export const ENEMIES = {
 // Original balance, not a claimed reconstruction of the reference's formulas.
 // Extra growth begins after summer, when the twelve-step route has supplied more loot.
 // Five difficulty levels. Only enemies change; the hero never gets permanent growth.
+// climb: extra enemy attack per season stage, so harder levels keep rising to the end.
+// Free-player survival targets (8 segments, no gems): 어려움 30–40%, 종말 under 10%.
 export const DIFFICULTIES=[null,
-  {name:'쉬움',hp:.82,attack:.82},
-  {name:'보통',hp:1,attack:1},
-  {name:'어려움',hp:1.08,attack:1.05},
-  {name:'악몽',hp:1.2,attack:1.12},
-  {name:'종말',hp:1.33,attack:1.22}];
+  {name:'쉬움',hp:.85,attack:.85,climb:0},
+  {name:'보통',hp:1,attack:1,climb:.08},
+  {name:'어려움',hp:1.02,attack:1.15,climb:.12},
+  {name:'악몽',hp:1.05,attack:1.2,climb:.14},
+  {name:'종말',hp:1.12,attack:1.32,climb:.165}];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
