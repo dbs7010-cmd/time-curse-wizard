@@ -146,7 +146,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(resonance){boost+=TALENT_RULES.resonanceBoost;lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
-      const critical=random()<.12+.07*passiveLevel(state,'precision');
+      const critical=random()<(p.crit??12)/100+.07*passiveLevel(state,'precision');
       const finish=branch==='finisher'&&i===hits-1?2:1;
       const amount=Math.max(1,Math.round((base/hits*boost*finish+scatter+Math.floor(random()*5)-2)*(critical?1.5:1)));
       totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||['pierce','sever','quake'].includes(branch)});

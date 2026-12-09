@@ -673,3 +673,12 @@ body[data-mode="journey"] .status-item svg{width:14px;height:14px}
 body[data-mode="journey"] .status-item.stat{background:#2a2418cc;border-color:#c9a95c88;color:#f6e7bf}
 body[data-mode="journey"] #enemy-status .identity{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .status-tip{position:fixed;z-index:60;max-width:240px;padding:7px 10px;border-radius:8px;background:#101a1c;border:1px solid #c9a95c99;color:#f4ecd6;font-size:13px;line-height:1.35;box-shadow:0 4px 14px #0008;pointer-events:none}
+
+/* Character info window (2026-12-09): four stats and health in a grid. */
+.info-name{margin:0 0 6px;font-weight:700;font-size:15px}
+.info-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px}
+.info-stat{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px;padding:7px 10px;border:1px solid #c9a95c66;border-radius:8px;background:#2a241855}
+.info-stat:last-child{grid-column:1 / -1}
+.info-label{font-size:13px;opacity:.8}.info-value{font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
+.info-note{grid-column:1 / -1;font-size:11px;opacity:.65;margin-top:2px}
+.info-gear{font-size:13px;margin:0 0 8px}

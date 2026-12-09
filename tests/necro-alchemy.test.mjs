@@ -74,7 +74,7 @@ test('corpses never strike on their own: only 시체 돌격 sends them in',()=>{
   const sent=step(s,{type:'battle',id:'boneCharge'});assert.ok(sent.events.some(e=>e.type==='hit'&&e.spell==='corpse'));
 });
 test('뼈 방벽: with a corpse standing, the necromancer takes nothing from the blow',()=>{
-  let s=battle('necromancer');s.minions=[{id:normal,name:'방패',level:1,maxHp:999,hp:999,attack:1}];s.battle.hp=9999;s.battle.maxHp=9999;
+  let s=battle('necromancer');s.player.evade=0;s.minions=[{id:normal,name:'방패',level:1,maxHp:999,hp:999,attack:1}];s.battle.hp=9999;s.battle.maxHp=9999;
   for(let i=0;i<6&&intentOf(s).preparing;i++)s=step(s,{type:'battle',id:'boneCharge'}).state;
   const before=s.player.hp,r=step(s,{type:'battle',id:'guard'});
   assert.ok(r.events.some(e=>e.type==='minionHit'));assert.equal(r.state.player.hp,before);

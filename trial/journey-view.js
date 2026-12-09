@@ -2,7 +2,7 @@ import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES,
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS } from '../src/content.js';
 import { springStory } from './journey.js';
-import { buildOverview } from '../src/builds.js';
+import { buildOverview, EQUIPMENT } from '../src/builds.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
@@ -158,7 +158,16 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   }
   function bag(content){
     const state=getState();if(!state)return;
-    content.append(h('p','bag-stats','Lv.'+state.player.level+' · 마력 '+state.player.power+' · 방어 '+state.player.armor));
+    // Character info, as in the reference's info window: the four stats and health, then abilities, gear and skills.
+    const p=state.player,start=SKILLS[TALENTS[state.talent].start],attack=Math.round((start.base||0)*(start.hits||1)+p.power);
+    const precision=7*(state.build.passives.precision||0),dodge=6*(state.build.passives.evasion||0);
+    const grid=h('div','info-stats');
+    for(const [label,value,note] of [['공격',attack,'기본 공격 '+start.name+'의 피해 · 힘 '+p.power],['방어',p.armor,'타격마다 덜 받는 피해'],['치명',(p.crit+precision)+'%','치명타 확률 · 피해 1.5배'],['회피',(p.evade+dodge)+'%','적 타격을 피할 확률'],['체력',p.hp+' / '+p.maxHp,'Lv.'+p.level]]){
+      const cell=h('div','info-stat');cell.append(h('span','info-label',label),h('strong','info-value',String(value)),h('small','info-note',note));grid.append(cell);
+    }
+    content.append(h('p','info-name',TALENTS[state.talent].name+' · Lv.'+p.level),grid);
+    const gear=state.inventory.filter(id=>EQUIPMENT[id]);
+    if(gear.length){const g=h('p','info-gear');g.append(h('strong','','장비 '),document.createTextNode(gear.map(id=>EQUIPMENT[id].title).join(' · ')));content.append(g);}
     const list=h('div','bag-list');
     for(const [id,level] of Object.entries(state.build.actives)){
       const detail=h('details'),summary=h('summary','',SKILLS[id].name+(state.build.branch?.[id]?' · '+BRANCHES[id][state.build.branch[id]].name:'')+' · '+gradeName(state,id));detail.append(summary,h('p','',skillSummary(state,id)));list.append(detail);

@@ -87,7 +87,7 @@ test('sixteen actual pre-expansion saves preserve their scene, health, random st
     assert.equal(s.contentVersion,2);assert.equal(s.scene,scene);assert.equal(currentNode(s).legacyIndex,node);
     // A death save is rebuilt as a fresh run under the current rules, from the same seed.
     if(scene==='death'){assert.equal(s.rng,saved.state.rng);assert.equal(s.talent,saved.state.talent);continue;}
-    assert.deepEqual(s.player,saved.state.player);assert.equal(s.rng,saved.state.rng);// The retired focus skill is dropped from old builds; nothing else in the build changes.
+    {const {crit,evade,...player}=s.player;assert.equal(crit,12);assert.equal(evade,5);assert.deepEqual(player,saved.state.player);}assert.equal(s.rng,saved.state.rng);// The retired focus skill is dropped from old builds; nothing else in the build changes.
     const old=saved.state.build,strip=b=>{const {focus:_a,...actives}=b.actives,{focus:_u,...uses}=b.uses||{};return {...b,actives,uses};};
     assert.equal(s.build.actives.focus,undefined);
     if(Object.keys(strip(old).actives).length<=4)assert.deepEqual(strip(s.build),strip(old));

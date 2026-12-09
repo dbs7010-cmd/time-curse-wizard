@@ -78,7 +78,7 @@ if(journeyMode){
   $('#settings-open').before(bagButton);
   // Bottom tabs: shop, what I carry, record, guide, settings. They replace the small header icons.
   const bar=$('#tabbar');
-  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','내 칸','book',()=>{const c=dialog('내 칸');if(state){c.append(slotBar(state));journeyViews.bag(c);}}],['log','기록','clock',()=>$('#history-open').click()],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){c.append(slotBar(state));journeyViews.bag(c);}}],['log','기록','clock',()=>$('#history-open').click()],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }
@@ -195,7 +195,7 @@ function renderStatus(){
   }
   }
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
-  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[TALENTS[state.talent].start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));}
+  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[TALENTS[state.talent].start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));const crit=state.player.crit+7*(state.build.passives.precision||0),dodge=state.player.evade+6*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
   else if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
   if(state.battle?.shield)states.append(status('shield',state.battle.shield,'보호막 '+state.battle.shield));
   if(state.battle?.focused&&focusBoost(state)>0)states.append(status('spark','↑','다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));

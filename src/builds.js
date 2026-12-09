@@ -45,10 +45,10 @@ export const EQUIPMENT=Object.fromEntries([
  equipment('vitality','common','생존','두꺼운 망토','heart',{maxHp:10,heal:10}),
  equipment('ironhide','common','생존','덧댄 가죽 조끼','shield',{maxHp:4,heal:4}),
  equipment('renewal','common','생존','이슬 맺힌 부적','leaf',{maxHp:4,heal:4}),
- equipment('evasion','common','회피','가벼운 장화','wind',{power:1}),
+ equipment('evasion','common','회피','가벼운 장화','wind',{evade:3}),
  equipment('runeLeech','common','흡수','붉은 돌 반지','drop',{power:1}),
  equipment('recovery','common','생존','낡은 물병','leaf',{maxHp:6,heal:6}),
- equipment('precision','common','정밀','맑은 외알 안경','spark',{power:2}),
+ equipment('precision','common','정밀','맑은 외알 안경','spark',{crit:5}),
 ].map(item=>[item.id,item]));
 export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>(item.talent===state.talent||item.talent==='common')&&!state.inventory.includes(item.id)&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
 

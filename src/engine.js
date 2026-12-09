@@ -7,6 +7,8 @@ import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
 
 export const VERSION = 1;
+// Crit and evasion are base stats (percent), shown in battle and in the info window (2026-12-09).
+export const BASE_CRIT=12,BASE_EVADE=5;
 export const RUN_KEY = 'tcw.journey.v1';
 export const SETTINGS_KEY = 'tcw.settings.v1';
 const clone = value => structuredClone(value);
@@ -20,7 +22,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   const state = {
     version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
-    player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
+    player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: BASE_CRIT, evade: BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
   };if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
@@ -39,7 +41,7 @@ export function primarySkill(state) {return talentOf(state).start;}
 export function fireDamage(state) { return SPELLS.fireball.base + (state.player.fireball - 1) * 3 + state.player.power; }
 export function normalizeRun(input){
   if(!input||typeof input!=='object')return input;
-  const s=clone(input);s.talent??='mage';s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};
+  const s=clone(input);s.talent??='mage';if(s.player){s.player.crit??=BASE_CRIT;s.player.evade??=BASE_EVADE;}s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};
   if(s.contentVersion===undefined){
     const mapped=CHAPTERS[s.stage]?.nodes.findIndex(node=>node.legacyIndex===s.node);
     if(mapped>=0)s.node=mapped;
@@ -138,7 +140,7 @@ function effect(state, values = {}) {
   const p = state.player;
   if (values.maxHp) p.maxHp = clamp(p.maxHp + values.maxHp, 1, 999);
   if (values.maxMana) p.maxMana = clamp(p.maxMana + values.maxMana, 1, 30);
-  for (const [key, max] of [['power',300],['fireball',20],['armor',20],['regen',8],['burn',30],['potions',20],['coins',100000]]) {
+  for (const [key, max] of [['power',300],['fireball',20],['armor',20],['crit',60],['evade',40],['regen',8],['burn',30],['potions',20],['coins',100000]]) {
     if (values[key]) p[key] = values[key]>0?Math.max(p[key],clamp(p[key]+values[key],key==='fireball'?1:0,max)):clamp(p[key]+values[key],key==='fireball'?1:0,max);
   }
   if (values.damage) p.hp = Math.max(0, p.hp - values.damage);
@@ -392,7 +394,7 @@ function battleAction(state, id, events) {
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
     let blocked=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     for (let i = 0; i < move.hits; i++) {
-      const dodge=(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.06:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
+      const dodge=(p.evade||0)/100+(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.06:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
       landed++;
       let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
@@ -605,7 +607,7 @@ export function validRun(s) {
     }
     if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>5))return false;
     const p = s.player;
-    const limits = { hp:[1,999],maxHp:[1,999],mana:[0,30],maxMana:[1,30],fireball:[1,20],power:[0,300],armor:[0,20],regen:[0,20],burn:[0,30],potions:[0,20],coins:[0,100000] };
+    const limits = { hp:[1,999],maxHp:[1,999],mana:[0,30],maxMana:[1,30],fireball:[1,20],power:[0,300],armor:[0,20],crit:[0,60],evade:[0,40],regen:[0,20],burn:[0,30],potions:[0,20],coins:[0,100000] };
     for (const [key,[min,max]] of Object.entries(limits)) if (!Number.isInteger(p[key]) || p[key] < min || p[key] > max) return false;
     if (p.hp > p.maxHp || p.mana > p.maxMana || !Array.isArray(p.books) || new Set(p.books).size !== p.books.length || p.books.some(v => !SEASONS[v])) return false;
     if (!Array.isArray(s.completed) || s.completed.some(i => !Number.isInteger(i) || i < 0 || i > s.stage) || !Array.isArray(s.inventory) || s.inventory.some(v => typeof v !== 'string') || !Array.isArray(s.perks) || s.perks.some(v => !REWARDS[v]) || !s.flags || typeof s.flags !== 'object' || typeof s.lastResult !== 'string') return false;
