@@ -1,4 +1,7 @@
 const MUSIC = new Set(['title','spring','summer','autumn','winter','battle','boss','chapter','death']);
+// LAME puts 1105 samples of silence (at the 32 kHz the score is rendered in) before the music.
+// Decoders that ignore the gapless header keep it, which left a short gap and click at every loop.
+const MP3_DELAY = 1105/32000;
 const SFX = new Set(['tap','choice','cast','blade-cast','blade-hit','foe-blade','foe-mage','foe-guard','foe-necro','foe-alch','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus']);
 export class Soundscape {
   constructor(settings) { this.settings = settings; this.context = null; this.buffers = new Map(); this.loading = new Map(); this.current = null; this.desired = 'title'; this.generation = 0; this.played = new Set(); this.error = null; }
@@ -24,6 +27,10 @@ export class Soundscape {
     this.musicGain.gain.setTargetAtTime(settings.muted ? 0 : settings.music,now,.08);
     this.fxGain.gain.setTargetAtTime(settings.muted ? 0 : settings.effects,now,.04);
   }
+  async loopLengths() {
+    if (!this.loopTable) this.loopTable = fetch(new URL('../assets/audio/score.json',import.meta.url)).then(r=>r.ok?r.json():[]).then(list=>new Map(list.filter(e=>e.loop).map(e=>[e.file.replace(/\.mp3$/,''),e.seconds]))).catch(()=>new Map());
+    return this.loopTable;
+  }
   async buffer(name, kind) {
     const extension = kind === 'music' ? 'mp3' : 'wav', key = name+'.'+extension;
     if (this.buffers.has(key)) return this.buffers.get(key);
@@ -41,7 +48,7 @@ export class Soundscape {
     if (!this.context || (this.current?.name === name && !this.current.ended)) return;
     const generation = ++this.generation;
     try {
-      const buffer = await this.buffer(name,'music');
+      const buffer = await this.buffer(name,'music'), length = (await this.loopLengths()).get(name);
       if (generation !== this.generation || this.desired !== name) return;
       const now = this.context.currentTime;
       if (this.current) {
@@ -52,10 +59,16 @@ export class Soundscape {
       }
       const source = this.context.createBufferSource(), gain = this.context.createGain();
       source.buffer = buffer; source.loop = name !== 'death'; source.connect(gain); gain.connect(this.musicGain);
+      // Loop exactly the written length, skipping encoder padding at either end if the decoder kept it.
+      let offset = 0;
+      if (source.loop && length) {
+        offset = buffer.duration - length > .02 ? MP3_DELAY : 0;
+        source.loopStart = offset; source.loopEnd = Math.min(buffer.duration, offset+length);
+      }
       gain.gain.setValueAtTime(0,now); gain.gain.linearRampToValueAtTime(.5,now+.45);
       const current = {name,source,gain,ended:false};
       source.onended = () => { current.ended = true; source.disconnect(); gain.disconnect(); };
-      source.start(); this.current = current; this.played.add(name);
+      source.start(0,offset); this.current = current; this.played.add(name);
     } catch (error) { this.error = error.message; }
   }
   // A soft typewriter key: a few milliseconds of band-passed noise, synthesized, no file to load.

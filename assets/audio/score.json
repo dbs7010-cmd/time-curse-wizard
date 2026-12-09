@@ -147,7 +147,7 @@
   },
   {
     "file": "boss-intro.wav",
-    "seconds": 3.535,
+    "seconds": 3.551,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
@@ -165,7 +165,7 @@
   },
   {
     "file": "heal.wav",
-    "seconds": 2.988,
+    "seconds": 2.982,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },

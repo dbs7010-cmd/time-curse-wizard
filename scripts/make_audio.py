@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Original score and sound design. No samples or third-party music.
 
+v3 (2026-12-09): string vibrato fixed (it warbled like a siren on long notes).
 v2 (2026-12-09): softer, more cinematic palette. Bowed strings, a breathy choir, harp, low
 bells and frame drums replace the bright sine plucks and beeps. Every voice goes through a
 low-pass filter and a shared noise-tail reverb, so nothing chirps. Death has its own slow,
@@ -55,8 +56,11 @@ def voice(note, duration, instrument, strength=1.0):
     t = np.arange(int((duration+tail)*SR))/SR
     f = hz(note)
     if instrument in ('strings', 'cello'):
+        # Vibrato goes into the phase as an integral, not as t*(1+vib): multiplying time made the
+        # pitch swing grow with note length (110 Hz drifted 42-150 Hz by the fourth second).
         vib = .004*np.sin(2*np.pi*5.1*t)*np.minimum(t/.8, 1)
-        sig = sum(saw(f*(1+d), t*(1+vib), RNG.uniform(0, 6)) for d in (-.0035, 0, .0035))/3
+        warped = np.cumsum(1+vib)/SR
+        sig = sum(saw(f*(1+d), warped, RNG.uniform(0, 6)) for d in (-.0035, 0, .0035))/3
         sig = lp(sig, 1500 if instrument == 'strings' else 700)
         sig *= env(t, .35 if instrument == 'strings' else .12, duration, .9)
     elif instrument == 'staccato':

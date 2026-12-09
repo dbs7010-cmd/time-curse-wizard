@@ -430,7 +430,7 @@
       "seconds": 30.968,
       "loop": true,
       "bytes": 434997,
-      "sha256": "7ef38d276fd8da7c245d4b80fa6956e422eddbed56ba851046f82edbee3d6232"
+      "sha256": "0b6f1542672dbfd452f13b2c7cd08280903f610d9f11b48a6cbcd61850165d9a"
     },
     {
       "file": "assets/audio/spring.mp3",
@@ -441,7 +441,7 @@
       "seconds": 27.429,
       "loop": true,
       "bytes": 385101,
-      "sha256": "abc7bc0be2618fa670c694638feca62fcad0628cc5c6138d5124ab00b1d3088c"
+      "sha256": "8bf1cd170e246735b8893828a298e7812ed3e87ead0e98f47d09d9a9d143b0d0"
     },
     {
       "file": "assets/audio/summer.mp3",
@@ -452,7 +452,7 @@
       "seconds": 24.615,
       "loop": true,
       "bytes": 345789,
-      "sha256": "f86701119c7a610a1b81d564378699159007c45fe4923fdfe5226b7b32d2fec9"
+      "sha256": "d4154af5447c23d80498efb22ee85da1f79185e602ba38b99eae0c6c1b988896"
     },
     {
       "file": "assets/audio/autumn.mp3",
@@ -463,7 +463,7 @@
       "seconds": 30,
       "loop": true,
       "bytes": 421389,
-      "sha256": "f0130c5cc1377cf8fe41c22da0d070fc262ed6e36dcfe38a0b7c71e9e6c5a0a3"
+      "sha256": "c41bb469b134b30583c65f13dc22cf832daf8deeb92d595b4f2e5c8af5335982"
     },
     {
       "file": "assets/audio/winter.mp3",
@@ -474,7 +474,7 @@
       "seconds": 34.286,
       "loop": true,
       "bytes": 481365,
-      "sha256": "c5bc47225c20bb0d8d6e45e6ae9eb5fc577841b8cd59b3093ed7944f6dfd3c33"
+      "sha256": "7bb59e27af2591dafdd285a65023e32771729e0047c91028be4e27a52d313817"
     },
     {
       "file": "assets/audio/chapter.mp3",
@@ -485,7 +485,7 @@
       "seconds": 30,
       "loop": true,
       "bytes": 421389,
-      "sha256": "4fce93090cb3d54bcabd085d65b01aacd1f4816da833d7688876304774a3acb5"
+      "sha256": "cd64000f388d980b5b4499672ef1e02e2aaf13d23c8b433dc3794607a6397ca2"
     },
     {
       "file": "assets/audio/battle.mp3",
@@ -496,7 +496,7 @@
       "seconds": 20,
       "loop": true,
       "bytes": 281277,
-      "sha256": "c909e15ab16d216b4cae5498b42a04a5111a17f338274058bf25ef33c9a3cae7"
+      "sha256": "e852b81b43befc1d8410d25bb0ad3f02fc4825d56e21df2355caf1cc30663c4a"
     },
     {
       "file": "assets/audio/boss.mp3",
@@ -507,7 +507,7 @@
       "seconds": 21.818,
       "loop": true,
       "bytes": 306981,
-      "sha256": "8ec827ba0c2db0b2d8d6b367d3ca1d337b092e7edead069afc6e9fa8d897947f"
+      "sha256": "506822322e4d3735239af020d8faed99f1db1f44db81a506dd4d355fd222998e"
     },
     {
       "file": "assets/audio/death.mp3",
@@ -518,7 +518,7 @@
       "seconds": 30,
       "loop": false,
       "bytes": 421389,
-      "sha256": "2b559944adb5c2965a334bcb1e1b19fe853ef5dcfc549a852217e920091a0aae"
+      "sha256": "28362279fc18269c17a10ef963199cbe7c04e243459682143b546a82728061ac"
     },
     {
       "file": "assets/audio/blade-hit.wav",
@@ -680,10 +680,10 @@
       "usedAt": "boss-intro",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 3.535,
+      "seconds": 3.551,
       "loop": false,
-      "bytes": 452468,
-      "sha256": "bce77151b14c9582589966de5bffdd8b2caf6b2f96d51ad4016bbc1c75dabb31"
+      "bytes": 454544,
+      "sha256": "d6a99bddfb4a57b967ead2cd8f6f84e801b5fff81b1efbf88bf38565f908cbab"
     },
     {
       "file": "assets/audio/death-sfx.wav",
@@ -713,10 +713,10 @@
       "usedAt": "heal",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 2.988,
+      "seconds": 2.982,
       "loop": false,
-      "bytes": 382520,
-      "sha256": "96866739f5e9ed66d4697d167bb39381a29ac796ee83bef804690c2ac8c02784"
+      "bytes": 381768,
+      "sha256": "06e1308727df66dec041793a81785b93c6fe92e4ac8b53b3ecf477548ef7dee5"
     },
     {
       "file": "assets/audio/guard.wav",

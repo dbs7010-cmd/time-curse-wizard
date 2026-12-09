@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./trial.css">
   <link rel="stylesheet" href="./journey.css">
 </head>
-<body data-phase="loading" data-mode="journey">
+<body data-phase="loading" data-mode="journey" data-scene="menu" data-menu-step="title">
   <main class="game" id="game">
     <header class="chapter-heading">
       <div><span class="game-name">시간과 저주와 마법사</span><h1>첫 번째 봄</h1></div>
@@ -21,7 +21,7 @@
       <img class="npc-portrait" alt="" hidden>
       <div id="prologue-art" class="prologue-art" aria-hidden="true" hidden><img alt=""><img alt=""></div>
       <img id="talent-hero" class="talent-hero" alt="" hidden>
-      <div id="title-logo" class="title-logo" hidden><span class="logo-eyebrow">사계절의 마법서를 찾아</span><strong class="logo-name">시간과<br>저주와<br>마법사</strong><span class="logo-sub">TIME · CURSE · WIZARD</span></div>
+      <div id="title-logo" class="title-logo"><span class="logo-eyebrow">사계절의 마법서를 찾아</span><strong class="logo-name">시간과<br>저주와<br>마법사</strong><span class="logo-sub">TIME · CURSE · WIZARD</span></div>
       <div id="render-host" aria-hidden="true"></div>
       <div id="corpse-row" class="corpse-row" hidden></div>
       <span id="scene-label" class="scene-label">꽃뿔의 정원</span>
@@ -30,7 +30,7 @@
     <section class="commands" id="commands" aria-label="전투 행동">
       <div id="player-status"></div>
       <div class="result-strip"><div id="turn-log" role="log" aria-live="polite"></div><button id="history-open" class="icon-button" type="button" aria-label="전투 기록">↶</button></div>
-      <div id="action-panel"><p class="loading-note">숲으로 들어가는 중…</p></div>
+      <div id="action-panel"><p class="loading-note">여정을 불러오는 중…</p></div>
     </section>
     <footer class="trial-footer"><span>사계절과 돌아오는 길 · 자동 저장</span><a href="../">기존 게임</a></footer>
     <div id="scene-curtain" class="scene-curtain" aria-hidden="true" hidden><span class="curtain-eyebrow"></span><strong class="curtain-title"></strong><span class="curtain-place"></span></div>
