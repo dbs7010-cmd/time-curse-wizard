@@ -138,7 +138,7 @@ function startBattle(state,id,events,fromEvent=false){
   state.pendingEnemy=null;state.scene='battle';
   state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},log:[enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
   normalizeCombat(state.battle,state.talent);
-  if(state.flags.firstStrike){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다. 한발 먼저 움직일 수 있다.');}
+  if(state.flags.firstStrike){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다.');}
   if(enemy.boss)events.push({type:'boss',text:enemy.name});
 }
 

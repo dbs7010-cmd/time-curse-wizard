@@ -278,12 +278,11 @@ function renderConclusion(panel){
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
     const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 패시브를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
     view.append(h('span','eyebrow',heading?heading[0]:state.reward.boss?'수호자 격파':'전투 승리'),h('h2','',heading?heading[1]:kind==='skill'?'기술 선택':kind==='item'?'물품 선택':'남겨진 힘'));
-    if(shop)view.append(h('p','shop-note','내 빌드에 맞는 장비는 패시브를 함께 준다. 여러 개 사도 된다.'));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     if(state.reward.corpse&&state.talent==='necromancer'){
       const foe=enemyStats(state,state.reward.corpse),minions=state.minions||[],raise=h('div','corpse-raise');
       const note=h('p','corpse-note');note.append(icon('skull'),h('strong','','시체 '+minions.length+' / 2'));
-      raise.append(note,h('p','corpse-copy',foe.name+'의 몸이 아직 식지 않았다. 일으키면 앞에서 대신 맞고 매 턴 덤벼든다. 보상을 고르면 흩어진다.'));
+      raise.append(note,h('p','corpse-copy',foe.name+'의 몸이 아직 식지 않았다.'));
       if(minions.length<2){const b=button('시체로 일으키기','primary corpse-button',()=>act({type:'raise'}));b.id='raise-corpse';b.disabled=busy;raise.append(b);}
       else minions.forEach((m,i)=>{const b=button(m.name+' 보내고 일으키기 (Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+')','text-button corpse-button',()=>act({type:'raise',replace:i}));b.disabled=busy;raise.append(b);});
       view.append(raise);
@@ -303,11 +302,10 @@ function renderConclusion(panel){
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins);
       if(shop){choice.dataset.sold=String(sold);choice.append(h('span','shop-price'+(price>state.player.coins&&!sold?' short':''),sold?'구매함':'은화 '+price));choice.setAttribute('aria-label',data.title+(sold?' · 구매함':' · 은화 '+price));}
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
-      const copy=h('span');copy.append(h('strong','',data.title));if(data.brief??data.text)copy.append(h('small','',data.brief??data.text));
+      const copy=h('span');copy.append(h('strong','',data.title));const terse=terseCopy(data.brief??data.text);if(terse)copy.append(h('small','',terse));
       const hint=!sold&&data.skill&&['active','passive','equipment'].includes(data.type)?buildHint(state,data.skill):null;
       if(hint){choice.dataset.build=hint.done?'done':hint.advances?'feeds':'';const line=h('small','reward-build'+(hint.done?' complete':''),(hint.done?'빌드 완성 · ':'◆ ')+hint.synergy.name+(hint.done?'':' '+hint.have+'/'+hint.total));copy.append(line);}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
-      if(readiness&&!readiness.ready)copy.append(h('small','reward-condition',(data.type==='equipment'?'추가 효과 · ':'')+readiness.note));
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&data.type!=='passive'&&data.type!=='fusion'&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
@@ -364,11 +362,16 @@ function buildStrip(run){
   box.append(list);
   // One short line: the next piece of the build that is furthest along.
   const going=buildOverview(run).filter(b=>b.started&&!b.done).sort((a,b)=>b.have-a.have)[0];
-  if(going){const part=going.parts.find(p=>p.level<p.need);box.append(h('p','build-next','다음 · '+SKILLS[part.id].name+' '+Math.min(part.level+1,part.need)+'단계'));}
   return box;
 }
 // Bottom slot panel: what the hero carries now. Five skill slots (basic attack, guard, three free),
 // then the passives as small tiles. Empty slots stay visible so the player sees room to grow.
+// Cards say what a thing does in a few numbers, not why or how to use it; the player learns that by playing.
+function terseCopy(text){
+  if(!text)return '';
+  const parts=String(text).split(' · ').filter(part=>/[0-9%]/.test(part)&&!/계절당|대기|횟수|무제한|Lv\./.test(part));
+  return parts.slice(0,2).join(' · ');
+}
 function slotBar(run){
   const box=h('div','slot-bar');
   const tile=(id,kind)=>{

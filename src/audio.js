@@ -58,15 +58,18 @@ export class Soundscape {
       source.start(); this.current = current; this.played.add(name);
     } catch (error) { this.error = error.message; }
   }
-  // A short dry click for typewriter text: synthesized, no file to load.
+  // A soft typewriter key: a few milliseconds of band-passed noise, synthesized, no file to load.
   tick() {
     if (!this.context || this.settings.muted) return;
     try {
-      const c = this.context, now = c.currentTime, osc = c.createOscillator(), gain = c.createGain();
-      osc.type = 'square'; osc.frequency.value = 1300 + Math.random()*500;
-      gain.gain.setValueAtTime(.045,now); gain.gain.exponentialRampToValueAtTime(.0001,now+.03);
-      osc.connect(gain); gain.connect(this.fxGain); osc.start(now); osc.stop(now+.035);
-      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      const c = this.context, now = c.currentTime;
+      if (!this.tickBuffer) { const length = Math.round(c.sampleRate*.022), buffer = c.createBuffer(1,length,c.sampleRate), data = buffer.getChannelData(0); for (let i=0;i<length;i++) data[i]=(Math.random()*2-1)*Math.exp(-i/(length*.18)); this.tickBuffer = buffer; }
+      const source = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
+      source.buffer = this.tickBuffer; source.playbackRate.value = .85 + Math.random()*.3;
+      filter.type = 'bandpass'; filter.frequency.value = 2400 + Math.random()*900; filter.Q.value = 1.4;
+      gain.gain.value = .22;
+      source.connect(filter); filter.connect(gain); gain.connect(this.fxGain); source.start(now);
+      source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
     } catch (_) {}
   }
   async effect(name) {

@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Original score and sound design. No samples or third-party music."""
+"""Original score and sound design. No samples or third-party music.
+
+v2 (2026-12-09): softer, more cinematic palette. Bowed strings, a breathy choir, harp, low
+bells and frame drums replace the bright sine plucks and beeps. Every voice goes through a
+low-pass filter and a shared noise-tail reverb, so nothing chirps. Death has its own slow,
+solemn piece instead of a four-note jingle.
+"""
 import json
 import subprocess
 import tempfile
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
+from scipy.signal import butter, sosfilt, fftconvolve
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'audio'
@@ -18,146 +25,297 @@ def hz(note):
     return 440 * 2 ** ((note - 69) / 12)
 
 
-def voice(note, duration, instrument, strength=1):
-    t = np.arange(int((duration + 1.6) * SR)) / SR
+def lp(x, cutoff, order=2):
+    return sosfilt(butter(order, min(cutoff, SR/2*.95), 'low', fs=SR, output='sos'), x)
+
+
+def hp(x, cutoff, order=2):
+    return sosfilt(butter(order, cutoff, 'high', fs=SR, output='sos'), x)
+
+
+def bp(x, low, high, order=2):
+    return sosfilt(butter(order, [low, min(high, SR/2*.95)], 'band', fs=SR, output='sos'), x)
+
+
+def env(t, attack, duration, release):
+    rise = np.minimum(t/max(attack, 1e-4), 1)
+    fall = np.clip((duration+release-t)/max(release, 1e-4), 0, 1)
+    return rise*fall
+
+
+def saw(f, t, phase=0.0):
+    out = np.zeros_like(t)
+    for k in range(1, int(min(24, (SR/2*.8)/f))+1):
+        out += np.sin(2*np.pi*f*k*t + phase*k)/k
+    return out
+
+
+def voice(note, duration, instrument, strength=1.0):
+    tail = {'bell': 5.0, 'harp': 2.4, 'piano': 2.6, 'strings': 1.2, 'cello': 1.2, 'choir': 1.6, 'flute': .5}.get(instrument, 1)
+    t = np.arange(int((duration+tail)*SR))/SR
     f = hz(note)
-    if instrument == 'piano':
-        signal = sum(np.sin(2*np.pi*f*(i+1)*t + i*0.07) * np.exp(-t*(1.8+i*.7)) / (i+1)**2 for i in range(5))
-        envelope = np.minimum(t/.008, 1) * np.exp(-t/2.6)
-    elif instrument == 'flute':
-        phase = 2*np.pi*f*t + .014*np.sin(2*np.pi*4.7*t)
-        signal = np.sin(phase) + .12*np.sin(phase*2) + .035*np.sin(phase*3)
-        envelope = np.minimum(t/.16,1) * np.clip((duration+.26-t)/.36,0,1)
-    elif instrument == 'pluck':
-        signal = np.sin(2*np.pi*f*t) + .28*np.sin(2*np.pi*f*2*t) + .13*np.sin(2*np.pi*f*3*t)
-        envelope = np.minimum(t/.006,1) * np.exp(-t*4.4)
+    if instrument in ('strings', 'cello'):
+        vib = .004*np.sin(2*np.pi*5.1*t)*np.minimum(t/.8, 1)
+        sig = sum(saw(f*(1+d), t*(1+vib), RNG.uniform(0, 6)) for d in (-.0035, 0, .0035))/3
+        sig = lp(sig, 1500 if instrument == 'strings' else 700)
+        sig *= env(t, .35 if instrument == 'strings' else .12, duration, .9)
+    elif instrument == 'staccato':
+        sig = lp(saw(f, t), 650)*np.minimum(t/.012, 1)*np.exp(-t*7)
+    elif instrument == 'choir':
+        base = sum(saw(f*(1+d), t, RNG.uniform(0, 6)) for d in (-.005, .002, .006))/3
+        sig = bp(base, 500, 950)*.9+bp(base, 1050, 1300)*.45
+        sig *= env(t, .7, duration, 1.4)*(1+.05*np.sin(2*np.pi*.4*t))
+    elif instrument == 'harp':
+        sig = sum(np.sin(2*np.pi*f*k*t)*np.exp(-t*(2.2+k*1.1))/k**1.4 for k in range(1, 7))
+        sig = lp(sig*np.minimum(t/.004, 1), 2600)
+    elif instrument == 'piano':
+        sig = sum(np.sin(2*np.pi*f*k*t+k*.1)*np.exp(-t*(1.2+k*.9))/k**1.8 for k in range(1, 7))
+        sig = lp(sig*np.minimum(t/.006, 1), 2200)
     elif instrument == 'bell':
-        signal = np.sin(2*np.pi*f*t) + .18*np.sin(2*np.pi*f*2.003*t) + .07*np.sin(2*np.pi*f*3.99*t)
-        envelope = np.minimum(t/.01,1) * np.exp(-t*2.3)
+        sig = sum(a*np.sin(2*np.pi*f*r*t)*np.exp(-t*d) for r, a, d in ((1, 1, .9), (2.0, .45, 1.4), (2.76, .3, 1.9), (5.4, .12, 3.2), (8.93, .05, 5)))
+        sig = lp(sig*np.minimum(t/.003, 1), 3500)
+    elif instrument == 'flute':
+        ph = 2*np.pi*f*t+.012*np.sin(2*np.pi*4.6*t)
+        breath = lp(RNG.normal(0, 1, len(t)), 2400)*.04
+        sig = lp(np.sin(ph)+.1*np.sin(2*ph), 2000)+breath
+        sig *= env(t, .18, duration, .35)
     else:
-        signal = (np.sin(2*np.pi*f*.9985*t)+np.sin(2*np.pi*f*1.0015*t))*.5 + .11*np.sin(2*np.pi*f*2*t)
-        envelope = np.minimum(t/.6,1) * np.clip((duration+.8-t)/.9,0,1)
-    return signal * envelope * strength
+        raise ValueError(instrument)
+    return sig*strength
 
 
-def place(track, signal, start):
-    start = int(start*SR) % len(track)
-    for offset in range(0,len(signal),len(track)):
-        block = signal[offset:offset+len(track)]
-        first = min(len(block),len(track)-start)
-        track[start:start+first] += block[:first]
-        if first < len(block):
-            track[:len(block)-first] += block[first:]
+def drum(kind, strength=1.0):
+    t = np.arange(int(1.2*SR))/SR
+    noise = RNG.normal(0, 1, len(t))
+    if kind == 'taiko':
+        body = np.sin(2*np.pi*(68*t-14*t*t))*np.exp(-t*5.5)
+        skin = lp(noise, 900)*np.exp(-t*22)*.5
+        return (body+skin)*strength
+    if kind == 'frame':
+        return (np.sin(2*np.pi*(120*t-30*t*t))*np.exp(-t*12)*.6+bp(noise, 400, 2200)*np.exp(-t*30)*.35)*strength
+    raise ValueError(kind)
 
 
-def write(name, data, mp3=False, loop=False):
+def place(track, signal, start, loop=True):
+    start = int(start*SR)
     if loop:
-        reverb = data + np.roll(data,int(.173*SR))*.12 + np.roll(data,int(.331*SR))*.08 + np.roll(data,int(.619*SR))*.05
+        start %= len(track)
+        for offset in range(0, len(signal), len(track)):
+            block = signal[offset:offset+len(track)]
+            first = min(len(block), len(track)-start)
+            track[start:start+first] += block[:first]
+            if first < len(block):
+                track[:len(block)-first] += block[first:]
     else:
-        reverb = data.copy()
-        for delay, gain in [(.13,.12),(.29,.07)]:
-            n = int(delay*SR)
-            reverb[n:] += data[:-n]*gain
-    peak = np.max(np.abs(reverb)) or 1
-    reverb = np.tanh(reverb/peak*1.05)*.86
-    stereo = np.column_stack((reverb,np.roll(reverb,int(.006*SR))*.985))
+        n = min(len(signal), len(track)-start)
+        if n > 0:
+            track[start:start+n] += signal[:n]
+
+
+def impulse(seconds=2.6, cutoff=4200):
+    t = np.arange(int(seconds*SR))/SR
+    ir = lp(RNG.normal(0, 1, len(t)), cutoff)*np.exp(-t*3.2)
+    ir[0] = 0
+    return ir/np.sqrt(np.sum(ir**2))
+
+
+IR = impulse()
+IR_SHORT = impulse(1.1, 5000)
+
+
+def reverb(dry, wet=.32, loop=False, ir=IR):
+    tail = fftconvolve(dry, ir)
+    if loop:
+        out = tail[:len(dry)].copy()
+        rest = tail[len(dry):]
+        for i in range(0, len(rest), len(dry)):
+            block = rest[i:i+len(dry)]
+            out[:len(block)] += block
+    else:
+        out = np.concatenate([dry, np.zeros(len(ir)-1)])
+        out = out[:len(tail)]
+        out, tail = out, tail
+        return dry_wet(out, tail, wet)
+    return dry_wet(dry, out, wet)
+
+
+def dry_wet(dry, wet_signal, wet):
+    return dry*(1-wet*.5)+wet_signal*wet*.5
+
+
+def write(name, data, mp3=False, loop=False, level=.8):
+    peak = np.max(np.abs(data)) or 1
+    data = np.tanh(data/peak*1.2)/np.tanh(1.2)*level
+    stereo = np.column_stack((data, np.roll(data, int(.009*SR))*.97))
     if not loop:
-        fade = min(int(SR*.04),len(stereo))
-        stereo[-fade:] *= np.linspace(1,0,fade)[:,None]
-    pcm = np.int16(np.clip(stereo,-1,1)*32767)
+        fade = min(int(SR*.06), len(stereo))
+        stereo[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    pcm = np.int16(np.clip(stereo, -1, 1)*32767)
     if mp3:
         with tempfile.TemporaryDirectory(prefix='tcw-score-') as folder:
             wave = Path(folder)/'score.wav'
-            wavfile.write(wave,SR,pcm)
-            subprocess.run(['ffmpeg','-v','error','-y','-i',str(wave),'-codec:a','libmp3lame','-b:a','112k',str(OUT/(name+'.mp3'))],check=True)
+            wavfile.write(wave, SR, pcm)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wave), '-codec:a', 'libmp3lame', '-b:a', '112k', str(OUT/(name+'.mp3'))], check=True)
     else:
-        wavfile.write(OUT/(name+'.wav'),SR,pcm)
-    return round(len(data)/SR,3)
+        wavfile.write(OUT/(name+'.wav'), SR, pcm)
+    return round(len(data)/SR, 3)
 
 
-major = [0,2,4,5,7,9,11,12]
-dorian = [0,2,3,5,7,9,10,12]
-minor = [0,2,3,5,7,8,10,12]
-tracks = {
- 'title': (72,62,dorian,'flute',.78),
- 'spring': (86,60,major,'flute',.8),
- 'summer': (102,62,major,'pluck',.87),
- 'autumn': (70,57,minor,'pad',.68),
- 'winter': (66,62,dorian,'bell',.62),
- 'battle': (112,62,dorian,'pluck',1.0),
- 'boss': (126,57,minor,'piano',1.1),
- 'chapter': (76,60,major,'flute',.75),
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
+DORIAN = [0, 2, 3, 5, 7, 9, 10]
+MINOR = [0, 2, 3, 5, 7, 8, 10]
+
+
+def degree(root, scale, d):
+    return root+scale[d % 7]+12*(d//7)
+
+
+# A slow, singable line: half and whole notes, never a run of beeps.
+MELODY = [(4, 2), (3, 1), (2, 1), (1, 4), (2, 2), (4, 2), (5, 3), (4, 1), (2, 4), (0, 2), (1, 1), (2, 1), (4, 3), (3, 1), (2, 4)]
+PROG = [0, 5, 3, 4, 0, 5, 3, 4]
+
+# name: tempo, root, scale, pad, lead, arpeggio, drums
+TRACKS = {
+    'title': (62, 62, DORIAN, 'strings', 'piano', 'harp', None),
+    'spring': (70, 60, MAJOR, 'strings', 'flute', 'harp', None),
+    'summer': (78, 62, MAJOR, 'strings', 'flute', 'harp', None),
+    'autumn': (64, 57, MINOR, 'cello', 'piano', 'harp', None),
+    'winter': (56, 62, DORIAN, 'strings', 'bell', None, None),
+    'chapter': (64, 60, MAJOR, 'strings', 'bell', 'harp', None),
+    'battle': (96, 50, DORIAN, 'choir', None, 'staccato', 'battle'),
+    'boss': (88, 45, MINOR, 'choir', 'cello', 'staccato', 'boss'),
 }
+
 metadata = []
-melody = [0,2,4,6,5,4,2,1,0,3,5,4,2,1,2,0,4,5,6,4,3,2,1,2,5,4,2,1,0,2,1,0]
-for name,(tempo,root,scale,lead,energy) in tracks.items():
+for name, (tempo, root, scale, pad, lead, arp, drums) in TRACKS.items():
     beat = 60/tempo
-    duration = 32*beat
-    track = np.zeros(round(duration*SR))
-    progression = [0,5,3,4,0,5,3,4]
-    for bar,chord in enumerate(progression):
-        chord_notes = [root-12+scale[(chord+i)%7]+(12 if chord+i>=7 else 0) for i in [0,2,4]]
-        for note in chord_notes:
-            place(track,voice(note,beat*3.7,'pad',.045),bar*4*beat)
-        place(track,voice(chord_notes[0]-12,beat*2.6,'piano',.16),bar*4*beat)
-        for eighth in range(8):
-            note = chord_notes[eighth%3]+(12 if eighth in [3,7] else 0)
-            place(track,voice(note,beat*.4,'pluck' if name=='summer' else 'piano',.065*energy), (bar*4+eighth*.5)*beat)
-        for pulse in range(4):
-            note = root + scale[melody[bar*4+pulse]]
-            if name=='winter': note += 12
-            place(track,voice(note,beat*.8,lead,.12*energy), (bar*4+pulse+.06)*beat)
-        if name in ['battle','boss']:
-            for pulse in [0,2]:
-                t=np.arange(int(.2*SR))/SR
-                drum=np.sin(2*np.pi*(76*t-95*t*t))*np.exp(-t*25)*.12
-                place(track,drum,(bar*4+pulse)*beat)
-            for pulse in [1,3]:
-                t=np.arange(int(.09*SR))/SR
-                tap=RNG.normal(0,1,len(t))*np.exp(-t*65)*.026
-                place(track,tap,(bar*4+pulse)*beat)
-    seconds = write(name,track,mp3=True,loop=True)
-    metadata.append({'file':name+'.mp3','seconds':seconds,'bpm':tempo,'loop':True,'source':'Original composition and additive synthesis; scripts/make_audio.py'})
-    print('Rendered music:',name,seconds,'s',flush=True)
+    bars = len(PROG)
+    track = np.zeros(round(bars*4*beat*SR))
+    for bar, chord in enumerate(PROG):
+        t0 = bar*4*beat
+        notes = [degree(root-12, scale, chord+i) for i in (0, 2, 4)]
+        for n in notes:
+            place(track, voice(n, beat*3.9, pad, .16 if pad == 'choir' else .12), t0)
+        place(track, voice(notes[0]-12, beat*3.9, 'cello', .14), t0)
+        if arp == 'harp':
+            for q in range(4):
+                place(track, voice(notes[q % 3]+12, beat*.9, 'harp', .09), t0+q*beat)
+        elif arp == 'staccato':
+            pattern = [0, 0, 2, 0, 1, 0, 2, 1]
+            for e in range(8):
+                place(track, voice(notes[pattern[e]], beat*.4, 'staccato', .17 if e % 2 == 0 else .11), t0+e*beat/2)
+        if drums == 'battle':
+            for p, s in ((0, .5), (1.5, .3), (2, .42), (3.5, .25)):
+                place(track, drum('taiko', s), t0+p*beat)
+            for p in (1, 3):
+                place(track, drum('frame', .18), t0+p*beat)
+        elif drums == 'boss':
+            for p, s in ((0, .65), (.75, .3), (2, .55), (2.5, .3), (3.25, .35)):
+                place(track, drum('taiko', s), t0+p*beat)
+    if lead:
+        cursor = 0.0
+        for d, length in MELODY*2:
+            if cursor >= bars*4:
+                break
+            n = degree(root+(12 if lead in ('bell', 'flute') else 0), scale, d)
+            place(track, voice(n, beat*length*.92, lead, .16 if lead != 'bell' else .13), cursor*beat)
+            cursor += length
+    mix = reverb(track, .42 if name not in ('battle', 'boss') else .28, loop=True)
+    mix = lp(mix, 6000)
+    seconds = write(name, mix, mp3=True, loop=True, level=.78)
+    metadata.append({'file': name+'.mp3', 'seconds': seconds, 'bpm': tempo, 'loop': True, 'source': 'Original composition, procedural strings/choir/harp/bells; scripts/make_audio.py'})
+    print('Rendered music:', name, seconds, 's', flush=True)
 
-t=np.arange(int(5.6*SR))/SR
-death=np.zeros(len(t))
-for note,start in [(69,0),(65,.65),(62,1.3),(57,2.2)]:
-    sample=voice(note,1.8,'bell',.3)
-    offset=int(start*SR); n=min(len(sample),len(death)-offset)
-    death[offset:offset+n]+=sample[:n]
-seconds=write('death',death,mp3=True)
-metadata.append({'file':'death.mp3','seconds':seconds,'loop':False,'source':'Original four-note descending coda and additive synthesis'})
+# Death: a slow minor lament. A low choir holds each chord, a bell tolls, a lone piano falls.
+beat = 60/46
+length = 30
+death = np.zeros(int(length*SR))
+for i, chord in enumerate([[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52], [50, 53, 57]]):
+    for n in chord:
+        place(death, voice(n, beat*4.6, 'choir', .2), i*beat*4, loop=False)
+    place(death, voice(chord[0]-12, beat*4.6, 'cello', .2), i*beat*4, loop=False)
+for k in range(5):
+    place(death, voice(38, 1, 'bell', .32), k*beat*4, loop=False)
+for n, at in ((69, 2), (65, 3), (62, 6), (60, 7), (57, 10), (58, 14), (57, 15), (50, 18)):
+    place(death, voice(n, beat*1.6, 'piano', .12), at*beat, loop=False)
+death = reverb(death, .55)[:int(length*SR)]
+death *= np.clip((length-np.arange(len(death))/SR)/5, 0, 1)
+seconds = write('death', death, mp3=True, level=.7)
+metadata.append({'file': 'death.mp3', 'seconds': seconds, 'loop': False, 'source': 'Original slow lament: choir, tolling bell, piano; scripts/make_audio.py'})
 
-for name,duration in [('tap',.13),('choice',.28),('cast',.5),('impact',.35),('enemy-hit',.24),('player-hit',.35),('reward',.9),('upgrade',1.1),('boss-intro',1.5),('death-sfx',1.5),('rewind',1.8),('heal',.9),('guard',.32),('focus',.65)]:
-    t=np.arange(int(duration*SR))/SR
-    noise=RNG.normal(0,1,len(t))
-    if name in ['tap','choice']:
-        signal=np.sin(2*np.pi*(640 if name=='tap' else 850)*t)*np.exp(-t*45) + np.sin(2*np.pi*1280*t)*np.exp(-t*55)*.2
-    elif name=='cast':
-        phase=2*np.pi*(180*t+1000*t*t)
-        signal=(np.sin(phase)*.25+noise*.1)*np.sin(np.pi*t/duration)**1.3
-    elif name in ['impact','enemy-hit','player-hit']:
-        signal=(np.sin(2*np.pi*(130*t-90*t*t))*.6+noise*.22)*np.exp(-t*15)
-    elif name in ['reward','upgrade','heal']:
-        signal=np.zeros(len(t))
-        notes=[72,76,79,84] if name!='heal' else [69,74,78]
-        for i,note in enumerate(notes):
-            start=i*.11; local=np.maximum(0,t-start)
-            signal+=np.where(t>=start,np.sin(2*np.pi*hz(note)*local)*np.exp(-local*6)*.3,0)
-    elif name=='boss-intro':
-        signal=(np.sin(2*np.pi*73.4*t)+.35*np.sin(2*np.pi*110*t))*np.sin(np.pi*t/duration)*.4 + noise*np.exp(-t*4)*.08
-    elif name=='rewind':
-        phase=2*np.pi*(900*t-180*t*t)
-        signal=(np.sin(phase)*.4+noise*.12)*np.sin(np.pi*t/duration)**1.3
-    elif name=='guard':
-        signal=(np.sin(2*np.pi*290*t)+.35*np.sin(2*np.pi*580*t))*np.exp(-t*20)
-    elif name=='focus':
-        signal=np.sin(2*np.pi*(300*t+220*t*t))*np.sin(np.pi*t/duration)*.3
-    else:
-        signal=(np.sin(2*np.pi*(160*t-30*t*t))*.45+noise*.08)*np.exp(-t*3)
-    seconds=write(name,signal)
-    metadata.append({'file':name+'.wav','seconds':seconds,'loop':False,'source':'Original procedural sound design; scripts/make_audio.py'})
-(OUT/'score.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2))
-subprocess.run(['python3',str(ROOT/'scripts/make_blade_audio.py')],check=True)
-print('Finished',len(metadata)+1,'original audio assets.',flush=True)
+
+def sfx(name):
+    if name == 'tap':
+        t = np.arange(int(.08*SR))/SR
+        return bp(RNG.normal(0, 1, len(t)), 1800, 4200)*np.exp(-t*90)*.5+np.sin(2*np.pi*180*t)*np.exp(-t*60)*.25
+    if name == 'choice':
+        t = np.arange(int(.32*SR))/SR
+        page = bp(RNG.normal(0, 1, len(t)), 1500, 5000)*np.sin(np.pi*np.clip(t/.22, 0, 1))**2*.45
+        return page+np.sin(2*np.pi*140*t)*np.exp(-t*30)*.15
+    if name == 'cast':
+        t = np.arange(int(.6*SR))/SR
+        noise = RNG.normal(0, 1, len(t))
+        sweep = np.zeros_like(t)
+        for i in range(0, len(t), 800):
+            seg = slice(i, i+800)
+            c = 300+2200*(i/len(t))
+            sweep[seg] = bp(noise[seg], c*.7, c*1.4)
+        swell = np.sin(np.pi*np.clip(t/.55, 0, 1))**1.5
+        return (lp(sweep, 4000)*.6+np.sin(2*np.pi*(110*t+60*t*t))*.25)*swell
+    if name in ('impact', 'enemy-hit', 'player-hit'):
+        t = np.arange(int(.5*SR))/SR
+        low = {'impact': 85, 'enemy-hit': 100, 'player-hit': 70}[name]
+        thud = np.sin(2*np.pi*(low*t-low*.6*t*t))*np.exp(-t*14)
+        crunch = lp(RNG.normal(0, 1, len(t)), 2400 if name != 'player-hit' else 1400)*np.exp(-t*28)*.55
+        return thud+crunch
+    if name in ('reward', 'upgrade', 'heal'):
+        t = np.zeros(int(2.2*SR))
+        notes = {'reward': [62, 69, 74], 'upgrade': [57, 62, 66, 69], 'heal': [64, 69, 73]}[name]
+        for i, n in enumerate(notes):
+            place(t, voice(n, .6, 'harp', .4), i*.09, loop=False)
+        place(t, voice(notes[-1]+12, .3, 'bell', .12), len(notes)*.09, loop=False)
+        if name == 'heal':
+            place(t, voice(notes[0]-12, 1.0, 'strings', .25), 0, loop=False)
+        return t
+    if name == 'guard':
+        t = np.arange(int(.6*SR))/SR
+        ring = sum(a*np.sin(2*np.pi*f*t)*np.exp(-t*d) for f, a, d in ((410, 1, 9), (1130, .5, 14), (1870, .3, 20), (2950, .15, 26)))
+        return lp(ring, 4500)*.5+lp(RNG.normal(0, 1, len(t)), 3000)*np.exp(-t*50)*.3
+    if name == 'focus':
+        t = np.arange(int(.8*SR))/SR
+        air = bp(RNG.normal(0, 1, len(t)), 600, 2400)*np.sin(np.pi*t/.8)**2*.35
+        return air+np.sin(2*np.pi*220*t)*np.sin(np.pi*t/.8)*.12
+    if name == 'boss-intro':
+        t = np.zeros(int(2.6*SR))
+        place(t, drum('taiko', 1), 0, loop=False)
+        place(t, drum('taiko', .7), .42, loop=False)
+        place(t, voice(38, 1.6, 'choir', .5)+0, .1, loop=False)
+        place(t, voice(45, 1.6, 'cello', .35), .1, loop=False)
+        return t
+    if name == 'death-sfx':
+        t = np.zeros(int(3.2*SR))
+        place(t, voice(33, 2, 'bell', .9), 0, loop=False)
+        place(t, voice(38, 2, 'choir', .35), .05, loop=False)
+        return t
+    if name == 'rewind':
+        t = np.arange(int(1.8*SR))/SR
+        noise = RNG.normal(0, 1, len(t))
+        swell = (t/1.8)**2
+        ticks = np.zeros_like(t)
+        for k in range(8):
+            place(ticks, bp(RNG.normal(0, 1, 600), 2000, 5000)*np.exp(-np.arange(600)/SR*120)*.4, 1.8-k*.18-.1, loop=False)
+        return lp(noise, 1800)*swell*.35+ticks
+    raise ValueError(name)
+
+
+for name in ['tap', 'choice', 'cast', 'impact', 'enemy-hit', 'player-hit', 'reward', 'upgrade', 'boss-intro', 'death-sfx', 'rewind', 'heal', 'guard', 'focus']:
+    dry = sfx(name)
+    wet = .35 if name in ('reward', 'upgrade', 'heal', 'death-sfx', 'boss-intro', 'rewind', 'focus') else .15
+    sig = reverb(dry, wet, ir=IR_SHORT if wet < .3 else IR)
+    end = np.nonzero(np.abs(sig) > np.max(np.abs(sig))*.002)[0]
+    sig = sig[:end[-1]+1] if len(end) else sig
+    seconds = write(name, sig, level={'tap': .5, 'choice': .45}.get(name, .7))
+    metadata.append({'file': name+'.wav', 'seconds': seconds, 'loop': False, 'source': 'Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py'})
+(OUT/'score.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2))
+subprocess.run(['python3', str(ROOT/'scripts/make_blade_audio.py')], check=True)
+print('Finished', len(metadata)+1, 'original audio assets.', flush=True)

@@ -130,11 +130,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
         choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);
-        // Where the choice leads, for the build: a skill upgrade, a passive, the pedlar, or the first move.
-        const leads={train:['spark','기술 강화'],passive:['book','패시브 선택'],shop:['coin','행상 · 은화 '+state.player.coins]}[data.reward];
-        const tag=(symbol,text)=>{const item=h('span','choice-effect choice-path');item.append(icon(symbol),h('span','',text));delta.prepend(item);};
-        if(data.effect?.first)tag('wind','첫 전투 선제');if(leads)tag(...leads);
-        if(delta.childElementCount)choice.append(delta);else if(data.detail)choice.append(h('small','choice-detail',data.detail));
+        if(delta.childElementCount)choice.append(delta);
         choices.append(choice);
       });view.append(choices);
     }
@@ -142,7 +138,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   }
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
-    if(state.scene==='death')view.append(h('span','eyebrow','시간 회귀'),h('h2','','다시, 첫 번째 봄'),h('p','','이 여정의 성장과 선택은 모두 사라졌다.'));
+    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','불씨가 꺼졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title','다시, 첫 번째 봄'));}
     else if(state.scene==='threshold'){
       view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
@@ -156,7 +152,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);
       panel.append(view);return;
     }
-    const again=button(state.scene==='death'?'처음부터 다시 걷기':'새로운 여정','primary',restart);again.id='retry';again.disabled=isBusy();view.append(again);panel.append(view);
+    const again=button(state.scene==='death'?'다시 걷는다':'새로운 여정',state.scene==='death'?'primary death-retry':'primary',restart);again.id='retry';again.disabled=isBusy();view.append(again);panel.append(view);
   }
   function bag(content){
     const state=getState();if(!state)return;
