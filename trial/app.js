@@ -216,7 +216,7 @@ function renderLog(lines){
   if(journeyMode&&state?.battle&&!menu){
     feed.dataset.prose='true';
     // Turn-based, said plainly: one turn is one action of mine and one of the enemy's.
-    if(state.scene==='battle')feed.append(h('p','turn-count','턴 '+state.battle.turn));
+    if(state.scene==='battle')feed.append(h('span','turn-mark','턴 '+state.battle.turn));
     // An enemy acts in two beats: it shows its move in text, the player answers, then it lands.
     // The shown move closes the log as prose: no tier and no number before it acts.
     const shown=state.scene==='battle'&&state.battle.telegraphed?intent(state).tell:null;

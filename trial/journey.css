@@ -635,8 +635,9 @@ body[data-mode="journey"][data-scene="story"] .story-choice{min-height:52px;just
 body[data-mode="journey"][data-scene="story"] .story-choices{gap:8px}
 .journey-menu[data-step="talent"] .talent-card img{aspect-ratio:4/5}
 
-/* Turn counter at the top of the battle log (2026-12-09). */
-#turn-log .turn-count{margin:0 0 4px;font-size:12px;opacity:.65;letter-spacing:.02em;}
+/* Turn counter in the battle log's top-right corner, dark ink on the beige box (2026-12-09). */
+body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{position:relative}
+body[data-mode="journey"][data-scene="battle"] #turn-log .turn-mark{position:absolute;top:2px;right:4px;font-size:12px;line-height:1;font-weight:700;color:#7a6a4a;letter-spacing:.02em}
 
 /* v17 frame repair. The painting keeps its fixed --frame height on every screen; what changed is
    the box under it.
