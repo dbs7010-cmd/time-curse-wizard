@@ -19,7 +19,7 @@ export const TALENT_RULES={
   weaken:.2,                                 // 쇠약: enemy damage −20%
   reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
-  toxinPower:.4,
+  toxinPower:.4,venomCap:30,thornCap:25,bladeBoost:.5,bladeHits:1,blastCoil:-.15,stepBonus:.6,venomSap:.012,venomSapCap:.3,wispLevel:.8,wispPower:.35,
   fireBurn:3,flameWard:4,frostArmor:20,  // 마법사 길: 화염술 파이어볼 화상 3, 불꽃 장막 화상 4, 서리 갑옷 보호막 12 + 힘/3
   commandBoost:.15,darkShare:.35,darkHp:40,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
@@ -92,7 +92,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(branch==='sapWall')healSkill(10);
   if(data.summon)b.summons=Math.min((branch==='wispPack'?4:3)+(state.build.path==='wisp'?1:0),b.summons+data.summon+(branch==='pack'?1:0));
   if(branch==='wispVeil')gainShield(state,4);
-  if(data.thornGain){b.heroThorns=Math.min(15,(b.heroThorns||0)+data.thornGain+(branch==='thornGrow'?1:0));}
+  if(data.thornGain){b.heroThorns=Math.min(TALENT_RULES.thornCap,(b.heroThorns||0)+data.thornGain+level-1+(branch==='thornGrow'?1:0));}
   if(branch==='thornHide')gainShield(state,4);
   if(branch==='guardCharge')gainShield(state,6);
   if(id==='deviceCommand'&&branch==='autoBuild'&&!b.devices)b.devices=1;
@@ -137,7 +137,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if((branch==='corrode'||branch==='caustic')&&b.enemyShield>0){b.enemyShield=0;b.eThorns=0;lines.push('껍질이 녹아내렸다.');}
   // 마력 검 swaps between blade and magic every time, so it always sets off 연계.
   const kind=branch==='flip'?'magic':data.alternate?(b.lastKind==='magic'?'blade':'magic'):data.kind;
-  let hits=data.hits||1;
+  let hits=(data.hits||1)+(id==='arcslash'&&state.build.path==='blade'?TALENT_RULES.bladeHits:0);
   let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?3*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
   if(branch==='deepStance')counter*=2;
   if(branch==='thornWall'||branch==='spikes')counter+=6;
@@ -155,6 +155,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='gale'){base+=data.base*2;hits+=2;}
     if(['twinWave','twinBolt','edgeTwin','doubleDart'].includes(branch))hits=2;
     if(branch==='thornBurst'&&b.heroThorns>0){base+=b.heroThorns;b.heroThorns=Math.floor(b.heroThorns/2);}
+    else if(id==='thornBash'&&b.heroThorns>0)base+=Math.floor(b.heroThorns/2);
     if(branch==='cluster')hits=Math.max(1,b.charges);
     if(branch==='lunge'){base+=Math.round(counter*1.5);counter=0;}
     if(branch==='choke'||branch==='soulRend')base+=2*b.curse;
@@ -189,7 +190,8 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='deepStance')boost-=.5;
     if(branch==='heavyBash')boost+=.4;
     if(branch==='heavyCharge')boost+=.3;
-    if(id==='arcslash'&&state.build.path==='blade')boost+=.5;
+    if(id==='arcslash'&&state.build.path==='blade')boost+=TALENT_RULES.bladeBoost;
+    if(id==='sparkcoil'&&state.build.path==='blast')boost+=TALENT_RULES.blastCoil;
     if(branch==='swiftCut')boost+=.4;
     // 맞받을 자세 and 흘려 베기 store power for the next blow.
     if(b.braced){boost+=b.braced;b.braced=0;}
@@ -243,7 +245,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(id==='deviceCommand'&&b.devices>0&&b.hp>0){const shot=deviceVolley(state,true);totalDamage+=hurtEnemy(Math.round(shot.amount*(branch==='fullBurst'?2.3:data.commandDevices)),'device');lines.push('장치들이 일제히 쏜다.');if(branch==='selfRepair')gainShield(state,2*b.devices);}
     if(branch==='numbDart')b.weaken=Math.max(b.weaken,1);
     const toxin=(branch==='doubleDart'?1:branch==='deepVenom'?2:0)+(branch==='thickMist'?(data.toxin||0)+4:branch==='veil'?3:branch==='napalm'?0:branch==='venom'?7:data.toxin||0);
-    if(toxin)b.toxin=Math.min(20,b.toxin+toxin);
+    if(toxin)b.toxin=Math.min(state.build.path==='venom'?TALENT_RULES.venomCap:20,b.toxin+toxin+(state.build.path==='venom'&&id==='venomDart'?level-1:0));
     const weaken=branch==='longRot'?4:branch==='plague'?0:['weakKnot','wailing'].includes(branch)?2:data.weaken||0;
     if(weaken)b.weaken=Math.max(b.weaken,weaken);
     if(data.chill&&b.hp>0&&totalDamage>0){if(branch==='shatterIce'&&b.weaken>0)b.weaken=0;else b.weaken=Math.max(b.weaken,data.chill+(branch==='deepChill'?1:0));if(branch==='iceShield')gainShield(state,4);}
