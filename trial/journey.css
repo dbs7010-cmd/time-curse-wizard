@@ -682,3 +682,46 @@ body[data-mode="journey"] #enemy-status .identity{display:flex;flex-wrap:wrap;al
 .info-label{font-size:13px;opacity:.8}.info-value{font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
 .info-note{grid-column:1 / -1;font-size:11px;opacity:.65;margin-top:2px}
 .info-gear{font-size:13px;margin:0 0 8px}
+
+/* v18 one screen, no scrolling (2026-12-09). Every journey screen fits a portrait phone without
+   dragging: a slightly lower painting, tighter story text and cards, and app.js fitFrame() lowers
+   the painting a little more on very short screens if anything would still spill. */
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]),body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]){--frame:clamp(150px,36dvh,360px)}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]){padding:0}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) #battle-painting{flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .commands{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .trial-footer{display:none}
+body[data-mode="journey"] .commands{overflow:hidden!important}
+/* Story and outcome text. */
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) .story-scene h2{font-size:19px;margin:2px 0 6px}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) .story-prose{font-size:14px;line-height:1.62;margin:0 0 6px}
+body[data-mode="journey"][data-scene="story"] .story-choices{gap:7px;margin-top:auto;padding-top:8px}
+body[data-mode="journey"][data-scene="story"] .story-choice{min-height:46px;padding:8px 12px;gap:3px}
+body[data-mode="journey"][data-scene="story"] .choice-effects{gap:8px;font-size:11px;line-height:1.35}
+body[data-mode="journey"][data-scene="outcome"] .outcome-deltas{margin:8px 0 12px}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) .commands{padding-top:12px}
+/* Reward: cards only as tall as their words, and the docked skill row never crops its icons. */
+body[data-mode="journey"][data-scene="reward"] #action-panel{overflow:hidden}
+body[data-mode="journey"][data-scene="reward"] .commands{padding-top:10px}
+body[data-mode="journey"][data-scene="reward"] .slot-dock .slot-skills{grid-template-columns:repeat(5,48px);justify-content:space-between;gap:0}
+body[data-mode="journey"][data-scene="reward"] .slot-dock .slot{width:48px;height:48px;max-height:none}
+body[data-mode="journey"][data-scene="reward"] .reward-options[data-count]{gap:7px}
+body[data-mode="journey"][data-scene="reward"] .reward-extra{min-height:40px;padding:4px 10px}
+body[data-mode="journey"][data-scene="reward"] .reward-more{margin-top:7px}
+/* The pedlar: four goods in a 2 × 2 grid of short cards. */
+body[data-mode="journey"] .reward-options.shop-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-mode="journey"][data-scene="reward"] .shop-options .reward-option{padding:24px 6px 7px;gap:2px}
+body[data-mode="journey"][data-scene="reward"] .shop-options .reward-option>svg{width:24px;height:24px}
+body[data-mode="journey"][data-scene="reward"] .shop-options .reward-rarity{display:none}
+body[data-mode="journey"][data-scene="reward"] .shop-leave{margin-top:8px;min-height:44px}
+body[data-mode="journey"][data-scene="reward"] .conclusion>.eyebrow{display:none}
+/* Season's end: the book, one line, three spellbooks and the road on. */
+body[data-mode="journey"][data-scene="chapter"] #player-status{display:none}
+body[data-mode="journey"][data-scene="chapter"] .commands{padding-top:10px}
+body[data-mode="journey"][data-scene="chapter"] .conclusion h2{font-size:19px;margin:2px 0 4px}
+body[data-mode="journey"][data-scene="chapter"] .conclusion p{font-size:13px;line-height:1.55;margin:0 0 4px}
+body[data-mode="journey"][data-scene="chapter"] .tome-options{margin:8px 0 6px}
+body[data-mode="journey"][data-scene="chapter"] .tome-option{padding:7px 5px;gap:3px}
+body[data-mode="journey"][data-scene="chapter"] .conclusion>.primary,body[data-mode="journey"][data-scene="chapter"] .conclusion>.text-button{margin-top:auto}
+body[data-mode="journey"][data-scene="chapter"] :is(#action-panel,.conclusion){flex:1 0 auto;display:flex;flex-direction:column}

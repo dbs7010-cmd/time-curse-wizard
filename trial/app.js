@@ -48,7 +48,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0
 const actionNames={guard:'방어',potion:'약초'};
 const actionIcons={guard:'shield',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
-const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>renderActions(),heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion)});
+const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion)});
 // The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
 function showPrologue(step,page=0){
   document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';
@@ -97,7 +97,7 @@ function persist(next=state,enemyId=lastEnemyId){
 }
 function persistSettings(){if(journeyMode)try{localStorage.setItem(SPRING_SETTINGS_KEY,JSON.stringify(settings));}catch{}}
 // The battle stage follows the screen height; refit it when the window changes size.
-let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(journeyMode&&state)syncPainting();},120);});
+let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(journeyMode&&state)syncPainting();fitFrame();},120);});
 function syncPainting(){
   if(!journeyMode)return;
   const storyReward=!menu&&state?.scene==='reward'&&STORY_REWARDS.includes(state.reward?.kind);
@@ -423,6 +423,15 @@ function announceBuilds(before,after){
     void sound.effect('upgrade');setTimeout(()=>banner.remove(),3200);
   }
 }
+// No journey screen scrolls or drags. If the content under the painting would spill on a short
+// phone, the painting gets lower by exactly that much (never below 110px).
+function fitFrame(){
+  if(!journeyMode)return;const body=document.body;body.style.removeProperty('--frame');
+  const spill=Math.max(0,...[...document.querySelectorAll('.commands,#action-panel')].map(box=>box.scrollHeight-box.clientHeight));
+  if(spill<=1)return;
+  const stage=$('#battle-painting').getBoundingClientRect().height;
+  body.style.setProperty('--frame',Math.max(110,Math.floor(stage-spill-2))+'px');
+}
 function render(){
   document.body.dataset.scene=menu?'menu':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
@@ -432,7 +441,7 @@ function render(){
   if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'사계절':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
-  renderStatus();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();
+  renderStatus();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
 }
