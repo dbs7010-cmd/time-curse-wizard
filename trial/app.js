@@ -302,9 +302,9 @@ function renderConclusion(panel){
     }
     const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=4;
     if(needsSlot){
-      const label=h('label','replace-label','바꿀 기술'),select=h('select');select.id='replace-skill';const blank=h('option','','기술 선택');blank.value='';select.append(blank);
-      for(const id of knownSpells(state).filter(id=>id!==TALENTS[state.talent].start)){const option=h('option','',SKILLS[id].name);option.value=id;select.append(option);}select.value=replacement;select.disabled=busy;
-      select.onchange=()=>{replacement=select.value;renderActions();};label.append(select);view.append(label);
+      const list=h('div','replace-list');list.id='replace-skill';list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','어느 기술을 내려놓을까요?'));
+      for(const id of knownSpells(state).filter(id=>id!==TALENTS[state.talent].start)){const b=button('','replace-option',()=>{replacement=id;void sound.effect('tap');renderActions();});b.setAttribute('aria-pressed',String(replacement===id));b.disabled=busy;b.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'),h('span','',SKILLS[id].name));list.append(b);}
+      view.append(list);
     }
     const fusing=candidate?.type==='fusion';
     const confirm=button(fusing?'합성':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');if(fusing||needsSlot)view.append(confirm);

@@ -15,7 +15,8 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     const grid=h('div','tome-options');grid.setAttribute('aria-label','마법서');
     state.tomes.offers.forEach((id,index)=>{
       const info=tomeInfo(state,id);if(!info)return;
-      const card=button('','tome-option',()=>{if(pick!==index){replace='';legend='';}pick=index;rerender();});
+      const needsMore=info.type==='fusion'||(info.type==='tome'&&!info.level&&info.skill!=='guard'&&Object.keys(state.build.actives).length>=ACTIVE_LIMIT);
+      const card=button('','tome-option',()=>{if(!needsMore){dispatch({type:'tome',index});return;}if(pick!==index){replace='';legend='';}pick=index;rerender();});
       card.dataset.grade=String(info.type==='fusion'?5:info.next);card.setAttribute('aria-pressed',String(pick===index));card.disabled=isBusy();
       const art=skillArt(info.skill)||icon(info.icon||'star');
       card.append(h('small','tome-grade',info.type==='fusion'?'레전더리 마법서':GRADES[info.next-1]+' 마법서'),art,h('strong','',info.title.replace(/ 합성$/,'')),h('small','tome-note',info.type==='fusion'?'합성':info.level?GRADES[info.level-1]+' → '+GRADES[info.next-1]:ROLE_NAMES[info.role]+(info.foreign?' · '+info.foreign:'')));
@@ -30,12 +31,12 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }
     const full=chosen?.type==='tome'&&!chosen.level&&chosen.skill!=='guard'&&Object.keys(state.build.actives).length>=ACTIVE_LIMIT;
     if(full){
-      const select=h('select');select.setAttribute('aria-label','바꿀 기술');const blank=h('option','','바꿀 기술');blank.value='';select.append(blank);
-      for(const id of Object.keys(state.build.actives).filter(id=>id!==primarySkill(state))){const o=h('option','',SKILLS[id].name);o.value=id;select.append(o);}
-      select.value=replace;select.disabled=isBusy();select.onchange=()=>{replace=select.value;rerender();};view.append(select);
+      const list=h('div','replace-list');list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','어느 기술을 내려놓을까요?'));
+      for(const id of Object.keys(state.build.actives).filter(id=>id!==primarySkill(state))){const b=button('','replace-option',()=>{replace=id;rerender();});b.setAttribute('aria-pressed',String(replace===id));b.disabled=isBusy();b.append(skillArt(id)||icon(SKILLS[id].icon||'spark'),h('span','',SKILLS[id].name));list.append(b);}
+      view.append(list);
     }
     const take=button(chosen?.type==='fusion'?'합성':'가져가기','primary',()=>dispatch({type:'tome',index:pick,...(chosen?.type==='fusion'?{legend:Number(legend)}:{}),...(replace?{replace}:{})}));
-    take.dataset.tome='take';take.disabled=isBusy()||pick===null||(chosen?.type==='fusion'&&legend==='')||(full&&!replace);view.append(take);
+    take.dataset.tome='take';take.disabled=isBusy()||pick===null||(chosen?.type==='fusion'&&legend==='')||(full&&!replace);if(pick!==null)view.append(take);
   }
   function effects(values={}){
     const list=h('span','choice-effects');
@@ -81,8 +82,11 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       view.append(h('span','eyebrow','프롤로그 · '+(page+1)+' / '+pages.length));
       const text=h('p','prologue-text'),full=h('span','sr-only',pages[page]);text.setAttribute('aria-hidden','true');
       const writer=typewriter(text,pages[page],{instant:reduced(),tick});
-      const body=button('','prologue-body',()=>writer.skip());body.append(text,full);body.setAttribute('aria-label',pages[page]);
-      const go=button(last?(isBusy()?'숲을 준비하는 중…':'숲으로 나선다'):'다음','primary',()=>{if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
+      // A tap that lands right after the page appears (a double tap on the button before it) is ignored.
+      const armed=Date.now()+450,ready=()=>Date.now()>=armed;
+      const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;page+=1;rerender();};
+      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);
+      const go=button(last?(isBusy()?'숲을 준비하는 중…':'숲으로 나선다'):'다음','primary',()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
       go.id='begin-journey';go.disabled=isBusy();
       const skip=button('건너뛰기','text-button',()=>{if(!isBusy())start(talent,level);});
       const back=button('뒤로','text-button',()=>{step='difficulty';rerender();});

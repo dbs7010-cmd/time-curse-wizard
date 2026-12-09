@@ -484,3 +484,12 @@ body[data-mode="journey"] #shop-open,body[data-mode="journey"] #bag-open,body[da
 .help-part{margin:0 0 12px}.help-part h3{margin:0 0 4px;font-size:14px;color:#e6c98a}.help-part p{margin:3px 0;font-size:14px;line-height:1.6;word-break:keep-all}
 #dialog-content .slot-title{display:none}
 
+
+/* v12: tab bar always last; replace-skill list instead of a native select */
+.tabbar{order:99}
+.replace-list{display:grid;gap:7px;margin:10px 0}
+.replace-note{margin:0;font-size:13px;color:#d8c99a}
+.replace-option{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1px solid #7d806566;border-radius:4px;background:linear-gradient(160deg,#28382e,#192820);color:#f1e8cf;font-size:15px;text-align:left;transition:transform .12s,border-color .15s}
+.replace-option img,.replace-option svg{width:36px;height:36px;border-radius:5px;flex:none}
+.replace-option:active{transform:scale(.97)}
+.replace-option[aria-pressed="true"]{border-color:#f0dc9a;background:linear-gradient(160deg,#5a6b45,#33472f);box-shadow:0 0 10px #f0dc9a44}
