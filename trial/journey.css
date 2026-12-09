@@ -771,3 +771,12 @@ body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .tabbar{posi
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .game>header{z-index:3}
 @media (prefers-reduced-motion:reduce){body[data-mode="journey"][data-overlay="true"][data-scene="reward"] :is(#action-panel,#player-status){animation:none}}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .commands{justify-content:safe center}
+/* v19 season's end: the book and its three spellbooks open in the same centred window. */
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .game{position:relative}
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] #battle-painting{position:absolute;inset:50px 0 0 0;height:auto!important;z-index:0;margin:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .commands{position:relative;z-index:2;flex:1 1 0;min-height:0;overflow:hidden!important;display:flex;flex-direction:column;justify-content:safe center;padding:10px 12px;background:transparent;border:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] #action-panel{flex:none!important;margin:0;padding:16px 14px 10px;border:1px solid #d8c99a66;border-radius:14px;background:linear-gradient(180deg,#15242bf5,#101c22f5);box-shadow:0 14px 34px #000b;animation:window-in .32s .1s cubic-bezier(.2,.8,.25,1) both}
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .conclusion{flex:none!important;text-align:center}
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .conclusion>.primary,body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .conclusion>.text-button{margin-top:6px}
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] :is(.tabbar,.game>header){position:relative;z-index:3}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] #action-panel{animation:none}}

@@ -118,7 +118,7 @@ function syncPainting(){
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
   // Picks (rewards, gear, stone abilities, the pedlar) rise as a window in the middle of the
   // screen over the dimmed scene, not as cards under a big painting (user, 2026-12-09).
-  const overlay=!menu&&state?.scene==='reward';
+  const overlay=!menu&&['reward','chapter'].includes(state?.scene);
   document.body.dataset.overlay=String(overlay);
   // The ending first lets the seasons slip by (snow road, old archive, summer lights), then settles on the bridge.
   if(!menu&&state.scene==='finale'&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
