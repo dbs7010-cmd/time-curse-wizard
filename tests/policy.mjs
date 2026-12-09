@@ -54,9 +54,10 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     return {type:'travel'};
   }
   if(s.scene==='reward'){
+    if(s.reward.offers.includes('path:corpse'))return {type:'take',index:pathIndex===1?1:0};
     if(s.reward.corpse&&s.talent==='necromancer'){
       const card=s.reward.offers.indexOf('corpse:raise'),raise=extra=>card>=0?{type:'take',index:card,...extra}:{type:'raise',...extra};
-      const minions=s.minions||[];if(minions.length<2)return raise({});
+      const minions=s.minions||[];if(minions.length<(s.build.path==='corpse'?3:2))return raise({});
       if(!process.env.NOREP){const weakest=minions.map((m,i)=>({i,v:m.hp*m.level})).sort((a,b)=>a.v-b.v)[0];if(minions[weakest.i].level<=1||minions[weakest.i].hp<minions[weakest.i].maxHp*.4)return raise({replace:weakest.i});}
     }
     if(s.reward.kind==='shop'){
@@ -94,7 +95,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     mage:pathIndex===0?['comet']:pathIndex===1?['splitSpark']:b.burnTurns<2?['ashBrand']:[],
     spellblade:pathIndex===0?['flurry']:pathIndex===1?['riposte']:b.lastKind==='blade'?['runeEdge']:['flurry',primary],
     guardian:b.turn%3===0?[]:pathIndex===0?(b.shield<10&&p.hp<p.maxHp*.7?['bulwark']:[]):pathIndex===1?(b.shield>12?['returnStrike']:b.shield<10?['bulwark']:[]):['bastion'],
-    necromancer:pathIndex===0?((s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathIndex===1?(b.weaken<1?['rot']:b.curse<10&&p.hp>20?['bloodPact']:[]):p.hp<p.maxHp-12?['drainThread']:[],
+    necromancer:s.build.path==='corpse'?((s.minions||[]).some(m=>m.hp>0&&m.hp<m.maxHp*.35)?['corpseBlast','graveCall']:move.heavy&&!b.boneArmor?['boneArmor']:(s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathIndex===0?((s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathIndex===1?(b.weaken<1?['rot']:b.curse<10&&p.hp>20?['bloodPact']:[]):p.hp<p.maxHp-12?['drainThread']:[],
     alchemist:pathIndex===0?(b.reagentA&&b.reagentB?['detonate']:[]):pathIndex===1?(b.evade<1||b.toxin<3?['toxicMist']:b.burnTurns<2?['emberVial']:[]):b.devices<2?['deployTurret']:b.deviceBoost<1?['overclock']:[],
   };
   for(const id of sequences[s.talent||'mage'])if(ready(id))return act(id);

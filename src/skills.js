@@ -26,14 +26,14 @@ export const TALENT_GUARDS={
   mage:{name:'마력 장막',icon:'book',text:'받는 피해를 줄이고 공명을 1 채운다.'},
   spellblade:{name:'받아치기',icon:'sword',text:'받는 피해를 줄이고 맞을 때마다 되벤다.'},
   guardian:{name:'버티기',icon:'shield',text:'받는 피해를 줄이고 보호막을 쌓는다.'},
-  necromancer:{name:'뼈 방벽',icon:'skull',text:'시체가 이번 공격을 모두 대신 받는다. 시체가 없으면 피해만 줄인다.'},
+  necromancer:{name:'뼈 방벽',icon:'skull',text:'시체마다 최대 체력 15%의 보호막을 두르고, 시체가 이번 공격을 모두 대신 받는다. 시체가 없으면 피해만 줄인다.'},
   alchemist:{name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
 };
 export const guardOf=state=>TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
 // Korean particle by the last syllable: josa('가시뿌리','이','가') → '가'.
 export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
-export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
+export const isTalentStart=id=>id==='darkBolt'||Object.values(TALENTS).some(talent=>talent.start===id);
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:4,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
@@ -59,13 +59,16 @@ export const SKILLS = {
   denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','레벨마다 모든 타격의 피해를 1 더 줄인다.'),
   reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 10% 증가한다.'),
   thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 2 반격. 보호막이 전부 막으면 발동하지 않는다.',{rarity:'희귀'}),
-  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'뼛조각을 날리고, 일으킨 시체들을 모두 적에게 달려들게 한다. 약화된 적에게는 시체 피해 +30%.'}),
-  wither:active('시드는 매듭','necromancer','저주 축적','skull',13,2,{curse:1,rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
+  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +50%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
+  darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',30,0,{kind:'magic',curse:2,necroPath:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
+  boneArmor:active('뼈 갑주','necromancer','망령 소환','shield',0,3,{bound:true,necroPath:'corpse',cooldown:2,description:'시체마다 최대 체력 30%의 보호막. 적의 다음 공격 2번은 시체들이 피해의 절반을 나눠 받고, 시체가 받는 피해 −30%.'}),
+  corpseBlast:active('시체 폭발','necromancer','망령 소환','fire',0,3,{bound:true,necroPath:'corpse',cooldown:1,description:'맨 앞 시체를 터뜨린다. 남은 체력 + 시체 공격력 ×2만큼 피해. 시체는 사라지고, 다음 승리에서 새 시체를 일으킨다.'}),
+  wither:active('시드는 매듭','necromancer','저주 축적','skull',13,2,{curse:1,necroPath:'dark',rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
   drainThread:active('생명의 실','necromancer','생명력 흡수','drop',16,3,{drain:.3,curseFeed:3,cooldown:1,description:'적의 저주 1마다 피해 +3. 피해의 30%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
   boneWisp:active('작은 망령','necromancer','망령 소환','skull',3,3,{summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
-  bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
-  rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 약화시킨다(다음 공격 2번 피해 −20%).'}),
-  graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
+  bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,necroPath:'dark',curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
+  rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,necroPath:'dark',weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 약화시킨다(다음 공격 2번 피해 −20%).'}),
+  graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,necroPath:'corpse',corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
   graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
   corpseThrone:passive('시체 군주','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +20%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
@@ -92,7 +95,14 @@ export const SKILLS = {
 
 export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
-export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
+// A necromancer on the black-magic path attacks with 흑마법 화살 instead of commanding corpses.
+export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage; return state.talent==='necromancer'&&state.build?.path==='dark'?{...t,start:'darkBolt'}:t; }
+export const corpseLimit=state=>state.build?.path==='corpse'?3:2;
+// The necromancer's two paths, picked after the first win.
+export const NECRO_PATHS={
+  corpse:{name:'시체 군단',icon:'skull',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 50% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
+  dark:{name:'흑마법',icon:'book',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 최대 체력 +40. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
+};
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
 export const guardFactor=state=>legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1];
@@ -154,7 +164,8 @@ export function skillOffers(state,id){
 export function rewardInfo(state,id) {
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   // Necromancer: raising the fallen enemy is one of the two reward cards.
-  if(id==='corpse:raise'){if(state.talent!=='necromancer'||!state.reward?.corpse)return null;const full=(state.minions||[]).length>=2;return {type:'corpse',kind:'시체',rarity:'일반',icon:'skull',title:'시체 일으키기',text:full?'가장 약한 시체를 보내고 새로 일으킨다':'쓰러뜨린 적을 시체로 일으킨다 · '+((state.minions||[]).length+1)+'/2'};}
+  if(id.startsWith('path:')){const path=NECRO_PATHS[id.slice(5)];if(state.talent!=='necromancer'||state.build.path||!path)return null;return {type:'path',kind:'길 고르기',rarity:'희귀',icon:path.icon,title:path.name,text:path.text+' 이번에 쓰러뜨린 적도 시체로 일으킨다.'};}
+  if(id==='corpse:raise'){if(state.talent!=='necromancer'||!state.reward?.corpse)return null;const full=(state.minions||[]).length>=corpseLimit(state);return {type:'corpse',kind:'시체',rarity:'일반',icon:'skull',title:'시체 일으키기',text:full?'가장 약한 시체를 보내고 새로 일으킨다':'쓰러뜨린 적을 시체로 일으킨다 · '+((state.minions||[]).length+1)+'/2'};}
   if(EQUIPMENT[id]){const item=EQUIPMENT[id];if((item.talent!==state.talent&&item.talent!=='common')||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=SKILLS[item.passive].maxLevel)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id);let data=SKILLS[key];if(!data)return null;
@@ -178,7 +189,7 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)&&!data.bound))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)&&!data.bound))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

@@ -71,6 +71,21 @@ export const BRANCHES={
     frenzy:{name:'광분',text:'시체 피해 +30%'},
     feast:{name:'포식',text:'시체가 준 피해의 20%만큼 시체 회복'},
   },
+  darkBolt:{
+    deepHex:{name:'깊은 흑마',text:'저주 +1'},
+    soulRend:{name:'영혼 찢기',text:'저주 중첩마다 피해 +2'},
+    leech:{name:'흡혈 화살',text:'피해의 15% 회복'},
+  },
+  boneArmor:{
+    thickBone:{name:'두꺼운 뼈',text:'보호막 30% → 45%'},
+    shareAll:{name:'한 몸',text:'시체가 피해를 모두 나눠 받음'},
+    mendArmor:{name:'되붙는 뼈',text:'시체 체력도 15% 회복'},
+  },
+  corpseBlast:{
+    chainBlast:{name:'연쇄 폭발',text:'다음 시체도 절반 위력으로'},
+    plagueBlast:{name:'역병 폭발',text:'저주 3 · 약화 2'},
+    harvest:{name:'뼈 거두기',text:'터뜨린 피해의 20% 회복'},
+  },
   wither:{
     deepKnot:{name:'깊은 매듭',text:'저주 +1'},
     choke:{name:'조이기',text:'저주 중첩마다 +2'},

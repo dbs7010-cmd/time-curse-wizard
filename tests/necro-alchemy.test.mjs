@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newRun, step, validRun, intent as intentOf } from '../src/engine.js';
 import { ENEMIES } from '../src/content.js';
-import { TALENT_RULES } from '../src/combat-skills.js';
+import { TALENT_RULES, learnSkill } from '../src/combat-skills.js';
 import { SKILLS, skillPool } from '../src/skills.js';
 
 const normal=Object.keys(ENEMIES).find(id=>!ENEMIES[id].boss),boss=Object.keys(ENEMIES).find(id=>ENEMIES[id].boss);
@@ -11,7 +11,7 @@ function battle(talent,patch={}){
   Object.assign(s.battle,patch);return s;
 }
 test('a necromancer raises a fallen normal enemy by picking the corpse card, one of the two choices, at most two',()=>{
-  let s=battle('necromancer');s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
+  let s=battle('necromancer');s.build.path='dark';delete s.build.actives.boneCharge;s.build.actives.darkBolt=1;s.battle.hp=1;s=step(s,{type:'battle',id:'darkBolt'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
   assert.equal(s.reward.offers.at(-1),'corpse:raise');assert.ok(validRun(s));
   assert.throws(()=>step(s,{type:'raise'}),/보상 카드/);
   const rerolled=step(s,{type:'reroll'}).state;assert.equal(rerolled.reward.offers.at(-1),'corpse:raise');assert.notEqual(rerolled.reward.offers[0],s.reward.offers[0]);
@@ -78,4 +78,21 @@ test('뼈 방벽: with a corpse standing, the necromancer takes nothing from the
   for(let i=0;i<6&&intentOf(s).preparing;i++)s=step(s,{type:'battle',id:'boneCharge'}).state;
   const before=s.player.hp,r=step(s,{type:'battle',id:'guard'});
   assert.ok(r.events.some(e=>e.type==='minionHit'));assert.equal(r.state.player.hp,before);
+});
+
+test('the first win asks which way the necromancer goes; both paths raise the fallen enemy',()=>{
+  let s=battle('necromancer');s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
+  assert.deepEqual(s.reward.offers,['path:corpse','path:dark']);assert.ok(validRun(s));assert.throws(()=>step(s,{type:'reroll'}));
+  const dark=step(s,{type:'take',index:1}).state;assert.equal(dark.build.path,'dark');assert.ok(dark.build.actives.darkBolt&&!dark.build.actives.boneCharge);assert.equal(dark.minions.length,1);assert.ok(validRun(dark));
+  const corpse=step(s,{type:'take',index:0}).state;assert.equal(corpse.build.path,'corpse');assert.ok(corpse.build.actives.boneCharge);assert.equal(corpse.minions.length,1);assert.ok(validRun(corpse));
+});
+test('a corpse fights with the moves of the enemy it was, in order, and 시체 폭발 spends it',async()=>{
+  const {corpseMoves,corpseNext}=await import('../src/combat-skills.js');
+  let s=battle('necromancer');s.build.path='corpse';s.battle.hp=s.battle.maxHp=500;s.battle.priority=1;
+  s.minions=[{id:'thorn',name:'가시',level:1,maxHp:30,hp:30,attack:8}];
+  const first=corpseNext(s.minions[0]).name;let r=step(s,{type:'battle',id:'boneCharge'});
+  assert.ok(r.state.battle.log.some(l=>l.includes(first)));assert.equal(r.state.minions[0].next,1);
+  assert.equal(corpseMoves(s.minions[0]).every(m=>!m.preparing),true);
+  s=r.state;learnSkill(s,'corpseBlast');s.battle.priority=1;const before=s.battle.hp;r=step(s,{type:'battle',id:'corpseBlast'});
+  assert.equal(r.state.minions.length,0);assert.ok(before-r.state.battle.hp>=30);
 });

@@ -9,6 +9,6 @@ const rerolls=process.env.RR==='free'?'free':true;
 function run(talent,path,seed,level){let s=newRun(seed,talent,level),stage=0;for(let a=0;a<3000&&!['death','threshold'].includes(s.scene);a++){s=step(s,choosePolicy(s,path,{rerolls})).state;stage=Math.max(stage,s.stage||0);}return {win:s.scene==='threshold',stage};}
 for(const level of levels){const row={};
   for(const talent of Object.keys(TALENTS)){if(process.env.TALENT&&talent!==process.env.TALENT)continue;
-    const paths=[0,1,2].map(path=>{let wins=0;for(let i=0;i<seeds;i++)wins+=run(talent,path,(i+1)*997+23,level).win;return Math.round(wins/seeds*100);});
-    row[TALENTS[talent].name]=Math.round(paths.reduce((a,b)=>a+b,0)/3)+'% '+JSON.stringify(paths);}
+    const paths=(process.env.PATHS?process.env.PATHS.split(',').map(Number):[0,1,2]).map(path=>{let wins=0;for(let i=0;i<seeds;i++)wins+=run(talent,path,(i+1)*997+23,level).win;return Math.round(wins/seeds*100);});
+    row[TALENTS[talent].name]=Math.round(paths.reduce((a,b)=>a+b,0)/paths.length)+'% '+JSON.stringify(paths);}
   console.log(level,JSON.stringify(row));}

@@ -2,6 +2,7 @@ import { branchOf,hasSigil } from './branches.js';
 import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
+import { ENEMIES } from './content.js';
 
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
 export const TALENT_RULES={
@@ -13,12 +14,13 @@ export const TALENT_RULES={
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
   deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
   armorCap:.55,reservoir:.1,
-  corpseLimit:2,corpseHp:.35,corpseAttack:.6,corpseBase:5,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
+  corpseLimit:2,corpseHp:.35,corpseAttack:.5,corpseBase:4,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
   reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
   toxinPower:.4,
+  commandBoost:.15,darkShare:.35,darkHp:40,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
                                 // 시체 돌격: each corpse hits for its full blow
   throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
@@ -39,6 +41,31 @@ export function chargeLimit(state){return 3+passiveLevel(state,'capacitor');}
 export function deviceVolley(state,charged=true){
   const p=state.player,b=state.battle,boosted=b.deviceBoost>0;
   return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+2*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
+}
+// A raised corpse fights with the moves of the enemy it was: its attacks in the same order, and
+// one trait from that enemy's school.
+export const CORPSE_TRAITS={
+  mage:{name:'불씨',text:'맞히면 화상 +2'},
+  spellblade:{name:'날붙이',text:'피해 +25%'},
+  guardian:{name:'가시 껍질',text:'맞으면 3 되돌려 준다'},
+  necromancer:{name:'저주',text:'맞히면 저주 +1'},
+  alchemist:{name:'독',text:'맞히면 독 +2'},
+};
+export function corpseMoves(m){const moves=(ENEMIES[m.id]?.pattern||[]).filter(x=>!x.preparing&&x.multiplier>0);return moves.length?moves:[{name:'할퀴기',multiplier:1,hits:1}];}
+export const corpseNext=m=>{const moves=corpseMoves(m);return moves[(m.next||0)%moves.length];};
+export const corpseTrait=m=>CORPSE_TRAITS[ENEMIES[m.id]?.school]||null;
+export function corpseStrike(state,m,{hurtEnemy,lines,boost=1}){
+  const b=state.battle,move=corpseNext(m),school=ENEMIES[m.id]?.school;m.next=(m.next||0)+1;
+  const amount=Math.max(1,Math.round(corpseBlow(state,m)*move.multiplier*(school==='spellblade'?1.25:1)*boost));
+  let total=0;for(let i=0;i<(move.hits||1)&&b.hp>0;i++)total+=hurtEnemy(amount,'corpse',false,{hit:i,hits:move.hits||1,corpse:m.name});
+  if(b.hp>0&&total>0){
+    if(school==='mage')addBurn(b,2);
+    if(school==='necromancer')b.curse=Math.min(10,b.curse+1);
+    if(school==='alchemist')b.toxin=Math.min(20,b.toxin+2);
+    if(move.poison)b.toxin=Math.min(20,b.toxin+move.poison);
+  }
+  lines.push(m.name+' 시체의 '+move.name+'! '+total+' 피해.');
+  return total;
 }
 // A raised corpse's blow.
 export function corpseBlow(state,m){return Math.round((m.attack+Math.floor(state.player.power*TALENT_RULES.corpsePower)+2*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone')));}
@@ -75,13 +102,28 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(data.corpseMend){const mend=branch==='fullMend'?.8:data.corpseMend;for(const m of state.minions||[])m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*mend));}
   // 시체 돌격: the raised corpses fight only when the necromancer sends them in.
   if(id==='boneCharge'&&b.hp>0){
+    const boost=TALENT_RULES.chargeBlow*(state.build.path==='corpse'?1+TALENT_RULES.commandBoost:1)*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1);
     for(const m of (state.minions||[]).filter(m=>m.hp>0)){
       if(b.hp<=0)break;
-      const damage=hurtEnemy(Math.round(corpseBlow(state,m)*TALENT_RULES.chargeBlow*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1)),'corpse');
-      lines.push(m.name+' 시체가 달려든다. '+damage+' 피해.');
+      const damage=corpseStrike(state,m,{hurtEnemy,lines,boost});
       if(branch==='marrow')gainShield(state,3);
       if(branch==='feast')m.hp=Math.min(m.maxHp,m.hp+Math.ceil(damage*.2));
     }
+  }
+  // 뼈 갑주: the corpses take the blows and hold.
+  if(id==='boneArmor'){
+    for(const m of (state.minions||[]).filter(m=>m.hp>0)){m.shield=Math.max(m.shield||0,Math.round(m.maxHp*(branch==='thickBone'?.45:TALENT_RULES.armorShield)));if(branch==='mendArmor')m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*.15));}
+    b.boneArmor=TALENT_RULES.armorTurns;b.boneArmorAll=branch==='shareAll';
+    lines.push('시체들이 뼈 갑주를 두른다.');events.push({type:'guard',spellShield:true});
+  }
+  // 시체 폭발: the front corpse bursts for its remaining health and twice its attack.
+  if(id==='corpseBlast'&&b.hp>0){
+    const blast=(m,rate)=>{const damage=hurtEnemy(Math.max(1,Math.round((m.hp+(m.shield||0)+2*corpseBlow(state,m))*(1+(level-1)*.2)*rate)),'corpse');state.minions=state.minions.filter(x=>x!==m);events.push({type:'minionLost',name:m.name});lines.push(m.name+' 시체가 터진다. '+damage+' 피해.');return damage;};
+    const front=(state.minions||[]).find(m=>m.hp>0);
+    if(front){let dealt=blast(front,1);
+      if(branch==='chainBlast'&&b.hp>0){const next=state.minions.find(m=>m.hp>0);if(next)dealt+=blast(next,.5);}
+      if(branch==='plagueBlast'&&b.hp>0){b.curse=Math.min(10,b.curse+3);b.weaken=Math.max(b.weaken,2);}
+      if(branch==='harvest')healSkill(Math.round(dealt*.2));}
   }
   if(branch==='wake')for(const m of (state.minions||[]).filter(m=>m.hp>0)){if(b.hp<=0)break;const damage=hurtEnemy(corpseBlow(state,m),'corpse');lines.push(m.name+' 시체가 깨어 덤벼든다. '+damage+' 피해.');}
   if(branch==='instant'&&b.devices>0&&b.hp>0){const shot=deviceVolley(state);const damage=hurtEnemy(shot.amount,'device');lines.push('장치가 곧장 불을 뿜는다. '+damage+' 피해.');}
@@ -106,7 +148,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='twinWave')hits=2;
     if(branch==='cluster')hits=Math.max(1,b.charges);
     if(branch==='lunge'){base+=Math.round(counter*1.5);counter=0;}
-    if(branch==='choke')base+=2*b.curse;
+    if(branch==='choke'||branch==='soulRend')base+=2*b.curse;
     // Chains: a skill that feeds on a status another skill left behind (statuses.js).
     if(data.curseFeed)base+=data.curseFeed*b.curse;
     if(data.toxinBurst&&b.toxin>0){base+=data.toxinBurst*b.toxin;lines.push('독이 폭발에 휘말린다 (독 '+b.toxin+').');b.toxin=Math.floor(b.toxin/2);}
@@ -174,6 +216,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(id==='runeEdge'){b.runeBonus=true;b.runeTwin=branch==='twinRune'?1:0;}
     if(branch==='mark')b.ashMark=1;
     if(branch==='feast'&&b.hp<=0)healSkill(15);
+    if(branch==='leech')heal(Math.round(totalDamage*.15));
     const vialBurn=branch==='napalm'?9:branch==='venom'?0:data.burn||0;
     let burn=p.burn+passiveLevel(state,'embers')*2+vialBurn+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*2:0);
     if(resonance)burn=Math.max(burn,TALENT_RULES.resonanceBurn);
@@ -184,7 +227,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(toxin)b.toxin=Math.min(20,b.toxin+toxin);
     const weaken=branch==='longRot'?4:branch==='plague'?0:['weakKnot','wailing'].includes(branch)?2:data.weaken||0;
     if(weaken)b.weaken=Math.max(b.weaken,weaken);
-    const curse=(data.curse||0)+({deepKnot:1,cursedThread:2,deepPact:2,plague:2}[branch]||0);
+    const curse=(data.curse||0)+({deepKnot:1,deepHex:1,cursedThread:2,deepPact:2,plague:2}[branch]||0);
     if(curse)b.curse=Math.min(hasSynergy(state,'deepInscription')?14:10,b.curse+curse+passiveLevel(state,'graveInk'));
     if(data.drain){const rate=data.drain+.05*(level-1)+(branch==='deepDrain'?.2:branch==='cursedThread'?-.1:0),amount=Math.round(totalDamage*rate);
       if(branch==='bloodShield')gainShield(state,amount);else{if(hasSynergy(state,'borrowedBreath'))gainShield(state,Math.min(8,Math.max(0,amount-(p.maxHp-p.hp))));heal(amount);}}
