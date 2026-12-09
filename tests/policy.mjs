@@ -54,7 +54,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     return {type:'travel'};
   }
   if(s.scene==='reward'){
-    if(s.reward.offers.includes('path:corpse'))return {type:'take',index:pathIndex===1?1:0};
+    if(s.reward.offers.some(id=>id.startsWith('path:')))return {type:'take',index:Math.min(pathIndex,s.reward.offers.length-1)};
     if(s.reward.corpse&&s.talent==='necromancer'){
       const card=s.reward.offers.indexOf('corpse:raise'),raise=extra=>card>=0?{type:'take',index:card,...extra}:{type:'raise',...extra};
       const minions=s.minions||[];if(minions.length<(s.build.path==='corpse'?3:2))return raise({});

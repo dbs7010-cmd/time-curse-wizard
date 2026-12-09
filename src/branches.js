@@ -71,6 +71,16 @@ export const BRANCHES={
     frenzy:{name:'광분',text:'시체 피해 +30%'},
     feast:{name:'포식',text:'시체가 준 피해의 20%만큼 시체 회복'},
   },
+  arcaneBolt:{
+    twinBolt:{name:'쌍화살',text:'두 번 나눠 맞힌다'},
+    overflow:{name:'넘치는 마력',text:'공명이 터질 때 +50%'},
+    resonantWard:{name:'공명 방벽',text:'공명이 터지면 보호막 8'},
+  },
+  iceLance:{
+    shatterIce:{name:'얼음 깨기',text:'약화된 적에게 +80%, 약화 해제'},
+    deepChill:{name:'깊은 냉기',text:'약화 +1'},
+    iceShield:{name:'얼음 방패',text:'맞히면 보호막 4'},
+  },
   darkBolt:{
     deepHex:{name:'깊은 흑마',text:'저주 +1'},
     soulRend:{name:'영혼 찢기',text:'저주 중첩마다 피해 +2'},

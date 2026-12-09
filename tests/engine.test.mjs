@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CHAPTERS, REWARDS, ROUTE } from '../src/content.js';
 import { rewardInfo } from '../src/skills.js';
 import { choosePolicy } from './policy.mjs';
-import { actionAvailability, currentNode, intent, knownSpells, newRun, step, validRun } from '../src/engine.js';
+import { actionAvailability, currentNode, intent, knownSpells, newRun, step, validRun, primarySkill } from '../src/engine.js';
 
 export function chooseAction(s) { return choosePolicy(s,1); }
 
@@ -107,7 +107,7 @@ test('the full locked eight-season route is winnable with exactly four books and
     assert.equal(s.scene,'threshold');
     assert.deepEqual(s.completed,[0,1,2,3,4,5,6,7]);
     assert.deepEqual(s.player.books,['spring','summer','autumn','winter']);
-    assert.ok(knownSpells(s).length<=5);assert.ok(knownSpells(s).includes('fireball'));
+    assert.ok(knownSpells(s).length<=5);assert.ok(knownSpells(s).includes(primarySkill(s)));
   }
   assert.ok(clears>0,'the free mage must be able to finish without any ad or purchase');
 });
@@ -126,6 +126,8 @@ test('a story choice applies once, persists its result, and continues without re
 
 test('a free redraw is saved, changes all offered rewards and cannot be refreshed or reused',()=>{
   let s=reachBattle(23);while(s.scene==='battle')s=step(s,chooseAction(s)).state;
+  // The first win picks a path; the redraw is checked on the next ordinary reward.
+  if(s.reward.offers.some(id=>id.startsWith('path:'))){s=step(s,{type:'take',index:0}).state;while(s.scene!=='reward')s=step(s,chooseAction(s)).state;}
   const old=[...s.reward.offers],redraw=step(s,{type:'reroll'}).state;
   assert.equal(redraw.reward.rerolls,0);assert.ok(redraw.reward.offers.every(id=>!old.includes(id)));
   assert.deepEqual(redraw.player,s.player);assert.ok(validRun(redraw));

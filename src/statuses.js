@@ -49,7 +49,7 @@ export function heroStatuses(state){
   return keep([
     b.shield>0&&entry('shield',b.shield),
     b.priority>0&&entry('priority',1),
-    state.talent==='mage'&&entry('charge',(b.casts%3)+'/3',' · 세 번째 공격 마법마다 피해 2배'),
+    state.talent==='mage'&&(!state.build.path||state.build.path==='arcane')&&entry('charge',(b.casts%3)+'/3',' · 세 번째 공격 마법마다 피해 2배'),
     state.talent==='spellblade'&&b.lastKind&&{...entry('link','↑'),label:'연계 · 다음 '+(b.lastKind==='blade'?'마법':'검술')+' 피해 +'+Math.round(TALENT_RULES.linkBoost*100)+'%'},
     state.talent==='alchemist'&&b.charges>0&&{...entry('charge',b.charges),label:'충전 '+b.charges+' · 장치가 한 번 쏠 때마다 1 쓴다'},
     b.evade>0&&entry('evade',b.evade),

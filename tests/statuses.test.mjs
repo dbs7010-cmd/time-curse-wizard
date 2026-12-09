@@ -45,3 +45,12 @@ test('회피 and 약화 are spent only on turns the enemy actually attacks',()=>
   const r2=step(r.state,{type:'battle',id:'sparkcoil'});
   assert.ok(r2.events.some(e=>e.type==='enemyAttack'));assert.equal(r2.state.battle.evade,2);assert.equal(r2.state.battle.weaken,1);
 });
+
+test('a mage picks one of three paths after the first win; each has its own basic attack and defense',async()=>{
+  const {guardOf,talentOf}=await import('../src/skills.js');const {validRun}=await import('../src/engine.js');
+  let s=newRun(5,'mage');for(let n=0;n<200&&s.scene!=='reward';n++){if(s.scene==='battle'){s.battle.hp=1;s=step(s,{type:'battle',id:'fireball'}).state;}else s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;}
+  assert.deepEqual(s.reward.offers,['path:fire','path:arcane','path:frost']);assert.ok(validRun(s));
+  const starts=[0,1,2].map(i=>{const t=step(s,{type:'take',index:i}).state;assert.ok(validRun(t));return [talentOf(t).start,guardOf(t).name,Object.keys(t.build.actives)[0]];});
+  assert.deepEqual(starts.map(x=>x[0]),['fireball','arcaneBolt','iceLance']);assert.deepEqual(starts.map(x=>x[0]),starts.map(x=>x[2]));
+  assert.equal(new Set(starts.map(x=>x[1])).size,3);
+});

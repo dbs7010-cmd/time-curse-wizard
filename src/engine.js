@@ -1,8 +1,8 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,corpseLimit,NECRO_PATHS } from './skills.js';
+import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,corpseLimit,PATHS } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 import { BRANCHES,hasSigil,sigilPool } from './branches.js';
-import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow } from './combat-skills.js';
+import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
 
@@ -194,8 +194,10 @@ function storyUpgrade(state,kind){
 export const CORPSE_OFFER='corpse:raise';
 function weakestCorpse(state){const m=state.minions||[];if(m.length<corpseLimit(state))return undefined;return m.map((c,i)=>({i,v:c.hp*c.level})).sort((a,b)=>a.v-b.v)[0].i;}
 function choosePath(state,path){
-  state.build.path=path;
-  if(path==='dark'){state.player.maxHp+=TALENT_RULES.darkHp;state.player.hp+=TALENT_RULES.darkHp;const level=state.build.actives.boneCharge||1;delete state.build.actives.boneCharge;if(state.build.branch)delete state.build.branch.boneCharge;state.build.actives.darkBolt=level;}
+  const before=talentOf(state).start;state.build.path=path;const after=talentOf(state).start;
+  // The basic attack changes with the path; its grade carries over.
+  if(after!==before){const level=state.build.actives[before]||1;delete state.build.actives[before];if(state.build.branch)delete state.build.branch[before];state.build.actives[after]=level;}
+  if(state.talent==='necromancer'&&path==='dark'){state.player.maxHp+=TALENT_RULES.darkHp;state.player.hp+=TALENT_RULES.darkHp;}
 }
 function raiseCorpse(state,events,replace){
   state.minions??=[];
@@ -295,11 +297,10 @@ function win(state, events) {
     // Corpses that survive a battle grow stronger and mend a little.
     for(const m of state.minions||[]){m.shield=0;m.next=0;if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
     // The fallen enemy can rise: that is one of the two choices, in place of the second card.
-    if(!boss){state.reward.corpse=state.battle.enemyId;
-      // The first win asks which way the necromancer goes; either path raises this enemy too.
-      if(!state.build.path){state.reward.kind='skill';state.reward.offers=['path:corpse','path:dark'];state.reward.rerolls=0;}
-      else state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];}
+    if(!boss){state.reward.corpse=state.battle.enemyId;if(state.build.path)state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];}
   }
+  // The first win asks which way the talent goes (PATHS in skills.js): each path has its own basic attack.
+  if(!boss&&!state.build.path&&PATHS[state.talent]){const offers=Object.keys(PATHS[state.talent]).map(k=>'path:'+k);state.reward.offers=offers;state.reward.kind=offers.length===2?'skill':'item';state.reward.rerolls=0;}
   state.battle = null;
   state.scene = 'reward';
   events.push({ type: 'victory', text: boss ? '수호자의 저주가 잦아든다.' : '숲에 고요가 돌아온다.' });
@@ -346,11 +347,15 @@ function battleAction(state, id, events) {
   if (id === 'guard') {
     guard = true;state.supplies.guard--;
     // Every talent defends in its own way (TALENT_GUARDS in skills.js).
-    if(state.talent==='guardian'){gainShield(state,TALENT_RULES.guardShield+Math.floor(p.power/4));counter+=TALENT_RULES.guardCounter;}
-    if(state.talent==='mage')b.casts=(b.casts||0)+1;
-    if(state.talent==='spellblade')counter+=TALENT_RULES.parry+Math.floor(p.power*.2);
-    if(state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
-    if(state.talent==='alchemist')b.evade=Math.max(b.evade||0,TALENT_RULES.smokeTurns);
+    const gk=guardOf(state).kind;
+    if(gk==='hold'){gainShield(state,TALENT_RULES.guardShield+Math.floor(p.power/4));counter+=TALENT_RULES.guardCounter;}
+    if(gk==='veil')b.casts=(b.casts||0)+1;
+    if(gk==='parry')counter+=TALENT_RULES.parry+Math.floor(p.power*.2);
+    if(gk==='flameWard')addBurn(b,TALENT_RULES.flameWard);
+    // 서리 갑옷 takes no less damage: it wraps a shield instead and weakens the enemy.
+    if(gk==='frostArmor'){guard=false;gainShield(state,TALENT_RULES.frostArmor+Math.floor(p.power/3));b.weaken=Math.max(b.weaken,2);}
+    if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
+    if(gk==='smoke')b.evade=Math.max(b.evade||0,TALENT_RULES.smokeTurns);
     if(legendOf(state,'guard')==='thorn')counter+=5;
     counter+=passiveLevel(state,'mirrorEdge')*3;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
@@ -623,7 +628,7 @@ export function validRun(s) {
     if(s.contentVersion!==undefined&&s.contentVersion!==2)return false;
     if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
     if(s.minions!==undefined&&(s.talent!=='necromancer'||!Array.isArray(s.minions)||s.minions.length>corpseLimit(s)||s.minions.some(m=>!m||!ENEMIES[m.id]||ENEMIES[m.id].boss||typeof m.name!=='string'||![m.level,m.hp,m.maxHp,m.attack].every(Number.isInteger)||m.level<1||m.level>TALENT_RULES.corpseLevelMax||m.maxHp<1||m.maxHp>999||m.hp<1||m.hp>m.maxHp||m.attack<1||m.attack>300)))return false;
-    if(s.build?.path!==undefined&&(s.talent!=='necromancer'||!NECRO_PATHS[s.build.path]))return false;
+    if(s.build?.path!==undefined&&!PATHS[s.talent]?.[s.build.path])return false;
     if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
     if(s.reward?.offers?.includes('corpse:raise')&&!s.reward.corpse)return false;
     if(s.balanceVersion!==undefined&&s.balanceVersion!==5)return false;

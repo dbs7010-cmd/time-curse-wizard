@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {newRun,step,intent,actionAvailability,knownSpells,currentNode,validRun,normalizeRun,enemyStats} from '../src/engine.js';
+import {newRun,step,intent,actionAvailability,knownSpells,currentNode,validRun,normalizeRun,enemyStats,primarySkill} from '../src/engine.js';
 import {CHAPTERS} from '../src/content.js';
 import {learnSkill} from '../src/combat-skills.js';
 import {SKILLS,skillPool} from '../src/skills.js';
@@ -39,7 +39,7 @@ test('crossing a chapter restores health and every learned limited skill, with g
   s=step(s,{type:'travel'}).state;
   assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.supplies.guard,guardCapacity(s));assert.equal(s.supplies.focus,3);
   assert.deepEqual(s.build.actives,build.actives);assert.deepEqual(s.build.passives,build.passives);assert.deepEqual(s.player.books,books);assert.equal(s.player.level,level);
-  for(const id of knownSpells(s))if(id!=='fireball')assert.equal(s.build.uses[id],maxUses(s,id));
+  for(const id of knownSpells(s))if(id!==primarySkill(s))assert.equal(s.build.uses[id],maxUses(s,id));
 });
 
 test('each seasonal segment has twelve steps, with a camp before its final guardian',()=>{
@@ -49,7 +49,7 @@ test('each seasonal segment has twelve steps, with a camp before its final guard
 test('skill rewards have two options, gear rewards three; passive growth reaches seven but active growth keeps its own cap',()=>{
   let s=newRun(10),seen=new Set();
   while(s.scene!=='chapter'&&s.scene!=='death'){
-    if(s.reward&&['skill','item'].includes(s.reward.kind)){seen.add(s.reward.kind);assert.equal(s.reward.offers.length,s.reward.kind==='skill'?2:3);assert.equal(new Set(s.reward.offers).size,s.reward.offers.length);const next=step(s,{type:'reroll'}).state;assert.equal(next.reward.kind,s.reward.kind);assert.equal(next.reward.offers.length,s.reward.offers.length);}
+    if(s.reward&&['skill','item'].includes(s.reward.kind)&&!s.reward.offers.some(id=>id.startsWith('path:'))){seen.add(s.reward.kind);assert.equal(s.reward.offers.length,s.reward.kind==='skill'?2:3);assert.equal(new Set(s.reward.offers).size,s.reward.offers.length);const next=step(s,{type:'reroll'}).state;assert.equal(next.reward.kind,s.reward.kind);assert.equal(next.reward.offers.length,s.reward.offers.length);}
     s=step(s,choosePolicy(s,2)).state;
   }assert.deepEqual(seen,new Set(['skill','item']));
   const grown=newRun(1);for(let n=0;n<7;n++)learnSkill(grown,'focusLens');assert.equal(grown.build.passives.focusLens,7);assert.equal(SKILLS.focusLens.maxLevel,7);assert.ok(!skillPool(grown,'passive').some(skill=>skill.id==='focusLens'));assert.throws(()=>learnSkill(grown,'focusLens'));assert.equal(SKILLS.fireball.maxLevel,4);

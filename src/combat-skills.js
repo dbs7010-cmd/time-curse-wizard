@@ -20,6 +20,7 @@ export const TALENT_RULES={
   reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
   toxinPower:.4,
+  fireBurn:3,flameWard:4,frostArmor:20,  // 마법사 길: 화염술 파이어볼 화상 3, 불꽃 장막 화상 4, 서리 갑옷 보호막 12 + 힘/3
   commandBoost:.15,darkShare:.35,darkHp:40,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
                                 // 시체 돌격: each corpse hits for its full blow
@@ -145,7 +146,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='gather')hits=1;
     if(branch==='triple'){base+=data.base;hits++;}
     if(branch==='gale'){base+=data.base*2;hits+=2;}
-    if(branch==='twinWave')hits=2;
+    if(branch==='twinWave'||branch==='twinBolt')hits=2;
     if(branch==='cluster')hits=Math.max(1,b.charges);
     if(branch==='lunge'){base+=Math.round(counter*1.5);counter=0;}
     if(branch==='choke'||branch==='soulRend')base+=2*b.curse;
@@ -187,7 +188,9 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.15*passiveLevel(state,'pairedRunes');gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0));lines.push('검과 마법이 맞물린다.');}
     b.lastKind=kind;b.focused=false;b.casts++;
     // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
-    const resonance=state.talent==='mage'&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
+    const resonance=state.talent==='mage'&&(!state.build.path||state.build.path==='arcane')&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
+    // 얼음 창: a weakened enemy takes more.
+    if(data.frostBite&&b.weaken>0)boost+=branch==='shatterIce'?.8:data.frostBite;
     // Sigils: rules that make a moment worth acting in.
     if(hasSigil(state,'sigilForesight')&&b.telegraphed)boost+=.25;
     if(hasSigil(state,'sigilCalm')&&b.calmed){boost+=.6;b.calmed=false;lines.push('고요히 받아 낸 힘을 실었다.');}
@@ -197,7 +200,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='seed'){b.seeds++;if(b.seeds>=4){boost+=2;b.seeds=0;lines.push('심어 둔 불씨가 한꺼번에 터진다.');}}
     if(branch==='shatter'&&b.enemyShield>0){boost+=.8;}
     const scatter=hasSigil(state,'sigilScatter')&&hits>=2?2:0;
-    if(resonance){boost+=TALENT_RULES.resonanceBoost;lines.push('공명이 터진다.');}
+    if(resonance){boost+=TALENT_RULES.resonanceBoost+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
       const critical=random()<(p.crit??12)/100+.07*passiveLevel(state,'precision');
@@ -218,7 +221,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='feast'&&b.hp<=0)healSkill(15);
     if(branch==='leech')heal(Math.round(totalDamage*.15));
     const vialBurn=branch==='napalm'?9:branch==='venom'?0:data.burn||0;
-    let burn=p.burn+passiveLevel(state,'embers')*2+vialBurn+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*2:0);
+    let burn=p.burn+passiveLevel(state,'embers')*2+vialBurn+(id==='fireball'&&state.build.path==='fire'?TALENT_RULES.fireBurn:0)+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*2:0);
     if(resonance)burn=Math.max(burn,TALENT_RULES.resonanceBurn);
     if(burn)addBurn(b,burn+(branch==='deep'?3:0));
     if(branch==='dualDip')b.reagentA=b.reagentB=true;
@@ -227,6 +230,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(toxin)b.toxin=Math.min(20,b.toxin+toxin);
     const weaken=branch==='longRot'?4:branch==='plague'?0:['weakKnot','wailing'].includes(branch)?2:data.weaken||0;
     if(weaken)b.weaken=Math.max(b.weaken,weaken);
+    if(data.chill&&b.hp>0&&totalDamage>0){if(branch==='shatterIce'&&b.weaken>0)b.weaken=0;else b.weaken=Math.max(b.weaken,data.chill+(branch==='deepChill'?1:0));if(branch==='iceShield')gainShield(state,4);}
     const curse=(data.curse||0)+({deepKnot:1,deepHex:1,cursedThread:2,deepPact:2,plague:2}[branch]||0);
     if(curse)b.curse=Math.min(hasSynergy(state,'deepInscription')?14:10,b.curse+curse+passiveLevel(state,'graveInk'));
     if(data.drain){const rate=data.drain+.05*(level-1)+(branch==='deepDrain'?.2:branch==='cursedThread'?-.1:0),amount=Math.round(totalDamage*rate);
