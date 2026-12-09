@@ -506,16 +506,21 @@ async function startJourney(talent,difficulty){
   // The prologue's last page fades to a short title card for the first land; the village
   // scene appears behind it, so the story never cuts straight from the prologue to play.
   const curtain=raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location);
-  try{const next=createSpringRun(freshSeed(),talent,difficulty);await Promise.all([renderer.prepare(portraitEpisode(talent,0)),sleep(1900)]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
+  try{const next=createSpringRun(freshSeed(),talent,difficulty);await Promise.all([renderer.prepare(portraitEpisode(talent,0)),curtain.held]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
 }
 function raiseCurtain(eyebrow,title,place){
-  const layer=$('#scene-curtain');if(!layer)return()=>{};
+  const layer=$('#scene-curtain');if(!layer)return Object.assign(()=>{},{held:Promise.resolve()});
   layer.querySelector('.curtain-eyebrow').textContent=eyebrow;layer.querySelector('.curtain-title').textContent=title;layer.querySelector('.curtain-place').textContent=place||'';
   layer.hidden=false;void layer.offsetWidth;layer.classList.add('on');
-  return()=>{layer.classList.remove('on');layer.classList.add('leaving');setTimeout(()=>{layer.classList.remove('leaving');if(!layer.classList.contains('on'))layer.hidden=true;},settings.reducedMotion?0:900);};
+  // The card is a pause, not a flash: the title finishes fading in at about 1.5s and then stays.
+  // Its own clock, so the fast-combat setting never shortens it; a tap after 1.2s moves on.
+  const shown=Date.now(),hold=settings.reducedMotion?1400:3600;
+  const held=new Promise(resolve=>{const t=setTimeout(resolve,hold);layer.onclick=()=>{if(Date.now()-shown>=1200){clearTimeout(t);resolve();}};});
+  const close=()=>{layer.onclick=null;layer.classList.remove('on');layer.classList.add('leaving');setTimeout(()=>{layer.classList.remove('leaving');if(!layer.classList.contains('on'))layer.hidden=true;},settings.reducedMotion?0:900);};
+  close.held=held;return close;
 }
 function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);render();$('#game').scrollIntoView({behavior:'instant',block:'start'});}
 $('#history-open').onclick=()=>{
