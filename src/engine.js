@@ -242,7 +242,7 @@ function learnAtGrade(state,id,grade,replace){
   if(id!==talentOf(state).start)state.build.uses[id]=Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id))+(grade-before));
 }
 // Growth with no choice attached: stats rise with level, so rewards can be about rules instead.
-export const LEVEL_UP={maxHp:4,heal:4,power:1};
+export const LEVEL_UP={maxHp:8,heal:8,power:2};
 function win(state, events) {
   if(state.battle.finale){
     // The tower's guardian falls; its last words open the epilogue (ENDING in content.js).

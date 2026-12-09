@@ -5,9 +5,9 @@ import { REWARDS, SPELLS } from './content.js';
 export const TALENTS = {
   mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
   spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:110,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 5'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:96,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:80,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
   necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:54,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 앞에서 맞고 매 턴 공격, 쓰러지면 영영 사라진다'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:108,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +250%'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:130,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +250%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
