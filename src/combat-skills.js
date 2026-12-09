@@ -28,7 +28,7 @@ export function normalizeCombat(b,talent) {
 }
 // 화상 is one number, as in the reference: the damage it deals at the end of the turn, then 1 less.
 // More burn adds to it. burnTurns stays in saves and mirrors the number.
-export const BURN_CAP=15;
+export const BURN_CAP=10;
 export function addBurn(b,amount){if(amount<=0)return;b.burn=Math.min(BURN_CAP,(b.burnTurns>0?b.burn:0)+amount);b.burnTurns=b.burn;}
 export const burnLeft=b=>b.burnTurns>0?b.burn*(b.burn+1)/2:0;
 export function gainShield(state,amount) {
