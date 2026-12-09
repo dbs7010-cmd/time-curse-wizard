@@ -1,4 +1,5 @@
 import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
+import { buildOverview, buildHint, activeSynergies } from '../src/builds.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
@@ -246,6 +247,7 @@ function renderConclusion(panel){
       else minions.forEach((m,i)=>{const b=button(m.name+' 보내고 일으키기 (Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+')','text-button corpse-button',()=>act({type:'raise',replace:i}));b.disabled=busy;raise.append(b);});
       view.append(raise);
     }
+    if(state.reward.kind!=='item')view.append(buildStrip(state));
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;
     state.reward.offers.forEach((id,index)=>{
       const data=rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
@@ -258,6 +260,8 @@ function renderConclusion(panel){
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy;
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
       const copy=h('span');copy.append(h('strong','',data.title));if(data.brief??data.text)copy.append(h('small','',data.brief??data.text));
+      const hint=data.skill&&['active','passive'].includes(data.type)?buildHint(state,data.skill):null;
+      if(hint){choice.dataset.build=hint.done?'done':hint.advances?'feeds':'';const line=h('small','reward-build'+(hint.done?' complete':''),(hint.done?'빌드 완성 · ':'◆ ')+hint.synergy.name+(hint.done?'':' '+hint.have+'/'+hint.total));copy.append(line);}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       if(readiness&&!readiness.ready)copy.append(h('small','reward-condition',(data.type==='equipment'?'추가 효과 · ':'')+readiness.note));
       // Say plainly whether this upgrades something already owned or adds something new.
@@ -299,6 +303,32 @@ function renderConclusion(panel){
   }
   if(notice)view.append(h('p','notice',notice));panel.append(view);
 }
+// "My build": the paths this talent can finish, each as a few pips. Gold when complete.
+function buildStrip(run){
+  const box=h('div','build-strip');box.setAttribute('aria-label','나의 빌드');
+  box.append(h('span','build-strip-title','나의 빌드'));
+  const list=h('div','build-list');
+  for(const b of buildOverview(run)){
+    const chip=h('span','build-chip');chip.dataset.state=b.done?'done':b.started?'going':'idle';
+    const pips=h('span','pips');for(let i=0;i<b.total;i++){const pip=h('i','pip');if(i<b.have)pip.className='pip on';pips.append(pip);}
+    chip.append(h('strong','',b.synergy.name),pips);chip.title=b.synergy.path+' · '+b.synergy.effect;
+    chip.setAttribute('aria-label',b.synergy.name+' 빌드 '+b.have+' / '+b.total+(b.done?' 완성':'')+' · '+b.synergy.effect);list.append(chip);
+  }
+  box.append(list);
+  // Say what the best unfinished build still needs, so the next pick has a direction.
+  const going=buildOverview(run).filter(b=>b.started&&!b.done).sort((a,b)=>b.have-a.have)[0];
+  if(going){const need=going.parts.filter(p=>p.level<p.need).map(p=>SKILLS[p.id].name+' '+p.level+'→'+p.need);box.append(h('p','build-next',going.synergy.name+' 완성까지 · '+need.join(' · ')+' · '+going.synergy.effect));}
+  else if(!buildOverview(run).some(b=>b.done))box.append(h('p','build-next','기술과 패시브를 한 쌍씩 2단계까지 키우면 빌드가 완성돼요.'));
+  return box;
+}
+function announceBuilds(before,after){
+  const had=new Set(activeSynergies(before).map(s=>s.id));
+  for(const s of activeSynergies(after))if(!had.has(s.id)){
+    const banner=h('div','build-banner');banner.setAttribute('role','status');
+    banner.append(h('small','','빌드 완성'),h('strong','',s.name),h('span','',s.effect));document.body.append(banner);
+    void sound.effect('upgrade');setTimeout(()=>banner.remove(),3200);
+  }
+}
 function render(){
   document.body.dataset.scene=menu?'menu':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
@@ -337,7 +367,7 @@ async function act(action){
   try{
     if(journeyMode&&action.type==='ascend'){notice='탑에 오르는 중…';render();await renderer.prepare(portraitEpisode(state.talent,state.stage));notice='';}
     if(journeyMode&&action.type==='travel'&&state.stage<MAX_PLAYABLE_STAGE){notice=SEASONS[CHAPTERS[state.stage+1].season].name+'의 길을 준비하는 중…';render();await renderer.prepare(portraitEpisode(state.talent,state.stage+1));notice='';}
-    result=step(previous,action);render();
+    result=step(previous,action);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){

@@ -2,6 +2,7 @@ import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES,
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING } from '../src/content.js';
 import { springStory } from './journey.js';
+import { buildOverview } from '../src/builds.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 
@@ -159,6 +160,9 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · '+level+' / '+SKILLS[id].maxLevel);detail.append(summary,h('p','',SKILLS[id].description));list.append(detail);
     }
     content.append(list);
+    const builds=h('div','bag-builds');builds.append(h('p','bag-builds-title','빌드 진행'));
+    for(const b of buildOverview(state)){const row=h('p','bag-build'+(b.done?' done':''));row.append(h('strong','',b.synergy.name+' '+b.have+'/'+b.total),h('span','',b.done?'완성 · '+b.synergy.effect:b.synergy.path+' · '+b.parts.map(p=>SKILLS[p.id]?.name+' '+Math.min(p.level,p.need)+'/'+p.need).join(' + ')));builds.append(row);}
+    content.append(builds);
     if(state.player.books.length)content.append(h('p','',state.player.books.map(id=>SEASONS[id].book).join(' · ')));
   }
   return {menu,story,ending,bag,resetMenu};

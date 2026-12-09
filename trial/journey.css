@@ -423,3 +423,29 @@ body[data-menu-step="prologue"] #battle-painting::after{content:'';position:abso
 @media (prefers-reduced-motion:reduce){.title-logo{animation:none}.prologue-text.typing::after{animation:none}}
 .story-prose,.choice-label{word-break:keep-all;overflow-wrap:break-word}
 .logo-sub{color:#f0e2b8;font-size:11px;opacity:.9}
+
+/* v10: build readout — "my build" strip, card hints, completion banner, bag list */
+.build-strip{margin:0 0 8px;padding:7px 10px 8px;border:1px solid #d8c99a30;background:#0e1a1f99;border-radius:2px}
+.build-strip-title{display:block;font-size:11px;letter-spacing:.2em;color:#d8c99a;margin-bottom:5px}
+.build-list{display:flex;flex-wrap:wrap;gap:6px}
+.build-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border:1px solid #7d806566;border-radius:99px;font-size:12px;color:#b9b49c;background:#16231f}
+.build-chip strong{font-weight:600}
+.build-chip .pips{display:inline-flex;gap:3px}
+.pip{width:7px;height:7px;border-radius:50%;background:#33433a;border:1px solid #7d806588}
+.pip.on{background:#e6c98a;border-color:#f0dc9a;box-shadow:0 0 5px #f0dc9a99}
+.build-chip[data-state="going"]{color:#f1e8cf;border-color:#d3bf85aa}
+.build-chip[data-state="done"]{color:#2a1f08;background:linear-gradient(160deg,#f0dc9a,#c9a95e);border-color:#f6e6b0;box-shadow:0 0 10px #f0dc9a77}
+.build-chip[data-state="done"] .pip{background:#2a1f08;border-color:#2a1f08;box-shadow:none}
+.reward-build{color:#e6c98a!important;font-size:10.5px!important}
+.reward-build.complete{color:#ffe9a8!important;font-weight:700;text-shadow:0 0 8px #f0dc9a99}
+.reward-option[data-build="done"]{border-color:#f0dc9a!important;box-shadow:0 0 14px #f0dc9a55}
+.reward-option[data-build="feeds"]{border-top-color:#e6c98a!important}
+.build-banner{position:fixed;left:50%;top:22%;z-index:50;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 26px;border:1px solid #f0dc9a;border-radius:4px;background:linear-gradient(160deg,#3a3320ee,#1b2a22ee);color:#fff4d8;text-align:center;box-shadow:0 0 40px #f0dc9a88;animation:build-pop 3.2s ease-out forwards;pointer-events:none;max-width:86vw}
+.build-banner small{font-size:11px;letter-spacing:.4em;color:#e6c98a}
+.build-banner strong{font-size:26px;text-shadow:0 0 14px #f0dc9a}
+.build-banner span{font-size:13px;color:#e8dfc3;word-break:keep-all}
+@keyframes build-pop{0%{opacity:0;transform:translateX(-50%) scale(.7)}10%{opacity:1;transform:translateX(-50%) scale(1.06)}16%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+.bag-builds{margin:12px 0 4px}.bag-builds-title{font-size:12px;letter-spacing:.2em;color:#d8c99a;margin:0 0 6px}
+.bag-build{margin:0 0 7px;display:grid;gap:1px;font-size:13px;color:#cfc6a8}.bag-build strong{color:#f1e8cf}.bag-build.done strong{color:#f0dc9a}
+@media (prefers-reduced-motion:reduce){.build-banner{animation:none}}
+.build-next{margin:6px 0 0;font-size:12px;line-height:1.5;color:#d9cfae;word-break:keep-all}

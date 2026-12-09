@@ -42,3 +42,22 @@ export const EQUIPMENT=Object.fromEntries([
  equipment('capacitor','alchemist','장치 강화','유리 축전통','clock',{maxHp:6,heal:6}),
 ].map(item=>[item.id,item]));
 export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>item.talent===state.talent&&!state.inventory.includes(item.id)&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
+
+// ---- Build readout: what the player is assembling, shown on reward cards and in the bag. ----
+// A build is a pair (an active skill and a passive, each at level 2). These helpers only read.
+export const buildLevel=(state,id)=>state.build?.actives?.[id]||state.build?.passives?.[id]||0;
+export function buildOverview(state){
+  return SYNERGIES.filter(s=>s.talent===state.talent).map(synergy=>{
+    const parts=synergyProgress(state,synergy),have=parts.reduce((n,p)=>n+Math.min(p.level,p.need),0),total=parts.reduce((n,p)=>n+p.need,0);
+    return {synergy,parts,have,total,done:have>=total,started:have>0};
+  });
+}
+// If this skill or passive is taken (one step up), which build does it feed, and does it finish it?
+export function buildHint(state,id){
+  const synergy=SYNERGIES.find(s=>s.talent===state.talent&&s.requires.some(([need])=>need===id));
+  if(!synergy)return null;
+  const parts=synergyProgress(state,synergy),mine=parts.find(p=>p.id===id);
+  const after=parts.map(p=>p.id===id?{...p,level:p.level+1}:p),done=after.every(p=>p.level>=p.need),was=parts.every(p=>p.level>=p.need);
+  const have=after.reduce((n,p)=>n+Math.min(p.level,p.need),0),total=after.reduce((n,p)=>n+p.need,0);
+  return {synergy,done:done&&!was,already:was,advances:mine.level<mine.need,have,total};
+}
