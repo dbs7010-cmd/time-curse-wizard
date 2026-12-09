@@ -1,7 +1,7 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,corpseLimit,PATHS } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
-import { BRANCHES,hasSigil,sigilPool } from './branches.js';
+import { BRANCHES,hasSigil,sigilPool,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
@@ -352,6 +352,14 @@ function battleAction(state, id, events) {
     if(gk==='veil')b.casts=(b.casts||0)+1;
     if(gk==='parry')counter+=TALENT_RULES.parry+Math.floor(p.power*.2);
     if(gk==='flameWard')addBurn(b,TALENT_RULES.flameWard);
+    if(gk==='wispGuard')counter+=3*(b.summons||0);
+    // 흘려 베기 and 짙은 연막 do not block: they dodge.
+    if(gk==='sidestep'){guard=false;b.evade=Math.max(b.evade||0,1);b.stepBonus=.4;}
+    if(gk==='smokeVeil'){guard=false;b.evade=Math.max(b.evade||0,3);}
+    if(gk==='runeWard')gainShield(state,6);
+    if(gk==='thornArmor')b.heroThorns=Math.min(15,(b.heroThorns||0)+4);
+    if(gk==='brace')b.braced=.6;
+    if(gk==='deviceWall')gainShield(state,8*(b.devices||0));
     // 서리 갑옷 takes no less damage: it wraps a shield instead and weakens the enemy.
     if(gk==='frostArmor'){guard=false;gainShield(state,TALENT_RULES.frostArmor+Math.floor(p.power/3));b.weaken=Math.max(b.weaken,2);}
     if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
@@ -393,9 +401,9 @@ function battleAction(state, id, events) {
     if (b.hp <= 0) { win(state, events); return state; }
   }
   if(b.curse>0){const damage=hurtEnemy(b.curse,'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.10*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
-  if(b.summons>0){const damage=hurtEnemy(b.summons*(3+2*passiveLevel(state,'wispChorus'))+Math.floor(p.power/5),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
+  if(b.summons>0){const damage=hurtEnemy(b.summons*((3+2*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(state.build.path==='wisp'?2.5:1))+Math.floor(p.power/5),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
   // Alchemist toxin on the enemy: deals its stacks, then fades by one.
-  if(b.toxin>0){const damage=hurtEnemy(b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');b.toxin--;if(b.hp<=0){win(state,events);return state;}}
+  if(b.toxin>0){const damage=hurtEnemy(b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
   // Necromancer corpses: each raised corpse strikes every turn.
   // Necromancer corpses no longer strike on their own: 시체 돌격 sends them in (combat-skills.js).
   // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
@@ -454,7 +462,7 @@ function battleAction(state, id, events) {
       if(p.hp<=0)break;
       // Guardian — 반격: every blow caught on the shield is answered.
       const riposte=state.talent==='guardian'&&absorbed>0?TALENT_RULES.shieldCounter+Math.floor(p.power*TALENT_RULES.shieldCounterPower):0;
-      const baseReflection=counter+riposte+(damage>0?passiveLevel(state,'thorns')*2:0);
+      const baseReflection=counter+riposte+(b.heroThorns||0)+(damage>0?passiveLevel(state,'thorns')*2:0);
       const reflected=baseReflection+(baseReflection>0&&hasSynergy(state,'woundedThorns')&&p.hp<=p.maxHp*.65?3:0);
       if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(b.rally)heal(2);if(b.hp<=0)break;}
     }

@@ -81,6 +81,41 @@ export const BRANCHES={
     deepChill:{name:'깊은 냉기',text:'약화 +1'},
     iceShield:{name:'얼음 방패',text:'맞히면 보호막 4'},
   },
+  wispCall:{
+    wispPack:{name:'떼거리',text:'망령 최대 4'},
+    wispBite:{name:'물어뜯기',text:'망령 피해 +2'},
+    wispVeil:{name:'망령 장막',text:'부를 때 보호막 4'},
+  },
+  spellEdge:{
+    edgeSurge:{name:'룬 폭주',text:'연계 피해 +30%'},
+    edgeShield:{name:'룬 갑주',text:'연계마다 보호막 +3'},
+    edgeTwin:{name:'쌍검',text:'두 번 나눠 친다'},
+  },
+  counterCut:{
+    deepParry:{name:'깊은 막기',text:'반격 6 → 10'},
+    bleedCut:{name:'피 베기',text:'반격마다 체력 2'},
+    swiftCut:{name:'빠른 베기',text:'피해 +40%, 반격 4'},
+  },
+  thornBash:{
+    thornGrow:{name:'자라는 가시',text:'가시 +4'},
+    thornBurst:{name:'가시 터뜨리기',text:'가시만큼 추가 피해, 가시 절반'},
+    thornHide:{name:'가시 껍질',text:'보호막 4'},
+  },
+  chargeStrike:{
+    heavyCharge:{name:'무거운 돌진',text:'피해 +30%'},
+    stunCharge:{name:'들이받기',text:'세 번째마다 적 행동 1번 막음'},
+    guardCharge:{name:'방패 돌진',text:'보호막 6'},
+  },
+  venomDart:{
+    doubleDart:{name:'쌍침',text:'두 번 쏘고 독 +1'},
+    numbDart:{name:'마비침',text:'적 약화 1'},
+    deepVenom:{name:'맹독',text:'독 +2'},
+  },
+  deviceCommand:{
+    fullBurst:{name:'일제 사격',text:'위력 180% → 230%'},
+    selfRepair:{name:'자가 수리',text:'장치당 보호막 2'},
+    autoBuild:{name:'자동 조립',text:'장치가 없으면 하나 설치'},
+  },
   darkBolt:{
     deepHex:{name:'깊은 흑마',text:'저주 +1'},
     soulRend:{name:'영혼 찢기',text:'저주 중첩마다 피해 +2'},

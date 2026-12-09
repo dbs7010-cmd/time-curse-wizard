@@ -12,19 +12,14 @@ function reach(state, predicate, path=2){
   assert.ok(predicate(state),'legal decisions must reach the requested checkpoint');return state;
 }
 
-test('the first knight victory offers a real magic-versus-blade decision without granting either',()=>{
+test('the first knight victory offers a real choice of basic attack: blade, spell-blade or counter',()=>{
   for(let seed=1;seed<=30;seed++){
     const s=reach(newRun(seed,'spellblade'),s=>s.scene==='reward');
-    assert.equal(s.node,2);assert.match(s.reward.offers[0],/^skill:runeEdge:/);
-    assert.equal(SKILLS[s.reward.offers[1].split(':')[1]].kind,'blade');
+    assert.equal(s.node,2);assert.deepEqual(s.reward.offers,['path:blade','path:link','path:counter']);
     assert.deepEqual(knownSpells(s),['arcslash']);
-    const blade=step(s,{type:'take',index:1}).state;
-    assert.equal(blade.build.actives.runeEdge,undefined);
-    const magic=step(s,{type:'take',index:0}).state;
-    assert.equal(magic.build.actives.runeEdge,1);assert.equal(magic.player.level,blade.player.level);
-    const redraw=step(s,{type:'reroll'}).state;
-    assert.ok(redraw.reward.offers.every(id=>!s.reward.offers.includes(id)));
-    assert.equal(redraw.reward.rerolls,0);assert.deepEqual(knownSpells(redraw),['arcslash']);
+    assert.deepEqual(knownSpells(step(s,{type:'take',index:0}).state),['arcslash']);
+    assert.deepEqual(knownSpells(step(s,{type:'take',index:1}).state),['spellEdge']);
+    assert.deepEqual(knownSpells(step(s,{type:'take',index:2}).state),['counterCut']);
   }
 });
 

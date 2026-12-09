@@ -82,7 +82,7 @@ test('뼈 방벽: with a corpse standing, the necromancer takes nothing from the
 
 test('the first win asks which way the necromancer goes; both paths raise the fallen enemy',()=>{
   let s=battle('necromancer');s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
-  assert.deepEqual(s.reward.offers,['path:corpse','path:dark']);assert.ok(validRun(s));assert.throws(()=>step(s,{type:'reroll'}));
+  assert.deepEqual(s.reward.offers,['path:corpse','path:dark','path:wisp']);assert.ok(validRun(s));assert.throws(()=>step(s,{type:'reroll'}));
   const dark=step(s,{type:'take',index:1}).state;assert.equal(dark.build.path,'dark');assert.ok(dark.build.actives.darkBolt&&!dark.build.actives.boneCharge);assert.equal(dark.minions.length,1);assert.ok(validRun(dark));
   const corpse=step(s,{type:'take',index:0}).state;assert.equal(corpse.build.path,'corpse');assert.ok(corpse.build.actives.boneCharge);assert.equal(corpse.minions.length,1);assert.ok(validRun(corpse));
 });

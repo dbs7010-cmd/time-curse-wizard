@@ -90,7 +90,12 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(id==='shieldbash'){if(shieldBranch>0)b.shield=Math.max(b.shield,Math.round(data.shield*shieldMul));}
   else if(data.shield&&shieldBranch>0)gainShield(state,Math.round((data.shield+(level-1)*3)*shieldMul*shieldBranch));
   if(branch==='sapWall')healSkill(10);
-  if(data.summon)b.summons=Math.min(3,b.summons+data.summon+(branch==='pack'?1:0));
+  if(data.summon)b.summons=Math.min((branch==='wispPack'?4:3)+(state.build.path==='wisp'?1:0),b.summons+data.summon+(branch==='pack'?1:0));
+  if(branch==='wispVeil')gainShield(state,4);
+  if(data.thornGain){b.heroThorns=Math.min(15,(b.heroThorns||0)+data.thornGain+(branch==='thornGrow'?1:0));}
+  if(branch==='thornHide')gainShield(state,4);
+  if(branch==='guardCharge')gainShield(state,6);
+  if(id==='deviceCommand'&&branch==='autoBuild'&&!b.devices)b.devices=1;
   if(branch==='boneWall')gainShield(state,4*b.summons);
   if(branch==='armoredNest')gainShield(state,10);
   if((data.shield&&shieldBranch>0)||id==='frost'||['boneWall','armoredNest'].includes(branch))events.push({type:'guard',spellShield:true});
@@ -130,12 +135,14 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(branch==='instant'&&b.devices>0&&b.hp>0){const shot=deviceVolley(state);const damage=hurtEnemy(shot.amount,'device');lines.push('장치가 곧장 불을 뿜는다. '+damage+' 피해.');}
   // Shell-melting branches strip the enemy's shield and thorns before the blow.
   if((branch==='corrode'||branch==='caustic')&&b.enemyShield>0){b.enemyShield=0;b.eThorns=0;lines.push('껍질이 녹아내렸다.');}
-  const kind=branch==='flip'?'magic':data.kind;
+  // 마력 검 swaps between blade and magic every time, so it always sets off 연계.
+  const kind=branch==='flip'?'magic':data.alternate?(b.lastKind==='magic'?'blade':'magic'):data.kind;
   let hits=data.hits||1;
-  let skip=false,counter=(data.counter||0)+(data.counter?3*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
+  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?3*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
   if(branch==='deepStance')counter*=2;
   if(branch==='thornWall'||branch==='spikes')counter+=6;
-  if(branch==='rally')b.rally=1;
+  if(branch==='rally'||branch==='bleedCut')b.rally=1;
+  if(id==='chargeStrike'&&branch==='stunCharge'){b.chargeCount=((b.chargeCount||0)+1)%3;if(!b.chargeCount){skip=true;lines.push('들이받힌 적이 휘청인다.');}}
   if(branch==='stagger'){b.bashCount=((b.bashCount||0)+1)%4;if(!b.bashCount){skip=true;lines.push('울림에 적이 휘청인다.');}}
   let totalDamage=0;
   if(data.base>0){
@@ -146,7 +153,8 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='gather')hits=1;
     if(branch==='triple'){base+=data.base;hits++;}
     if(branch==='gale'){base+=data.base*2;hits+=2;}
-    if(branch==='twinWave'||branch==='twinBolt')hits=2;
+    if(['twinWave','twinBolt','edgeTwin','doubleDart'].includes(branch))hits=2;
+    if(branch==='thornBurst'&&b.heroThorns>0){base+=b.heroThorns;b.heroThorns=Math.floor(b.heroThorns/2);}
     if(branch==='cluster')hits=Math.max(1,b.charges);
     if(branch==='lunge'){base+=Math.round(counter*1.5);counter=0;}
     if(branch==='choke'||branch==='soulRend')base+=2*b.curse;
@@ -180,12 +188,18 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='runeWard')boost-=.3;
     if(branch==='deepStance')boost-=.5;
     if(branch==='heavyBash')boost+=.4;
+    if(branch==='heavyCharge')boost+=.3;
+    if(id==='arcslash'&&state.build.path==='blade')boost+=.5;
+    if(branch==='swiftCut')boost+=.4;
+    // 맞받을 자세 and 흘려 베기 store power for the next blow.
+    if(b.braced){boost+=b.braced;b.braced=0;}
+    if(b.stepBonus&&kind==='blade'){boost+=b.stepBonus;b.stepBonus=0;}
     if(branch==='noCost')boost-=.25;
     if(branch==='arc')boost+=.5;
     if(branch==='boneSpear')boost+=.6*(state.minions||[]).filter(m=>m.hp>0).length;
     // Talent rules, each visible in the hero's status and named in the log.
     // Spellblade — 연계: switching between blade and magic strikes harder and raises a small shield.
-    if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.15*passiveLevel(state,'pairedRunes');gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0));lines.push('검과 마법이 맞물린다.');}
+    if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.15*passiveLevel(state,'pairedRunes')+(branch==='edgeSurge'?.3:0);gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0)+(branch==='edgeShield'?3:0));lines.push('검과 마법이 맞물린다.');}
     b.lastKind=kind;b.focused=false;b.casts++;
     // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
     const resonance=state.talent==='mage'&&(!state.build.path||state.build.path==='arcane')&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
@@ -226,7 +240,9 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(burn)addBurn(b,burn+(branch==='deep'?3:0));
     if(branch==='dualDip')b.reagentA=b.reagentB=true;
     else if(data.reagent||branch==='reagentVial'){if(!b.reagentA)b.reagentA=true;else b.reagentB=true;}
-    const toxin=branch==='thickMist'?(data.toxin||0)+4:branch==='veil'?3:branch==='napalm'?0:branch==='venom'?7:data.toxin||0;
+    if(id==='deviceCommand'&&b.devices>0&&b.hp>0){const shot=deviceVolley(state,true);totalDamage+=hurtEnemy(Math.round(shot.amount*(branch==='fullBurst'?2.3:data.commandDevices)),'device');lines.push('장치들이 일제히 쏜다.');if(branch==='selfRepair')gainShield(state,2*b.devices);}
+    if(branch==='numbDart')b.weaken=Math.max(b.weaken,1);
+    const toxin=(branch==='doubleDart'?1:branch==='deepVenom'?2:0)+(branch==='thickMist'?(data.toxin||0)+4:branch==='veil'?3:branch==='napalm'?0:branch==='venom'?7:data.toxin||0);
     if(toxin)b.toxin=Math.min(20,b.toxin+toxin);
     const weaken=branch==='longRot'?4:branch==='plague'?0:['weakKnot','wailing'].includes(branch)?2:data.weaken||0;
     if(weaken)b.weaken=Math.max(b.weaken,weaken);
