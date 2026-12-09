@@ -95,7 +95,7 @@ export function createExperience({ getState, h, icon, sprite, emblem, portrait, 
     const enemyPortrait=h('div','fighter-portrait enemy-portrait');enemyPortrait.style.setProperty('--facing',enemy.facing==='right'?'-1':'1');enemyPortrait.dataset.facing='left';enemyPortrait.append(sprite(enemy.sprite,'enemy'+(enemy.boss?' boss':'')));enemyStage.append(enemyPortrait);
     const enemyBox=h('div','fighter enemy-fighter'),enemyName=h('div','fighter-label');enemyName.append(h('h2','enemy-name',enemy.name));
     const enemyStates=h('div','fighter-statuses');
-    if(b.burn)enemyStates.append(pill('fire',b.burn+' / '+b.burnTurns,'burn','화상 '+b.burn+' · '+b.burnTurns+'턴'));
+    if(b.burn)enemyStates.append(pill('fire',String(b.burn),'burn','화상 '+b.burn+' · 턴이 끝날 때 '+b.burn+' 피해, 1씩 줄어든다'));
     if(b.curse)enemyStates.append(pill('skull',String(b.curse),'poison','저주 '+b.curse));
     if(b.enemyShield)enemyStates.append(pill('shield',String(b.enemyShield),'shield','적 보호막 '+b.enemyShield));
     if(move.enraged)enemyStates.append(pill('fire','↑','burn','수호자 격노 · 공격 강화'));

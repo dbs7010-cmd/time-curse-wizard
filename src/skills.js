@@ -27,7 +27,7 @@ export const TALENT_GUARDS={
   spellblade:{name:'받아치기',icon:'sword',text:'받는 피해를 줄이고 맞을 때마다 되벤다.'},
   guardian:{name:'버티기',icon:'shield',text:'받는 피해를 줄이고 보호막을 쌓는다.'},
   necromancer:{name:'뼈 방벽',icon:'skull',text:'시체가 이번 공격을 모두 대신 받는다. 시체가 없으면 피해만 줄인다.'},
-  alchemist:{name:'연막',icon:'wind',text:'받는 피해를 줄이고 2턴 동안 공격을 50% 확률로 피한다.'},
+  alchemist:{name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
 };
 export const guardOf=state=>TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
 // Korean particle by the last syllable: josa('가시뿌리','이','가') → '가'.
@@ -41,7 +41,7 @@ export const SKILLS = {
   ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:4,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','집중 폭발','spark',32,4,{cooldown:2,ignite:true,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다. 적에게 화상이 있으면 남은 화상 피해의 60%를 지금 한 번에 준다.'}),
   splitSpark:active('세 갈래 불씨','mage','연속 시전','fire',8,3,{hits:3,cooldown:1,spread:true,description:'작은 불씨 세 개를 연달아 명중시킨다. 적에게 화상이 있으면 맞힌 불씨마다 화상 +1.'}),
-  ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 3턴의 강한 화상을 남긴다.'}),
+  ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
   focusLens:passive('고요한 초점','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 25% 증가한다.'),
   echoRune:passive('되울림의 룬','mage','연속 시전','wind','세 번째 공격 마법마다 레벨당 22%의 추가 타격이 발생한다.',{rarity:'희귀'}),
   embers:passive('오래 남는 온기','mage','잔불 축적','fire','공격 마법이 화상을 남기고, 화상 피해가 레벨당 2 증가한다.'),
@@ -64,7 +64,7 @@ export const SKILLS = {
   drainThread:active('생명의 실','necromancer','생명력 흡수','drop',16,3,{drain:.3,curseFeed:3,cooldown:1,description:'적의 저주 1마다 피해 +3. 피해의 30%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
   boneWisp:active('작은 망령','necromancer','망령 소환','skull',3,3,{summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
   bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
-  rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 2턴 쇠약하게 한다(적 피해 −20%).'}),
+  rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 약화시킨다(다음 공격 2번 피해 −20%).'}),
   graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
   graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
@@ -72,8 +72,8 @@ export const SKILLS = {
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수와 시체의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
-  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 4턴 동안 공격을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
-  emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'불을 붙이고(잔불 5) 독 3을 더한다.'}),
+  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 적의 다음 공격 4번을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
+  emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'화상 5와 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,toxinBurst:2,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해. 적의 독 1마다 피해 +2, 독은 절반으로 준다.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
   gearTrain:passive('맞물린 톱니','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 2 증가한다.'),

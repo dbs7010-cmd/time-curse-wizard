@@ -19,7 +19,7 @@ export const BRANCHES={
     kindle:{name:'점화',text:'타격마다 불씨'},
   },
   ashBrand:{
-    deep:{name:'깊은 낙인',text:'화상이 5턴 간다'},
+    deep:{name:'깊은 낙인',text:'화상 +3'},
     flare:{name:'재 폭발',text:'남은 화상을 먼저 터뜨림'},
     mark:{name:'표식',text:'다음 공격 +40%'},
   },
@@ -114,7 +114,7 @@ export const BRANCHES={
   },
   toxicMist:{
     thickMist:{name:'짙은 안개',text:'독 +4 · 회피 없음'},
-    veil:{name:'장막',text:'회피 5턴 · 독 3'},
+    veil:{name:'장막',text:'회피 5번 · 독 3'},
     caustic:{name:'부식 안개',text:'적 보호막·가시를 녹임'},
   },
   emberVial:{

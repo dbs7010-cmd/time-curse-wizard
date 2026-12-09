@@ -5,16 +5,16 @@
 import { TALENT_RULES } from './combat-skills.js';
 
 export const STATUSES={
-  burn:   {name:'화상',  icon:'fire',  text:n=>'턴이 끝날 때 '+n+' 피해'},
-  toxin:  {name:'독',    icon:'leaf',  text:n=>'턴이 끝날 때 피해를 입고 1씩 줄어든다 ('+n+')'},
-  curse:  {name:'저주',  icon:'skull', text:n=>'턴이 끝날 때 '+n+' 피해'},
+  burn:   {name:'화상',  icon:'fire',  text:n=>'턴이 끝날 때 '+n+' 피해, 그 뒤 1 줄어든다'},
+  toxin:  {name:'독',    icon:'leaf',  text:n=>'턴이 끝날 때 '+n+' 피해(연금술사는 힘의 40% 더), 그 뒤 1 줄어든다'},
+  curse:  {name:'저주',  icon:'skull', text:n=>'턴이 끝날 때 '+n+' 피해, 2턴마다 1 줄어든다'},
   shield: {name:'보호막',icon:'shield',text:n=>'피해 '+n+'을 먼저 막는다'},
   armor:  {name:'방어',icon:'shield',text:n=>'타격마다 '+n+' 덜 받는다'},
   thorns: {name:'가시',  icon:'leaf',  text:n=>'맞을 때마다 '+n+' 되돌려 준다'},
   charge: {name:'충전',  icon:'spark', text:n=>'다 차면 다음 공격이 강해진다 ('+n+')'},
   link:   {name:'연계',  icon:'sword', text:()=>'검술과 마법을 번갈아 쓰면 다음 피해 +'+Math.round(TALENT_RULES.linkBoost*100)+'%'},
-  weaken: {name:'약화',  icon:'wind',  text:n=>'주는 피해 −'+Math.round(TALENT_RULES.weaken*100)+'% · '+n+'턴'},
-  evade:  {name:'회피',  icon:'wind',  text:n=>'타격을 '+Math.round(TALENT_RULES.evadeChance*100)+'% 확률로 피한다 · '+n+'턴'},
+  weaken: {name:'약화',  icon:'wind',  text:n=>'주는 피해 −'+Math.round(TALENT_RULES.weaken*100)+'% · 공격 '+n+'번'},
+  evade:  {name:'회피',  icon:'wind',  text:n=>'적의 공격 '+n+'번 동안 타격을 '+Math.round(TALENT_RULES.evadeChance*100)+'% 확률로 피한다'},
   reagent:{name:'시약',  icon:'drop',  text:n=>'폭발에 닿으면 함께 터진다 ('+n+')'},
   priority:{name:'선제', icon:'clock', text:()=>'다음 행동을 상대보다 먼저 한다'},
 };
@@ -34,7 +34,7 @@ export function enemyStatuses(state){
   const b=state.battle;if(!b)return [];
   return keep([
     b.eThorns>0&&b.enemyShield>0&&entry('thorns',b.eThorns,' (보호막이 있는 동안)'),
-    b.burnTurns>0&&b.burn>0&&entry('burn',b.burn,' · '+b.burnTurns+'턴 남음'),
+    b.burnTurns>0&&b.burn>0&&entry('burn',b.burn),
     b.toxin>0&&entry('toxin',b.toxin),
     b.curse>0&&entry('curse',b.curse),
     b.weaken>0&&entry('weaken',b.weaken),
@@ -53,8 +53,8 @@ export function heroStatuses(state){
     state.talent==='spellblade'&&b.lastKind&&{...entry('link','↑'),label:'연계 · 다음 '+(b.lastKind==='blade'?'마법':'검술')+' 피해 +'+Math.round(TALENT_RULES.linkBoost*100)+'%'},
     state.talent==='alchemist'&&b.charges>0&&{...entry('charge',b.charges),label:'충전 '+b.charges+' · 장치가 한 번 쏠 때마다 1 쓴다'},
     b.evade>0&&entry('evade',b.evade),
-    b.poison>0&&{...entry(ember?'burn':'toxin',3),label:(ember?'화상':'독')+' 3 · 턴이 끝날 때 3 피해 · '+b.poison+'턴 남음'},
-    b.hex>0&&entry('curse',b.hex),
+    b.poison>0&&{...entry(ember?'burn':'toxin',b.poison),label:(ember?'화상 ':'독 ')+b.poison+' · 턴이 끝날 때 '+b.poison+' 피해, 그 뒤 1 줄어든다'},
+    b.hex>0&&{...entry('curse',b.hex),label:'저주 '+b.hex+' · 턴이 끝날 때 '+b.hex+' 피해, 그 뒤 1 줄어든다'},
     b.eReagent>0&&entry('reagent',b.eReagent,' · 적의 폭발에 함께 터진다'),
   ]);
 }

@@ -17,7 +17,7 @@ test('hero and enemy statuses use the same names, one number each',()=>{
 });
 
 import { learnSkill } from '../src/combat-skills.js';
-const fightWith=(talent,skill)=>{const s=newRun(3,talent);s.scene='battle';s.battle={turn:1,index:0,hp:400,maxHp:400,enemyId:'thorn',enemyShield:0,eThorns:0,burn:0,burnTurns:0,toxin:0,curse:0,weaken:0,shield:0,priority:1,casts:0,cooldowns:{},log:[],summons:0,devices:0,charges:0};if(skill)learnSkill(s,skill);return s;};
+const fightWith=(talent,skill)=>{const s=newRun(3,talent);s.scene='battle';s.battle={turn:1,index:0,hp:400,maxHp:400,enemyId:'thorn',enemyShield:0,eThorns:0,burn:0,burnTurns:0,toxin:0,curse:0,weaken:0,shield:0,priority:1,casts:0,cooldowns:{},log:[],summons:0,devices:0,charges:0,telegraphed:true};if(skill)learnSkill(s,skill);return s;};
 test('chains: 유리별 낙하 sets off the burn another skill left',()=>{
   const s=fightWith('mage','comet');s.battle.burn=6;s.battle.burnTurns=3;
   const r=step(s,{type:'battle',id:'comet'});
@@ -31,4 +31,17 @@ test('chains: 생명의 실 hits harder for every curse on the enemy',()=>{
 test('chains: 압력꽃 폭발 bursts the poison and halves it',()=>{
   const s=fightWith('alchemist','detonate');s.battle.toxin=8;
   assert.equal(step(s,{type:'battle',id:'detonate'}).state.battle.toxin,4);
+});
+
+test('화상 deals its number at the end of the turn and drops by one; more burn adds on',()=>{
+  const s=fightWith('mage','ashBrand');s.battle.priority=0;s.battle.burn=4;s.battle.burnTurns=4;
+  const r=step(s,{type:'battle',id:'guard'});
+  assert.ok(r.events.some(e=>e.type==='hit'&&e.spell==='burn'&&e.amount===4));assert.equal(r.state.battle.burn,3);
+});
+test('회피 and 약화 are spent only on turns the enemy actually attacks',()=>{
+  const s=fightWith('alchemist');s.battle.priority=0;s.battle.evade=3;s.battle.weaken=2;s.battle.index=1; // thorn: 가지를 꼰다 (prepares)
+  const r=step(s,{type:'battle',id:'sparkcoil'});
+  assert.ok(r.events.some(e=>e.type==='enemyPrepare'));assert.equal(r.state.battle.evade,3);assert.equal(r.state.battle.weaken,2);
+  const r2=step(r.state,{type:'battle',id:'sparkcoil'});
+  assert.ok(r2.events.some(e=>e.type==='enemyAttack'));assert.equal(r2.state.battle.evade,2);assert.equal(r2.state.battle.weaken,1);
 });

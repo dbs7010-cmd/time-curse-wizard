@@ -12,7 +12,7 @@ import {choosePolicy} from './policy.mjs';
 function battle(){let s=newRun(1);while(s.scene!=='battle')s=step(s,choosePolicy(s,2)).state;s.build.actives.wardWeave=1;normalizeResources(s);return s;}
 
 test('instant ward spends a charge without advancing the enemy, damage over time, cooldowns or priority',()=>{
-  const s=battle();s.battle.priority=1;s.battle.poison=2;s.battle.burn=3;s.battle.burnTurns=2;s.battle.cooldowns.fireball=1;s.battle.stanceGuard=true;
+  const s=battle();s.battle.priority=1;s.battle.poison=2;s.battle.burn=3;s.battle.burnTurns=3;s.battle.cooldowns.fireball=1;s.battle.stanceGuard=true;
   const before=structuredClone(s),forecast=intent(s),result=step(s,{type:'battle',id:'wardWeave'}),after=result.state;
   assert.equal(after.build.uses.wardWeave,before.build.uses.wardWeave-1);
   for(const key of ['hp','turn','index','poison','burn','burnTurns','priority','stanceGuard'])assert.equal(after.battle[key],before.battle[key],key);

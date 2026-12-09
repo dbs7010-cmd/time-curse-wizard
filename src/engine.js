@@ -374,8 +374,7 @@ function battleAction(state, id, events) {
     b.log=[...b.log,...lines,'적보다 한발 먼저 움직였다.'].slice(-40);events.push({type:'priority'});return state;
   }
   if (b.burn > 0 && b.burnTurns > 0) {
-    const damage = hurtEnemy(b.burn, 'burn'); b.burnTurns--; lines.push('남은 불씨가 '+foe+josa(foe,'을','를')+' 태운다. '+damage+' 피해.');
-    if (!b.burnTurns) b.burn = 0;
+    const damage = hurtEnemy(b.burn, 'burn'); b.burn--; b.burnTurns=b.burn; lines.push('화상이 '+foe+josa(foe,'을','를')+' 태운다. '+damage+' 피해.');
     if (b.hp <= 0) { win(state, events); return state; }
   }
   if(b.curse>0){const damage=hurtEnemy(b.curse,'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.10*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
@@ -388,6 +387,7 @@ function battleAction(state, id, events) {
   if(b.devices>0&&(b.charges>0||TALENT_RULES.idleDevice>0)){const charged=b.charges>0;if(charged)b.charges--;const {boosted,amount}=deviceVolley(state,charged);const damage=hurtEnemy(amount,'device');if(boosted){b.deviceBoost--;if(hasSynergy(state,'closedCircuit'))gainShield(state,Math.min(6,b.devices*3));}lines.push('자동 장치 · '+damage+' 피해');if(b.hp<=0){win(state,events);return state;}}
   // Two beats per enemy move: first it shows what it is about to do (prose only, no damage),
   // the hero answers, and only then does the move land. A stun on the first beat delays the reading.
+  let attacked=false;
   const striking=Boolean(b.telegraphed);
   if (skip) { events.push({ type: 'stun' }); lines.push('소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.'); }
   else if (!striking) {
@@ -402,6 +402,7 @@ function battleAction(state, id, events) {
     if(move.raise&&b.eMinions<R.minionCap){b.eMinions++;lines.push('쓰러진 것들의 그림자가 일어나 곁에 선다.');}
     if(move.device&&b.eDevices<R.deviceCap){b.eDevices++;lines.push('딸깍거리는 장치가 자리를 잡았다.');}
   } else {
+    attacked=true;
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
     let blocked=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     for (let i = 0; i < move.hits; i++) {
@@ -445,7 +446,7 @@ function battleAction(state, id, events) {
     if(move.minions&&p.hp>0)lines.push('망령이 함께 덤벼든다.');
     if(guard&&move.heavy&&hasSigil(state,'sigilCalm'))b.calmed=true;
     if(blocked>0&&hasSigil(state,'sigilWard')&&b.hp>0&&p.hp>0){const back=hurtEnemy(Math.ceil(blocked/2),'counter');lines.push('막아 낸 힘을 되돌렸다. '+back+' 피해.');if(b.hp<=0){win(state,events);return state;}}
-    if (move.poison && !guard && landed){ b.poison = Math.max(b.poison, move.poison);b.poisonKind=move.ember?'ember':'';}
+    if (move.poison && !guard && landed){ b.poison = Math.max(b.poison, move.poison+1);b.poisonKind=move.ember?'ember':'';}
     if(hasSigil(state,'sigilPure'))b.poison=Math.min(b.poison,1);
     if(move.hex&&!guard&&landed){b.hex=Math.min(hasSigil(state,'sigilPure')?1:SCHOOL_RULES.hexCap,(b.hex||0)+move.hex);lines.push('저주가 살갗에 스민다.');}
     if(move.reagent&&!guard&&landed)b.eReagent=Math.min(SCHOOL_RULES.reagentCap,(b.eReagent||0)+1);
@@ -458,12 +459,13 @@ function battleAction(state, id, events) {
   }
   b.rally=0;b.boneWall=false;
   if(striking&&!skip&&b.eDevices>0){const damage=Math.max(1,b.eDevices*Math.round(enemyStats(state).attack*SCHOOL_RULES.deviceHit));p.hp=Math.max(0,p.hp-damage);events.push({type:'hit',target:'player',amount:damage,hp:p.hp,device:true});lines.push('장치가 불꽃을 뱉는다. '+damage+' 피해.');if(p.hp<=0)return die(state,events);}
-  if(!skip){if(b.weaken>0)b.weaken--;if(b.evade>0)b.evade--;}
+  // 약화 and 회피 count the enemy's attacks, not turns: a turn it only prepares costs neither.
+  if(attacked){if(b.weaken>0)b.weaken--;if(b.evade>0)b.evade--;}
   if(b.hex>0){const damage=b.hex;p.hp=Math.max(0,p.hp-damage);b.hex--;events.push({type:'hit',target:'player',amount:damage,hp:p.hp,poison:true});lines.push('저주가 살을 파고든다. '+damage+' 피해.');if(p.hp<=0)return die(state,events);}
   if (b.poison > 0) {
-    const damage = 3; p.hp = Math.max(0, p.hp - damage); b.poison--;
+    const damage = b.poison; p.hp = Math.max(0, p.hp - damage); b.poison--;
     events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, poison: true });
-    lines.push(b.poisonKind==='ember'?'불씨가 살갗을 태운다. 3 피해.':'포자독이 퍼진다. 3 피해.');
+    lines.push((b.poisonKind==='ember'?'화상이 살갗을 태운다. ':'독이 퍼진다. ')+damage+' 피해.');
     if (p.hp <= 0) return die(state, events);
   }
   if (p.regen) heal(p.regen);
