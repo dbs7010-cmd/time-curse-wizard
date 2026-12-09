@@ -222,7 +222,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
       }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
       else if(event.type==='guard'){await burst('ward',anchor('player').x,anchor('player').y,{size:440});}
-      else if(event.type==='focus'){await burst('ascend',anchor('player','hand').x,anchor('player','hand').y,{size:300});}
+      // The enemy shows its next move: a short beat so the player reads it before answering.
+      else if(event.type==='enemyTell'){await wait(320);if(motion()){const sx=enemy.scaleX,sy=enemy.scaleY;await tween(enemy,{scaleX:sx*1.035,scaleY:sy*1.035,duration:170,yoyo:true});}await wait(180);}
       else if(event.type==='enemyPrepare'){await burst('ward',anchor('enemy').x,anchor('enemy').y,{size:440,tint:0xffd9a0});}
       else if(event.type==='enemyAttack'){pendingHeavy=Boolean(event.heavy);pendingHits=event.hits||1;}
       else if(event.type==='dodge'){number('player','회피');if(motion())await tween(hero,{alpha:.5,x:hero.x-30,duration:80,yoyo:true});}

@@ -71,7 +71,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     return data.type==='fusion'?{type:'take',index,legend:0}:{type:'take',index,replace};
   }
   if(s.scene!=='battle')throw new Error('No policy for '+s.scene);
-  const p=s.player,b=s.battle,move=intent(s),ready=id=>id!==ban&&!actionAvailability(s,id),act=id=>({type:'battle',id});
+  const p=s.player,b=s.battle,shown=intent(s),move=b.telegraphed?shown:{...shown,heavy:false,preparing:false,hits:0,damage:0},ready=id=>id!==ban&&!actionAvailability(s,id),act=id=>({type:'battle',id});
   const finishers=knownSpells(s).filter(ready).filter(id=>SKILLS[id].base>0).map(id=>{
     const d=SKILLS[id],hits=d.hits||1,rank=skillLevel(s,id)||1;
     let damage=(d.base*hits+p.power+(p.fireball-1)*3)*(1+.2*(rank-1));
@@ -84,11 +84,10 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   const urgent=move.hits*Math.ceil(Math.max(1,move.damage-Math.min(p.armor,Math.floor(move.damage*.55)))*.3);
   if(p.hp<urgent+3){const a=healing();if(a)return a;}
   if(!move.heavy||b.priority)if(p.hp<p.maxHp*.58){const a=healing();if(a)return a;}
-  if(move.preparing&&!b.focused&&ready('focus')&&!b.priority)return act('focus');
   if((move.heavy||move.hits>=3&&(s.build.passives.thorns||s.build.passives.mirrorEdge))&&!b.priority){for(const id of ['bastion','gale'])if(ready(id))return act(id);if(ready('guard'))return act('guard');}
   if(move.hits>=3&&ready('gale'))return act('gale');
   const sequences={
-    mage:pathIndex===0?(b.focused?['comet']:s.build.passives.focusLens&&move.preparing?['focus','comet']:['comet']):pathIndex===1?['splitSpark']:b.burnTurns<2?['ashBrand']:[],
+    mage:pathIndex===0?['comet']:pathIndex===1?['splitSpark']:b.burnTurns<2?['ashBrand']:[],
     spellblade:pathIndex===0?['flurry']:pathIndex===1?['riposte']:b.lastKind==='blade'?['runeEdge']:['flurry',primary],
     guardian:b.turn%3===0?[]:pathIndex===0?(b.shield<10&&p.hp<p.maxHp*.7?['bulwark']:[]):pathIndex===1?(b.shield>12?['returnStrike']:b.shield<10?['bulwark']:[]):['bastion'],
     necromancer:pathIndex===0?((s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathIndex===1?(b.weaken<1?['rot']:b.curse<10&&p.hp>20?['bloodPact']:[]):p.hp<p.maxHp-12?['drainThread']:[],

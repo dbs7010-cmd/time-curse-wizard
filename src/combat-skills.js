@@ -19,7 +19,7 @@ export const TALENT_RULES={
   toxinPower:.4,
   throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
-  for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
+  for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
 }
 export function gainShield(state,amount) {
   const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*(1+TALENT_RULES.reservoir*passiveLevel(state,'reservoir')))));
@@ -56,7 +56,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     let boost=1;
     if(burst)boost+=TALENT_RULES.reagentBurst;
     if(legend==='surge')boost+=.6;
-    const focused=b.focused;if(focused)boost+=focusBoost(state)+.25*passiveLevel(state,'focusLens');
+    const focused=b.focused;if(focused)boost+=.25*passiveLevel(state,'focusLens');
     const piercing=focused&&id==='comet'&&hasSynergy(state,'glassFocus');
     if(data.kind==='blade'){
       b.bladeStreak=Math.min(3,b.bladeStreak+1);

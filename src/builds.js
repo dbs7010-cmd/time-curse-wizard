@@ -4,7 +4,7 @@ export const PASSIVE_LIMIT=10;
 export const PASSIVE_MAX_LEVEL=7;
 const branch=(id,talent,path,name,active,passive,icon,effect)=>({id,talent,path,name,requires:[[active,2],[passive,2]],icon,effect});
 export const SYNERGIES=[
- branch('glassFocus','mage','집중 폭발','집광','comet','focusLens','spark','집중한 유리별이 적 보호막을 관통'),
+ branch('glassFocus','mage','집중 폭발','집광','comet','focusLens','spark','방어 뒤 유리별이 적 보호막을 관통'),
  branch('braidEcho','mage','연속 시전','삼중 공명','splitSpark','echoRune','wind','세 번째 시전: 대기 −1, 전투당 한 번 횟수 회수'),
  branch('bankedEmbers','mage','잔불 축적','불씨 순환','ashBrand','embers','fire','화상 중인 적의 타격 피해 −10%'),
  branch('afterimage','spellblade','연속 검격','잔영 검로','flurry','edgeDrive','sword','검술 3연계 뒤 추가 타격, 연계 초기화'),

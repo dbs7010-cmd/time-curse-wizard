@@ -10,13 +10,15 @@ export function chooseAction(s) { return choosePolicy(s,1); }
 function reachBattle(seed=3) {
   let s=newRun(seed);
   while(['story','outcome'].includes(s.scene))s=step(s,chooseAction(s)).state;
+  // Most checks here are about the enemy's blow itself, so start from a turn where it has already been announced.
+  if(s.battle)s.battle.telegraphed=true;
   return s;
 }
 
 test('LOCKED: initial state has one spell and no permanent growth',()=>{
   const s=newRun(23);
   assert.equal(s.stage,0);assert.equal(s.node,0);assert.equal(s.scene,'story');
-  assert.deepEqual(knownSpells(s),['fireball','focus']);assert.deepEqual(s.player.books,[]);
+  assert.deepEqual(knownSpells(s),['fireball']);assert.deepEqual(s.player.books,[]);
   assert.deepEqual(s.inventory,[]);assert.deepEqual(s.perks,[]);assert.deepEqual(s.completed,[]);
   assert.equal(s.player.power,0);assert.equal(s.player.coins,0);assert.ok(validRun(s));
   assert.deepEqual(ROUTE,['spring','summer','autumn','winter','winter','autumn','summer','spring']);
@@ -47,8 +49,8 @@ test('death erases books, growth, money, inventory, flags and progress; restart 
   let s=reachBattle(101);
   Object.assign(s.player,{maxHp:180,hp:180,power:38,coins:91,potions:9,fireball:4,books:['spring','summer','autumn','winter']});
   s.inventory=['herbal-gift'];s.flags={'herbal-gift':true};s.perks=['ember','cinder'];
-  s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=2;
-  s=step(s,{type:'battle',id:'focus'}).state;
+  s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
+  s=step(s,{type:'battle',id:'fireball'}).state;
   assert.equal(s.scene,'death');const expected=newRun(1);assert.deepEqual(s.player,expected.player);
   for(const key of ['inventory','perks','completed'])assert.deepEqual(s[key],[]);
   assert.deepEqual(s.flags,{});assert.equal(s.stage,0);assert.equal(s.node,0);assert.equal(s.battle,null);assert.equal(s.reward,null);
@@ -60,7 +62,7 @@ test('guard makes a telegraphed heavy attack safer and spends a finite use',()=>
   let s=reachBattle(42);s.battle.index=2;s.player.mana=0;
   const dangerous=intent(s);assert.ok(dangerous.heavy);
   const guard=step(s,{type:'battle',id:'guard'}).state;
-  const focus=step(s,{type:'battle',id:'focus'}).state;
+  const focus=step(s,{type:'battle',id:'fireball'}).state;
   assert.ok(guard.player.hp>focus.player.hp);assert.equal(guard.supplies.guard,s.supplies.guard-1);assert.equal(guard.player.mana,0);
 });
 

@@ -556,3 +556,37 @@ body[data-scene="death"] .commands{background:#090c0b}
 @keyframes death-line{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.death-line,.death-title,.death-view .death-retry{animation:none;opacity:1}body[data-scene="death"] #battle-painting{animation:none}}
 body[data-scene="death"] .chapter-heading{opacity:.35;transition:opacity 2s}
+
+/* v15 one fixed frame: header, painting, content and menu bar keep the same size on every
+   journey screen, so choosing something never makes the screen shrink or grow. Only the
+   content under the painting changes, and it scrolls inside its own box when it is long. */
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]){--frame:clamp(190px,40dvh,400px);padding:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game>header{order:0;flex:none;height:50px;padding-block:4px}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) #battle-painting{order:1;flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .commands{order:3;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .trial-footer{display:none}
+body[data-mode="journey"] .turn-count{display:none}
+/* Reward: the hero and the skill row sit at the bottom, exactly where they are in battle. */
+body[data-mode="journey"][data-scene="reward"] .result-strip{display:none}
+body[data-mode="journey"][data-scene="reward"] #action-panel{order:1;margin:0}
+body[data-mode="journey"][data-scene="reward"] #player-status{order:2;position:sticky;bottom:0;margin:auto -12px 0;padding:8px 12px 6px;background:#0e1a1f;border-top:1px solid #d8c99a33;z-index:2}
+body[data-mode="journey"][data-scene="reward"] #player-status .identity h2{font-size:15px;color:#f4ecd6;margin:0}
+body[data-mode="journey"][data-scene="reward"] #player-status .hp-value{font-size:14px;color:#f6efda}
+.slot-dock{margin:8px 0 0;padding:0;border:0;background:none}
+.slot-dock .slot-skills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot-dock .slot-cell{display:block}
+.slot-dock .slot-caption{display:none}
+.slot-dock .slot{width:100%;aspect-ratio:1;max-height:64px}
+body[data-mode="journey"][data-scene="reward"] .conclusion h2{margin:2px 0 8px;font-size:19px}
+body[data-mode="journey"][data-scene="reward"] .build-strip{border:0;background:none;padding:0;margin:0 0 8px}
+/* Simple is best: fewer boxes and labels, so the eye rests on the story and the choice. */
+body[data-mode="journey"][data-scene="reward"] .reward-options[data-count] .reward-option{min-height:0;padding:8px 6px 9px;gap:2px}
+body[data-mode="journey"][data-scene="reward"] .reward-option .reward-art{width:40px;height:40px}
+body[data-mode="journey"][data-scene="reward"] .reward-options[data-count] .reward-option>svg{width:30px;height:30px}
+body[data-mode="journey"][data-scene="reward"] .reward-options[data-count] .reward-option strong{font-size:13px;line-height:1.35}
+body[data-mode="journey"][data-scene="reward"] .reward-options[data-count] .reward-option small{line-height:1.4}
+body[data-mode="journey"][data-scene="reward"] .reward-extra{min-height:46px;padding:6px 10px}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) #player-status{display:none}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) .story-scene>.eyebrow:first-child{display:none}
+body[data-mode="journey"][data-scene="battle"] .result-strip{flex:1 1 auto;height:auto;min-height:48px}

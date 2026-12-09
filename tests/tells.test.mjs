@@ -36,7 +36,8 @@ test('enemy actions are not a fixed loop: different runs see different sequences
   const sequences=new Set();
   for(const seed of [11,12,13,14,15,16]){
     let s=bossFight(seed);const names=[];
-    for(let i=0;i<8&&s.scene==='battle';i++){names.push(intent(s).name);s=step(s,{type:'battle',id:'guard'}).state;}
+    // Each enemy action takes two beats: it is announced, then it lands.
+    for(let i=0;i<16&&s.scene==='battle';i++){if(s.battle.telegraphed)names.push(intent(s).name);s=step(s,{type:'battle',id:s.supplies.guard>0?'guard':'fireball'}).state;}
     sequences.add(names.join('>'));
   }
   assert.ok(sequences.size>=3,'enemy order should vary between runs');
@@ -45,8 +46,9 @@ test('enemy actions are not a fixed loop: different runs see different sequences
 test('readable habits: a wind-up always leads into a heavy blow, and heavy blows never come twice in a row',()=>{
   for(const seed of [21,22,23,24,25]){
     let s=bossFight(seed),previous=null;
-    for(let i=0;i<14&&s.scene==='battle';i++){
+    for(let i=0;i<28&&s.scene==='battle';i++){
       const move=intent(s);
+      if(!s.battle.telegraphed){s=step(s,{type:'battle',id:'fireball'}).state;continue;}
       if(previous?.preparing)assert.ok(move.heavy,'wind-up was not followed by a heavy blow');
       if(previous?.heavy)assert.ok(!move.heavy,'two heavy blows in a row');
       previous=move;

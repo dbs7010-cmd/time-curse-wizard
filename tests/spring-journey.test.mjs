@@ -7,7 +7,7 @@ import { choosePolicy } from './policy.mjs';
 
 for(const [talent,start] of [['mage','fireball'],['spellblade','arcslash']])test(`${talent}: spring preview starts normally and cannot select paid talents`,()=>{
   const state=createSpringRun(12,talent);
-  assert.deepEqual(knownSpells(state),[start,'focus']);
+  assert.deepEqual(knownSpells(state),[start]);
   assert.equal(state.stage,0);assert.equal(state.scene,'story');assert.ok(validRun(state));
   assert.deepEqual(decodeSpringSave(encodeSpringSave(state)).state,state);
 });
@@ -45,7 +45,7 @@ test('death saves only the reset spring and cannot restore the defeated build',(
   const snapshot=decodeSpringSave(encodeSpringSave(s,{enemyId:'spring'}));
   assert.equal(snapshot.enemyId,null);
   const reset=snapshot.state;
-  assert.equal(reset.scene,'death');assert.deepEqual(reset.build.actives,{fireball:1,focus:1});
+  assert.equal(reset.scene,'death');assert.deepEqual(reset.build.actives,{fireball:1});
   const expected=newRun(reset.rng,reset.talent);expected.scene='death';assert.deepEqual(reset,expected);
   const revived=structuredClone(s);revived.build.actives.ashBrand=1;
   assert.throws(()=>encodeSpringSave(revived));

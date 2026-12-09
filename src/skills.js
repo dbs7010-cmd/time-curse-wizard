@@ -26,12 +26,12 @@ export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start=
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:4,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
-  focus:active('집중','common','기본','spark',0,0,{role:'attack',rarity:'일반',description:'숨을 골라 다음 공격을 강하게 한다. 적이 준비 중이면 먼저 움직인다.'}),
+  focus:active('집중','common','기본','spark',0,0,{retired:true,role:'attack',rarity:'일반',description:'숨을 골라 다음 공격을 강하게 한다. 적이 준비 중이면 먼저 움직인다.'}),
   ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:4,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'집중 폭발':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','집중 폭발','spark',32,4,{cooldown:2,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다.'}),
   splitSpark:active('세 갈래 불씨','mage','연속 시전','fire',8,3,{hits:3,cooldown:1,description:'작은 불씨 세 개를 연달아 명중시킨다.'}),
   ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 3턴의 강한 화상을 남긴다.'}),
-  focusLens:passive('고요한 초점','mage','집중 폭발','spark','집중 다음의 공격 마법 피해가 레벨당 25% 증가한다.'),
+  focusLens:passive('고요한 초점','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 25% 증가한다.'),
   echoRune:passive('되울림의 룬','mage','연속 시전','wind','세 번째 공격 마법마다 레벨당 22%의 추가 타격이 발생한다.',{rarity:'희귀'}),
   embers:passive('오래 남는 온기','mage','잔불 축적','fire','공격 마법이 화상을 남기고, 화상 피해가 레벨당 2 증가한다.'),
   arcslash:active('빛결 베기','spellblade','연속 검격','sword',6,2,{hits:2,kind:'blade',rarity:'일반',description:'검 끝의 빛으로 두 번 베어낸다.'}),
@@ -151,10 +151,10 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)&&!data.bound))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(data.talent==='common'||data.talent===(state.talent||'mage')||(type==='active'&&!isTalentStart(id)&&!data.bound))&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){
- const notes={focusLens:`집중 후 피해 +${25*level}%`,echoRune:`세 번째 시전 · ${22*level}% 추가 타격`,embers:`화상 +${2*level}`,edgeDrive:`검술 연계 · 피해 +${8*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${3*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${15*level}%`,denseArmor:`받는 타격 -${level}`,reservoir:`보호막 +${25*level}%`,thorns:`피격 시 ${2*level} 반격`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${10*level}% 흡수`,wispChorus:`망령 피해 +${2*level}`,gearTrain:`장치 피해 +${2*level}`,blastSalt:`충전당 폭발 +${3*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${12*level}`,ironhide:`받는 타격 -${level}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${6*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${7*level}%`};
+ const notes={focusLens:`방어 후 첫 공격 +${25*level}%`,echoRune:`세 번째 시전 · ${22*level}% 추가 타격`,embers:`화상 +${2*level}`,edgeDrive:`검술 연계 · 피해 +${8*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${3*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${15*level}%`,denseArmor:`받는 타격 -${level}`,reservoir:`보호막 +${25*level}%`,thorns:`피격 시 ${2*level} 반격`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${10*level}% 흡수`,wispChorus:`망령 피해 +${2*level}`,gearTrain:`장치 피해 +${2*level}`,blastSalt:`충전당 폭발 +${3*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${12*level}`,ironhide:`받는 타격 -${level}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${6*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${7*level}%`};
  return notes[id]||SKILLS[id].description;
 }

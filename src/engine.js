@@ -19,7 +19,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     version: VERSION, rulesVersion:2, contentVersion:2, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
-    build:{actives:{[base.start]:1,focus:1},passives:{}},events:{},relations:{},
+    build:{actives:{[base.start]:1},passives:{}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
   };if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
@@ -50,7 +50,8 @@ export function normalizeRun(input){
     // Five-slot bar (basic attack, guard, three free): focus became a free-slot skill,
     // and builds from the old five-active bar keep their basic attack and highest-level skills.
     const actives=s.build.actives||{},start=talentOf(s).start;
-    if(s.skillBar!==2&&!actives.focus&&Object.keys(actives).length<ACTIVE_LIMIT)actives.focus=1;
+    // 집중 was retired (2026-12-09): only the basic attack and guard are fixed, every other slot is free.
+    if(actives.focus){delete actives.focus;if(s.build.uses)delete s.build.uses.focus;if(s.build.legend)delete s.build.legend.focus;}
     const extra=Object.keys(actives).filter(id=>id!==start).sort((a,b)=>actives[b]-actives[a]).slice(ACTIVE_LIMIT-1);
     for(const id of extra){delete actives[id];if(s.build.uses)delete s.build.uses[id];}
     if(s.build.basics)for(const id of Object.keys(s.build.basics))if(!BASIC_SKILLS.includes(id))delete s.build.basics[id];
@@ -100,7 +101,7 @@ export function intent(state) {
   const enraged = enemy.boss && b.hp <= b.maxHp * 0.35;
   const pattern=enraged&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
   const move=pattern[b.index%pattern.length];
-  const pressure=enemy.boss?Math.min(6,Math.max(0,Math.floor((b.turn-12)/4)+1)):0;
+  const pressure=enemy.boss?Math.min(6,Math.max(0,Math.floor((b.turn-24)/8)+1)):0; // turns count both beats of an enemy action (announce, strike)
   const damage = Math.round(enemy.attack * move.multiplier * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
   const tier=move.preparing?'준비':move.heavy?'강공':move.multiplier<1?'약공':'중공';
   return { ...move, damage, hits: move.hits || 0, enraged,pressure,tier };
@@ -291,12 +292,8 @@ function battleAction(state, id, events) {
     if(legendOf(state,'guard')==='thorn')counter+=5;
     counter+=passiveLevel(state,'mirrorEdge')*3;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
+    if(passiveLevel(state,'focusLens'))b.focused=true;
     events.push({ type: 'guard' }); lines.push('몸을 낮추고 다가올 공격에 대비했다.');
-  } else if (id === 'focus') {
-    state.build.uses.focus=remainingUses(state,'focus')-1;gainShield(state,3);b.focused=true;
-    if((move.preparing||legendOf(state,'focus')==='initiative')&&!priority)b.priority=1;
-    if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
-    events.push({ type: 'focus',priority:move.preparing&&!priority }); lines.push(move.preparing&&!priority?'숨을 고르며 마력을 모았다. 먼저 움직일 틈이 보인다.':'숨을 고르며 다음 일격에 마력을 모았다.');
   } else if (id === 'potion') {
     p.potions--; heal(potionHeal(state)); b.poison = 0;
     events.push({ type: 'item' }); lines.push('약초로 체력을 회복하고 독을 씻었다.');
@@ -332,7 +329,13 @@ function battleAction(state, id, events) {
   for(const m of (state.minions||[]).filter(m=>m.hp>0)){const damage=hurtEnemy(Math.round((m.attack+Math.floor(p.power*TALENT_RULES.corpsePower)+2*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone'))),'corpse');lines.push(m.name+' 시체가 덤벼든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
   // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
   if(b.devices>0&&(b.charges>0||TALENT_RULES.idleDevice>0)){const charged=b.charges>0;if(charged)b.charges--;const boosted=b.deviceBoost>0;const damage=hurtEnemy(Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+2*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0)),'device');if(boosted){b.deviceBoost--;if(hasSynergy(state,'closedCircuit'))gainShield(state,Math.min(6,b.devices*3));}lines.push('자동 장치 · '+damage+' 피해');if(b.hp<=0){win(state,events);return state;}}
+  // Two beats per enemy move: first it shows what it is about to do (prose only, no damage),
+  // the hero answers, and only then does the move land. A stun on the first beat delays the reading.
+  const striking=Boolean(b.telegraphed);
   if (skip) { events.push({ type: 'stun' }); lines.push('소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.'); }
+  else if (!striking) {
+    b.telegraphed=true;events.push({type:'enemyTell',text:move.tell});lines.push(move.tell);
+  }
   else if (move.preparing) {
     b.enemyShield += move.shield || 0;
     events.push({ type: 'enemyPrepare' }); lines.push(foe+josa(foe,'이','가')+' 숨을 죽이고 힘을 모은다.');
@@ -390,10 +393,11 @@ function battleAction(state, id, events) {
   if (p.regen) heal(p.regen);
   if(b.curse>0&&b.turn%2===0)b.curse--;
   const outgoing=events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((n,e)=>n+e.amount,0),incoming=events.filter(e=>e.type==='hit'&&e.target==='player').reduce((n,e)=>n+e.amount,0);
-  const actionName=SPELLS[id]?.name||{guard:'방어',focus:'집중',potion:'약초'}[id];
+  const actionName=SPELLS[id]?.name||{guard:'방어',potion:'약초'}[id];
   const dodged=events.filter(e=>e.type==='dodge').length;
-  b.turnLog=[{side:'hero',icon:SPELLS[id]?.icon||{guard:'shield',focus:'spark',potion:'potion'}[id],text:actionName+(outgoing?' · '+outgoing:id==='focus'?' · '+(b.priority?'우선권':'다음 공격 ↑'):'')},{side:'enemy',icon:skip?'wind':move.preparing?'clock':move.heavy?'fire':'sword',text:skip?'행동 저지':move.preparing?move.name:dodged===move.hits?'회피'+(incoming?' · 독 −'+incoming:''):move.name+' · '+incoming+(dodged?' · 회피 '+dodged:'')}];
-  b.index=nextMoveIndex(state,move); b.turn++; b.log = [...b.log, ...lines].slice(-40);
+  b.turnLog=[{side:'hero',icon:SPELLS[id]?.icon||{guard:'shield',potion:'potion'}[id],text:actionName+(outgoing?' · '+outgoing:'')},{side:'enemy',icon:skip?'wind':!striking?'eye':move.preparing?'clock':move.heavy?'fire':'sword',text:skip?'행동 저지':!striking?'움직임을 드러낸다':move.preparing?move.name:dodged===move.hits?'회피'+(incoming?' · 독 −'+incoming:''):move.name+' · '+incoming+(dodged?' · 회피 '+dodged:'')}];
+  if(striking){b.index=nextMoveIndex(state,move);b.telegraphed=false;}
+  b.turn++; b.log = [...b.log, ...lines].slice(-40);
   return state;
 }
 

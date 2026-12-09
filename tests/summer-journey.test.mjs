@@ -17,14 +17,14 @@ test('the first knight victory offers a real magic-versus-blade decision without
     const s=reach(newRun(seed,'spellblade'),s=>s.scene==='reward');
     assert.equal(s.node,2);assert.equal(s.reward.offers[0],'skill:runeEdge');
     assert.equal(SKILLS[s.reward.offers[1].slice(6)].kind,'blade');
-    assert.deepEqual(knownSpells(s),['arcslash','focus']);
+    assert.deepEqual(knownSpells(s),['arcslash']);
     const blade=step(s,{type:'take',index:1}).state;
     assert.equal(blade.build.actives.runeEdge,undefined);
     const magic=step(s,{type:'take',index:0}).state;
     assert.equal(magic.build.actives.runeEdge,1);assert.equal(magic.player.level,blade.player.level);
     const redraw=step(s,{type:'reroll'}).state;
     assert.ok(redraw.reward.offers.every(id=>!s.reward.offers.includes(id)));
-    assert.equal(redraw.reward.rerolls,0);assert.deepEqual(knownSpells(redraw),['arcslash','focus']);
+    assert.equal(redraw.reward.rerolls,0);assert.deepEqual(knownSpells(redraw),['arcslash']);
   }
 });
 
