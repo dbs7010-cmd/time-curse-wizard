@@ -1,4 +1,4 @@
-import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf } from '../src/skills.js';
+import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, talentOf } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS } from '../src/content.js';
 import { springStory } from './journey.js';
@@ -161,7 +161,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   function bag(content){
     const state=getState();if(!state)return;
     // Character info, as in the reference's info window: the four stats and health, then abilities, gear and skills.
-    const p=state.player,start=SKILLS[TALENTS[state.talent].start],attack=Math.round((start.base||0)*(start.hits||1)+p.power);
+    const p=state.player,start=SKILLS[talentOf(state).start],attack=Math.round((start.base||0)*(start.hits||1)+p.power);
     const precision=7*(state.build.passives.precision||0),dodge=6*(state.build.passives.evasion||0);
     const grid=h('div','info-stats');
     for(const [label,value,note] of [['공격',attack,'기본 공격 '+start.name+'의 피해 · 힘 '+p.power],['방어',p.armor,'타격마다 덜 받는 피해'],['치명',(p.crit+precision)+'%','치명타 확률 · 피해 1.5배'],['회피',(p.evade+dodge)+'%','적 타격을 피할 확률'],['체력',p.hp+' / '+p.maxHp,'Lv.'+p.level]]){

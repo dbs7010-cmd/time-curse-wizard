@@ -59,7 +59,7 @@ export const SKILLS = {
   denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','레벨마다 모든 타격의 피해를 1 더 줄인다.'),
   reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 10% 증가한다.'),
   thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 2 반격. 보호막이 전부 막으면 발동하지 않는다.',{rarity:'희귀'}),
-  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +50%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
+  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +15%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
   darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',30,0,{kind:'magic',curse:2,necroPath:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
   boneArmor:active('뼈 갑주','necromancer','망령 소환','shield',0,3,{bound:true,necroPath:'corpse',cooldown:2,description:'시체마다 최대 체력 30%의 보호막. 적의 다음 공격 2번은 시체들이 피해의 절반을 나눠 받고, 시체가 받는 피해 −30%.'}),
   corpseBlast:active('시체 폭발','necromancer','망령 소환','fire',0,3,{bound:true,necroPath:'corpse',cooldown:1,description:'맨 앞 시체를 터뜨린다. 남은 체력 + 시체 공격력 ×2만큼 피해. 시체는 사라지고, 다음 승리에서 새 시체를 일으킨다.'}),
@@ -100,7 +100,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage;
 export const corpseLimit=state=>state.build?.path==='corpse'?3:2;
 // The necromancer's two paths, picked after the first win.
 export const NECRO_PATHS={
-  corpse:{name:'시체 군단',icon:'skull',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 50% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
+  corpse:{name:'시체 군단',icon:'skull',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 15% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
   dark:{name:'흑마법',icon:'book',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 최대 체력 +40. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }

@@ -533,7 +533,7 @@ export function step(previous, action) {
     return { state: battleAction(state, action.id, events), events };
   } else if(action.type === 'raise') {
     if(state.scene!=='reward'||!state.reward?.corpse||state.talent!=='necromancer')throw new Error('일으킬 시체가 없어요.');
-    if(state.reward.offers.includes(CORPSE_OFFER))throw new Error('시체 일으키기는 보상 카드에서 고르세요.');
+    if(state.reward.offers.includes(CORPSE_OFFER)||state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('시체 일으키기는 보상 카드에서 고르세요.');
     raiseCorpse(state,events,action.replace);
   } else if(action.type === 'reroll') {
     if(state.scene!=='reward'||!state.reward||['shop','train','passive'].includes(state.reward.kind))throw new Error('지금은 보상을 바꿀 수 없어요.');
@@ -566,7 +566,7 @@ export function step(previous, action) {
     else{
       const id=state.reward.offers[action.index];
       if(id===CORPSE_OFFER){raiseCorpse(state,events,Number.isInteger(action.replace)?action.replace:weakestCorpse(state));}
-      else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금은 길을 고를 수 없어요.');choosePath(state,id.slice(5));raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
+      else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금은 길을 고를 수 없어요.');choosePath(state,id.slice(5));if(state.reward.corpse)raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
       else{
       const reward=rewardInfo(state,id);if(!reward)throw new Error('존재하지 않는 보상이에요.');
       const skill=rewardSkill(id);
