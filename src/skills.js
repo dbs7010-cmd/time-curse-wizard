@@ -3,10 +3,10 @@ import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
   mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:100,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 5'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:58,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:46,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 앞에서 맞고 매 턴 공격, 쓰러지면 영영 사라진다'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:140,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +250%'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:110,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 5'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:96,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'wither',hp:54,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 앞에서 맞고 매 턴 공격, 쓰러지면 영영 사라진다'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:108,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +250%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -41,7 +41,7 @@ export const SKILLS = {
   edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','공격을 검술로 이어가면 피해 +8%씩, 최대 3회. 일반 행동에는 유지되고 마법 공격 시 초기화. 레벨마다 효과가 커진다.'),
   mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 3 증가한다.'),
   pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 공격 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
-  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',13,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
+  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',21,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
   bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
@@ -58,7 +58,7 @@ export const SKILLS = {
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 10%만큼 체력을 회복한다.'),
   corpseThrone:passive('시체 군주','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +20%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수와 시체의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
-  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',21,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
+  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',18,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
   toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:3,cooldown:2,description:'적에게 독 6을 남기고, 3턴 동안 공격을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'불을 붙이고(잔불 5) 독 3을 더한다.'}),

@@ -36,7 +36,7 @@ test('guard upgrades and other talents\' skills are offered only after the first
   for (let seed = 1; seed <= 20 && !(basic && foreign); seed++) {
     let s = newRun(seed, 'mage');
     for (let n = 0; n < 700 && s.scene !== 'death' && s.scene !== 'threshold'; n++) {
-      if (s.scene === 'reward') for (const id of s.reward.offers) {
+      if (s.scene === 'reward' && ['skill','item'].includes(s.reward.kind)) for (const id of s.reward.offers) {
         const info = rewardInfo(s, id);
         if (s.stage === 0) { assert.ok(id !== 'skill:guard'); assert.ok(!info.foreign); }
         else { basic ||= id === 'skill:guard'; foreign ||= Boolean(info.foreign); }

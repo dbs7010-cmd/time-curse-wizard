@@ -493,3 +493,44 @@ body[data-mode="journey"] #shop-open,body[data-mode="journey"] #bag-open,body[da
 .replace-option img,.replace-option svg{width:36px;height:36px;border-radius:5px;flex:none}
 .replace-option:active{transform:scale(.97)}
 .replace-option[aria-pressed="true"]{border-color:#f0dc9a;background:linear-gradient(160deg,#5a6b45,#33472f);box-shadow:0 0 10px #f0dc9a44}
+
+/* v13: slot grade as frame colour + caption below; panel and title easing; shop; prologue art */
+.slot-cell{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.slot-cell .slot{width:100%}
+.slot-caption{font-size:10px;line-height:1.2;color:#d8c99a;min-height:12px}
+.slot[data-grade="2"]{border-color:#7fb7d9}
+.slot[data-grade="3"]{border-color:#b98be0}
+.slot[data-grade="4"]{border-color:#e7b65a;box-shadow:0 0 8px #e7b65a55}
+.slot[data-grade="5"]{border-color:#ff9a6a;box-shadow:0 0 10px #ff9a6a66}
+#action-panel.scene-enter>*{animation:scene-enter .42s cubic-bezier(.2,.7,.2,1) both}
+#action-panel.scene-enter>*:nth-child(2){animation-delay:.05s}
+#action-panel.scene-enter>*:nth-child(3){animation-delay:.1s}
+@keyframes scene-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.shop-note{margin:0 0 6px;font-size:12.5px;color:#cfc3a0}
+.shop-options .reward-option{position:relative}
+.shop-price{position:absolute;top:6px;right:8px;padding:2px 7px;border-radius:10px;font-size:11.5px;font-weight:700;color:#1b2a24;background:#e6c98a}
+.shop-price.short{background:#6d6b5c;color:#e5dcc2}
+.reward-option[data-sold="true"]{opacity:.45;filter:grayscale(.6)}
+.reward-option[data-sold="true"] .shop-price{background:#3c4a40;color:#cfc3a0}
+.shop-leave{width:100%;margin-top:10px}
+.reward-options.shop-options{grid-template-columns:repeat(2,1fr)}
+.shop-options .reward-option{padding-top:30px}
+.prologue-art{position:absolute;inset:0;z-index:1;overflow:hidden;background:#0e1a16;pointer-events:none;transition:opacity .6s ease}
+.prologue-art[hidden]{display:none}
+.prologue-art.leaving{opacity:0}
+.prologue-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.1);transition:opacity 1.1s ease}
+.prologue-art img.on{opacity:1;animation:prologue-drift 14s ease-out forwards}
+@keyframes prologue-drift{from{transform:scale(1.12) translateY(1.5%)}to{transform:scale(1.02) translateY(0)}}
+.prologue-art::after{content:'';position:absolute;inset:0;background:linear-gradient(#0b151c55,transparent 35%,#0b151caa);transition:background .8s}
+.prologue-art[data-tone="curse"]::after{background:radial-gradient(circle at 50% 60%,transparent 30%,#0b0a18cc),linear-gradient(#1a102855,#0b151caa)}
+.prologue-art[data-tone="ominous"]::after{background:linear-gradient(#2a0f2a88,#3a142a33 45%,#0b151ccc);mix-blend-mode:multiply}
+body[data-menu-step="prologue"] .talent-hero{z-index:3}
+@media (prefers-reduced-motion:reduce){.prologue-art img{transition:none}.prologue-art img.on{animation:none;transform:none}}
+/* Title: the start buttons sit in the middle of the painting, under the logo, not at the bottom. */
+body[data-menu-step="title"] main{position:relative}
+body[data-menu-step="title"] .commands{position:absolute;left:0;right:0;top:54%;z-index:4;background:none;border:0;box-shadow:none;padding:0 22px}
+body[data-menu-step="title"] .commands #action-panel{background:none}
+body[data-menu-step="title"] .journey-menu{gap:12px;padding:16px 14px;border-radius:6px;background:linear-gradient(#0b151c00,#0b151cb8 30%,#0b151cb8 70%,#0b151c00)}
+body[data-menu-step="title"] .journey-menu .menu-save{color:#efe3c2;text-shadow:0 1px 3px #000}
+.choice-path{color:#f0dc9a;border-color:#f0dc9a66}
+.choice-detail{display:block;margin-top:4px;font-size:12px;color:#c9bf9f}

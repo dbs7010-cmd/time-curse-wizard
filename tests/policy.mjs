@@ -1,4 +1,5 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
+import { shopPrice } from '../src/engine.js';
 import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
 
 const GEM_SPENT=new Map();
@@ -35,7 +36,7 @@ function skilledScore(s,id,data,path,ban){
 }
 export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
-  if(s.scene==='story'){const choices=currentNode(s).choices;const research=choices.findIndex(c=>c.effect?.power===3&&c.requires?.coins===20);return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
+  if(s.scene==='story'){const choices=currentNode(s).choices;const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
   if(s.scene==='outcome')return {type:'continue'};
   if(s.scene==='chapter'){
     if(s.tomes&&!s.tomes.taken){
@@ -53,6 +54,10 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     if(s.reward.corpse&&s.talent==='necromancer'){
       const minions=s.minions||[];if(minions.length<2)return {type:"raise"};
       if(!process.env.NOREP){const weakest=minions.map((m,i)=>({i,v:m.hp*m.level})).sort((a,b)=>a.v-b.v)[0];if(minions[weakest.i].level<=1||minions[weakest.i].hp<minions[weakest.i].maxHp*.4)return {type:'raise',replace:weakest.i};}
+    }
+    if(s.reward.kind==='shop'){
+      const buys=s.reward.offers.map((id,i)=>({i,v:s.reward.sold.includes(i)||shopPrice(id)>s.player.coins?-1:rewardScore(s,id,path,ban)})).filter(x=>x.v>=6).sort((a,b)=>b.v-a.v);
+      return buys.length?{type:'take',index:buys[0].i}:{type:'leave'};
     }
     const scores=s.reward.offers.map(id=>rewardScore(s,id,path,ban));
     if(rerolls&&(rerolls===true||s.stage===0)&&(s.reward.rerolls??1)>0&&Math.max(...scores)<11)return {type:'reroll',adRewarded:s.stage>0};

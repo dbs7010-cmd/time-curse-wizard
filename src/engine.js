@@ -130,6 +130,7 @@ function effect(state, values = {}) {
   if (values.damage) p.hp = Math.max(0, p.hp - values.damage);
   if (values.heal) p.hp = clamp(p.hp + values.heal, 0, p.maxHp);
   if (values.refill) {p.mana = p.maxMana;restock(state);}
+  if (values.first) state.flags.firstStrike = true;
 }
 
 function startBattle(state,id,events,fromEvent=false){
@@ -137,6 +138,7 @@ function startBattle(state,id,events,fromEvent=false){
   state.pendingEnemy=null;state.scene='battle';
   state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},log:[enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
   normalizeCombat(state.battle,state.talent);
+  if(state.flags.firstStrike){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다. 한발 먼저 움직일 수 있다.');}
   if(enemy.boss)events.push({type:'boss',text:enemy.name});
 }
 
@@ -161,6 +163,10 @@ function die(state, events) {
   return reset;
 }
 
+export const STORY_REWARDS=['train','passive','shop'];
+// Pedlar prices in silver (a fight pays 7, a guardian 20).
+export const SHOP_PRICES={gear:32,stat:20,potion:10};
+export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[id]?SHOP_PRICES.gear:SHOP_PRICES.stat;}
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
     // With only three free slots, owned skills come back more often so builds can climb grades.
@@ -170,7 +176,7 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
-  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS),...equipmentPool(state)];
+  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS).filter(id=>!REWARDS[id].shopOnly),...equipmentPool(state)];
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
@@ -182,6 +188,15 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1
     if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(['skill:runeEdge']),pick(blades)];
     const pool=[...active,...passive],first=pick(active.length?active:pool.length?pool:stats),other=pool.filter(id=>id!==first);
     return [first,pick(other.length?other:stats.filter(id=>id!==first))];
+  }
+  // Story rewards: a training ground upgrades a skill the hero already owns, a carved stone
+  // teaches a passive, a pedlar sells gear for silver. All three feed the build.
+  if(kind==='train'||kind==='passive'||kind==='shop'){
+    const owned=id=>{const k=rewardSkill(id);return k&&(state.build.actives[k]||state.build.basics?.[k]);};
+    const take=(pool,count)=>{const out=[];for(let n=0;n<count;n++){const left=pool.filter(id=>!out.includes(id));if(!left.length)break;out.push(pick(left));}return out;};
+    if(kind==='train'){const pool=[...skillPool(state,'active'),...skillPool(state,'basic')].map(skillOfferId).filter(owned);if(pool.length)return take(pool,3);}
+    if(kind==='shop'){const gear=equipmentPool(state),items=Object.keys(REWARDS).filter(id=>!REWARDS[id].shopOnly);return [...take(gear,2),...take(items,3-Math.min(2,gear.length)),'potion'];}
+    return take(passive.length?passive:stats,3);
   }
   if(kind==='item'){
     const selected=[];for(let n=0;n<3;n++)selected.push(pick(stats.filter(id=>!selected.includes(id))));return selected;
@@ -389,7 +404,7 @@ export function step(previous, action) {
   if (action.type === 'choose') {
     if (state.scene !== 'story') throw new Error('지금은 선택할 수 없어요.');
     const choice = currentNode(state)?.choices[action.index];
-    if (!choice) throw new Error('존재하지 않는 선택이에요.');
+    if (!choice||choice.legacy) throw new Error('존재하지 않는 선택이에요.');
     if (choice.requires?.coins > state.player.coins) throw new Error('은화가 부족해요.');
     const before = {...state.player};
     effect(state, choice.effect);
@@ -401,13 +416,15 @@ export function step(previous, action) {
     if (state.player.hp <= 0) return { state: die(state, events), events };
     const deltas = {};
     for(const key of ['hp','maxHp','mana','maxMana','power','fireball','armor','regen','burn','potions','coins'])if(state.player[key]!==before[key])deltas[key]=state.player[key]-before[key];
-    state.outcome = { index: action.index, deltas,...(choice.encounter?{encounter:choice.encounter}:{}) };
+    state.outcome = { index: action.index, deltas,...(choice.encounter?{encounter:choice.encounter}:{}),...(choice.reward?{reward:choice.reward}:{}),...(choice.skip?{skip:choice.skip}:{}) };
     state.pendingEnemy = choice.nextEnemy || null;
     state.scene = 'outcome';
   } else if(action.type === 'continue') {
     if(state.scene!=='outcome')throw new Error('먼저 길을 선택해주세요.');
-    const encounter=state.outcome.encounter;state.outcome=null;
-    if(encounter)startBattle(state,encounter,events,true);else{state.node++;beginNode(state,events);}
+    const {encounter,reward,skip}=state.outcome;state.outcome=null;
+    if(encounter)startBattle(state,encounter,events,true);
+    else if(reward){state.reward={offers:offers(state,[],reward),kind:reward,boss:false,rerolls:0,...(reward==='shop'?{sold:[]}:{})};state.scene='reward';}
+    else{state.node+=1+(skip||0);beginNode(state,events);}
   } else if (action.type === 'battle') {
     if (state.scene !== 'battle') throw new Error('지금은 전투 중이 아니에요.');
     return { state: battleAction(state, action.id, events), events };
@@ -419,7 +436,7 @@ export function step(previous, action) {
     state.minions.push({id:state.reward.corpse,name:e.name,level:1,maxHp:Math.max(1,Math.round(e.maxHp*TALENT_RULES.corpseHp)),hp:Math.max(1,Math.round(e.maxHp*TALENT_RULES.corpseHp)),attack:Math.max(1,Math.round(e.attack*TALENT_RULES.corpseAttack))});
     state.reward.corpse=null;events.push({type:'raise',text:e.name});
   } else if(action.type === 'reroll') {
-    if(state.scene!=='reward'||!state.reward)throw new Error('지금은 보상을 바꿀 수 없어요.');
+    if(state.scene!=='reward'||!state.reward||['shop','train','passive'].includes(state.reward.kind))throw new Error('지금은 보상을 바꿀 수 없어요.');
     // One free refresh per reward (first spring, or an active monthly pass); refreshes paid with gems are unlimited.
     if(!action.gems){
       if((state.reward.rerolls??1)<1)throw new Error('무료 새로고침은 한 번이에요. 보석으로 더 바꿀 수 있어요.');
@@ -430,6 +447,17 @@ export function step(previous, action) {
   } else if (action.type === 'take' || action.type === 'restReward') {
     if (state.scene !== 'reward' || !state.reward) throw new Error('이미 보상을 선택했어요.');
     const boss = state.reward.boss;
+    if(state.reward.kind==='shop'){
+      if(action.type!=='take')throw new Error('상점에서는 물건을 고르거나 떠날 수 있어요.');
+      const id=state.reward.offers[action.index];if(!id||state.reward.sold.includes(action.index))throw new Error('이미 팔린 물건이에요.');
+      const price=shopPrice(id);if(state.player.coins<price)throw new Error('은화가 부족해요.');
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);effect(state,EQUIPMENT[id].effect);state.inventory.push(id);}
+      else{effect(state,REWARDS[id].effect);if(id!=='potion')state.perks.push(id);}
+      state.player.coins-=price;state.reward.sold.push(action.index);
+      events.push({type:'reward'});if(id==='potion')events.push({type:'itemGain',amount:1});
+      return {state,events};
+    }
+    if(action.type==='restReward'&&STORY_REWARDS.includes(state.reward.kind))throw new Error('지금은 호흡을 고를 수 없어요.');
     if(action.type==='restReward')effect(state,{maxHp:10,heal:10});
     else{
       const id=state.reward.offers[action.index];
@@ -453,6 +481,9 @@ export function step(previous, action) {
       state.player.mana = state.player.maxMana;
       state.scene = 'chapter';state.tomes={offers:tomeOffers(state),taken:false};
     } else { state.node++; beginNode(state, events); }
+  } else if (action.type === 'leave') {
+    if(state.scene!=='reward'||state.reward?.kind!=='shop')throw new Error('지금은 떠날 수 없어요.');
+    state.reward=null;events.push({type:'choice'});state.node++;beginNode(state,events);
   } else if (action.type === 'ascend') {
     if(state.scene!=='threshold')throw new Error('아직 탑에 오를 수 없어요.');
     state.player.hp=state.player.maxHp;restock(state,true);
@@ -525,7 +556,7 @@ export function validRun(s) {
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;
       if(b.turnLog!==undefined&&(!Array.isArray(b.turnLog)||b.turnLog.length>2||b.turnLog.some(line=>!line||!['hero','enemy'].includes(line.side)||typeof line.icon!=='string'||typeof line.text!=='string'||line.text.length>70)))return false;
     } else if (s.battle !== null) return false;
-    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || s.reward.offers.length !== (s.reward.kind==='skill'?2:3) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some(id => !rewardInfo(s,id)) || ![undefined,'legacy','skill','item'].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
+    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;

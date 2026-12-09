@@ -135,7 +135,7 @@ function storyView() {
   if(state.lastResult)panel.append(h('div','previous-result',state.lastResult));
   for(const text of node.text)prose.append(h('p','',text.replaceAll('파이어볼',SPELLS[talentOf(state).start].name)));panel.append(prose);
   const choices=h('div','choices');
-  node.choices.forEach((choice,index)=>{
+  node.choices.forEach((choice,index)=>{if(choice.legacy)return;
     const element=h('button','choice');element.type='button';element.dataset.choice=String(index);
     const label=h('span');label.append(h('span','choice-label',choice.label.replaceAll('파이어볼',SPELLS[talentOf(state).start].name)),h('span','choice-detail',choice.detail.replaceAll('파이어볼',SPELLS[talentOf(state).start].name)));element.append(label,icon('arrow'));
     element.disabled=Boolean(choice.requires?.coins>state.player.coins);element.onclick=()=>dispatch({type:'choose',index});choices.append(element);

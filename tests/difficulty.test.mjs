@@ -42,7 +42,7 @@ test('after the first spring a refresh needs an ad or gems; gems are only spent 
 
 test('one free refresh per reward; gem refreshes are unlimited after the first spring',async()=>{
   const {newRun:fresh,step:go}=await import('../src/engine.js');
-  let s=fresh(9,'mage');let k=0;while(!(s.scene==='reward'&&s.stage>0)&&k++<3000){const {choosePolicy}=await import('./policy.mjs');s=go(s,choosePolicy(s,0)).state;if(s.scene==='death')break;}
+  let s=fresh(9,'mage');let k=0;while(!(s.scene==='reward'&&s.stage>0&&['skill','item'].includes(s.reward.kind))&&k++<3000){const {choosePolicy}=await import('./policy.mjs');s=go(s,choosePolicy(s,0)).state;if(s.scene==='death')break;}
   if(s.scene!=='reward')return;
   assert.throws(()=>go(s,{type:'reroll'}),/보석/);
   let r=go(s,{type:'reroll',paid:true}).state;assert.equal(r.reward.rerolls,0);

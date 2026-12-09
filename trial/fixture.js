@@ -28,6 +28,7 @@ export const APPROACH=[
   {"type":"take","index":0},
   {"type":"choose","index":0},
   {"type":"continue"},
+  {"type":"take","index":0},
   {"type":"battle","id":"fireball"},
   {"type":"battle","id":"fireball"},
   {"type":"battle","id":"fireball"},
@@ -45,6 +46,7 @@ export const APPROACH=[
   {"type":"continue"},
   {"type":"choose","index":0},
   {"type":"continue"},
+  {"type":"take","index":0},
   {"type":"choose","index":0},
   {"type":"continue"}
 ];

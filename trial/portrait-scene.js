@@ -184,6 +184,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(!scene)return;season=nextSeason;reverse=nextReverse;
       const box=host.getBoundingClientRect(),fitted=nextStory&&!fill?STORY_H:Math.round(Math.min(1500,Math.max(420,W*(box.height||COMBAT_H)/Math.max(1,box.width||W))));
       if(art===key&&story===nextStory&&fitted===stageH&&JSON.stringify(encounter)===JSON.stringify(nextEncounter)){prune();return;}
+      // A new painting fades in from the dark instead of cutting; a resize or the same scene does not.
+      const changed=art!==''&&(art!==key||story!==nextStory||JSON.stringify(encounter?.enemy)!==JSON.stringify(nextEncounter?.enemy));
       clear();hero.setVisible(false);enemy.setVisible(false);enemyShadow.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
       const height=stageH=fitted;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
       if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
@@ -204,6 +206,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         if(encounter?.defeated){enemy.setVisible(false);enemyShadow.setVisible(false);}
       }
       paintShades(height);startIdle();prune();
+      if(changed&&motion())scene.cameras.main.fadeIn(duration(420),14,26,22);
     },
     async event(event,onImpact=()=>{}){
       await ready;

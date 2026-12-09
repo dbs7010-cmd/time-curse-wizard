@@ -29,8 +29,8 @@ test('whole first spring is winnable through ordinary choices, rewards and the b
   for(const seed of [1,3,13,23,42,101,999,2026,60123,88231]) {
     let s=newRun(seed), turns=0, battles=0, upgraded=false;
     while(s.scene!=='chapter'&&s.scene!=='death'&&turns++<350) {
-      const action=chooseAction(s);if(s.scene==='reward')battles++;
-      s=step(s,action).state;upgraded ||= s.player.fireball>1;
+      const action=chooseAction(s);if(s.scene==='reward'&&['skill','item'].includes(s.reward.kind))battles++;
+      s=step(s,action).state;upgraded ||= Object.values(s.build.actives).some(level=>level>1)||Object.keys(s.build.passives).length>0;
       if(s.scene!=='death')assert.ok(validRun(s),'invalid state in first spring: '+s.scene);
     }
     if(s.scene==='death')continue;

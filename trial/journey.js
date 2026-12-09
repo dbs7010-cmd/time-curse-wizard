@@ -41,7 +41,7 @@ export function decodeSpringSave(raw) {
     if(!state||!FREE_TALENTS.includes(state.talent)||state.stage>MAX_PLAYABLE_STAGE||!validRun(state))return null;
     const enemyId=saved.enemyId||null;
     if(enemyId&&!ENEMIES[enemyId])return null;
-    if(state.scene==='reward'){
+    if(state.scene==='reward'&&!['train','passive','shop'].includes(state.reward.kind)){
       const node=currentNode(state);
       if(enemyId!==node.enemy&&!node.alternates?.includes(enemyId)&&!node.encounters?.includes(enemyId)&&!(state.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(enemyId)))return null;
     }
@@ -57,8 +57,8 @@ const labels={
   0:['숲 소식을 묻는다','곧장 숲으로 향한다'],
   1:['약초를 챙긴다','여행복을 손본다'],
   3:['돌다리를 건넌다','강기슭 지름길로 간다'],
-  5:['기본기를 다듬는다','여행복에 이끼를 덧댄다'],
-  6:['차를 마시며 쉰다','여분의 약초를 산다'],
+  5:['가진 기술을 수련한다','여행복에 이끼를 덧댄다'],
+  6:['차를 마시며 쉰다','행상을 부른다'],
 };
 
 // Presentation copy only: effects, prerequisites, flags and route stay in content.js.
@@ -67,13 +67,13 @@ export function springStory(state) {
   if(state.stage>0){
     // Story copy now lives in content.js (STORY_BEATS); only the choice labels are shortened here.
     const copy={};
-    return {...node,text:node.random?node.text:copy[legacy]||node.text,choices:node.choices?.map((choice,index)=>({...choice,label:legacy===0?['숲으로 향한다','책장을 살핀다'][index]:legacy===4&&index===0?SKILLS[primarySkill(state)].name+' 다듬기':choice.label.replaceAll('파이어볼',SKILLS[primarySkill(state)].name),result:legacy===0&&index===0?'돌길을 따라 숲으로 들어섰다.':choice.result}))};
+    return {...node,text:node.random?node.text:copy[legacy]||node.text};
   }
   return {
     ...node,
     title:legacy===0?'첫걸음':node.title,
     text:prose[legacy]||node.text||[],
-    choices:node.choices?.map((choice,index)=>({...choice,label:legacy===5&&index===0?SKILLS[primarySkill(state)].name+' 다듬기':labels[legacy]?.[index]||choice.label})),
+    choices:node.choices?.map((choice,index)=>({...choice,label:labels[legacy]?.[index]||choice.label})),
   };
 }
 

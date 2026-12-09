@@ -8,3 +8,7 @@ export const PROLOGUE=talent=>[
   '머뭇거리면 내가 아는 모든 것이 이름만 남는다. 그래서 오늘, 물레방앗간 마을에서 길을 나선다.',
   '길 위에서는 늘 고르게 될 것이다. 무엇을 챙기고, 어디서 쉬고, 어떤 마법을 갈고닦을지. 그 선택이 쌓여 하나의 길이 된다.',
 ];
+// One painting per page, crossfaded: the fallen hourglass (the curse), the old archive (teachers
+// gone), the open notebook, the tower where the demon waits, packing to leave, then the hero.
+export const PROLOGUE_ART=['death-backdrop','ending-archive','vignette-study','title-backdrop','vignette-workshop',null];
+export const PROLOGUE_TONE=['curse','','','ominous','',''];

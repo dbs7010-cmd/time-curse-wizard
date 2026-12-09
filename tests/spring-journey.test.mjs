@@ -61,7 +61,7 @@ test('invalid, unsupported-season and paid-character saves do not resume through
 test('condensed story presentation keeps original choice effects and the knight starting skill',()=>{
   const s=createSpringRun(12,'spellblade');s.node=9;
   const view=springStory(s);
-  assert.equal(view.choices[0].label,'빛결 베기 다듬기');
-  assert.deepEqual(view.choices[0].effect,{fireball:1});
+  assert.equal(view.choices[0].label,'가진 기술을 수련한다');
+  assert.equal(view.choices[0].reward,'train');
   assert.equal(view.choices[1].effect.maxHp,18);
 });

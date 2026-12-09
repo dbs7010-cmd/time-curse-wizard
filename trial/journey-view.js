@@ -54,7 +54,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>['mage','spellblade'].includes(id);
   function menu(panel){
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
-    showHero(step==='talent'||step==='prologue'?talent:null,step==='talent'&&!isFree(talent));showPrologue(step);
+    const lastPage=PROLOGUE(talent).length-1;showHero(step==='talent'||(step==='prologue'&&page>=lastPage)?talent:null,step==='talent'&&!isFree(talent));showPrologue(step,page);
     if(step==='title'){
       if(state){
         const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
@@ -126,10 +126,15 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }else{
       for(const text of node.text)view.append(h('p','story-prose',text));
       const choices=h('div','story-choices');
-      node.choices.forEach((data,index)=>{
+      node.choices.forEach((data,index)=>{if(data.legacy)return;
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
-        choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);if(delta.childElementCount)choice.append(delta);
+        choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);
+        // Where the choice leads, for the build: a skill upgrade, a passive, the pedlar, or the first move.
+        const leads={train:['spark','기술 강화'],passive:['book','패시브 선택'],shop:['coin','행상 · 은화 '+state.player.coins]}[data.reward];
+        const tag=(symbol,text)=>{const item=h('span','choice-effect choice-path');item.append(icon(symbol),h('span','',text));delta.prepend(item);};
+        if(data.effect?.first)tag('wind','첫 전투 선제');if(leads)tag(...leads);
+        if(delta.childElementCount)choice.append(delta);else if(data.detail)choice.append(h('small','choice-detail',data.detail));
         choices.append(choice);
       });view.append(choices);
     }
