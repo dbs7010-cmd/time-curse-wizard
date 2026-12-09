@@ -590,3 +590,5 @@ body[data-mode="journey"][data-scene="reward"] .reward-extra{min-height:46px;pad
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) #player-status{display:none}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) .story-scene>.eyebrow:first-child{display:none}
 body[data-mode="journey"][data-scene="battle"] .result-strip{flex:1 1 auto;height:auto;min-height:48px}
+.branch-forms{scroll-margin-bottom:150px}
+.reward-more[data-count="1"]{grid-template-columns:1fr}

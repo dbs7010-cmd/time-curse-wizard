@@ -496,7 +496,7 @@
       "seconds": 20,
       "loop": true,
       "bytes": 281277,
-      "sha256": "1d937b7cb8569220dbb72cfd22f36daed022c26696022bf5b223ad67329ab696"
+      "sha256": "c909e15ab16d216b4cae5498b42a04a5111a17f338274058bf25ef33c9a3cae7"
     },
     {
       "file": "assets/audio/boss.mp3",
@@ -507,7 +507,7 @@
       "seconds": 21.818,
       "loop": true,
       "bytes": 306981,
-      "sha256": "ec69306f33e3d8b6a4d47187038030bbd7dc4e69bd023236c812fab1ee066320"
+      "sha256": "8ec827ba0c2db0b2d8d6b367d3ca1d337b092e7edead069afc6e9fa8d897947f"
     },
     {
       "file": "assets/audio/death.mp3",
@@ -518,7 +518,73 @@
       "seconds": 30,
       "loop": false,
       "bytes": 421389,
-      "sha256": "1afd3b3fc338026bf4e75f94c2df39cac9b82443fe84f4bcf142ff8820a3cb0f"
+      "sha256": "2b559944adb5c2965a334bcb1e1b19fe853ef5dcfc549a852217e920091a0aae"
+    },
+    {
+      "file": "assets/audio/blade-hit.wav",
+      "category": "sound-effect",
+      "usedAt": "blade-hit",
+      "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.067,
+      "loop": false,
+      "bytes": 136580,
+      "sha256": "25cfec976a80c3e6308c791b289ff5e8d60d78c30f1d5662ec4d8455d7e643e4"
+    },
+    {
+      "file": "assets/audio/foe-blade.wav",
+      "category": "sound-effect",
+      "usedAt": "foe-blade",
+      "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 0.951,
+      "loop": false,
+      "bytes": 121828,
+      "sha256": "cd43ede60e2b3617756c28089afe1a3d2c0f8071e4ccd14047f45913b318ac78"
+    },
+    {
+      "file": "assets/audio/foe-mage.wav",
+      "category": "sound-effect",
+      "usedAt": "foe-mage",
+      "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.428,
+      "loop": false,
+      "bytes": 182816,
+      "sha256": "3f5fbfe0c3ac18075afbc4d35ea580f3b910a4767c072ddd4f44f3bc993ea818"
+    },
+    {
+      "file": "assets/audio/foe-guard.wav",
+      "category": "sound-effect",
+      "usedAt": "foe-guard",
+      "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.153,
+      "loop": false,
+      "bytes": 147644,
+      "sha256": "a6d7e3e0566c2ff5bfef443b07ff74f77735fbc206ca3bacc81be1e7d3a6ab5f"
+    },
+    {
+      "file": "assets/audio/foe-necro.wav",
+      "category": "sound-effect",
+      "usedAt": "foe-necro",
+      "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.943,
+      "loop": false,
+      "bytes": 248696,
+      "sha256": "7c7f90851bdc725a89618741635bb87020bbf0d93fab7969d29ff0be37dad509"
+    },
+    {
+      "file": "assets/audio/foe-alch.wav",
+      "category": "sound-effect",
+      "usedAt": "foe-alch",
+      "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
+      "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
+      "seconds": 1.176,
+      "loop": false,
+      "bytes": 150580,
+      "sha256": "559145c27a0c2bad519dea0f448df3b32741dda2c729e1314ba474b8fc5ed061"
     },
     {
       "file": "assets/audio/tap.wav",
@@ -526,10 +592,10 @@
       "usedAt": "tap",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 0.965,
+      "seconds": 0.962,
       "loop": false,
-      "bytes": 123532,
-      "sha256": "ccb099961feff7218b922f5292b562d2d1ed25fc6103ec271b1fe0ee0bb18955"
+      "bytes": 123184,
+      "sha256": "34541a9fad60a971aaf9d3767f3a83cd21b995d8b7a643b83481736e27ac8fb4"
     },
     {
       "file": "assets/audio/choice.wav",
@@ -537,10 +603,10 @@
       "usedAt": "choice",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 1.199,
+      "seconds": 1.184,
       "loop": false,
-      "bytes": 153576,
-      "sha256": "ddbde4e38a9825194f459b5b1ed16fc8f7a64ffa81812c0d9078e72b81e58d24"
+      "bytes": 151576,
+      "sha256": "007a4daddff0960a2769bf5d52bc8e0a1d5ba5a2a673e7445a2e2270d0c48844"
     },
     {
       "file": "assets/audio/cast.wav",
@@ -548,10 +614,10 @@
       "usedAt": "cast",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 1.464,
+      "seconds": 1.471,
       "loop": false,
-      "bytes": 187388,
-      "sha256": "107ec2be7e7c732d21176d1ab70989a114fb18dd58e5d8c3c476ca3298ac874e"
+      "bytes": 188324,
+      "sha256": "e28fdf3cf48a2b492a582804c8112e9a7c052b241d139a15435fe1477334011c"
     },
     {
       "file": "assets/audio/impact.wav",
@@ -559,10 +625,10 @@
       "usedAt": "impact",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 1.109,
+      "seconds": 1.133,
       "loop": false,
-      "bytes": 141940,
-      "sha256": "2e8693f87fa78d987e7ad7d6b1c8b87e3ed7a8c22e2135c7012aa0e86c6dc64c"
+      "bytes": 145132,
+      "sha256": "d3e50d728305e1da4307d85a32f157d9e70fc236e33a3d9c9a49a9e27af9776d"
     },
     {
       "file": "assets/audio/enemy-hit.wav",
@@ -570,10 +636,10 @@
       "usedAt": "enemy-hit",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 1.133,
+      "seconds": 1.138,
       "loop": false,
-      "bytes": 145016,
-      "sha256": "bd6cbcaad1e6789cb1a43973e0c73515e7d7889a0f622378cda052ff8d974cd2"
+      "bytes": 145712,
+      "sha256": "19d1a2cc6d52c56a2aed5b14b255a1aa5223549faf24c3372840a213e4f74dc8"
     },
     {
       "file": "assets/audio/player-hit.wav",
@@ -581,10 +647,10 @@
       "usedAt": "player-hit",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 1.112,
+      "seconds": 1.105,
       "loop": false,
-      "bytes": 142416,
-      "sha256": "9ec6bd768802d0c74aa8a4922dec2caedcada09e330ade92f91f1e96a61f764c"
+      "bytes": 141540,
+      "sha256": "5f30cbdb8151226454f1e5a8ce5c83c60594a84b623aa6e16a145e79c3e725de"
     },
     {
       "file": "assets/audio/reward.wav",
@@ -614,10 +680,10 @@
       "usedAt": "boss-intro",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 3.482,
+      "seconds": 3.535,
       "loop": false,
-      "bytes": 445796,
-      "sha256": "6af76eba3a0d5490d4d8829fe88ff88f2b2e1a58ead91d0a4aa5dcc910a98cbc"
+      "bytes": 452468,
+      "sha256": "bce77151b14c9582589966de5bffdd8b2caf6b2f96d51ad4016bbc1c75dabb31"
     },
     {
       "file": "assets/audio/death-sfx.wav",
@@ -625,10 +691,10 @@
       "usedAt": "death-sfx",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 3.964,
+      "seconds": 3.972,
       "loop": false,
-      "bytes": 507460,
-      "sha256": "4c428d28cb919841bf9be02129dc4113de4797cf4b8348cf19bd0e0b7fbca295"
+      "bytes": 508468,
+      "sha256": "0703b4849a57ec3eb5347f6f79ded2c3f91e13321a7ad7ca353c08bd7172db24"
     },
     {
       "file": "assets/audio/rewind.wav",
@@ -636,10 +702,10 @@
       "usedAt": "rewind",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 3.329,
+      "seconds": 3.233,
       "loop": false,
-      "bytes": 426092,
-      "sha256": "b1127a6dbd76714313dfa15bc2ef018fb604e7c5ee938be54c2ff5aa0d9bcd30"
+      "bytes": 413816,
+      "sha256": "8914d2f0b7dea176b7646c205abc8f14bb27cb361fdd32ceb364cda0b80f8e42"
     },
     {
       "file": "assets/audio/heal.wav",
@@ -647,10 +713,10 @@
       "usedAt": "heal",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 2.958,
+      "seconds": 2.988,
       "loop": false,
-      "bytes": 378704,
-      "sha256": "731b6b088d715f20237bc85a45dcd496d572a4db49c0df71d9d2f83de6404742"
+      "bytes": 382520,
+      "sha256": "96866739f5e9ed66d4697d167bb39381a29ac796ee83bef804690c2ac8c02784"
     },
     {
       "file": "assets/audio/guard.wav",
@@ -658,10 +724,10 @@
       "usedAt": "guard",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 1.124,
+      "seconds": 1.112,
       "loop": false,
-      "bytes": 143972,
-      "sha256": "8579387eaa6a5e20d853323524c52707466cbf2ec85f4ea3c77677f54192857f"
+      "bytes": 142400,
+      "sha256": "7be928cb2315097114f240e3b3c39b1005bff5954965da0b4656920d9803d819"
     },
     {
       "file": "assets/audio/focus.wav",
@@ -669,10 +735,10 @@
       "usedAt": "focus",
       "origin": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 2.171,
+      "seconds": 2.189,
       "loop": false,
-      "bytes": 277896,
-      "sha256": "1464fd66f2d82e2950c23a586baf41deb21bd4e5c1b6532bb0c403e9081a7f90"
+      "bytes": 280196,
+      "sha256": "84cd6c4a49c33dfa669f4ce9e14e1c8464314575d1cd6eaf2fb4a03d1c665c23"
     },
     {
       "file": "assets/audio/blade-cast.wav",
@@ -680,10 +746,10 @@
       "usedAt": "blade-cast",
       "origin": "Original seeded noise and additive synthesis; scripts/make_blade_audio.py; no samples",
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
-      "seconds": 0.23,
+      "seconds": 0.32,
       "loop": false,
-      "bytes": 14764,
-      "sha256": "8f5c933180a1293b65be52c7123550a8a39739ccabba308a5177c33df28659fd"
+      "bytes": 20524,
+      "sha256": "c7f4d993cf417053d3f73f392d16bf41967f8aa5e25e220f81bde29b41e4a809"
     },
     {
       "file": "assets/ui/icons.svg",
@@ -808,8 +874,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 58892,
-      "sha256": "a8a64a0672c3ea91ef0220282a5317b5218d9a1d1e4d29a9fd6985f2b53331e8"
+      "bytes": 58990,
+      "sha256": "c18a321e1f95f69e2c1fa65275ceeb2a20f420561c3d86ba10b58f315d956327"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

@@ -1,4 +1,6 @@
 import { BESTIARY, SEASON_ROSTERS } from './bestiary.js';
+import { applySchool } from './schools.js';
+import { SIGILS } from './branches.js';
 export { SEASON_ROSTERS };
 export const SEASONS = {
   spring: { name: '봄', subtitle: '꽃이 기억하지 못하는 길', mark: '❀', color: '#bed5a6', book: '싹을 틔우는 마법서', spell: 'bloom' },
@@ -23,6 +25,9 @@ export const REWARDS = {
   dew: { title: '새벽의 이슬', icon: 'leaf', kind: '재생', text: '전투의 턴 종료 시 체력 1 회복', effect: { regen: 1 } },
   potion: { title: '약초 꾸러미', icon: 'potion', kind: '회복약', text: '회복약 +1', effect: { potions: 1 }, shopOnly: true },
 };
+// Plain stat items are retired from every pool (old saves keep them); sigils take their place.
+for(const id of ['ember','heart','cinder','bark','well','dew'])REWARDS[id].retired=true;
+for(const [id,sigil] of Object.entries(SIGILS))REWARDS[id]={title:sigil.title,icon:sigil.icon,kind:'문장',text:sigil.text,effect:{},sigil:true,...(sigil.talent?{talent:sigil.talent}:{})};
 
 export const RANDOM_EVENTS = [
   {title:'비를 피한 오래된 처마',background:'village',vignette:'rest',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
@@ -30,11 +35,11 @@ export const RANDOM_EVENTS = [
     {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
   ]},
   {title:'나뭇가지에 걸린 작은 별',background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
-    {label:'그늘에서 흐름을 살핀다',detail:'방어 한도 +1 · 기술 횟수 +2 · 방어 +4',effect:{maxMana:1,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
-    {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 마력 +3 · 은화 +10',effect:{damage:8,power:3,coins:10},result:'작은 상처를 대가로 빛을 머금은 조각을 얻었다.'},
+    {label:'그늘에서 흐름을 살핀다',detail:'은화 +8 · 기술 횟수 +2 · 방어 +4',effect:{coins:8,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
+    {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'작은 상처를 대가로 빛을 머금은 조각을 얻었다.'},
   ]},
   {title:'바람에 뒤집힌 수레',background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인은 흩어진 짐을 모으며 당신을 바라본다.'],choices:[
-    {label:'짐을 함께 들어 올린다',detail:'방어 +1 · 체력 12 회복',effect:{armor:1,heal:12},flag:'helped-cart',result:'수레 주인이 여행복을 손질해주고 음식을 나눠주었다.'},
+    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'수레 주인이 여행복을 손질해주고 음식을 나눠주었다.'},
     {label:'다음 숲길을 묻는다',detail:'은화 +14 · 기술 횟수 +2 · 방어 +4',effect:{coins:14,refill:true},result:'길을 안내받고, 떨어진 짐을 찾은 답례를 받았다.'},
   ]},
 ];
@@ -74,7 +79,7 @@ export const DEFAULT_DIFFICULTY=2;
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
 // A gem refresh makes upgrades of owned skills this many times likelier (free refreshes do not).
 export const GEM_REFRESH={ownedBoost:3};
-export const FIGHT_PACE={hp:2.6,attack:1.3,firstHp:1.7,firstAttack:.9};
+export const FIGHT_PACE={hp:2.6,attack:1.1,firstHp:1.7,firstAttack:.9};
 export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];
@@ -230,12 +235,12 @@ for(let index=1;index<ROUTE.length;index++) {
     {type:'battle',enemy:'thorn',background:'forest',location:data.place+'의 숲 입구',title:'계절 속의 기척'},
     {type:'story',random:true,location:data.place,title:data.event,background:'village',vignette:'cache',text:data.eventText,choices:[
       {label:data.gift,detail:'체력 28 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:28,refill:true},result:data.giftResult},
-      {label:data.risk,detail:'체력 6 소모 · 은화 +12 · 방어 +1',effect:{damage:6,coins:12,armor:1},result:data.riskResult},
+      {label:data.risk,detail:'체력 6 소모 · 은화 +18',effect:{damage:6,coins:18},result:data.riskResult},
     ]},
     {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
     {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',vignette:'study',text:STORY_BEATS[index].training,choices:[
       {label:'가진 기술을 수련한다',detail:'내 기술 하나를 골라 한 단계 강화',reward:'train',result:'익힌 동작을 하나씩 되짚었다. 기술 하나가 손끝에서 더 선명해진다.'},
-      {label:'여행복을 손질하고 체력을 다진다',detail:'최대 체력 +18 · 체력 18 회복',effect:{maxHp:18,heal:18},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
+      {label:'여행복을 손질하고 푹 쉰다',detail:'체력 30 회복',effect:{heal:30},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
     ]},
     {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',vignette:'rest',text:STORY_BEATS[index].camp,choices:[
       {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
@@ -343,6 +348,15 @@ ENEMIES.final={name:'시간의 악마',sprite:6,facing:'left',hp:360,attack:19,b
 ]};
 for(const enemy of [...Object.values(BESTIARY),ENEMIES.final])for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])]){if(MOVE_TELLS[move.name]&&MOVE_TELLS[move.name]!==move.tell)throw new Error('같은 이름의 행동에 다른 묘사: '+move.name);MOVE_TELLS[move.name]=move.tell;}
 for(const enemy of Object.values(ENEMIES))for(const move of [...enemy.pattern,...(enemy.phaseTwo||[])])move.tell??=MOVE_TELLS[move.name]||'다음 움직임을 살핀다.';
+// Every enemy fights in one of the hero's five schools (see schools.js); the final demon uses all of them.
+const ARCHETYPE_SCHOOL={brute:'guardian',shell:'guardian',storm:'mage',swarm:'necromancer',leech:'necromancer',venom:'alchemist',skirm:'spellblade'};
+const ENEMY_SCHOOL={thorn:'guardian',mushroom:'alchemist',needleRoot:'spellblade',huskRoot:'guardian',leechSpore:'necromancer',dartSpore:'mage',
+  spring:'guardian',summer:'mage',autumn:'necromancer',winter:'spellblade'};
+for(const [id,enemy] of Object.entries(ENEMIES)){
+  if(id==='final'){enemy.school='mage';enemy.pattern=applySchool(enemy.pattern,'mage','guardian');enemy.phaseTwo=applySchool(enemy.phaseTwo,'necromancer','alchemist');continue;}
+  enemy.school=ENEMY_SCHOOL[id]||ARCHETYPE_SCHOOL[enemy.archetype]||'guardian';
+  enemy.pattern=applySchool(enemy.pattern,enemy.school);if(enemy.phaseTwo)enemy.phaseTwo=applySchool(enemy.phaseTwo,enemy.school);
+}
 
 // Epilogue (user-approved 2026-12-08: candidates A+B mixed, with the demon's last words).
 // Rules from docs/story/STORY_CORE.md: no numbers of years, the girl has no name,

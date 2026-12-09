@@ -1,3 +1,4 @@
+import { branchOf,hasSigil } from './branches.js';
 import { SKILLS, passiveLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
@@ -19,7 +20,7 @@ export const TALENT_RULES={
   toxinPower:.4,
   throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
-  for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
+  for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:'',toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
 }
 export function gainShield(state,amount) {
   const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*(1+TALENT_RULES.reservoir*passiveLevel(state,'reservoir')))));
@@ -44,10 +45,15 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(id==='overclock')b.deviceBoost=3;
   if(data.evade)b.evade=Math.max(b.evade,data.evade);
   if(data.corpseMend)for(const m of state.minions||[])m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*data.corpseMend));
-  const hits=data.hits||1;
+  const branch=branchOf(state,id);
+  let hits=data.hits||1;
   let totalDamage=0;
   if(data.base>0){
     let base=data.base*hits+p.power+(p.fireball-1)*3;
+    // Branches change how the skill works (branches.js).
+    if(branch==='split'||branch==='shower')hits=3;
+    if(branch==='chain')hits+=2;
+    if(branch==='gather')hits=1;
     base*=1+(level-1)*.2;
     if(id==='returnStrike'){base+=Math.min(35,b.shield*data.shieldDamage);b.shield=Math.floor(b.shield*(hasSynergy(state,'stillWater')?.75:.5));}
     // Alchemist — 약물: a red and a blue reagent on the enemy make the next detonation burst.
@@ -68,14 +74,25 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(b.lastKind&&b.lastKind!==data.kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.15*passiveLevel(state,'pairedRunes');gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0));lines.push('검과 마법이 맞물린다.');}
     b.lastKind=data.kind;b.focused=false;b.casts++;
     // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
-    const resonance=state.talent==='mage'&&b.casts%3===0;
+    const resonance=state.talent==='mage'&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
+    // Sigils: rules that make a moment worth acting in.
+    if(hasSigil(state,'sigilForesight')&&b.telegraphed)boost+=.25;
+    if(hasSigil(state,'sigilCalm')&&b.calmed){boost+=.6;b.calmed=false;lines.push('고요히 받아 낸 힘을 실었다.');}
+    if(hasSigil(state,'sigilEmber')&&b.burnTurns>0)boost+=.2;
+    if(branch==='gather')boost+=.35;
+    if(branch==='stoke'){b.fbStack=b.lastSpell==='fireball'?Math.min(3,b.fbStack+1):0;boost+=.3*b.fbStack;}
+    if(branch==='seed'){b.seeds++;if(b.seeds>=4){boost+=2;b.seeds=0;lines.push('심어 둔 불씨가 한꺼번에 터진다.');}}
+    if(branch==='shatter'&&b.enemyShield>0){boost+=.8;}
+    const scatter=hasSigil(state,'sigilScatter')&&hits>=2?2:0;
     if(resonance){boost+=TALENT_RULES.resonanceBoost;lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
       const critical=random()<.12+.07*passiveLevel(state,'precision');
-      const amount=Math.max(1,Math.round((base/hits*boost+Math.floor(random()*5)-2)*(critical?1.5:1)));
-      totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing});
+      const amount=Math.max(1,Math.round((base/hits*boost+scatter+Math.floor(random()*5)-2)*(critical?1.5:1)));
+      totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||branch==='pierce'});
     }
+    if(branch==='shatter'&&b.enemyShield>0){b.enemyShield=0;b.eThorns=0;lines.push('보호막이 산산이 부서졌다.');}
+    if((branch==='split'||branch==='kindle')&&b.hp>0){b.burn=Math.max(b.burn,2+level+(branch==='kindle'?hits-1:0));b.burnTurns=Math.max(b.burnTurns,2);}
     if(legend==='echo'&&b.hp>0)totalDamage+=hurtEnemy(Math.max(1,Math.round(base*boost*.5)),'echo',false);
     if(passiveLevel(state,'runeLeech'))heal(Math.floor(totalDamage*.04*passiveLevel(state,'runeLeech')));
     if(b.hp>0&&b.casts%3===0&&passiveLevel(state,'echoRune'))totalDamage+=hurtEnemy(Math.round(base*.22*passiveLevel(state,'echoRune')),'echo',false);

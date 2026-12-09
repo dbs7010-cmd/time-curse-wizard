@@ -1,5 +1,5 @@
 const MUSIC = new Set(['title','spring','summer','autumn','winter','battle','boss','chapter','death']);
-const SFX = new Set(['tap','choice','cast','blade-cast','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus']);
+const SFX = new Set(['tap','choice','cast','blade-cast','blade-hit','foe-blade','foe-mage','foe-guard','foe-necro','foe-alch','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus']);
 export class Soundscape {
   constructor(settings) { this.settings = settings; this.context = null; this.buffers = new Map(); this.loading = new Map(); this.current = null; this.desired = 'title'; this.generation = 0; this.played = new Set(); this.error = null; }
   async unlock() {

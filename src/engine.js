@@ -1,5 +1,7 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,rewardInfo,rewardSkill,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC } from './skills.js';
+import { SCHOOL_RULES } from './schools.js';
+import { BRANCHES,needsBranch,hasSigil,sigilPool } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES } from './combat-skills.js';
 import { EQUIPMENT,equipmentPool,hasSynergy } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
@@ -102,9 +104,18 @@ export function intent(state) {
   const pattern=enraged&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
   const move=pattern[b.index%pattern.length];
   const pressure=enemy.boss?Math.min(6,Math.max(0,Math.floor((b.turn-24)/8)+1)):0; // turns count both beats of an enemy action (announce, strike)
-  const damage = Math.round(enemy.attack * move.multiplier * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
-  const tier=move.preparing?'준비':move.heavy?'강공':move.multiplier<1?'약공':'중공';
-  return { ...move, damage, hits: move.hits || 0, enraged,pressure,tier };
+  // School rules change the blow, and one short clause in the prose lets a careful reader see it coming.
+  const R=SCHOOL_RULES;let boost=1,cue='',burst=false,linked=false;
+  if(move.arcane&&!move.preparing&&(b.eCharge||0)>=2){boost*=R.arcaneBurst;burst=true;cue=' 모인 마력이 한계까지 차오른다.';}
+  if(move.edge&&b.eLast&&b.eLast!==move.edge){boost*=R.edgeSwitch;linked=true;cue=cue||' 앞선 기세를 끊지 않고 잇는다.';}
+  if(move.detonate&&b.eReagent>0){boost*=1+R.reagentBurst*b.eReagent;cue=cue||' 스며든 시약이 부글거린다.';}
+  if(move.thorns)cue=' 몸 곳곳에 가시가 돋는다.';
+  if(move.raise&&(b.eMinions||0)<R.minionCap)cue=' 발밑에서 무언가가 꿈틀댄다.';
+  if(move.device&&(b.eDevices||0)<R.deviceCap)cue=' 딸깍, 무언가가 맞물린다.';
+  const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
+  const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
+  const tier=move.preparing?'준비':move.heavy||burst?'강공':move.multiplier<1?'약공':'중공';
+  return { ...move, tell:(move.tell||'')+cue, damage, hits: move.hits || 0, enraged,pressure,tier,burst,linked,minion,minions:move.preparing?0:b.eMinions||0,school:enemy.school };
 }
 
 // Enemies no longer walk a fixed loop the player can memorise; each turn the next action is
@@ -139,7 +150,7 @@ function startBattle(state,id,events,fromEvent=false){
   state.pendingEnemy=null;state.scene='battle';
   state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},log:[enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
   normalizeCombat(state.battle,state.talent);
-  if(state.flags.firstStrike){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다.');}
+  if(state.flags.firstStrike||hasSigil(state,'sigilFirst')){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다.');}
   if(enemy.boss)events.push({type:'boss',text:enemy.name});
 }
 
@@ -177,7 +188,7 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
-  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS).filter(id=>!REWARDS[id].shopOnly),...equipmentPool(state)];
+  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].map(skillOfferId),passive=skillPool(state,'passive').map(skillOfferId),stats=[...Object.keys(REWARDS).filter(id=>!REWARDS[id].shopOnly&&!REWARDS[id].retired&&(!REWARDS[id].sigil||sigilPool(state).includes(id))),...equipmentPool(state)];
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
@@ -196,11 +207,11 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1
     const owned=id=>{const k=rewardSkill(id);return k&&(state.build.actives[k]||state.build.basics?.[k]);};
     const take=(pool,count)=>{const out=[];for(let n=0;n<count;n++){const left=pool.filter(id=>!out.includes(id));if(!left.length)break;out.push(pick(left));}return out;};
     if(kind==='train'){const pool=[...skillPool(state,'active'),...skillPool(state,'basic')].map(skillOfferId).filter(owned);if(pool.length)return take(pool,3);}
-    if(kind==='shop'){const gear=equipmentPool(state),items=Object.keys(REWARDS).filter(id=>!REWARDS[id].shopOnly);return [...take(gear,2),...take(items,3-Math.min(2,gear.length)),'potion'];}
+    if(kind==='shop'){const gear=equipmentPool(state),items=sigilPool(state);return [...take(gear,2),...take(items,3-Math.min(2,gear.length)),'potion'];}
     return take(passive.length?passive:stats,3);
   }
   if(kind==='item'){
-    const selected=[];for(let n=0;n<3;n++)selected.push(pick(stats.filter(id=>!selected.includes(id))));return selected;
+    const selected=[];for(let n=0;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:passive.filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}return selected;
   }
   if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
     return [pick(['skill:runeEdge']),pick(blades),pick([...passive,...stats])];
@@ -230,6 +241,8 @@ function learnAtGrade(state,id,grade,replace){
   const before=state.build.actives[id];state.build.actives[id]=grade;
   if(id!==talentOf(state).start)state.build.uses[id]=Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id))+(grade-before));
 }
+// Growth with no choice attached: stats rise with level, so rewards can be about rules instead.
+export const LEVEL_UP={maxHp:4,heal:4,power:1};
 function win(state, events) {
   if(state.battle.finale){
     // The tower's guardian falls; its last words open the epilogue (ENDING in content.js).
@@ -238,8 +251,9 @@ function win(state, events) {
   }
   const boss = Boolean(enemyStats(state).boss);
   state.player.xp+=boss?14:6;
-  while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,{maxHp:4,heal:4,power:1});events.push({type:'upgrade'});}
+  while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,LEVEL_UP);events.push({type:'upgrade'});}
   state.player.coins += boss ? 20 : 7;
+  if(hasSigil(state,'sigilHunger')){const before=state.player.hp;effect(state,{heal:8});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   if(!boss&&passiveLevel(state,'recovery')){const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*.02*passiveLevel(state,'recovery'))});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   const node=currentNode(state),ordinal=chapter(state).nodes.slice(0,state.node+1).filter(n=>n.type==='battle').length;
   const kind=node.rewardKind||(boss||ordinal%2===1?'skill':'item');
@@ -280,9 +294,14 @@ function battleAction(state, id, events) {
   const heal = amount => { const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + amount); if (p.hp > before) { events.push({ type: 'heal', amount: p.hp - before, hp: p.hp }); lines.push('체력 '+(p.hp-before)+' 회복'); }
     // 시체 군주: healing beyond full health flows into the raised corpses.
     const spill=Math.floor((amount-(p.hp-before))*TALENT_RULES.throneSpill);if(spill>0&&passiveLevel(state,'corpseThrone')){let mended=0;for(const m of (state.minions||[]).filter(m=>m.hp>0&&m.hp<m.maxHp)){const add=Math.min(m.maxHp-m.hp,spill);m.hp+=add;mended+=add;}if(mended){events.push({type:'minionHeal',amount:mended});lines.push('넘친 생기가 시체를 메운다. '+mended+' 회복.');}} };
+  let thorned=false;
   const hurtEnemy = (amount, spell, critical = false, details={}) => {
-    const absorbed = details.pierce?0:Math.min(b.enemyShield, amount); b.enemyShield -= absorbed;
-    const damage = Math.min(b.hp,Math.max(0, amount - absorbed)); b.hp = Math.max(0, b.hp - damage);
+    const breaker=hasSigil(state,'sigilBreaker')&&!['burn','curse','toxin'].includes(spell)?2:1;
+    const absorbed = details.pierce?0:Math.min(b.enemyShield, amount*breaker); b.enemyShield -= absorbed;
+    const damage = Math.min(b.hp,Math.max(0, amount - Math.ceil(absorbed/breaker))); b.hp = Math.max(0, b.hp - damage);
+    // A guardian-school shell strikes back once per action while it holds; it never kills outright.
+    if(absorbed>0&&b.eThorns&&!thorned&&!['burn','curse','toxin','summon','corpse','device'].includes(spell)){thorned=true;const sting=Math.min(p.hp-1,b.eThorns);if(sting>0){p.hp-=sting;events.push({type:'hit',target:'player',amount:sting,hp:p.hp,thorns:true});lines.push('가시 껍질이 되찔렀다. '+sting+' 피해.');}}
+    if(b.enemyShield<=0)b.eThorns=0;
     events.push({ type: 'hit', target: 'enemy', amount: damage, hp: b.hp, spell, critical, absorbed, ...details, label:{burn:'잔불',curse:'저주',summon:'소환수',device:'장치',counter:'반격',echo:'되울림'}[spell] });
     return damage;
   };
@@ -295,14 +314,19 @@ function battleAction(state, id, events) {
     if(passiveLevel(state,'focusLens'))b.focused=true;
     events.push({ type: 'guard' }); lines.push('몸을 낮추고 다가올 공격에 대비했다.');
   } else if (id === 'potion') {
-    p.potions--; heal(potionHeal(state)); b.poison = 0;
+    p.potions--; heal(potionHeal(state)); b.poison = 0; b.hex = 0;
     events.push({ type: 'item' }); lines.push('약초로 체력을 회복하고 독을 씻었다.');
   } else {
     const result=resolveSkill(state,id,{random:()=>random(state),hurtEnemy,heal,events,lines,enemyName:foe});
     guard ||= result.guard;skip ||= result.skip;counter+=result.counter;
   }
 
+  b.lastSpell=id;
   if (b.hp <= 0) { win(state, events); return state; }
+  {const strikes=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.amount>0).length;
+   if(strikes>=2&&hasSigil(state,'sigilScatter')&&(b.eMinions||b.eDevices)){b.eMinions=0;b.eDevices=0;lines.push('흩뿌린 일격이 망령과 장치를 모두 흩었다.');}
+   else if(strikes>=2&&b.eMinions>0){b.eMinions--;lines.push('흩어진 일격에 망령 하나가 부서졌다.');}
+   else if(strikes>=2&&b.eDevices>0){b.eDevices--;lines.push('잇단 일격에 장치 하나가 부서졌다.');}}
   if(quick){
     b.stanceGuard=guard;b.stanceCounter=counter;b.stanceSkip=skip;
     b.turnLog=[{side:'hero',icon:SPELLS[id].icon,text:SPELLS[id].name+' · 즉시'},{side:'enemy',icon:'clock',text:'예고 유지 · 행동을 이어가세요'}];
@@ -337,11 +361,16 @@ function battleAction(state, id, events) {
     b.telegraphed=true;events.push({type:'enemyTell',text:move.tell});lines.push(move.tell);
   }
   else if (move.preparing) {
+    const R=SCHOOL_RULES,attack=enemyStats(state).attack;
     b.enemyShield += move.shield || 0;
     events.push({ type: 'enemyPrepare' }); lines.push(foe+josa(foe,'이','가')+' 숨을 죽이고 힘을 모은다.');
+    if(move.arcane)b.eCharge=Math.min(2,(b.eCharge||0)+1);
+    if(move.thorns&&b.enemyShield>0){b.eThorns=Math.max(1,Math.round(attack*R.thorns));lines.push('단단해진 껍질에 가시가 돋았다.');}
+    if(move.raise&&b.eMinions<R.minionCap){b.eMinions++;lines.push('쓰러진 것들의 그림자가 일어나 곁에 선다.');}
+    if(move.device&&b.eDevices<R.deviceCap){b.eDevices++;lines.push('딸깍거리는 장치가 자리를 잡았다.');}
   } else {
-    events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits });
-    let total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
+    events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
+    let blocked=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     for (let i = 0; i < move.hits; i++) {
       const dodge=(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.06:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
@@ -362,7 +391,7 @@ function battleAction(state, id, events) {
       }
       if(corpseTotal&&incoming<=0)continue;
       let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*TALENT_RULES.armorCap)));
-      if (guard) damage = Math.max(0, Math.ceil(damage * guardFactor(state)));
+      if (guard){const before=damage;damage = Math.max(0, Math.ceil(damage * guardFactor(state)));blocked+=before-damage;}
       const piercing=Math.ceil(damage*(move.pierce||0));
       const absorbed = Math.min(b.shield, damage-piercing); b.shield -= absorbed; damage -= absorbed;if(absorbed>0&&b.shield===0)shieldBroke=true;
       p.hp = Math.max(0, p.hp - damage); total += damage;
@@ -378,16 +407,29 @@ function battleAction(state, id, events) {
     if(p.hp>0&&reflectedOnce&&hasSynergy(state,'mirrorReply'))heal(3);
     if(p.hp>0&&shieldBroke&&hasSynergy(state,'barkBreath'))heal(3);
     if(p.hp>0&&b.hp>0&&move.heavy&&b.summons&&hasSynergy(state,'nightChoir'))hurtEnemy(Math.round(b.summons*(3+2*passiveLevel(state,'wispChorus'))*.5),'summon');
-    if (move.poison && !guard && landed) b.poison = Math.max(b.poison, move.poison);
+    // Wisps raised by a necromancer-school enemy join every attack.
+    for(let w=0;w<(move.minions||0)&&p.hp>0;w++){let hit=move.minion;if(guard)hit=Math.max(0,Math.ceil(hit*guardFactor(state)));const absorbed=Math.min(b.shield,hit);b.shield-=absorbed;hit-=absorbed;p.hp=Math.max(0,p.hp-hit);total+=hit;events.push({type:'hit',target:'player',amount:hit,hp:p.hp,absorbed,minion:true,guarded:guard});}
+    if(move.minions&&p.hp>0)lines.push('망령이 함께 덤벼든다.');
+    if(guard&&move.heavy&&hasSigil(state,'sigilCalm'))b.calmed=true;
+    if(blocked>0&&hasSigil(state,'sigilWard')&&b.hp>0&&p.hp>0){const back=hurtEnemy(Math.ceil(blocked/2),'counter');lines.push('막아 낸 힘을 되돌렸다. '+back+' 피해.');if(b.hp<=0){win(state,events);return state;}}
+    if (move.poison && !guard && landed){ b.poison = Math.max(b.poison, move.poison);b.poisonKind=move.ember?'ember':'';}
+    if(hasSigil(state,'sigilPure'))b.poison=Math.min(b.poison,1);
+    if(move.hex&&!guard&&landed){b.hex=Math.min(hasSigil(state,'sigilPure')?1:SCHOOL_RULES.hexCap,(b.hex||0)+move.hex);lines.push('저주가 살갗에 스민다.');}
+    if(move.reagent&&!guard&&landed)b.eReagent=Math.min(SCHOOL_RULES.reagentCap,(b.eReagent||0)+1);
+    if(move.detonate)b.eReagent=0;
+    if(move.arcane)b.eCharge=move.burst?0:Math.min(2,(b.eCharge||0)+1);
+    if(move.edge)b.eLast=move.edge;
     lines.push(foe+josa(foe,'의','의')+' '+move.name+'! '+(corpseTotal&&!total?'시체가 대신 '+corpseTotal+' 피해를 받았다.':total?(guard?'막아 내고 '+total+' 피해만 입었다.':total+' 피해를 입었다.'):'상처 없이 버텼다.'));
     if (p.hp <= 0) return die(state, events);
     if (b.hp <= 0) {win(state,events);return state;}
   }
+  if(striking&&!skip&&b.eDevices>0){const damage=Math.max(1,b.eDevices*Math.round(enemyStats(state).attack*SCHOOL_RULES.deviceHit));p.hp=Math.max(0,p.hp-damage);events.push({type:'hit',target:'player',amount:damage,hp:p.hp,device:true});lines.push('장치가 불꽃을 뱉는다. '+damage+' 피해.');if(p.hp<=0)return die(state,events);}
   if(!skip){if(b.weaken>0)b.weaken--;if(b.evade>0)b.evade--;}
+  if(b.hex>0){const damage=b.hex;p.hp=Math.max(0,p.hp-damage);b.hex--;events.push({type:'hit',target:'player',amount:damage,hp:p.hp,poison:true});lines.push('저주가 살을 파고든다. '+damage+' 피해.');if(p.hp<=0)return die(state,events);}
   if (b.poison > 0) {
     const damage = 3; p.hp = Math.max(0, p.hp - damage); b.poison--;
     events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, poison: true });
-    lines.push('포자독이 퍼진다. 3 피해.');
+    lines.push(b.poisonKind==='ember'?'불씨가 살갗을 태운다. 3 피해.':'포자독이 퍼진다. 3 피해.');
     if (p.hp <= 0) return die(state, events);
   }
   if (p.regen) heal(p.regen);
@@ -467,7 +509,7 @@ export function step(previous, action) {
       const id=state.reward.offers[action.index];
       const reward=rewardInfo(state,id);if(!reward)throw new Error('존재하지 않는 보상이에요.');
       const skill=rewardSkill(id);
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);effect(state,EQUIPMENT[id].effect);state.inventory.push(id);}else if(skill)learnSkill(state,skill,action.replace);else{effect(state,REWARDS[id].effect);state.perks.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);effect(state,EQUIPMENT[id].effect);state.inventory.push(id);}else if(skill){const branching=needsBranch(state,skill);learnSkill(state,skill,action.replace);if(branching)state.build.branch={...(state.build.branch||{}),[skill]:BRANCHES[skill][action.branch]?action.branch:Object.keys(BRANCHES[skill])[0]};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
     }
     events.push({type:'reward'});
@@ -532,6 +574,7 @@ export function validRun(s) {
       for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||isTalentStart(id))))return false;
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;
       if(s.build.legend!==undefined&&(!s.build.legend||typeof s.build.legend!=='object'||Object.entries(s.build.legend).some(([id,key])=>(id==='guard'?(s.build.basics?.guard||1):s.build.actives[id])!==EPIC||!legendOptions(id)?.some(o=>o.key===key))))return false;
+      if(s.build.branch!==undefined&&(!s.build.branch||typeof s.build.branch!=='object'||Object.entries(s.build.branch).some(([id,key])=>!BRANCHES[id]?.[key])))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
     if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>5))return false;
@@ -554,7 +597,7 @@ export function validRun(s) {
       const b = s.battle;
       const node=currentNode(s),finalStep=!CHAPTERS[s.stage+1]&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
       if (!b || !allowed || b.maxHp !== enemyStats(s,b.enemyId).maxHp || !Number.isInteger(b.hp) || b.hp <= 0 || b.hp > b.maxHp) return false;
-      for (const key of ['index','turn','shield','enemyShield','poison','burn','burnTurns']) if (!Number.isInteger(b[key]) || b[key] < 0 || b[key] > 100000) return false;
+      for (const key of ['index','turn','shield','enemyShield','poison','burn','burnTurns','eThorns','eCharge','hex','eMinions','eDevices','eReagent']) if (!Number.isInteger(b[key]) || b[key] < 0 || b[key] > 100000) return false;
       for(const [key,max] of Object.entries({priority:1,stanceCounter:100,curse:14,summons:3,devices:3,charges:chargeLimit(s),deviceBoost:3,casts:100000,bladeStreak:3}))if(b[key]!==undefined&&(!Number.isInteger(b[key])||b[key]<0||b[key]>max))return false;
       if(['stanceGuard','stanceSkip','echoRefundUsed'].some(key=>b[key]!==undefined&&typeof b[key]!=='boolean'))return false;
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;

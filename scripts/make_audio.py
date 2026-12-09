@@ -205,10 +205,10 @@ for name, (tempo, root, scale, pad, lead, arp, drums) in TRACKS.items():
             for e in range(8):
                 place(track, voice(notes[pattern[e]], beat*.4, 'staccato', .17 if e % 2 == 0 else .11), t0+e*beat/2)
         if drums == 'battle':
-            for p, s in ((0, .5), (1.5, .3), (2, .42), (3.5, .25)):
-                place(track, drum('taiko', s), t0+p*beat)
-            for p in (1, 3):
-                place(track, drum('frame', .18), t0+p*beat)
+            # A light pulse under the strings: no pounding drum line, so blade and spell sounds stay clear.
+            place(track, drum('taiko', .22), t0)
+            for p in (1, 2, 3):
+                place(track, drum('frame', .1), t0+p*beat)
         elif drums == 'boss':
             for p, s in ((0, .65), (.75, .3), (2, .55), (2.5, .3), (3.25, .35)):
                 place(track, drum('taiko', s), t0+p*beat)
@@ -268,6 +268,34 @@ def sfx(name):
         thud = np.sin(2*np.pi*(low*t-low*.6*t*t))*np.exp(-t*14)
         crunch = lp(RNG.normal(0, 1, len(t)), 2400 if name != 'player-hit' else 1400)*np.exp(-t*28)*.55
         return thud+crunch
+    if name in ('blade-hit', 'foe-blade'):
+        # Steel: a fast slice of air, then an inharmonic ring. No low thump.
+        t = np.arange(int(.45*SR))/SR
+        slice_ = bp(RNG.normal(0, 1, len(t)), 2200, 7000)*np.exp(-t*45)*.6
+        partials = ((1240, 1, 16), (2930, .6, 22), (4410, .35, 30), (6020, .2, 38)) if name == 'blade-hit' else ((980, 1, 14), (2310, .6, 20), (3720, .3, 28))
+        ring = sum(a*np.sin(2*np.pi*f*t)*np.exp(-t*d) for f, a, d in partials)*np.minimum(t/.004, 1)
+        return slice_+ring*.32
+    if name == 'foe-mage':
+        t = np.arange(int(.55*SR))/SR
+        chirp = np.sin(2*np.pi*(300*t+1400*t*t))*np.sin(np.pi*np.clip(t/.5, 0, 1))*.3
+        sparks = bp(RNG.normal(0, 1, len(t)), 3000, 8000)*(RNG.random(len(t)) > .985)*2.5*np.exp(-t*4)
+        return chirp+lp(sparks, 9000)*.5
+    if name == 'foe-guard':
+        t = np.arange(int(.55*SR))/SR
+        grind = bp(RNG.normal(0, 1, len(t)), 250, 1100)*np.exp(-t*9)*.7
+        return grind+np.sin(2*np.pi*(150*t-60*t*t))*np.exp(-t*20)*.35
+    if name == 'foe-necro':
+        t = np.zeros(int(1.0*SR))
+        place(t, voice(49, .7, 'choir', .35), 0, loop=False)
+        place(t, voice(50, .7, 'choir', .25), .02, loop=False)
+        tt = np.arange(len(t))/SR
+        return t+bp(RNG.normal(0, 1, len(t)), 900, 3200)*np.sin(np.pi*np.clip(tt/.8, 0, 1))**2*.18
+    if name == 'foe-alch':
+        t = np.arange(int(.6*SR))/SR
+        clink = sum(a*np.sin(2*np.pi*f*t)*np.exp(-t*d) for f, a, d in ((2630, 1, 30), (4120, .6, 40)))*.3
+        fizz = bp(RNG.normal(0, 1, len(t)), 3500, 9000)*(.5+.5*np.sin(2*np.pi*31*t))*np.exp(-t*5)*.3
+        pop = np.sin(2*np.pi*(220*t-90*t*t))*np.exp(-t*35)*.4
+        return clink+np.roll(fizz, int(.04*SR))+np.roll(pop, int(.08*SR))
     if name in ('reward', 'upgrade', 'heal'):
         t = np.zeros(int(2.2*SR))
         notes = {'reward': [62, 69, 74], 'upgrade': [57, 62, 66, 69], 'heal': [64, 69, 73]}[name]
@@ -308,7 +336,7 @@ def sfx(name):
     raise ValueError(name)
 
 
-for name in ['tap', 'choice', 'cast', 'impact', 'enemy-hit', 'player-hit', 'reward', 'upgrade', 'boss-intro', 'death-sfx', 'rewind', 'heal', 'guard', 'focus']:
+for name in ['blade-hit', 'foe-blade', 'foe-mage', 'foe-guard', 'foe-necro', 'foe-alch', 'tap', 'choice', 'cast', 'impact', 'enemy-hit', 'player-hit', 'reward', 'upgrade', 'boss-intro', 'death-sfx', 'rewind', 'heal', 'guard', 'focus']:
     dry = sfx(name)
     wet = .35 if name in ('reward', 'upgrade', 'heal', 'death-sfx', 'boss-intro', 'rewind', 'focus') else .15
     sig = reverb(dry, wet, ir=IR_SHORT if wet < .3 else IR)

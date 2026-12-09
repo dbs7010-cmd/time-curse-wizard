@@ -31,6 +31,10 @@
 |   |  | `dew` 새벽의 이슬 | 잎 끝에 맺힌 이슬, 연두 빛 |
 |   |  | 장비 15종(`gear:*`) | 같은 형식. 이름과 모양은 `src/builds.js` `EQUIPMENT`의 title 참고(유리빛 초점, 울림 고리, 재를 담은 핀 등). 우선순위는 위 6종 다음. |
 
+### 문장(규칙 유물) 아이콘 10종 (2026-12-09 추가)
+112×112 WebP, 투명 배경, 기존 스킬 아이콘과 같은 화풍. 둥근 금속 인장 위에 문양 하나. 글자 없음.
+`art-runtime/sigil/<id>.webp`: sigilForesight(눈), sigilCalm(잔잔한 물결 방패), sigilBreaker(금 간 보호막), sigilScatter(흩어지는 불꽃 셋), sigilEmber(잿불), sigilEcho(세 겹 고리), sigilWard(되비치는 거울), sigilHunger(이빨 문양), sigilPure(맑은 잎), sigilFirst(앞으로 기운 모래시계).
+
 ## 있으면 좋음 (없어도 출시는 가능)
 
 | # | 대상 | 설명 |

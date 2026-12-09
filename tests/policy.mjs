@@ -18,6 +18,7 @@ export function rewardScore(s,id,path,ban=''){
   if(['vitality','renewal','ironhide','runeLeech','recovery'].includes(data.skill))score+=2;
   if(['heart','dew','bark'].includes(id))score+=2;
   if(id==='heart'&&s.player.hp<s.player.maxHp*.5)score+=5;
+  if(data.sigil)score=({sigilHunger:10,sigilBreaker:8,sigilWard:9,sigilFirst:9,sigilEcho:s.talent==='mage'?12:0,sigilScatter:7,sigilPure:7,sigilForesight:8,sigilCalm:7,sigilEmber:s.talent==='mage'?8:4})[id]??6-3;
   return score;
 }
 // A seasoned player's pick: grow what the build already relies on, take raw power and health,
@@ -31,6 +32,7 @@ function skilledScore(s,id,data,path,ban){
   else if(data.type==='passive')score=(data.talent===s.talent?8:5)+(owned?4:0)+(data.path===path?4:0);
   else if(data.type==='active')score=owned?(primary?16:11)+(data.path===path?3:0):knownSpells(s).length<ACTIVE_LIMIT?(data.path===path?10:4)+(SKILLS[data.skill]?.base>0?1:0):-2;
   else score=3;
+  if(data.sigil)score=({sigilHunger:10,sigilBreaker:8,sigilWard:9,sigilFirst:9,sigilEcho:s.talent==='mage'?12:0,sigilScatter:7,sigilPure:7,sigilForesight:8,sigilCalm:7,sigilEmber:s.talent==='mage'?8:4})[id]??6;
   if(data.skill==='mend'&&!owned&&!knownSpells(s).some(k=>['mend','bloom','drainThread'].includes(k)))score+=6;
   return score;
 }

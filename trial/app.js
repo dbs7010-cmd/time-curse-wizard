@@ -159,6 +159,14 @@ function renderStatus(){
   if(state.battle?.reagentA||state.battle?.reagentB)enemyStates.append(status('drop',(state.battle.reagentA?'붉':'')+(state.battle.reagentB?'·푸':''),state.battle.reagentA&&state.battle.reagentB?'시약 둘 · 다음 폭발 피해 +250%':'붉은 시약 · 푸른 시약을 더하면 폭발이 커진다'));
   if(state.battle?.curse)enemyStates.append(status('skull',state.battle.curse,'저주 '+state.battle.curse+' · 턴마다 '+state.battle.curse+' 피해'));
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','수호자 격노'));
+  // Enemy school state, as small marks only; the prose says what they mean.
+  {const b=state.battle;if(b){
+    if(b.eCharge)enemyStates.append(status('spark',b.eCharge+'/3','모인 마력 '+b.eCharge+' / 3'));
+    if(b.eThorns&&b.enemyShield>0)enemyStates.append(status('leaf','가시','가시 껍질'));
+    if(b.eMinions)enemyStates.append(status('skull',b.eMinions,'망령 '+b.eMinions));
+    if(b.eDevices)enemyStates.append(status('gear',b.eDevices,'장치 '+b.eDevices));
+    if(b.eReagent)enemyStates.append(status('drop',b.eReagent,'스며든 시약 '+b.eReagent));
+  }}
   if(enemyStates.childElementCount)title.append(enemyStates);
   enemy.append(title,health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp));
   if(state.scene==='battle'&&!journeyMode&&state.battle.telegraphed){
@@ -181,7 +189,8 @@ function renderStatus(){
   if(state.battle?.shield)states.append(status('shield',state.battle.shield,'보호막 '+state.battle.shield));
   if(state.battle?.focused&&focusBoost(state)>0)states.append(status('spark','↑','다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
   if(state.battle?.priority)states.append(status('clock','1','다음 행동 우선권'));
-  if(state.battle?.poison)states.append(status('leaf',state.battle.poison,'포자독 '+state.battle.poison+'턴'));
+  if(state.battle?.poison)states.append(status(state.battle.poisonKind==='ember'?'fire':'leaf',state.battle.poison,(state.battle.poisonKind==='ember'?'불씨 ':'포자독 ')+state.battle.poison+'턴'));
+  if(state.battle?.hex)states.append(status('skull',state.battle.hex,'저주 '+state.battle.hex));
   // Each talent's rule, always on screen while it matters.
   const b=state.battle;
   if(b&&state.talent==='mage')states.append(status('spark',(b.casts%3)+'/3',b.casts%3===2?'공명 · 다음 공격 마법이 터진다':'공명 · 세 번째 공격 마법마다 피해 2배'));
@@ -294,7 +303,7 @@ function renderConclusion(panel){
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;if(shop)offers.classList.add('shop-options');
     state.reward.offers.forEach((id,index)=>{
       const sold=shop&&state.reward.sold.includes(index),price=shop?shopPrice(id):0;
-      const data=sold?{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'}:rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
+      const data=sold?{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'}:rewardInfo(state,id),needsMore=data.type==='fusion'||Boolean(data.branches)||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
         choice=button('','reward-option',()=>{
           void sound.effect('tap');
           // One tap takes the reward. Only a fusion (pick a form) or a full skill bar (pick what to give up) asks for one more step.
@@ -305,14 +314,14 @@ function renderConclusion(panel){
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins);
       if(shop){choice.dataset.sold=String(sold);choice.append(h('span','shop-price'+(price>state.player.coins&&!sold?' short':''),sold?'구매함':'은화 '+price));choice.setAttribute('aria-label',data.title+(sold?' · 구매함':' · 은화 '+price));}
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
-      const copy=h('span');copy.append(h('strong','',data.title));const terse=terseCopy(data.brief??data.text);if(terse)copy.append(h('small','',terse));
+      const copy=h('span');copy.append(h('strong','',data.title));const terse=data.sigil?data.text:terseCopy(data.brief??data.text);if(terse)copy.append(h('small','',terse));
       const hint=!sold&&data.skill&&['active','passive','equipment'].includes(data.type)?buildHint(state,data.skill):null;
       if(hint){choice.dataset.build=hint.done?'done':hint.advances?'feeds':'';const line=h('small','reward-build'+(hint.done?' complete':''),(hint.done?'빌드 완성 · ':'◆ ')+hint.synergy.name+(hint.done?'':' '+hint.have+'/'+hint.total));copy.append(line);}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&data.type!=='passive'&&data.type!=='fusion'&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.sigil?'문장':data.branches?'갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
@@ -324,21 +333,28 @@ function renderConclusion(panel){
       candidate.options.forEach((option,i)=>{const pick=button('','legend-form',()=>{replacement=String(i);void sound.effect('tap');renderActions();});pick.setAttribute('aria-pressed',String(replacement===String(i)));pick.disabled=busy;pick.append(h('strong','',legendName(candidate.skill,option.key)),h('small','',option.text));forms.append(pick);});
       view.append(forms);
     }
+    if(candidate?.branches){
+      // The first upgrade asks which way the skill grows.
+      const forms=h('div','legend-forms branch-forms');forms.setAttribute('role','radiogroup');forms.setAttribute('aria-label','갈래');
+      candidate.branches.forEach(option=>{const pick=button('','legend-form',()=>{replacement=option.key;void sound.effect('tap');renderActions();});pick.setAttribute('aria-pressed',String(replacement===option.key));pick.disabled=busy;pick.append(h('strong','',option.name),h('small','',option.text));forms.append(pick);});
+      view.append(forms);requestAnimationFrame(()=>forms.scrollIntoView({block:'nearest',behavior:settings.reducedMotion?'auto':'smooth'}));
+    }
     const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=4;
     if(needsSlot){
       const list=h('div','replace-list');list.id='replace-skill';list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','어느 기술을 내려놓을까요?'));
       for(const id of knownSpells(state).filter(id=>id!==TALENTS[state.talent].start)){const b=button('','replace-option',()=>{replacement=id;void sound.effect('tap');renderActions();});b.setAttribute('aria-pressed',String(replacement===id));b.disabled=busy;b.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'),h('span','',SKILLS[id].name));list.append(b);}
       view.append(list);
     }
-    const fusing=candidate?.type==='fusion';
-    const confirm=button(fusing?'합성':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');if(fusing||needsSlot)view.append(confirm);
+    const fusing=candidate?.type==='fusion',branching=Boolean(candidate?.branches);
+    const confirm=button(fusing?'합성':branching?'이 갈래로':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:branching?{type:'take',index:selected,branch:replacement}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='')||(branching&&!replacement);if(fusing||needsSlot||branching)view.append(confirm);
     // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
     // The gem cost is decided and deducted by the server ledger.
     const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0;
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
     const reroll=extra('clock','새로고침',free?'무료 1회':'보석 '+GEM_COSTS.refresh+' · 보유 '+profile.gems,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
     if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
-    more.append(reroll,extra('heart','호흡','최대 체력 +10','reward-rest',()=>act({type:'restReward'})));
+    // No stat pick here: growth comes from levels, rewards are about rules.
+    more.append(reroll);more.dataset.count='1';
     if(shop){const leave=button('행상과 헤어진다','primary shop-leave',()=>{void sound.effect('tap');act({type:'leave'});});leave.id='leave-shop';leave.disabled=busy;view.append(leave);}
     else if(!storyReward)view.append(more);
   }else if(state.scene==='death'){
@@ -443,7 +459,9 @@ async function act(action){
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){
       renderLog([{icon:SKILLS[action.id]?.icon||actionIcons[action.id],text:SKILLS[action.id]?.name||actionNames[action.id]}]);
-      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':'enemy-hit'):event.type==='cast'&&SKILLS[event.spell]?.kind==='blade'?'blade-cast':effectNames[event.type];
+      // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
+      const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
+      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit'):event.type==='cast'&&SKILLS[event.spell]?.kind==='blade'?'blade-cast':event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
@@ -529,7 +547,7 @@ document.addEventListener('keydown',event=>{
 try{
   render();await renderer.ready;paintingReady=true;$('#render-host').classList.add('ready');busy=false;render();
   // First user gesture unlocks audio. Preload after unlocking to keep later cues immediate.
-  const prime=async()=>{document.removeEventListener('pointerdown',prime);document.removeEventListener('keydown',prime);await sound.unlock();for(const name of ['cast','blade-cast','enemy-hit','player-hit','guard','focus','heal','reward'])void sound.buffer(name,'effect').catch(()=>{});};
+  const prime=async()=>{document.removeEventListener('pointerdown',prime);document.removeEventListener('keydown',prime);await sound.unlock();for(const name of ['cast','blade-cast','blade-hit','enemy-hit','player-hit','guard','focus','heal','reward'])void sound.buffer(name,'effect').catch(()=>{});};
   document.addEventListener('pointerdown',prime,{once:true});document.addEventListener('keydown',prime,{once:true});
 }catch(error){$('#action-panel').replaceChildren(h('p','error-screen',error.message));document.body.dataset.phase='error';}
 

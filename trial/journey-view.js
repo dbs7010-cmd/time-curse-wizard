@@ -1,10 +1,11 @@
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS } from '../src/content.js';
 import { springStory } from './journey.js';
 import { buildOverview } from '../src/builds.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
+import { BRANCHES } from '../src/branches.js';
 
 export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false}) {
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -159,11 +160,12 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     content.append(h('p','bag-stats','Lv.'+state.player.level+' · 마력 '+state.player.power+' · 방어 '+state.player.armor));
     const list=h('div','bag-list');
     for(const [id,level] of Object.entries(state.build.actives)){
-      const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · '+gradeName(state,id));detail.append(summary,h('p','',skillSummary(state,id)));list.append(detail);
+      const detail=h('details'),summary=h('summary','',SKILLS[id].name+(state.build.branch?.[id]?' · '+BRANCHES[id][state.build.branch[id]].name:'')+' · '+gradeName(state,id));detail.append(summary,h('p','',skillSummary(state,id)));list.append(detail);
     }
     for(const [id,level] of Object.entries(state.build.passives)){
       const detail=h('details'),summary=h('summary','',SKILLS[id].name+' · '+level+' / '+SKILLS[id].maxLevel);detail.append(summary,h('p','',SKILLS[id].description));list.append(detail);
     }
+    for(const id of state.perks.filter(id=>REWARDS[id]?.sigil)){const detail=h('details'),summary=h('summary','',REWARDS[id].title);detail.append(summary,h('p','',REWARDS[id].text));list.append(detail);}
     content.append(list);
     const builds=h('div','bag-builds');builds.append(h('p','bag-builds-title','빌드 진행'));
     for(const b of buildOverview(state)){const row=h('p','bag-build'+(b.done?' done':''));row.append(h('strong','',b.synergy.name+' '+b.have+'/'+b.total),h('span','',b.done?'완성 · '+b.synergy.effect:b.synergy.path+' · '+b.parts.map(p=>SKILLS[p.id]?.name+' '+Math.min(p.level,p.need)+'/'+p.need).join(' + ')));builds.append(row);}

@@ -62,38 +62,74 @@
     "source": "Original slow lament: choir, tolling bell, piano; scripts/make_audio.py"
   },
   {
+    "file": "blade-hit.wav",
+    "seconds": 1.067,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
+    "file": "foe-blade.wav",
+    "seconds": 0.951,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
+    "file": "foe-mage.wav",
+    "seconds": 1.428,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
+    "file": "foe-guard.wav",
+    "seconds": 1.153,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
+    "file": "foe-necro.wav",
+    "seconds": 1.943,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
+    "file": "foe-alch.wav",
+    "seconds": 1.176,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
     "file": "tap.wav",
-    "seconds": 0.965,
+    "seconds": 0.962,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "choice.wav",
-    "seconds": 1.199,
+    "seconds": 1.184,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "cast.wav",
-    "seconds": 1.464,
+    "seconds": 1.471,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "impact.wav",
-    "seconds": 1.109,
-    "loop": false,
-    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
-  },
-  {
-    "file": "enemy-hit.wav",
     "seconds": 1.133,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
+    "file": "enemy-hit.wav",
+    "seconds": 1.138,
+    "loop": false,
+    "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
+  },
+  {
     "file": "player-hit.wav",
-    "seconds": 1.112,
+    "seconds": 1.105,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
@@ -111,43 +147,43 @@
   },
   {
     "file": "boss-intro.wav",
-    "seconds": 3.482,
+    "seconds": 3.535,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "death-sfx.wav",
-    "seconds": 3.964,
+    "seconds": 3.972,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "rewind.wav",
-    "seconds": 3.329,
+    "seconds": 3.233,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "heal.wav",
-    "seconds": 2.958,
+    "seconds": 2.988,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "guard.wav",
-    "seconds": 1.124,
+    "seconds": 1.112,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "focus.wav",
-    "seconds": 2.171,
+    "seconds": 2.189,
     "loop": false,
     "source": "Original procedural sound design (filtered noise, additive voices); scripts/make_audio.py"
   },
   {
     "file": "blade-cast.wav",
-    "seconds": 0.23,
+    "seconds": 0.32,
     "loop": false,
     "source": "Original seeded noise and additive synthesis; scripts/make_blade_audio.py; no samples"
   }
