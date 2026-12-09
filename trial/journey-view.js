@@ -139,7 +139,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     const state=getState(),view=h('section','conclusion');
     if(state.scene==='death')view.append(h('span','eyebrow','시간 회귀'),h('h2','','다시, 첫 번째 봄'),h('p','','이 여정의 성장과 선택은 모두 사라졌다.'));
     else if(state.scene==='threshold'){
-      view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 떠난 자리에서 다시 탑 앞에 섰다.'),h('p','','지나온 계절을 모두 되짚었다. 이번에는 문이 열려 있다.'));
+      view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
     }
     else if(state.scene==='finale'){view.append(h('span','eyebrow','에필로그'),h('h2','','다시, 그 봄'));for(const line of ENDING.lines)view.append(h('p','',line));view.append(h('p','ending-mark','— 끝 —'));}
