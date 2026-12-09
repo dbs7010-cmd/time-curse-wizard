@@ -116,8 +116,9 @@ function syncPainting(){
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
   const bust=stage.querySelector('.npc-portrait'),face=node?.portrait?portraitUrl(node.portrait):null;
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
-  // Every journey screen keeps one fixed frame: the painting never jumps to full screen or shrinks.
-  const overlay=false;
+  // Picks (rewards, gear, stone abilities, the pedlar) rise as a window in the middle of the
+  // screen over the dimmed scene, not as cards under a big painting (user, 2026-12-09).
+  const overlay=!menu&&state?.scene==='reward';
   document.body.dataset.overlay=String(overlay);
   // The ending first lets the seasons slip by (snow road, old archive, summer lights), then settles on the bridge.
   if(!menu&&state.scene==='finale'&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
@@ -426,7 +427,7 @@ function announceBuilds(before,after){
 // No journey screen scrolls or drags. If the content under the painting would spill on a short
 // phone, the painting gets lower by exactly that much (never below 110px).
 function fitFrame(){
-  if(!journeyMode)return;const body=document.body;body.style.removeProperty('--frame');
+  if(!journeyMode)return;const body=document.body;body.style.removeProperty('--frame');if(body.dataset.overlay==='true')return;
   const spill=Math.max(0,...[...document.querySelectorAll('.commands,#action-panel')].map(box=>box.scrollHeight-box.clientHeight));
   if(spill<=1)return;
   const stage=$('#battle-painting').getBoundingClientRect().height;

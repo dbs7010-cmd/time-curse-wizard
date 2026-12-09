@@ -753,3 +753,21 @@ body[data-mode="journey"][data-scene="battle"]{--frame:clamp(200px,52dvh,480px)}
 body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{height:calc(3 * 1.38em + 6px);font-size:13.5px;gap:2px}
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line{line-height:1.38}
 body[data-mode="journey"][data-scene="battle"] .result-strip{padding:6px 10px 6px 12px;margin-bottom:6px;max-height:96px}
+
+/* v19 pick window (2026-12-09, user: "the choice should pop up in the middle, not under the big
+   picture"). On every reward screen (skills, gear, stone abilities, training, pedlar) the scene
+   fills the screen behind, dimmed and blurred, and one window holds the cards, refresh and the
+   skill row, centred between the header and the tab bar. */
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .game{position:relative}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #battle-painting{position:absolute;inset:50px 0 0 0;height:auto!important;z-index:0;margin:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .commands{position:relative;z-index:2;flex:1 1 0;min-height:0;overflow:hidden!important;display:flex;flex-direction:column;justify-content:center;padding:10px 12px;background:transparent;border:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #action-panel{order:1;flex:none;overflow:visible;margin:0;padding:14px 12px 10px;border:1px solid #d8c99a66;border-bottom:0;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#15242bf5,#101c22f5);box-shadow:0 -6px 30px #0009}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status{display:block;order:2;flex:none;position:static;margin:0;padding:4px 12px 12px;border:1px solid #d8c99a66;border-top:1px solid #d8c99a22;border-radius:0 0 14px 14px;background:#101c22f5;box-shadow:0 14px 30px #000a}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status :is(.identity,.health-line){display:none}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock{margin-top:4px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] :is(#action-panel,#player-status){animation:window-in .32s .1s cubic-bezier(.2,.8,.25,1) both}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .conclusion h2{text-align:center;font-size:18px;margin:0 0 10px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .tabbar{position:relative;z-index:3}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .game>header{z-index:3}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"][data-overlay="true"][data-scene="reward"] :is(#action-panel,#player-status){animation:none}}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .commands{justify-content:safe center}
