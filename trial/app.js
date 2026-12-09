@@ -143,7 +143,16 @@ function updateHealth(target,hp){
   line.setAttribute('aria-valuenow',hp);line.querySelector('.bar-fill').style.width=(100*hp/max)+'%';const lag=line.querySelector('.bar-lag');if(lag)lag.style.width=(100*hp/max)+'%';line.classList.remove('hp-hit');void line.offsetWidth;line.classList.add('hp-hit');
   $('#'+target+'-hp').textContent=hp+' / '+max;
 }
-function status(symbol,text,label){const chip=h('span','status-item');chip.append(icon(symbol),h('span','',String(text)));chip.setAttribute('aria-label',label);chip.title=label;return chip;}
+// A status chip: icon + one number. Tapping it shows its one-line meaning (as in the reference's status popups).
+function status(symbol,text,label,kind=''){const chip=h('button','status-item'+(kind?' '+kind:''));chip.type='button';chip.addEventListener('click',event=>{event.stopPropagation();showStatusTip(chip,label);});chip.append(icon(symbol),h('span','',String(text)));chip.setAttribute('aria-label',label);chip.title=label;return chip;}
+let statusTip=null;
+function showStatusTip(anchor,label){
+  statusTip?.remove();const tip=h('div','status-tip',label);document.body.append(tip);statusTip=tip;
+  const r=anchor.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left))+'px';tip.style.top=(r.bottom+6)+'px';
+  setTimeout(()=>{if(statusTip===tip){tip.remove();statusTip=null;}},2400);
+}
+// Always-on numbers, both sides: attack and defence first, then every status.
+function heroAttack(state){const data=SKILLS[TALENTS[state.talent].start];return Math.round(((data.base||0)*(data.hits||1))+state.player.power);}
 function renderStatus(){
   const enemy=$('#enemy-status'),player=$('#player-status');enemy.replaceChildren();player.replaceChildren();
   player.hidden=menu||!state;enemy.hidden=menu||!state||(journeyMode&&state.scene!=='battle');
@@ -152,8 +161,9 @@ function renderStatus(){
   const data=enemyStats(state,state.battle?.enemyId||lastEnemyId);
   const title=h('div','identity');title.append(h('h2','',data.name),h('span','turn-count',state.battle?'T'+state.battle.turn:'전투 종료'));
   const enemyStates=h('div','status-list');
+  enemyStates.append(status('sword',data.attack,'공격 '+data.attack+' · 적의 기본 공격력. 기술에 따라 더 세거나 약하다.','stat'));
+  if(state.battle)enemyStates.append(status('shield',state.battle.enemyShield||0,'보호막 '+(state.battle.enemyShield||0)+' · 피해를 먼저 막는다.','stat'));
   if(state.battle?.burnTurns)enemyStates.append(status('fire',state.battle.burn+'·'+state.battle.burnTurns,'화상 '+state.battle.burn+' · '+state.battle.burnTurns+'턴'));
-  if(state.battle?.enemyShield)enemyStates.append(status('shield',state.battle.enemyShield,'적 보호막 '+state.battle.enemyShield));
   if(state.battle?.toxin)enemyStates.append(status('leaf',state.battle.toxin,'독 '+state.battle.toxin+' · 턴마다 말라 간다'));
   if(state.battle?.weaken)enemyStates.append(status('wind',state.battle.weaken,'쇠약 '+state.battle.weaken+'턴 · 적 피해 −20%'));
   if(state.battle?.reagentA||state.battle?.reagentB)enemyStates.append(status('drop',(state.battle.reagentA?'붉':'')+(state.battle.reagentB?'·푸':''),state.battle.reagentA&&state.battle.reagentB?'시약 둘 · 다음 폭발 피해 +250%':'붉은 시약 · 푸른 시약을 더하면 폭발이 커진다'));
@@ -185,7 +195,8 @@ function renderStatus(){
   }
   }
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
-  if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
+  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[TALENTS[state.talent].start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));}
+  else if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
   if(state.battle?.shield)states.append(status('shield',state.battle.shield,'보호막 '+state.battle.shield));
   if(state.battle?.focused&&focusBoost(state)>0)states.append(status('spark','↑','다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
   if(state.battle?.priority)states.append(status('clock','1','다음 행동 우선권'));

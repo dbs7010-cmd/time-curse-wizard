@@ -665,3 +665,11 @@ body[data-mode="journey"] .corpse-raise .corpse-button{grid-column:2;grid-row:1/
 body[data-mode="journey"] .corpse-raise .text-button.corpse-button{grid-column:1/-1;grid-row:auto;white-space:normal}
 body[data-mode="journey"][data-scene="battle"] #action-panel{margin-top:6px}
 @media (max-height:760px){body[data-mode="journey"][data-scene="reward"] #player-status :is(.identity,.health-line){display:none}body[data-mode="journey"][data-scene="reward"] #player-status .slot-dock{margin-top:0}body[data-mode="journey"] .corpse-raise .corpse-copy{display:none}}
+
+/* Always-on stat and status chips (2026-12-09): icon + number, tap for a one-line meaning. */
+body[data-mode="journey"] .status-list{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+body[data-mode="journey"] .status-item{display:inline-flex;align-items:center;gap:3px;min-height:24px;padding:2px 6px;border:1px solid #9fc4b066;border-radius:6px;background:#173a3acc;color:#eef5e6;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+body[data-mode="journey"] .status-item svg{width:14px;height:14px}
+body[data-mode="journey"] .status-item.stat{background:#2a2418cc;border-color:#c9a95c88;color:#f6e7bf}
+body[data-mode="journey"] #enemy-status .identity{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.status-tip{position:fixed;z-index:60;max-width:240px;padding:7px 10px;border-radius:8px;background:#101a1c;border:1px solid #c9a95c99;color:#f4ecd6;font-size:13px;line-height:1.35;box-shadow:0 4px 14px #0008;pointer-events:none}
