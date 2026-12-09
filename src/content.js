@@ -30,16 +30,16 @@ for(const id of ['ember','heart','cinder','bark','well','dew'])REWARDS[id].retir
 for(const [id,sigil] of Object.entries(SIGILS))REWARDS[id]={title:sigil.title,icon:sigil.icon,kind:'문장',text:sigil.text,effect:{},sigil:true,...(sigil.talent?{talent:sigil.talent}:{})};
 
 export const RANDOM_EVENTS = [
-  {title:'비를 피한 오래된 처마',background:'village',vignette:'rest',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
-    {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:24,refill:true},result:'빗소리를 들으며 몸을 쉬었다.'},
+  {title:'비를 피한 오래된 처마',seasons:{spring:{title:'물레방아 옆 헛간',text:['물레방아 옆 헛간에서 비를 피한다. 선반에 누가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},summer:{title:'수차 아래 그늘',text:['한낮 볕을 피해 수차 아래 그늘에 앉는다. 기둥에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},autumn:{title:'풍차 아래 처마',text:['풍차 처마 밑에서 소나기를 피한다. 방앗간 주인이 팔다 남은 약초 주머니를 내민다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},winter:{title:'눈길의 대피 움막',text:['눈보라를 피해 길가 움막에 들어선다. 화로 옆에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']}},background:'village',vignette:'rest',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
+    {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:24,refill:true},result:'잠시 앉아 몸을 쉬었다.'},
     {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
   ]},
-  {title:'나뭇가지에 걸린 작은 별',background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
+  {title:'나뭇가지에 걸린 작은 별',seasons:{spring:{title:'꽃가지에 걸린 별',text:['꽃가지 사이에 버려진 천문 도구가 걸려 희미하게 빛난다. 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.']},summer:{title:'등불 줄에 엉킨 별',text:['축제 등불 줄에 작은 천문 도구가 엉켜 빛난다. 벼랑 끝이라 손을 뻗기 아슬하다.']},autumn:{title:'마른 가지 위의 별',text:['기록실 뒤 마른 나무에 오래된 천문 도구가 걸려 빛난다. 가지가 약해 오르기 위험하다.']},winter:{title:'얼음 속의 별',text:['관측소에서 굴러떨어진 천문 도구가 얼음 사이에 박혀 빛난다. 맨손으로 깨내야 한다.']}},background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
     {label:'그늘에서 흐름을 살핀다',detail:'은화 +8 · 기술 횟수 +2 · 방어 +4',effect:{coins:8,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
     {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'작은 상처를 대가로 빛을 머금은 조각을 얻었다.'},
   ]},
-  {title:'바람에 뒤집힌 수레',background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.'],choices:[
-    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'수레 주인이 여행복을 손질해주고 음식을 나눠주었다.'},
+  {title:'바람에 뒤집힌 수레',seasons:{spring:{title:'진흙에 빠진 수레',text:['돌다리 앞 진흙길에 수레바퀴가 빠져 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.']},summer:{title:'비탈에 기운 짐수레',text:['협곡 비탈에서 짐수레가 옆으로 기울어 있다. 굴러간 물통을 쫓던 주인이 나를 본다.']},autumn:{title:'낙엽에 미끄러진 수레',text:['젖은 낙엽에 미끄러진 수레에서 책 꾸러미가 쏟아졌다. 종이를 주워 담던 주인이 나를 본다.']},winter:{title:'눈에 묻힌 썰매',text:['눈 더미에 썰매 한쪽이 묻혀 있다. 언 손으로 짐을 파내던 주인이 나를 본다.']}},background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.'],choices:[
+    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'짐 주인이 여행복을 손질해 주고 음식을 나눠 주었다.'},
     {label:'다음 숲길을 묻는다',detail:'은화 +14 · 기술 횟수 +2 · 방어 +4',effect:{coins:14,refill:true},result:'길을 안내받고, 떨어진 짐을 찾은 답례를 받았다.'},
   ]},
 ];
