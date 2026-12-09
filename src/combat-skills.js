@@ -37,7 +37,10 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(id==='bloom'){healSkill(25+Math.floor(p.power/2)+(level-1)*5);b.poison=0;}
   if(data.heal){healSkill(data.heal+(level-1)*5+Math.floor(p.power/4));b.poison=0;}
   if(id==='frost')gainShield(state,Math.round((16+(level-1)*4)*shieldMul));
-  if(data.shield)gainShield(state,Math.round((data.shield+(level-1)*3)*shieldMul));
+  // 방패의 울림 is unlimited, so its shield only tops up to its size instead of stacking:
+  // otherwise a guardian banks shield on every announced beat and outlasts any tell.
+  if(id==='shieldbash')b.shield=Math.max(b.shield,Math.round(data.shield*shieldMul));
+  else if(data.shield)gainShield(state,Math.round((data.shield+(level-1)*3)*shieldMul));
   if(data.shield||id==='frost')events.push({type:'guard',spellShield:true});
   if(data.summon)b.summons=Math.min(3,b.summons+data.summon);
   if(data.device){b.devices=Math.min(3,b.devices+data.device);if(hasSynergy(state,'modularNest'))gainShield(state,6);}

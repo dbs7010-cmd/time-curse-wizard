@@ -42,7 +42,7 @@ export const SKILLS = {
   edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','공격을 검술로 이어가면 피해 +8%씩, 최대 3회. 일반 행동에는 유지되고 마법 공격 시 초기화. 레벨마다 효과가 커진다.'),
   mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 3 증가한다.'),
   pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 공격 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
-  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',21,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
+  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',21,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 보호막을 2까지 채운다. 쌓이지는 않는다.'}),
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
   bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
