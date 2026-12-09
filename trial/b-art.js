@@ -23,7 +23,7 @@ export const vignetteKey = kind => kind ? illustrationKey('vignette-' + kind) : 
 // Supporting-cast busts and skill icons are plain <img> in the page, not Phaser textures.
 export const portraitUrl = id => INDEX.portraits?.[id] ? url(INDEX.portraits[id].file) : null;
 // Skills drawn after the icon set borrow a related icon (the necromancer's start had none).
-const ICON_ALIAS = { boneCharge: 'corpseThrone', darkBolt: 'wither', boneArmor: 'ironhide', corpseBlast: 'detonate' };
+const ICON_ALIAS = { boneCharge: 'corpseThrone', arcaneBolt: 'echoRune', iceLance: 'frost', darkBolt: 'wither', boneArmor: 'ironhide', corpseBlast: 'detonate' };
 export const skillIconUrl = id => { const key = INDEX.skillIcons?.[id] ? id : ICON_ALIAS[id]; return key && INDEX.skillIcons?.[key] ? url(INDEX.skillIcons[key].file) : null; };
 
 const chapterArt = stage => INDEX.chapters[Math.max(0, Math.min(stage, INDEX.chapters.length - 1))];

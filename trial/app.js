@@ -348,7 +348,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&data.type!=='passive'&&data.type!=='fusion'&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='path'?'길 고르기 · 이 적도 시체로':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.branch&&!data.level?data.family+' 갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='path'?(state.talent==='necromancer'?'길 고르기 · 이 적도 시체로':'길 고르기'):data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.branch&&!data.level?data.family+' 갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
