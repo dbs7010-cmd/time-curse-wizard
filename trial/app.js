@@ -503,10 +503,19 @@ async function restart(){
 async function startJourney(talent,difficulty){
   if(busy)return;
   busy=true;notice='';render();
-  try{const next=createSpringRun(freshSeed(),talent,difficulty);await renderer.prepare(portraitEpisode(talent,0));state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
+  // The prologue's last page fades to a short title card for the first land; the village
+  // scene appears behind it, so the story never cuts straight from the prologue to play.
+  const curtain=raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location);
+  try{const next=createSpringRun(freshSeed(),talent,difficulty);await Promise.all([renderer.prepare(portraitEpisode(talent,0)),sleep(1900)]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
-  finally{busy=false;render();}
+  finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
+}
+function raiseCurtain(eyebrow,title,place){
+  const layer=$('#scene-curtain');if(!layer)return()=>{};
+  layer.querySelector('.curtain-eyebrow').textContent=eyebrow;layer.querySelector('.curtain-title').textContent=title;layer.querySelector('.curtain-place').textContent=place||'';
+  layer.hidden=false;void layer.offsetWidth;layer.classList.add('on');
+  return()=>{layer.classList.remove('on');layer.classList.add('leaving');setTimeout(()=>{layer.classList.remove('leaving');if(!layer.classList.contains('on'))layer.hidden=true;},settings.reducedMotion?0:900);};
 }
 function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);render();$('#game').scrollIntoView({behavior:'instant',block:'start'});}
 $('#history-open').onclick=()=>{

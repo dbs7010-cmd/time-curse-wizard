@@ -9,7 +9,7 @@ const pickBy=(s,label)=>currentNode(s).choices.findIndex(c=>c.label===label);
 
 test('rushing into the first forest skips the herbalist and gives the first move in the first fight',()=>{
   let s=newRun(5150);
-  s=step(s,{type:'choose',index:pickBy(s,'곧장 숲으로 향한다')}).state;s=step(s,{type:'continue'}).state;
+  s=step(s,{type:'choose',index:pickBy(s,'바로 숲으로 간다')}).state;s=step(s,{type:'continue'}).state;
   assert.equal(s.scene,'battle');assert.equal(s.node,2);assert.equal(s.battle.priority,1);assert.ok(validRun(s));
   assert.equal(s.flags.firstStrike,undefined);
 });
