@@ -1,4 +1,4 @@
-import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT } from '../src/skills.js';
+import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS } from '../src/content.js';
 import { springStory } from './journey.js';
@@ -123,6 +123,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         if(!labels[key])continue;const [symbol,label]=labels[key],item=h('span','outcome-delta');item.append(icon(symbol),h('span','',label+' '+(value>0?'+':'')+value));deltas.append(item);
       }
       if(choice.effect?.refill)deltas.append(h('span','outcome-delta','기술·방어 횟수 보충'));
+      const up=state.outcome.upgrade;if(up&&SKILLS[up.id]){const item=h('span','outcome-delta');item.append(icon('spark'),h('span','',(up.id==='guard'?guardOf(state).name:SKILLS[up.id].name)+' '+GRADES[up.from-1]+' → '+GRADES[up.to-1]));deltas.append(item);}
       view.append(deltas);
       const next=button('계속 걷기','primary',()=>dispatch({type:'continue'}));next.dataset.continue='true';next.disabled=isBusy();view.append(next);
     }else{
@@ -132,6 +133,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
         choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);
+        if(['train','passive'].includes(data.reward)){const item=h('span','choice-effect');item.append(icon('spark'),h('span','',data.reward==='train'?'기본 공격 한 등급':'기술 하나 한 등급'));delta.append(item);}
         if(delta.childElementCount)choice.append(delta);
         choices.append(choice);
       });view.append(choices);
@@ -140,7 +142,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   }
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
-    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','불씨가 꺼졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title','다시, 첫 번째 봄'));}
+    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title','다시, 첫 번째 봄'));}
     else if(state.scene==='threshold'){
       view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;

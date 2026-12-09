@@ -14,19 +14,19 @@ test('rushing into the first forest skips the herbalist and gives the first move
   assert.equal(s.flags.firstStrike,undefined);
 });
 
-test('training upgrades only skills the hero owns, and cannot be breathed away or refreshed',()=>{
-  let s=at(1,9);s=step(s,{type:'choose',index:pickBy(s,'가진 기술을 수련한다')}).state;s=step(s,{type:'continue'}).state;
-  assert.equal(s.scene,'reward');assert.equal(s.reward.kind,'train');assert.ok(validRun(s));
-  for(const id of s.reward.offers){const k=id.split(':')[1];assert.ok(s.build.actives[k]||k==='guard',id);}
-  assert.throws(()=>step(s,{type:'restReward'}));assert.throws(()=>step(s,{type:'reroll',paid:true}));
-  const before=s.build.actives.fireball;const index=s.reward.offers.findIndex(id=>id.split(':')[1]==='fireball');
-  if(index>=0){const next=step(s,{type:'take',index}).state;assert.equal(next.build.actives.fireball,before+1);assert.equal(next.node,10);}
+test('training raises the basic attack one grade on the spot, with no pick screen',()=>{
+  let s=at(1,9);const before=s.build.actives.fireball;
+  s=step(s,{type:'choose',index:pickBy(s,'기본 공격을 다듬는다')}).state;
+  assert.equal(s.scene,'outcome');assert.ok(validRun(s));assert.equal(s.build.actives.fireball,before+1);
+  assert.deepEqual(s.outcome.upgrade,{id:'fireball',from:before,to:before+1});
+  s=step(s,{type:'continue'}).state;assert.notEqual(s.scene,'reward');assert.equal(s.node,10);
 });
 
-test('a carved stone teaches a passive of the hero\'s talent for a little health',()=>{
-  let s=at(1,4);const hp=s.player.hp;s=step(s,{type:'choose',index:pickBy(s,'문양을 손끝에 새긴다')}).state;assert.equal(s.player.hp,hp-8);
-  s=step(s,{type:'continue'}).state;assert.equal(s.reward.kind,'passive');assert.equal(s.reward.offers.length,3);
-  const next=step(s,{type:'take',index:0}).state;assert.equal(Object.keys(next.build.passives).length,1);assert.equal(next.node,5);
+test('a carved stone raises one owned skill a grade for a little health, with no pick screen',()=>{
+  let s=at(1,4);const hp=s.player.hp,passives=Object.keys(s.build.passives).length;
+  s=step(s,{type:'choose',index:pickBy(s,'문양을 따라 그린다')}).state;assert.equal(s.player.hp,hp-8);
+  assert.ok(s.outcome.upgrade&&s.outcome.upgrade.to===s.outcome.upgrade.from+1);assert.equal(Object.keys(s.build.passives).length,passives);
+  s=step(s,{type:'continue'}).state;assert.notEqual(s.scene,'reward');assert.equal(s.node,5);
 });
 
 test('the pedlar sells talent gear, items and potions for silver; several buys, then leave',()=>{

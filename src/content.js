@@ -45,7 +45,7 @@ export const RANDOM_EVENTS = [
 ];
 
 export const ENEMIES = {
-  thorn: { name: '뒤엉킨 가시뿌리', sprite: 1, hp: 40, attack: 9, description: '길을 막은 뿌리가 작은 불씨를 향해 몸을 일으킨다.', pattern: [
+  thorn: { name: '뒤엉킨 가시뿌리', sprite: 1, hp: 40, attack: 9, description: '길을 막은 뿌리가 내 쪽으로 몸을 일으킨다.', pattern: [
     { name: '잔가지 채찍', multiplier: 1, hits: 1 }, { name: '뿌리를 움켜쥔다', multiplier: 0, shield: 5, preparing: true }, { name: '가시 돌진', multiplier: 2, hits: 1, heavy: true },
   ] },
   mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 11, description: '모자 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
@@ -122,13 +122,13 @@ ENEMIES.winter.phaseTwo=[
 
 export const CHAPTERS = [{
   season: 'spring', title: '다시, 처음의 봄', location: '물레방앗간 마을', reverse: false,
-  intro: '열세 살의 봄, 시간의 저주를 받았다. 열 해가 흐른 지금, 스물세 살의 마법사는 작은 불씨 하나를 품고 숲으로 향한다.',
+  intro: '열세 살 봄, 시간의 탑에서 저주를 받았다. 스물세 살이 되어 탑 아래 마을에서 다시 길을 나선다.',
   nodes: [
     { type: 'story', location: '물레방앗간 마을', title: '물레방앗간 마을', background: 'village', text: ['열세 살의 봄, 시간의 저주를 받았다. 스승의 연구와 그해의 사고에는 아직 풀리지 않은 비밀이 있다. 이제 스물세 살, 다시 길 위에 선다.', '내게 한 해가 흐르는 동안, 바깥세상에는 백 년이 흐른다. 인간이 악마에게서 빼앗은 마법, 그리고 시간의 악마가 남긴 그림자. 단서는 시간의 탑을 향한다.', '낡은 지도와 약초 두 묶음, 그리고 처음 손에 익힌 파이어볼. 숲에 잠든 사계절의 마법서 네 권을 찾아야 한다.'], choices: [
       { label: '약초사에게 들른다', detail: '숲 사정을 묻는다 · 회복약이나 방어를 챙긴다', result: '마을 끝 약초사의 뜰로 간다. 약초사가 바구니를 내려놓고 나를 본다.' },
       { label: '바로 숲으로 간다', detail: '약초사를 지나친다 · 첫 전투에서 먼저 움직인다', effect: { first: true }, skip: 1, result: '물레방아 옆길로 곧장 숲에 들어선다. 길 한가운데서 마른 뿌리가 꿈틀거린다. 녀석보다 내가 먼저 알아챘다.' },
     ] },
-    { type: 'story', location: '약초사의 뜰', title: '길을 떠나는 사람에게', background: 'village', npc: 7, portrait: 'herbalist', text: ['“숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”', '약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'], choices: [
+    { type: 'story', location: '약초사의 뜰', title: '길을 떠나는 사람에게', background: 'village', npc: 7, portrait: 'herbalist', text: ['“탑 쪽 언덕에서 내려오는 사람은 처음 보네. 숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”', '약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'], choices: [
       { label: '약초를 받는다', detail: '회복약 +1', effect: { potions: 1 }, flag: 'herbal-gift', result: '약초 묶음을 가방에 넣었다. 숲 어귀에 닿자 마른 뿌리가 길을 막고 일어선다.' },
       { label: '여행복을 손봐 달라고 한다', detail: '방어 +1', effect: { armor: 1 }, flag: 'mended-coat', result: '약초사가 해진 소매와 단추를 단단히 꿰매 준다. 숲 어귀에 닿자 마른 뿌리가 길을 막고 일어선다.' },
     ] },
@@ -139,7 +139,7 @@ export const CHAPTERS = [{
     ] },
     { type: 'battle', enemy: 'mushroom', alternates: ['thorn'], background: 'forest', location: '돌다리 너머의 숲', title: '선택한 길의 기척' },
     { type: 'story', location: '꽃잎의 공터', title: '꽃잎의 공터', background: 'forest', vignette: 'study', text: ['불씨가 흩어진 꽃잎 사이로 지나간다. 손목의 움직임을 조금 바꾸자, 불꽃이 전보다 둥글고 선명해진다.', '다가올 싸움을 위해 무엇을 준비할까.'], choices: [
-      { label: '가진 기술을 수련한다', detail: '내 기술 하나를 골라 한 단계 강화', reward: 'train', result: '지금까지 쓴 기술을 하나씩 다시 해 본다. 그중 하나가 확실히 손에 붙는다.' },
+      { label: '기본 공격을 다듬는다', detail: '기본 공격 한 등급 강화', reward: 'train', result: '같은 동작을 몇십 번 되풀이했다. 이제 생각보다 손이 먼저 나간다.' },
       { label: '여행복 안에 이끼를 덧댄다', detail: '최대 체력 +18 · 체력 18 회복', effect: { maxHp: 18, heal: 18 }, result: '마른 이끼를 여행복 안쪽에 덧댔다. 바람이 덜 들어온다.' },
     ] },
     { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', vignette: 'rest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [
@@ -190,10 +190,10 @@ const seasonalStories = {
 // (worn buildings, strangers, inherited memories), never as counted years.
 // The lover, the curse's motive and the accident at 13 are left for the ending.
 export const STORY_BEATS=[
- {arrival:['물레방앗간 마을에 아침 안개가 깔려 있다. 아는 얼굴은 하나도 없다. 마을 사람들은 나를 흘끗 보고 하던 일로 돌아간다.','숲 어귀에 가시뿌리가 나와 길을 막는다고 한다. 약초사에게 숲 사정을 묻고 갈까, 바로 숲으로 들어갈까.'],
-  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','손을 대면 힘이 스며들지만, 그만큼 몸이 버거워진다.'],
-  training:['꽃잎이 깔린 공터에서 걸음을 멈춘다. 수호자를 만나기 전에, 지금까지 싸우며 익힌 것을 정리해 두기로 한다.'],
-  camp:['큰 나무 너머 공터에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다.','덤비기 전에 숨부터 고른다. 소매에 묶은 리본이 바람에 흔들린다.']},
+ {arrival:['탑 앞 언덕을 내려와 물레방앗간 마을에 들어선다. 열세 살 때 스승들과 지나간 마을인데, 아는 얼굴은 하나도 없다.','숲 어귀에 가시뿌리가 나와 길을 막는다고 한다. 약초사에게 숲 사정을 묻고 갈까, 바로 숲으로 들어갈까.'],
+  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','따라 그리면 기술 하나가 손에 붙는다. 대신 손끝이 상한다.'],
+  training:['꽃잎이 깔린 공터다. 수호자에게 가기 전에 손을 풀어 둔다.'],
+  camp:['큰 나무 너머 공터에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다.','소매에 묶은 리본이 바람에 흔들린다.']},
  {arrival:['여름의 땅. 사람들은 물을 긷고 짐을 나를 때도 마법을 쓴다.','봄의 책을 품고 협곡으로 들어선다. 아무도 내가 어디서 왔는지 묻지 않는다.'],
   stone:['표석에 오래된 문자가 새겨져 있다. 악마의 마법을 길들였다는 기록이다.','지금 손끝의 불씨도 같은 뿌리에서 왔다.'],
   training:['햇살 아래 마법을 다듬는다. 이 힘이 원래 누구의 것이었든, 지금은 살아남는 데 필요하다.'],
@@ -239,7 +239,7 @@ for(let index=1;index<ROUTE.length;index++) {
     ]},
     {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
     {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',vignette:'study',text:STORY_BEATS[index].training,choices:[
-      {label:'가진 기술을 수련한다',detail:'내 기술 하나를 골라 한 단계 강화',reward:'train',result:'익힌 동작을 하나씩 되짚었다. 기술 하나가 손끝에서 더 선명해진다.'},
+      {label:'기본 공격을 다듬는다',detail:'기본 공격 한 등급 강화',reward:'train',result:'같은 동작을 몇십 번 되풀이했다. 이제 생각보다 손이 먼저 나간다.'},
       {label:'여행복을 손질하고 푹 쉰다',detail:'체력 30 회복',effect:{heal:30},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
     ]},
     {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',vignette:'rest',text:STORY_BEATS[index].camp,choices:[
@@ -259,8 +259,8 @@ const AMBUSHERS=['needleRoot','reedSerpent','leafMantis','snowLynx','shardHare',
 for(const [stage,chapter] of CHAPTERS.entries()){
   const old=chapter.nodes.map((node,legacyIndex)=>({...node,legacyIndex}));
   const study={type:'story',background:'forest',vignette:'study',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:STORY_BEATS[stage].stone,choices:[
-    {label:'문양을 손끝에 새긴다',detail:'체력 −8 · 패시브 하나 고르기',effect:{damage:8},reward:'passive',result:'손끝이 저렸지만 문양의 결이 몸에 스몄다. 무엇을 새길지 고를 수 있다.'},
-    {label:'안전한 길로 돌아간다',detail:'체력 8 회복',effect:{heal:8},result:'조용한 길에서 숨을 골랐다.'},
+    {label:'문양을 따라 그린다',detail:'체력 −8 · 기술 하나 한 등급 강화',effect:{damage:8},reward:'passive',result:'손끝이 저렸다. 대신 기술 하나가 전보다 손에 붙는다.'},
+    {label:'그냥 지나간다',detail:'체력 8 회복',effect:{heal:8},result:'표석을 지나쳐 조용한 길에서 숨을 골랐다.'},
   ]};
   // The first spring keeps its scripted root; later seasons hide one of their own creatures.
   // needleRoot stays allowed so a save made at this fork before the bestiary still loads.

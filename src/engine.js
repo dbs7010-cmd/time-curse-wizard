@@ -172,7 +172,7 @@ function beginNode(state, events) {
 }
 
 function die(state, events) {
-  events.push({ type: 'death', text: '불씨가 꺼지고, 시간은 첫 번째 봄으로 돌아간다.' });
+  events.push({ type: 'death', text: '쓰러졌다. 첫 번째 봄으로 돌아간다.' });
   const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage',state.difficulty||DEFAULT_DIFFICULTY);
   reset.trial=Boolean(state.trial);
   reset.scene = 'death';
@@ -180,6 +180,16 @@ function die(state, events) {
 }
 
 export const STORY_REWARDS=['train','passive','shop'];
+const STORY_PICKLESS=['train','passive'];
+function storyUpgrade(state,kind){
+  const start=talentOf(state).start,level=id=>SPELLS[id].type==='basic'?(state.build.basics?.[id]||1):state.build.actives[id]||0;
+  const open=id=>SPELLS[id]&&!legendOf(state,id)&&level(id)<Math.min(SPELLS[id].maxLevel,EPIC);
+  const others=[...Object.keys(state.build.actives).filter(id=>id!==start),'guard'].filter(open);
+  const pool=kind==='train'?(open(start)?[start]:others):(others.length?others:open(start)?[start]:[]);
+  if(!pool.length){effect(state,{heal:16});return null;}
+  const id=pool[Math.floor(random(state)*pool.length)],from=level(id);learnSkill(state,id);
+  return {id,from,to:level(id)};
+}
 export const CORPSE_OFFER='corpse:raise';
 function weakestCorpse(state){const m=state.minions||[];if(m.length<TALENT_RULES.corpseLimit)return undefined;return m.map((c,i)=>({i,v:c.hp*c.level})).sort((a,b)=>a.v-b.v)[0].i;}
 function raiseCorpse(state,events,replace){
@@ -483,10 +493,14 @@ export function step(previous, action) {
     events.push({ type: 'choice' });
     if(choice.effect?.fireball||choice.effect?.power)events.push({type:'upgrade'});
     if(choice.effect?.potions)events.push({type:'itemGain',amount:choice.effect.potions});
+    // Story steps never open a pick screen (picks come only after a fight): training raises the
+    // basic attack one grade, the carved stone raises another skill the hero owns.
+    const upgrade=['train','passive'].includes(choice.reward)?storyUpgrade(state,choice.reward):null;
+    if(upgrade)events.push({type:'upgrade'});
     if (state.player.hp <= 0) return { state: die(state, events), events };
     const deltas = {};
     for(const key of ['hp','maxHp','mana','maxMana','power','fireball','armor','regen','burn','potions','coins'])if(state.player[key]!==before[key])deltas[key]=state.player[key]-before[key];
-    state.outcome = { index: action.index, deltas,...(choice.encounter?{encounter:choice.encounter}:{}),...(choice.reward?{reward:choice.reward}:{}),...(choice.skip?{skip:choice.skip}:{}) };
+    state.outcome = { index: action.index, deltas,...(upgrade?{upgrade}:{}),...(choice.encounter?{encounter:choice.encounter}:{}),...(choice.reward&&!STORY_PICKLESS.includes(choice.reward)?{reward:choice.reward}:{}),...(choice.skip?{skip:choice.skip}:{}) };
     state.pendingEnemy = choice.nextEnemy || null;
     state.scene = 'outcome';
   } else if(action.type === 'continue') {

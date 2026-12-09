@@ -725,3 +725,4 @@ body[data-mode="journey"][data-scene="chapter"] .tome-options{margin:8px 0 6px}
 body[data-mode="journey"][data-scene="chapter"] .tome-option{padding:7px 5px;gap:3px}
 body[data-mode="journey"][data-scene="chapter"] .conclusion>.primary,body[data-mode="journey"][data-scene="chapter"] .conclusion>.text-button{margin-top:auto}
 body[data-mode="journey"][data-scene="chapter"] :is(#action-panel,.conclusion){flex:1 0 auto;display:flex;flex-direction:column}
+body[data-scene="menu"]:is([data-menu-step="prologue"],[data-menu-step="talent"],[data-menu-step="difficulty"]) #scene-label{display:none}
