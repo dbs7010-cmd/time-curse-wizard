@@ -466,3 +466,20 @@ body[data-menu-step="prologue"] #battle-painting::after{content:'';position:abso
 .slot-tag{position:absolute;inset:auto 0 0;padding:1px 0;font-size:9.5px;line-height:1.3;text-align:center;color:#f4ecd6;background:#0b151ccc}
 .slot-passives .slot{border-radius:3px}
 .slot-passives .slot-tag{font-size:8px}
+
+/* v11: bottom tab bar and button-list settings */
+body[data-mode="journey"] #shop-open,body[data-mode="journey"] #bag-open,body[data-mode="journey"] #history-open,body[data-mode="journey"] #settings-open{display:none}
+.tabbar{position:sticky;bottom:0;z-index:40;flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(#101c19,#0b1411);border-top:1px solid #c9a95e55;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar[hidden]{display:none}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:6px 2px;border:0;background:none;color:#d3c9a6;font-size:12.5px;font-weight:600;border-radius:6px;transition:background .15s,color .15s,transform .12s}
+.tab svg{width:26px;height:26px;color:#c9a95e;filter:drop-shadow(0 0 5px #c9a95e55)}
+.tab:not(:disabled):active{transform:scale(.93);background:#c9a95e22}
+@media (hover:hover){.tab:not(:disabled):hover{background:#c9a95e1a;color:#f4ecd6}}
+.tab:disabled{opacity:.45}
+.settings-list{display:grid;gap:9px;margin-top:4px}
+.setting-button{width:100%;min-height:50px;padding:10px 14px;border:1px solid #c9a95e66;border-radius:4px;background:linear-gradient(#34493a,#243428);color:#f4ecd6;font-size:16px;font-weight:600;transition:transform .12s,border-color .15s}
+.setting-button:active{transform:scale(.97)}
+.setting-button.danger{background:linear-gradient(#6b3a2f,#4a281f);border-color:#e0a08a;word-break:keep-all}
+.setting-button.quiet{background:#16231f;color:#d3c9a6;font-weight:500}
+.help-part{margin:0 0 12px}.help-part h3{margin:0 0 4px;font-size:14px;color:#e6c98a}.help-part p{margin:3px 0;font-size:14px;line-height:1.6;word-break:keep-all}
+#dialog-content .slot-title{display:none}

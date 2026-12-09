@@ -32,6 +32,7 @@ if(journeyMode)try{
   restored=decodeSpringSave(localStorage.getItem(SPRING_SAVE_KEY));
   const saved=JSON.parse(localStorage.getItem(SPRING_SETTINGS_KEY));
   for(const key of ['muted','reducedMotion','fast'])if(typeof saved?.[key]==='boolean')settings[key]=saved[key];
+  for(const key of ['music','effects'])if(typeof saved?.[key]==='number'&&saved[key]>=0&&saved[key]<=1)settings[key]=saved[key];
   for(const key of ['music','effects'])if(typeof saved?.[key]==='number')settings[key]=Math.min(1,Math.max(0,saved[key]));
 }catch{}
 const sound=new Soundscape(settings);
@@ -63,6 +64,18 @@ if(journeyMode){
   const storeButton=button('','icon-button',()=>shop.show());storeButton.id='shop-open';storeButton.setAttribute('aria-label','상점');storeButton.append(icon('coin'));$('#settings-open').before(storeButton);
   bagButton=button('','icon-button',()=>journeyViews.bag(dialog('마법서와 기술')));bagButton.id='bag-open';bagButton.setAttribute('aria-label','마법서와 기술');bagButton.append(icon('book'));
   $('#settings-open').before(bagButton);
+  // Bottom tabs: shop, what I carry, record, guide, settings. They replace the small header icons.
+  const bar=$('#tabbar');
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','내 칸','book',()=>{const c=dialog('내 칸');if(state){c.append(slotBar(state));journeyViews.bag(c);}}],['log','기록','clock',()=>$('#history-open').click()],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
+    const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
+  }
+}
+function showHelp(){
+  const c=dialog('안내');
+  const part=(title,lines)=>{const box=h('section','help-part');box.append(h('h3','',title));for(const l of lines)box.append(h('p','',l));c.append(box);};
+  part('전투',['기술을 눌러 공격하고, 적의 예고 문장을 읽고 막거나 피해요.','방어는 받는 피해를 줄이고, 집중은 다음 공격을 키워요. 약초는 체력을 회복해요.']);
+  part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','같은 쌍의 기술과 패시브를 2단계까지 키우면 빌드가 완성돼요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 호흡은 최대 체력을 올려요.']);
+  part('죽으면',['모든 성장이 사라지고 첫 봄부터 다시 시작해요. 영구 능력치는 없어요.']);
 }
 
 function persist(next=state,enemyId=lastEnemyId){
@@ -352,6 +365,7 @@ function render(){
   document.body.dataset.scene=menu?'menu':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
+  const tabbar=$('#tabbar');if(tabbar){tabbar.hidden=menu||!state;for(const tab of tabbar.querySelectorAll('.tab'))tab.disabled=busy;}
   $('.result-strip').hidden=menu||(journeyMode&&state.scene!=='battle');
   if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'사계절':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
@@ -452,19 +466,22 @@ $('#history-open').onclick=()=>{
   for(const entry of history){content.append(h('p','history-line','T'+entry.turn+' · '+entry.lines.map(line=>line.text).join(' / ')));}
 };
 $('#settings-open').onclick=()=>{
-  const content=dialog('설정');
-  for(const [key,label,invert] of [['muted','사운드',true],['reducedMotion','움직임 줄이기',false],['fast','전투 2배속',false]]){
-    const row=h('label','',label),input=document.createElement('input');input.type='checkbox';input.checked=invert?!settings[key]:settings[key];input.dataset.setting=key;
-    input.onchange=()=>{settings[key]=invert?!input.checked:input.checked;if(key==='reducedMotion'&&settings[key])renderer.clear();sound.update(settings);persistSettings();void sound.unlock();};row.append(input);content.append(row);
+  const content=dialog('설정'),list=h('div','settings-list');content.append(list);
+  const row=(text,run)=>{const b=button('','setting-button',()=>run(b));b.textContent=typeof text==='function'?text():text;b.dataset.label=b.textContent;list.append(b);return b;};
+  const toggle=(label,get,set)=>{const b=row(()=>label(get()),()=>{set(!get());b.textContent=label(get());sound.update(settings);persistSettings();void sound.unlock();});};
+  toggle(on=>on?'배경음악 끄기':'배경음악 켜기',()=>settings.music>0,on=>{settings.music=on?.16:0;if(on)settings.muted=false;});
+  toggle(on=>on?'효과음 끄기':'효과음 켜기',()=>settings.effects>0,on=>{settings.effects=on?.45:0;if(on)settings.muted=false;});
+  toggle(on=>on?'전투 속도 빠름':'전투 속도 보통',()=>settings.fast,on=>{settings.fast=on;});
+  toggle(on=>on?'움직임 줄이기 켬':'움직임 줄이기 끔',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
+  if(journeyMode&&state){
+    const title=row('여정 선택으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
+    // Restarting throws the whole run away, so it asks twice.
+    const again=row('다시 시작하기',()=>{
+      if(again.dataset.sure!=='yes'){again.dataset.sure='yes';again.textContent='정말 처음부터? 한 번 더 누르면 이 여정이 사라져요';again.classList.add('danger');return;}
+      $('#details').close();void restart();
+    });again.id='restart-run';
   }
-  for(const [key,label] of [['music','음악'],['effects','효과음']]){
-    const row=h('label','',label),input=document.createElement('input');input.type='range';input.min='0';input.max='1';input.step='.05';input.value=settings[key];input.setAttribute('aria-label',label+' 음량');
-    input.oninput=()=>{settings[key]=Number(input.value);sound.update(settings);persistSettings();};row.append(input);content.append(row);
-  }
-  const help=button('방어·집중·약초','text-button',()=>{
-    $('#dialog-title').textContent='기본 행동';content.replaceChildren(h('p','','방어 · 받는 피해 70% 감소.'),h('p','','집중 · 보호막 3, 다음 공격 +20%. 적이 준비 중이면 다음 행동 우선권.'),h('p','','약초 · 체력 34 회복, 해독.'));
-  });content.append(help);
-  if(journeyMode&&state){const title=button('여정 선택으로','text-button',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';content.append(title);}
+  const close=row('닫기',()=>$('#details').close());close.classList.add('quiet');
 };
 document.addEventListener('keydown',event=>{
   if(event.repeat||busy||menu||$('#details').open||state?.scene!=='battle'||/INPUT|SELECT|TEXTAREA/.test(event.target.tagName))return;
