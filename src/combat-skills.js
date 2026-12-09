@@ -13,7 +13,7 @@ export const TALENT_RULES={
   shieldCounter:1,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
   deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
-  armorCap:.55,reservoir:.1,
+  armorCap:.55,reservoir:.15,
   corpseLimit:2,corpseHp:.35,corpseAttack:.5,corpseBase:4,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
@@ -24,7 +24,7 @@ export const TALENT_RULES={
   commandBoost:.15,darkShare:.35,darkHp:40,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
                                 // 시체 돌격: each corpse hits for its full blow
-  throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
+  throneGuard:.06,throneAttack:.25,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:'',toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
   if(b.burnTurns>0&&b.burn>0)b.burnTurns=b.burn;else{b.burn=0;b.burnTurns=0;}
@@ -41,7 +41,7 @@ export function chargeLimit(state){return 3+passiveLevel(state,'capacitor');}
 // One volley of the alchemist's devices (overclocked shots are stronger).
 export function deviceVolley(state,charged=true){
   const p=state.player,b=state.battle,boosted=b.deviceBoost>0;
-  return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+2*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
+  return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+Math.floor(p.power*TALENT_RULES.devicePower)+3*passiveLevel(state,'gearTrain'))*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
 }
 // A raised corpse fights with the moves of the enemy it was: its attacks in the same order, and
 // one trait from that enemy's school.
@@ -69,7 +69,7 @@ export function corpseStrike(state,m,{hurtEnemy,lines,boost=1}){
   return total;
 }
 // A raised corpse's blow.
-export function corpseBlow(state,m){return Math.round((m.attack+Math.floor(state.player.power*TALENT_RULES.corpsePower)+2*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone')));}
+export function corpseBlow(state,m){return Math.round((m.attack+Math.floor(state.player.power*TALENT_RULES.corpsePower)+3*passiveLevel(state,'wispChorus'))*(1+TALENT_RULES.throneAttack*passiveLevel(state,'corpseThrone')+.1*passiveLevel(state,'deathPulse')));}
 export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyName='적'}) {
   const p=state.player,b=state.battle,data=SKILLS[id],level=skillLevel(state,id)||1,legend=legendOf(state,id);
   const healMul=legend==='spring'?1.6:1,shieldMul=legend==='bulwark'?1.6:1;
@@ -138,7 +138,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   // 마력 검 swaps between blade and magic every time, so it always sets off 연계.
   const kind=branch==='flip'?'magic':data.alternate?(b.lastKind==='magic'?'blade':'magic'):data.kind;
   let hits=(data.hits||1)+(id==='arcslash'&&state.build.path==='blade'?TALENT_RULES.bladeHits:0);
-  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?3*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
+  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?4*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
   if(branch==='deepStance')counter*=2;
   if(branch==='thornWall'||branch==='spikes')counter+=6;
   if(branch==='rally'||branch==='bleedCut')b.rally=1;
@@ -174,15 +174,15 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.ignite&&branch!=='flare'&&b.burn>0&&b.burnTurns>0){const left=burnLeft(b);const flare=hurtEnemy(Math.ceil(left*TALENT_RULES.igniteRate),'burn');lines.push('화상이 한꺼번에 터진다. '+flare+' 피해.');b.burn=0;b.burnTurns=0;if(b.hp<=0)return {guard:false,skip:false,counter:0};}
     // Alchemist — 약물: a red and a blue reagent on the enemy make the next detonation burst.
     const burst=Boolean(data.detonate&&b.reagentA&&b.reagentB);if(burst){b.reagentA=b.reagentB=false;lines.push('두 시약이 엉겨 붙어 터진다.');}
-    if(data.detonate){if(hasSynergy(state,'combustion')){base+=Math.floor(burnLeft(b)*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*3);if(branch==='shockwave'&&b.charges>=3){skip=true;lines.push('충격파가 적을 묶는다.');}b.charges=branch==='relay'?Math.floor(b.charges/2):0;}
+    if(data.detonate){if(hasSynergy(state,'combustion')){base+=Math.floor(burnLeft(b)*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*4);if(branch==='shockwave'&&b.charges>=3){skip=true;lines.push('충격파가 적을 묶는다.');}b.charges=branch==='relay'?Math.floor(b.charges/2):0;}
     let boost=1;
     if(burst)boost+=TALENT_RULES.reagentBurst;
     if(legend==='surge')boost+=.6;
-    const focused=b.focused;if(focused)boost+=.25*passiveLevel(state,'focusLens');
+    const focused=b.focused;if(focused)boost+=.35*passiveLevel(state,'focusLens');
     const piercing=focused&&id==='comet'&&hasSynergy(state,'glassFocus');
     if(kind==='blade'){
       b.bladeStreak=Math.min(3,b.bladeStreak+1);
-      boost+=.08*b.bladeStreak*passiveLevel(state,'edgeDrive');
+      boost+=.12*b.bladeStreak*passiveLevel(state,'edgeDrive');
       if(b.runeBonus){boost+=branchOf(state,'runeEdge')==='deepRune'?.6:.25;if(b.runeTwin>0)b.runeTwin--;else b.runeBonus=false;}
     }else b.bladeStreak=0;
     if(b.ashMark&&id!=='ashBrand'){boost+=.4;b.ashMark=0;}
@@ -192,6 +192,10 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='heavyCharge')boost+=.3;
     if(id==='arcslash'&&state.build.path==='blade')boost+=TALENT_RULES.bladeBoost;
     if(id==='sparkcoil'&&state.build.path==='blast')boost+=TALENT_RULES.blastCoil;
+    if(b.weaken>0)boost+=.12*passiveLevel(state,'frostHeart');
+    if(id==='chargeStrike')boost+=.15*passiveLevel(state,'chargeWeight');
+    if(kind==='blade')boost+=.1*passiveLevel(state,'swordSense');
+    boost+=.08*passiveLevel(state,'refinedMix');
     if(branch==='swiftCut')boost+=.4;
     // 맞받을 자세 and 흘려 베기 store power for the next blow.
     if(b.braced){boost+=b.braced;b.braced=0;}
@@ -201,7 +205,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='boneSpear')boost+=.6*(state.minions||[]).filter(m=>m.hp>0).length;
     // Talent rules, each visible in the hero's status and named in the log.
     // Spellblade — 연계: switching between blade and magic strikes harder and raises a small shield.
-    if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.15*passiveLevel(state,'pairedRunes')+(branch==='edgeSurge'?.3:0);gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0)+(branch==='edgeShield'?3:0));lines.push('검과 마법이 맞물린다.');}
+    if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.2*passiveLevel(state,'pairedRunes')+(branch==='edgeSurge'?.3:0);gainShield(state,TALENT_RULES.linkShield+(hasSynergy(state,'crossedRunes')?5:0)+(branch==='edgeShield'?3:0));lines.push('검과 마법이 맞물린다.');}
     b.lastKind=kind;b.focused=false;b.casts++;
     // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
     const resonance=state.talent==='mage'&&(!state.build.path||state.build.path==='arcane')&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
@@ -229,7 +233,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if((branch==='split'||branch==='kindle')&&b.hp>0)addBurn(b,2+level+(branch==='kindle'?hits-1:0));
     if(legend==='echo'&&b.hp>0)totalDamage+=hurtEnemy(Math.max(1,Math.round(base*boost*.5)),'echo',false);
     if(passiveLevel(state,'runeLeech'))heal(Math.floor(totalDamage*.04*passiveLevel(state,'runeLeech')));
-    if(b.hp>0&&b.casts%3===0&&passiveLevel(state,'echoRune'))totalDamage+=hurtEnemy(Math.round(base*.22*passiveLevel(state,'echoRune')),'echo',false);
+    if(b.hp>0&&b.casts%3===0&&passiveLevel(state,'echoRune'))totalDamage+=hurtEnemy(Math.round(base*.3*passiveLevel(state,'echoRune')),'echo',false);
     if(b.hp>0&&kind==='blade'&&b.bladeStreak===3&&hasSynergy(state,'afterimage')){totalDamage+=hurtEnemy(Math.round(base*.2),'echo');b.bladeStreak=0;}
     if(b.casts%3===0&&hasSynergy(state,'braidEcho')){for(const key of Object.keys(b.cooldowns))b.cooldowns[key]=Math.max(0,b.cooldowns[key]-1);if(!b.echoRefundUsed&&Number.isFinite(remainingUses(state,id))){state.build.uses[id]=Math.min(maxUses(state,id),state.build.uses[id]+1);b.echoRefundUsed=true;}}
     if(id==='runeEdge'){b.runeBonus=true;b.runeTwin=branch==='twinRune'?1:0;}
@@ -237,7 +241,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='feast'&&b.hp<=0)healSkill(15);
     if(branch==='leech')heal(Math.round(totalDamage*.15));
     const vialBurn=branch==='napalm'?9:branch==='venom'?0:data.burn||0;
-    let burn=p.burn+passiveLevel(state,'embers')*2+vialBurn+(id==='fireball'&&state.build.path==='fire'?TALENT_RULES.fireBurn:0)+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*2:0);
+    let burn=p.burn+passiveLevel(state,'embers')*3+vialBurn+(id==='fireball'&&state.build.path==='fire'?TALENT_RULES.fireBurn:0)+(id==='sunburst'?7:0)+(data.detonate?passiveLevel(state,'blastSalt')*3:0);
     if(resonance)burn=Math.max(burn,TALENT_RULES.resonanceBurn);
     if(burn)addBurn(b,burn+(branch==='deep'?3:0));
     if(branch==='dualDip')b.reagentA=b.reagentB=true;
@@ -280,5 +284,6 @@ export function learnSkill(state,id,replace) {
   if(data.type==='active'&&id!==talentOf(state).start)state.build.uses[id]=level?Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id,level))+1):maxUses(state,id);
   if(['denseArmor','ironhide'].includes(id))state.player.armor=Math.min(20,state.player.armor+1);
   if(id==='renewal')state.player.regen=Math.max(state.player.regen,Math.min(8,state.player.regen+1));
+  if(id==='might')state.player.power=Math.min(300,state.player.power+3);
   if(id==='vitality'){state.player.maxHp=Math.min(999,state.player.maxHp+12);state.player.hp=Math.min(state.player.maxHp,state.player.hp+12);}
 }

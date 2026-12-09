@@ -210,7 +210,7 @@ function raiseCorpse(state,events,replace){
 }
 // Pedlar prices in silver (a fight pays 7, a guardian 20).
 export const SHOP_PRICES={gear:32,stat:20,potion:10};
-export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[id]?SHOP_PRICES.gear:SHOP_PRICES.stat;}
+export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[id]||rewardSkill(id)?SHOP_PRICES.gear:SHOP_PRICES.stat;}
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
     // With only three free slots, owned skills come back more often so builds can climb grades.
@@ -222,7 +222,7 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
-  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].flatMap(id=>skillOffers(state,id)),passive=skillPool(state,'passive').map(skillOfferId),stats=equipmentPool(state).length?equipmentPool(state):passive; // 2026-12-09: rewards are skills and gear only (no stat or sigil cards)
+  const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].flatMap(id=>skillOffers(state,id)),passive=skillPool(state,'passive').map(skillOfferId),stats=passive; // 2026-12-09: no gear any more (user: too many kinds). Rewards are skills and passives.
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
@@ -241,12 +241,14 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1
     const owned=id=>{const k=rewardSkill(id);return k&&(state.build.actives[k]||state.build.basics?.[k]);};
     const take=(pool,count)=>{const out=[];for(let n=0;n<count;n++){const left=pool.filter(id=>!out.includes(id));if(!left.length)break;out.push(pick(left));}return out;};
     if(kind==='train'){const pool=[...skillPool(state,'active'),...skillPool(state,'basic')].flatMap(id=>skillOffers(state,id)).filter(owned);if(pool.length)return take(pool,3);}
-    if(kind==='shop'){const gear=equipmentPool(state);return [...take(gear,3),'potion'];}
+    if(kind==='shop')return [...take(passive,3),'potion'];
     return take(passive.length?passive:stats,3);
   }
   if(kind==='item'){
-    // Three gear cards, as in the reference (skills: two); when the gear runs out, skills fill the gap.
-    const selected=[];for(let n=0;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}return selected;
+    // Three passive cards (skills: two); when the passives run out, skills fill the gap.
+    // The first card is one of the talent's own passives when one is left (they are the stronger ones).
+    const mine=stats.filter(id=>SPELLS[rewardSkill(id)]?.talent===state.talent);
+    const selected=mine.length?[pick(mine)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}return selected;
   }
   if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
     return [pick(skillOffers(state,'runeEdge')),pick(blades),pick([...passive,...stats])];
@@ -365,7 +367,7 @@ function battleAction(state, id, events) {
     if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
     if(gk==='smoke')b.evade=Math.max(b.evade||0,TALENT_RULES.smokeTurns);
     if(legendOf(state,'guard')==='thorn')counter+=5;
-    counter+=passiveLevel(state,'mirrorEdge')*3;
+    counter+=passiveLevel(state,'mirrorEdge')*4;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     if(passiveLevel(state,'focusLens'))b.focused=true;
     events.push({ type: 'guard' }); lines.push(guardOf(state).name+'.');
@@ -400,10 +402,10 @@ function battleAction(state, id, events) {
     const damage = hurtEnemy(b.burn, 'burn'); b.burn--; b.burnTurns=b.burn; lines.push('화상이 '+foe+josa(foe,'을','를')+' 태운다. '+damage+' 피해.');
     if (b.hp <= 0) { win(state, events); return state; }
   }
-  if(b.curse>0){const damage=hurtEnemy(b.curse,'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.10*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
-  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+2*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?2.5*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1)+(wispPath?p.power*TALENT_RULES.wispPower:0);const damage=hurtEnemy(Math.round(b.summons*each)+Math.floor(p.power/5),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
+  if(b.curse>0){const damage=hurtEnemy(Math.round(b.curse*(1+.1*passiveLevel(state,'deathPulse'))),'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.15*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
+  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+3*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?2.5*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1)+(wispPath?p.power*TALENT_RULES.wispPower:0);const damage=hurtEnemy(Math.round((b.summons*each+Math.floor(p.power/5))*(1+.1*passiveLevel(state,'deathPulse'))),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
   // Alchemist toxin on the enemy: deals its stacks, then fades by one.
-  if(b.toxin>0){const damage=hurtEnemy(b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
+  if(b.toxin>0){const damage=hurtEnemy(Math.round((b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower))*(1+.2*passiveLevel(state,'venomGland')+.08*passiveLevel(state,'refinedMix'))),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
   // Necromancer corpses: each raised corpse strikes every turn.
   // Necromancer corpses no longer strike on their own: 시체 돌격 sends them in (combat-skills.js).
   // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
@@ -464,14 +466,14 @@ function battleAction(state, id, events) {
       if(p.hp<=0)break;
       // Guardian — 반격: every blow caught on the shield is answered.
       const riposte=state.talent==='guardian'&&absorbed>0?TALENT_RULES.shieldCounter+Math.floor(p.power*TALENT_RULES.shieldCounterPower):0;
-      const baseReflection=counter+riposte+(b.heroThorns||0)+(damage>0?passiveLevel(state,'thorns')*2:0);
+      const baseReflection=counter+riposte+(b.heroThorns||0)+(damage>0?passiveLevel(state,'thorns')*3:0);
       const reflected=baseReflection+(baseReflection>0&&hasSynergy(state,'woundedThorns')&&p.hp<=p.maxHp*.65?3:0);
       if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(b.rally)heal(2);if(b.hp<=0)break;}
     }
     if(p.hp>0&&b.hp>0&&move.drain&&total>0){const old=b.hp;b.hp=Math.min(b.maxHp,b.hp+Math.round(total*move.drain));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push('흡수 · '+(b.hp-old)+' 회복');}}
     if(p.hp>0&&reflectedOnce&&hasSynergy(state,'mirrorReply'))heal(3);
     if(p.hp>0&&shieldBroke&&hasSynergy(state,'barkBreath'))heal(3);
-    if(p.hp>0&&b.hp>0&&move.heavy&&b.summons&&hasSynergy(state,'nightChoir'))hurtEnemy(Math.round(b.summons*(3+2*passiveLevel(state,'wispChorus'))*.5),'summon');
+    if(p.hp>0&&b.hp>0&&move.heavy&&b.summons&&hasSynergy(state,'nightChoir'))hurtEnemy(Math.round(b.summons*(3+3*passiveLevel(state,'wispChorus'))*.5),'summon');
     // Wisps raised by a necromancer-school enemy join every attack.
     for(let w=0;w<(move.minions||0)&&p.hp>0;w++){let hit=move.minion;if(guard)hit=Math.max(0,Math.ceil(hit*guardFactor(state)));const absorbed=Math.min(b.shield,hit);b.shield-=absorbed;hit-=absorbed;p.hp=Math.max(0,p.hp-hit);total+=hit;events.push({type:'hit',target:'player',amount:hit,hp:p.hp,absorbed,minion:true,guarded:guard});}
     if(move.minions&&p.hp>0)lines.push('망령이 함께 덤벼든다.');
@@ -571,6 +573,7 @@ export function step(previous, action) {
       const id=state.reward.offers[action.index];if(!id||state.reward.sold.includes(action.index))throw new Error('이미 팔린 물건이에요.');
       const price=shopPrice(id);if(state.player.coins<price)throw new Error('은화가 부족해요.');
       if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);effect(state,EQUIPMENT[id].effect);state.inventory.push(id);}
+      else if(rewardSkill(id)){if(!rewardInfo(state,id))throw new Error('지금 배울 수 없는 패시브예요.');learnSkill(state,rewardSkill(id));}
       else{effect(state,REWARDS[id].effect);if(id!=='potion')state.perks.push(id);}
       state.player.coins-=price;state.reward.sold.push(action.index);
       events.push({type:'reward'});if(id==='potion')events.push({type:'itemGain',amount:1});

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { newRun, step, validRun, currentNode, shopPrice, SHOP_PRICES } from '../src/engine.js';
 import { REWARDS } from '../src/content.js';
 import { EQUIPMENT } from '../src/builds.js';
+import { SKILLS, rewardSkill } from '../src/skills.js';
 
 const at=(stage,node,talent='mage')=>{const s=newRun(5150,talent);s.stage=stage;s.node=node;s.scene='story';if(stage>0)s.player.books=['spring'];return s;};
 const pickBy=(s,label)=>currentNode(s).choices.findIndex(c=>c.label===label);
@@ -28,14 +29,15 @@ test('a carved stone offers three passive cards for a little health',()=>{
   const before=Object.keys(s.build.passives).length;const next=step(s,{type:'take',index:0}).state;assert.ok(Object.keys(next.build.passives).length>=before);assert.equal(next.node,5);
 });
 
-test('the pedlar sells talent gear, items and potions for silver; several buys, then leave',()=>{
+test('the pedlar sells passives and potions for silver (no gear); several buys, then leave',()=>{
   let s=at(1,0);s.player.coins=60;
   s=step(s,{type:'choose',index:pickBy(s,'마을 행상에게 들른다')}).state;s=step(s,{type:'continue'}).state;
   assert.equal(s.reward.kind,'shop');assert.ok(s.reward.offers.includes('potion'));assert.ok(validRun(s));
-  assert.ok(s.reward.offers.filter(id=>EQUIPMENT[id]).every(id=>['mage','common'].includes(EQUIPMENT[id].talent)));assert.ok(s.reward.offers.every(id=>id==='potion'||EQUIPMENT[id]),'the pedlar sells gear and herbs, no sigils');
-  const gear=s.reward.offers.findIndex(id=>EQUIPMENT[id]);
+  assert.ok(s.reward.offers.every(id=>id==='potion'||SKILLS[rewardSkill(id)]?.type==='passive'),'the pedlar sells passives and herbs, no gear');
+  assert.ok(!s.reward.offers.some(id=>EQUIPMENT[id]));
+  const gear=s.reward.offers.findIndex(id=>id!=='potion');const learned=rewardSkill(s.reward.offers[gear]);
   s=step(s,{type:'take',index:gear}).state;assert.equal(s.player.coins,60-SHOP_PRICES.gear);assert.equal(s.scene,'reward');assert.ok(validRun(s));
-  assert.ok(s.build.passives[EQUIPMENT[s.reward.offers[gear]].passive]);assert.throws(()=>step(s,{type:'take',index:gear}));
+  assert.ok(s.build.passives[learned]);assert.throws(()=>step(s,{type:'take',index:gear}));
   const potions=s.player.potions,p=s.reward.offers.indexOf('potion');s=step(s,{type:'take',index:p}).state;assert.equal(s.player.potions,potions+1);
   s.player.coins=0;const left=s.reward.offers.findIndex((id,i)=>!s.reward.sold.includes(i));assert.throws(()=>step(s,{type:'take',index:left}),/은화/);
   s=step(s,{type:'leave'}).state;assert.equal(s.node,1);assert.equal(s.scene,'battle');
