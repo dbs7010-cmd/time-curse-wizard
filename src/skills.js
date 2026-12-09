@@ -61,7 +61,7 @@ export const SKILLS = {
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수와 시체의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',18,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
-  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:3,cooldown:2,description:'적에게 독 6을 남기고, 3턴 동안 공격을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
+  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 4턴 동안 공격을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'불을 붙이고(잔불 5) 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
