@@ -7,17 +7,19 @@ import { maxUses,remainingUses } from './resources.js';
 export const TALENT_RULES={
   resonanceBoost:1,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
   linkBoost:.4,linkShield:5,                // 마법기사 연계: blade↔magic switch +40% and shield 5
-  guardShield:1,guardCounter:1,              // 수호자: guarding adds shield 1 and counter 1
+  guardShield:4,guardCounter:1,              // 수호자 버티기: shield 4 + power/4 (stacks) and counter 1
+  parry:4,smokeTurns:2,                      // 마법기사 받아치기 counter 4 + 20% power; 연금술사 연막 evade 2 turns
   shieldCounter:1,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
   deviceBase:5,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 5 + 30% power each charged turn
   armorCap:.55,reservoir:.1,
-  corpseLimit:2,corpseHp:.2,corpseAttack:.12,corpsePower:.1,  // 네크로맨서 시체: from a fallen normal enemy
+  corpseLimit:2,corpseHp:.35,corpseAttack:.6,corpseBase:5,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
   reagentBurst:2.5,                          // 연금술사 약물: both reagents on the enemy → detonation +250%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
   toxinPower:.4,
+  chargeBlow:1,                               // 시체 돌격: each corpse hits for its full blow
   throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:'',toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
@@ -64,6 +66,16 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   const evade=branch==='thickMist'?0:branch==='veil'?5:branch==='windStep'?1:data.evade||0;
   if(evade)b.evade=Math.max(b.evade,evade);
   if(data.corpseMend){const mend=branch==='fullMend'?.8:data.corpseMend;for(const m of state.minions||[])m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*mend));}
+  // 시체 돌격: the raised corpses fight only when the necromancer sends them in.
+  if(id==='boneCharge'&&b.hp>0){
+    for(const m of (state.minions||[]).filter(m=>m.hp>0)){
+      if(b.hp<=0)break;
+      const damage=hurtEnemy(Math.round(corpseBlow(state,m)*TALENT_RULES.chargeBlow*(branch==='frenzy'?1.3:1)),'corpse');
+      lines.push(m.name+' 시체가 달려든다. '+damage+' 피해.');
+      if(branch==='marrow')gainShield(state,3);
+      if(branch==='feast')m.hp=Math.min(m.maxHp,m.hp+Math.ceil(damage*.2));
+    }
+  }
   if(branch==='wake')for(const m of (state.minions||[]).filter(m=>m.hp>0)){if(b.hp<=0)break;const damage=hurtEnemy(corpseBlow(state,m),'corpse');lines.push(m.name+' 시체가 깨어 덤벼든다. '+damage+' 피해.');}
   if(branch==='instant'&&b.devices>0&&b.hp>0){const shot=deviceVolley(state);const damage=hurtEnemy(shot.amount,'device');lines.push('장치가 곧장 불을 뿜는다. '+damage+' 피해.');}
   // Shell-melting branches strip the enemy's shield and thorns before the blow.

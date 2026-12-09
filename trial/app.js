@@ -1,6 +1,6 @@
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice } from '../src/engine.js';
-import { buildOverview, buildHint, activeSynergies, EQUIPMENT } from '../src/builds.js';
-import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName } from '../src/skills.js';
+import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
+import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -215,6 +215,8 @@ function renderLog(lines){
   // A text RPG reads its fight: the last few lines of what actually happened, newest at the bottom.
   if(journeyMode&&state?.battle&&!menu){
     feed.dataset.prose='true';
+    // Turn-based, said plainly: one turn is one action of mine and one of the enemy's.
+    if(state.scene==='battle')feed.append(h('p','turn-count','턴 '+state.battle.turn));
     // An enemy acts in two beats: it shows its move in text, the player answers, then it lands.
     // The shown move closes the log as prose: no tier and no number before it acts.
     const shown=state.scene==='battle'&&state.battle.telegraphed?intent(state).tell:null;
@@ -228,7 +230,7 @@ function renderLog(lines){
   if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 읽고 행동을 선택하세요.'));
 }
 function showSkill(id){
-  const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):SKILLS[id].name);
+  const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):id==='guard'?guardOf(state).name:SKILLS[id].name);
   content.append(h('p','skill-role-note',gradeName(state,id)+' · '+ROLE_NAMES[skillRole(id)]+' 계열'+(SKILLS[id].type==='basic'?' · 기본 기술':'')),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
   if(legend)content.append(h('p','legend-note','레전더리 · '+legendOptions(id).find(o=>o.key===legend).text));
 }
@@ -271,9 +273,9 @@ function renderActions(){
     const cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
     action.dataset.skill=id;action.dataset.basic='true';action.dataset.grade=String(gradeOf(state,id));
     const stock=state.supplies.guard,cap=guardCapacity(state),unavailable=actionAvailability(state,id);
-    action.disabled=busy||Boolean(unavailable);action.title=unavailable||actionNames[id];
-    action.setAttribute('aria-label',actionNames[id]+' · '+stock+'회 남음');
-    const emblem=skillArt(id,icon(actionIcons[id],true));emblem.classList.add('skill-emblem');
+    action.disabled=busy||Boolean(unavailable);action.title=unavailable||guardOf(state).name;
+    action.setAttribute('aria-label',guardOf(state).name+' · '+stock+'회 남음');
+    const emblem=skillArt(id,icon(guardOf(state).icon,true));emblem.classList.add('skill-emblem');
     action.append(emblem,h('span','skill-badge',stock+'/'+cap));
     holdInfo(action,()=>showSkill(id));
     cell.append(action);return cell;
@@ -291,7 +293,8 @@ function renderConclusion(panel){
     const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 패시브를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
     view.append(h('h2','',heading?heading[0]:state.reward.boss?'수호자 격파':kind==='skill'?'기술':kind==='item'?'물품':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
-    if(state.reward.corpse&&state.talent==='necromancer'){
+    // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
+    if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')){
       const foe=enemyStats(state,state.reward.corpse),minions=state.minions||[],raise=h('div','corpse-raise');
       const note=h('p','corpse-note');note.append(icon('skull'),h('strong','','시체 '+minions.length+' / 2'));
       raise.append(note,h('p','corpse-copy',foe.name+'의 몸이 아직 식지 않았다.'));
@@ -311,7 +314,7 @@ function renderConclusion(panel){
           if(!needsMore){selected=index;replacement='';choice.classList.add('picked');act({type:'take',index});return;}
           if(selected!==index)replacement='';selected=index;renderActions();
         });
-      choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins);
+      choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins)||(shop&&Boolean(EQUIPMENT[id])&&!equipmentPool(state).includes(id));
       if(shop){choice.dataset.sold=String(sold);choice.append(h('span','shop-price'+(price>state.player.coins&&!sold?' short':''),sold?'구매함':'은화 '+price));choice.setAttribute('aria-label',data.title+(sold?' · 구매함':' · 은화 '+price));}
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
       const copy=h('span');copy.append(h('strong','',data.title));const terse=data.sigil?data.text:terseCopy(data.brief??data.text);if(terse)copy.append(h('small','',terse));
@@ -321,7 +324,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&data.type!=='passive'&&data.type!=='fusion'&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.sigil?'문장':data.branch&&!data.level?data.family+' 갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.branch&&!data.level?data.family+' 갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
@@ -427,7 +430,7 @@ function compactResult(events,id,move,striking=true){
   const incoming=events.filter(e=>e.type==='hit'&&e.target==='player').reduce((sum,e)=>sum+e.amount,0);
   const heal=events.filter(e=>e.type==='heal').reduce((sum,e)=>sum+e.amount,0);
   return [
-    {icon:SKILLS[id]?.icon||actionIcons[id]||'spark',text:(SKILLS[id]?.name||actionNames[id])+(outgoing?' · '+outgoing:heal?' · +'+heal:'')},
+    {icon:SKILLS[id]?.icon||actionIcons[id]||'spark',text:(id==='guard'?guardOf(state).name:SKILLS[id]?.name||actionNames[id])+(outgoing?' · '+outgoing:heal?' · +'+heal:'')},
     {icon:move.preparing?'clock':move.heavy?'fire':'sword',text:events.some(e=>e.type==='victory')?(enemyStats(state).boss?'수호자 격파':'전투 승리'):events.some(e=>e.type==='quick')?'즉시 · 예고 유지':events.some(e=>e.type==='priority')?'우선권 · 예고 유지':!striking?'움직임을 드러낸다':move.preparing?move.name:move.name+' · '+incoming+(id==='guard'?' · 방어':'')},
   ];
 }
@@ -452,7 +455,7 @@ async function act(action){
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){
-      renderLog([{icon:SKILLS[action.id]?.icon||actionIcons[action.id],text:SKILLS[action.id]?.name||actionNames[action.id]}]);
+      renderLog([{icon:SKILLS[action.id]?.icon||actionIcons[action.id],text:action.id==='guard'?guardOf(state).name:SKILLS[action.id]?.name||actionNames[action.id]}]);
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
       const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit'):event.type==='cast'&&SKILLS[event.spell]?.kind==='blade'?'blade-cast':event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];

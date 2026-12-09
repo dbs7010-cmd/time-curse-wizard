@@ -634,3 +634,6 @@ body[data-mode="journey"][data-scene="outcome"] .story-scene>.primary{margin-top
 body[data-mode="journey"][data-scene="story"] .story-choice{min-height:52px;justify-content:center;gap:6px;padding-block:11px}
 body[data-mode="journey"][data-scene="story"] .story-choices{gap:8px}
 .journey-menu[data-step="talent"] .talent-card img{aspect-ratio:4/5}
+
+/* Turn counter at the top of the battle log (2026-12-09). */
+#turn-log .turn-count{margin:0 0 4px;font-size:12px;opacity:.65;letter-spacing:.02em;}

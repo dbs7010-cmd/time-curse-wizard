@@ -1,5 +1,6 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
 import { shopPrice } from '../src/engine.js';
+import { EQUIPMENT,equipmentPool } from '../src/builds.js';
 import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
 
 const GEM_SPENT=new Map();
@@ -54,11 +55,12 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   }
   if(s.scene==='reward'){
     if(s.reward.corpse&&s.talent==='necromancer'){
-      const minions=s.minions||[];if(minions.length<2)return {type:"raise"};
-      if(!process.env.NOREP){const weakest=minions.map((m,i)=>({i,v:m.hp*m.level})).sort((a,b)=>a.v-b.v)[0];if(minions[weakest.i].level<=1||minions[weakest.i].hp<minions[weakest.i].maxHp*.4)return {type:'raise',replace:weakest.i};}
+      const card=s.reward.offers.indexOf('corpse:raise'),raise=extra=>card>=0?{type:'take',index:card,...extra}:{type:'raise',...extra};
+      const minions=s.minions||[];if(minions.length<2)return raise({});
+      if(!process.env.NOREP){const weakest=minions.map((m,i)=>({i,v:m.hp*m.level})).sort((a,b)=>a.v-b.v)[0];if(minions[weakest.i].level<=1||minions[weakest.i].hp<minions[weakest.i].maxHp*.4)return raise({replace:weakest.i});}
     }
     if(s.reward.kind==='shop'){
-      const buys=s.reward.offers.map((id,i)=>({i,v:s.reward.sold.includes(i)||shopPrice(id)>s.player.coins?-1:rewardScore(s,id,path,ban)})).filter(x=>x.v>=6).sort((a,b)=>b.v-a.v);
+      const buys=s.reward.offers.map((id,i)=>({i,v:s.reward.sold.includes(i)||shopPrice(id)>s.player.coins||(EQUIPMENT[id]&&!equipmentPool(s).includes(id))?-1:rewardScore(s,id,path,ban)})).filter(x=>x.v>=6).sort((a,b)=>b.v-a.v);
       return buys.length?{type:'take',index:buys[0].i}:{type:'leave'};
     }
     const scores=s.reward.offers.map(id=>rewardScore(s,id,path,ban));

@@ -40,8 +40,17 @@ export const EQUIPMENT=Object.fromEntries([
  equipment('gearTrain','alchemist','자동 장치','맞춤 황동 나사','gear',{power:2}),
  equipment('blastSalt','alchemist','폭발 연계','붉은 촉매 주머니','fire',{power:2}),
  equipment('capacitor','alchemist','장치 강화','유리 축전통','clock',{maxHp:6,heal:6}),
+ equipment('corpseThrone','necromancer','망령 소환','검은 뼈 왕관','skull',{maxHp:6,heal:6}),
+ // Gear any talent can find: each carries a common passive.
+ equipment('vitality','common','생존','두꺼운 망토','heart',{maxHp:10,heal:10}),
+ equipment('ironhide','common','생존','덧댄 가죽 조끼','shield',{maxHp:4,heal:4}),
+ equipment('renewal','common','생존','이슬 맺힌 부적','leaf',{maxHp:4,heal:4}),
+ equipment('evasion','common','회피','가벼운 장화','wind',{power:1}),
+ equipment('runeLeech','common','흡수','붉은 돌 반지','drop',{power:1}),
+ equipment('recovery','common','생존','낡은 물병','leaf',{maxHp:6,heal:6}),
+ equipment('precision','common','정밀','맑은 외알 안경','spark',{power:2}),
 ].map(item=>[item.id,item]));
-export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>item.talent===state.talent&&!state.inventory.includes(item.id)&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
+export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>(item.talent===state.talent||item.talent==='common')&&!state.inventory.includes(item.id)&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
 
 // ---- Build readout: what the player is assembling, shown on reward cards and in the bag. ----
 // A build is a pair (an active skill and a passive, each at level 2). These helpers only read.

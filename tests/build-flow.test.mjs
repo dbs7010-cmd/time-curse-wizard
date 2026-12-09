@@ -33,7 +33,7 @@ test('the pedlar sells talent gear, items and potions for silver; several buys, 
   let s=at(1,0);s.player.coins=60;
   s=step(s,{type:'choose',index:pickBy(s,'마을 행상에게 들른다')}).state;s=step(s,{type:'continue'}).state;
   assert.equal(s.reward.kind,'shop');assert.ok(s.reward.offers.includes('potion'));assert.ok(validRun(s));
-  assert.ok(s.reward.offers.filter(id=>EQUIPMENT[id]).every(id=>EQUIPMENT[id].talent==='mage'));
+  assert.ok(s.reward.offers.filter(id=>EQUIPMENT[id]).every(id=>['mage','common'].includes(EQUIPMENT[id].talent)));assert.ok(s.reward.offers.every(id=>id==='potion'||EQUIPMENT[id]),'the pedlar sells gear and herbs, no sigils');
   const gear=s.reward.offers.findIndex(id=>EQUIPMENT[id]);
   s=step(s,{type:'take',index:gear}).state;assert.equal(s.player.coins,60-SHOP_PRICES.gear);assert.equal(s.scene,'reward');assert.ok(validRun(s));
   assert.ok(s.build.passives[EQUIPMENT[s.reward.offers[gear]].passive]);assert.throws(()=>step(s,{type:'take',index:gear}));

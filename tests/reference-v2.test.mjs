@@ -46,7 +46,7 @@ test('each seasonal segment has twelve steps, with a camp before its final guard
   for(const chapter of CHAPTERS){assert.equal(chapter.nodes.length,12);assert.equal(chapter.nodes[10].type,'story');assert.equal(chapter.nodes[11].enemy,chapter.season);}
 });
 
-test('skill rewards have two options, item rewards three; passive growth reaches seven but active growth keeps its own cap',()=>{
+test('skill rewards have two options, gear rewards three; passive growth reaches seven but active growth keeps its own cap',()=>{
   let s=newRun(10),seen=new Set();
   while(s.scene!=='chapter'&&s.scene!=='death'){
     if(s.reward&&['skill','item'].includes(s.reward.kind)){seen.add(s.reward.kind);assert.equal(s.reward.offers.length,s.reward.kind==='skill'?2:3);assert.equal(new Set(s.reward.offers).size,s.reward.offers.length);const next=step(s,{type:'reroll'}).state;assert.equal(next.reward.kind,s.reward.kind);assert.equal(next.reward.offers.length,s.reward.offers.length);}

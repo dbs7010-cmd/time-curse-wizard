@@ -66,6 +66,11 @@ export const BRANCHES={
     rally:{name:'되찾는 숨',text:'반격마다 체력 2'},
   },
   // 네크로맨서
+  boneCharge:{
+    marrow:{name:'뼈 갑옷',text:'돌격한 시체마다 보호막 3'},
+    frenzy:{name:'광분',text:'시체 피해 +30%'},
+    feast:{name:'포식',text:'시체가 준 피해의 20%만큼 시체 회복'},
+  },
   wither:{
     deepKnot:{name:'깊은 매듭',text:'저주 +1'},
     choke:{name:'조이기',text:'저주 중첩마다 +2'},

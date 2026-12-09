@@ -79,7 +79,7 @@ export const DEFAULT_DIFFICULTY=2;
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
 // A gem refresh makes upgrades of owned skills this many times likelier (free refreshes do not).
 export const GEM_REFRESH={ownedBoost:3};
-export const FIGHT_PACE={hp:3.4,attack:1.0,firstHp:1.7,firstAttack:.9};
+export const FIGHT_PACE={hp:3.4,attack:.55,firstHp:1.7,firstAttack:.5};
 export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];
