@@ -736,8 +736,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 25707,
-      "sha256": "27196f0ab2497fcea728a8f9df4c415a516eec83d9e153afd40d0afe6a355e02"
+      "bytes": 73370,
+      "sha256": "401f9752ee5020a335f99a63e0427e0cab18a8e88b3ba0a69d777b60fe758d8e"
     },
     {
       "file": "assets/ui/icon-512.png",
@@ -745,8 +745,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 133848,
-      "sha256": "c439a553ac859b893ab94c543d1771a45f00dd89829ce3e47f213ca928e935b2"
+      "bytes": 413511,
+      "sha256": "0fdada239cdd7a7e5487e586449896cb37bde7028d8e640fa33f07f7acdf4419"
     },
     {
       "file": "assets/ui/leaf-canopy.svg",
@@ -808,8 +808,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 48217,
-      "sha256": "895ea3fd39cc8f3540d5ec14e960a3730794d5fdc032f858d21a823915072560"
+      "bytes": 48218,
+      "sha256": "1fe515f4239d80a9ed48571ef39213e6751594683e8f8ed02d4939f392f00dbf"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

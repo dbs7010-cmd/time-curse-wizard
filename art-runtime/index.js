@@ -956,6 +956,15 @@ export default {
    "season": null,
    "kind": "final-boss",
    "returned": false
+  },
+  "final-boss-unmasked": {
+   "file": "monster/final-boss-unmasked.webp",
+   "w": 900,
+   "h": 818,
+   "name": "가면이 벗겨진 악마",
+   "season": null,
+   "kind": "final-boss",
+   "returned": false
   }
  },
  "fx": {
@@ -1614,6 +1623,129 @@ export default {
      244
     ]
    ]
+  },
+  "toxin": {
+   "file": "fx/fx-toxin.webp",
+   "frames": [
+    [
+     0,
+     0,
+     256,
+     256
+    ],
+    [
+     256,
+     0,
+     256,
+     256
+    ],
+    [
+     512,
+     0,
+     256,
+     256
+    ],
+    [
+     0,
+     256,
+     256,
+     256
+    ],
+    [
+     256,
+     256,
+     256,
+     256
+    ],
+    [
+     512,
+     256,
+     256,
+     256
+    ]
+   ]
+  },
+  "raise": {
+   "file": "fx/fx-raise.webp",
+   "frames": [
+    [
+     0,
+     0,
+     256,
+     256
+    ],
+    [
+     256,
+     0,
+     256,
+     256
+    ],
+    [
+     512,
+     0,
+     256,
+     256
+    ],
+    [
+     0,
+     256,
+     256,
+     256
+    ],
+    [
+     256,
+     256,
+     256,
+     256
+    ],
+    [
+     512,
+     256,
+     256,
+     256
+    ]
+   ]
+  },
+  "reagent": {
+   "file": "fx/fx-reagent.webp",
+   "frames": [
+    [
+     0,
+     0,
+     256,
+     256
+    ],
+    [
+     256,
+     0,
+     256,
+     256
+    ],
+    [
+     512,
+     0,
+     256,
+     256
+    ],
+    [
+     0,
+     256,
+     256,
+     256
+    ],
+    [
+     256,
+     256,
+     256,
+     256
+    ],
+    [
+     512,
+     256,
+     256,
+     256
+    ]
+   ]
   }
  },
  "anchors": {
@@ -1881,6 +2013,26 @@ export default {
    "file": "illus/vignette-workshop.webp",
    "w": 1200,
    "h": 800
+  },
+  "ending-bridge": {
+   "file": "illus/ending-bridge.webp",
+   "w": 800,
+   "h": 1200
+  },
+  "ending-snow": {
+   "file": "illus/ending-snow.webp",
+   "w": 1000,
+   "h": 563
+  },
+  "ending-archive": {
+   "file": "illus/ending-archive.webp",
+   "w": 1000,
+   "h": 563
+  },
+  "ending-summer": {
+   "file": "illus/ending-summer.webp",
+   "w": 1000,
+   "h": 563
   }
  },
  "portraits": {
@@ -2063,6 +2215,21 @@ export default {
   },
   "potion": {
    "file": "skill/potion.webp"
+  },
+  "rot": {
+   "file": "skill/rot.webp"
+  },
+  "graveCall": {
+   "file": "skill/graveCall.webp"
+  },
+  "corpseThrone": {
+   "file": "skill/corpseThrone.webp"
+  },
+  "toxicMist": {
+   "file": "skill/toxicMist.webp"
+  },
+  "emberVial": {
+   "file": "skill/emberVial.webp"
   }
  },
  "skillFx": {
@@ -2100,7 +2267,7 @@ export default {
   "wispChorus": "curse",
   "sparkcoil": "spark",
   "deployTurret": "spark",
-  "detonate": "fire-impact",
+  "detonate": "reagent",
   "overclock": "spark",
   "gearTrain": "spark",
   "blastSalt": "fire-impact",
@@ -2113,6 +2280,10 @@ export default {
   "evasion": "ascend",
   "runeLeech": "curse",
   "recovery": "heal",
-  "precision": "ascend"
+  "precision": "ascend",
+  "toxicMist": "toxin",
+  "graveCall": "raise",
+  "emberVial": "fire-impact",
+  "rot": "curse"
  }
 };

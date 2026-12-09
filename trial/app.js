@@ -59,7 +59,7 @@ $('#details').onclick=event=>{if(event.target===$('#details')){const r=event.tar
 $('#settings-open').replaceChildren(icon('settings'));
 $('#history-open').replaceChildren(icon('clock'));
 $('#dialog-close').replaceChildren(icon('close'));
-let bagButton;
+let bagButton,glimpsed=false,glimpsing=false;
 if(journeyMode){
   const storeButton=button('','icon-button',()=>shop.show());storeButton.id='shop-open';storeButton.setAttribute('aria-label','상점');storeButton.append(icon('coin'));$('#settings-open').before(storeButton);
   bagButton=button('','icon-button',()=>journeyViews.bag(dialog('마법서와 기술')));bagButton.id='bag-open';bagButton.setAttribute('aria-label','마법서와 기술');bagButton.append(icon('book'));
@@ -96,9 +96,10 @@ function syncPainting(){
   // Story steps with a vignette (camp, cache, study, workshop) show that close-up instead of the
   // courtyard; title and death have their own paintings. Battles always keep the field.
   const node=!menu&&state&&!combat&&['story','outcome'].includes(state.scene)?currentNode(state):null;
-  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='chapter'?backgroundKey(stageIndex,'boss'):state.scene==='finale'?illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
+  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='chapter'?backgroundKey(stageIndex,'boss'):state.scene==='finale'?illustrationKey('ending-bridge')||illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.classList.toggle('portrait-battle',combat);stage.dataset.art=key;
-  const image=stage.querySelector('.painting');if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}
+  const image=stage.querySelector('.painting');
+  if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
   const bust=stage.querySelector('.npc-portrait'),face=node?.portrait?portraitUrl(node.portrait):null;
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
@@ -106,7 +107,14 @@ function syncPainting(){
   // (reward, and the season's spellbooks over its guardian arena).
   const overlay=!menu&&(state.scene==='reward'||state.scene==='chapter');
   document.body.dataset.overlay=String(overlay);
-  if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,defeated:state.scene==='reward'}:null});
+  // The ending first lets the seasons slip by (snow road, old archive, summer lights), then settles on the bridge.
+  if(!menu&&state.scene==='finale'&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
+    glimpsed=true;glimpsing=true;const names=['ending-snow','ending-archive','ending-summer'].map(n=>illustrationKey(n)),hold=settings.reducedMotion?900:2300;
+    names.forEach((k,i)=>setTimeout(()=>{if(state?.scene==='finale')renderer.show(k,{story:true,season:'winter'});},i*hold));
+    setTimeout(()=>{glimpsing=false;if(state?.scene==='finale')renderer.show(key,{story:true,season:'spring'});},names.length*hold);
+  }
+  if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
+  if(paintingReady&&!(state?.scene==='finale'&&glimpsing))renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,defeated:state.scene==='reward'}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
