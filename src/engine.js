@@ -431,7 +431,7 @@ function battleAction(state, id, events) {
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
     let blocked=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     for (let i = 0; i < move.hits; i++) {
-      const dodge=(p.evade||0)/100+(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.06:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
+      const dodge=(p.evade||0)/100+(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.08:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
       landed++;
       let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;

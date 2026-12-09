@@ -223,7 +223,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(resonance){boost+=TALENT_RULES.resonanceBoost+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
-      const critical=random()<(p.crit??12)/100+.07*passiveLevel(state,'precision');
+      const critical=random()<(p.crit??12)/100+.1*passiveLevel(state,'precision');
       const finish=branch==='finisher'&&i===hits-1?2:1;
       const amount=Math.max(1,Math.round((base/hits*boost*finish+scatter+Math.floor(random()*5)-2)*(critical?1.5:1)));
       totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||['pierce','sever','quake'].includes(branch)});
@@ -284,6 +284,6 @@ export function learnSkill(state,id,replace) {
   if(data.type==='active'&&id!==talentOf(state).start)state.build.uses[id]=level?Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id,level))+1):maxUses(state,id);
   if(['denseArmor','ironhide'].includes(id))state.player.armor=Math.min(20,state.player.armor+1);
   if(id==='renewal')state.player.regen=Math.max(state.player.regen,Math.min(8,state.player.regen+1));
-  if(id==='might')state.player.power=Math.min(300,state.player.power+3);
-  if(id==='vitality'){state.player.maxHp=Math.min(999,state.player.maxHp+12);state.player.hp=Math.min(state.player.maxHp,state.player.hp+12);}
+  if(id==='might')state.player.power=Math.min(300,state.player.power+4);
+  if(id==='vitality'){state.player.maxHp=Math.min(999,state.player.maxHp+20);state.player.hp=Math.min(state.player.maxHp,state.player.hp+20);}
 }
