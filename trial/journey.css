@@ -551,7 +551,7 @@ body[data-scene="death"] .commands{background:#090c0b}
 .death-line:nth-child(1){animation-delay:.9s}
 .death-line:nth-child(2){animation-delay:2.4s}
 .death-title{margin:16px 0 22px;font-size:22px;font-weight:500;letter-spacing:.14em;color:#d9d1bd;opacity:0;animation:death-line 2s ease-out 3.8s forwards}
-.death-view .death-retry{opacity:0;animation:death-line 1.2s ease-out 5.2s forwards;background:transparent;border:1px solid #8a836f88;color:#d9d1bd}
+.death-view .death-retry{opacity:0;animation:death-line 1s ease-out 2.4s forwards;background:transparent;border:1px solid #8a836f88;color:#d9d1bd}
 @keyframes death-sink{from{filter:grayscale(0) brightness(1)}to{filter:grayscale(.85) brightness(.55) contrast(1.05)}}
 @keyframes death-line{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.death-line,.death-title,.death-view .death-retry{animation:none;opacity:1}body[data-scene="death"] #battle-painting{animation:none}}
@@ -726,3 +726,24 @@ body[data-mode="journey"][data-scene="chapter"] .tome-option{padding:7px 5px;gap
 body[data-mode="journey"][data-scene="chapter"] .conclusion>.primary,body[data-mode="journey"][data-scene="chapter"] .conclusion>.text-button{margin-top:auto}
 body[data-mode="journey"][data-scene="chapter"] :is(#action-panel,.conclusion){flex:1 0 auto;display:flex;flex-direction:column}
 body[data-scene="menu"]:is([data-menu-step="prologue"],[data-menu-step="talent"],[data-menu-step="difficulty"]) #scene-label{display:none}
+/* v18 info window: tall enough for a phone, compact rows, no build ledger (the rows say it). */
+body[data-mode="journey"] dialog#details{max-height:calc(100dvh - 20px);width:min(94vw,420px)}
+body[data-mode="journey"] #details .bag-builds{display:none}
+body[data-mode="journey"] #details .bag-list{gap:0;margin:6px 0}
+body[data-mode="journey"] #details .bag-list details{padding:5px 0}
+body[data-mode="journey"] #details summary{font-size:13px;line-height:1.45}
+body[data-mode="journey"] #details .info-stats{gap:5px;margin-bottom:8px}
+body[data-mode="journey"] #details .info-stat{padding:5px 9px}
+body[data-mode="journey"] #details .info-note{font-size:10.5px}
+/* v18 gem shop: small tiles in three columns, talents on one line, so the window needs no scrolling. */
+body[data-mode="journey"] #details .shop-wallet{padding:0 0 8px}
+body[data-mode="journey"] #details .shop-offers{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+body[data-mode="journey"] #details .shop-offer{padding:6px;border:1px solid #a4b08a44;border-radius:6px;display:flex;flex-direction:column;gap:3px}
+body[data-mode="journey"] #details .shop-offer:first-child,body[data-mode="journey"] #details .shop-offer:last-child{grid-column:1/-1}
+body[data-mode="journey"] #details .shop-offer h3{font-size:12px;margin:0;line-height:1.3}
+body[data-mode="journey"] #details .shop-offer p{font-size:10.5px;line-height:1.35;margin:0;flex:1}
+body[data-mode="journey"] #details .shop-offer button{min-height:28px;padding:3px;font-size:10.5px}
+body[data-mode="journey"] #details .shop-actions button{min-height:34px}
+body[data-mode="journey"] #details .shop-talents{display:flex;gap:6px;margin-top:8px}
+body[data-mode="journey"] #details .shop-talent{flex:1;padding:5px 0;font-size:12px;gap:4px;border:0}
+body[data-mode="journey"] #details .shop-note{font-size:10.5px;line-height:1.45;margin:6px 0 0}
