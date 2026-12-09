@@ -180,7 +180,7 @@ function die(state, events) {
 }
 
 export const STORY_REWARDS=['train','passive','shop'];
-const STORY_PICKLESS=['train','passive'];
+const STORY_PICKLESS=['train'];
 function storyUpgrade(state,kind){
   const start=talentOf(state).start,level=id=>SPELLS[id].type==='basic'?(state.build.basics?.[id]||1):state.build.actives[id]||0;
   const open=id=>SPELLS[id]&&!legendOf(state,id)&&level(id)<Math.min(SPELLS[id].maxLevel,EPIC);
@@ -493,9 +493,9 @@ export function step(previous, action) {
     events.push({ type: 'choice' });
     if(choice.effect?.fireball||choice.effect?.power)events.push({type:'upgrade'});
     if(choice.effect?.potions)events.push({type:'itemGain',amount:choice.effect.potions});
-    // Story steps never open a pick screen (picks come only after a fight): training raises the
-    // basic attack one grade, the carved stone raises another skill the hero owns.
-    const upgrade=['train','passive'].includes(choice.reward)?storyUpgrade(state,choice.reward):null;
+    // Training raises the basic attack one grade on the spot; the carved stone (user, 2026-12-09)
+    // keeps its pick of three passive/stat cards.
+    const upgrade=STORY_PICKLESS.includes(choice.reward)?storyUpgrade(state,choice.reward):null;
     if(upgrade)events.push({type:'upgrade'});
     if (state.player.hp <= 0) return { state: die(state, events), events };
     const deltas = {};

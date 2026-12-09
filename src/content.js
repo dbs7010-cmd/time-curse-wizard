@@ -191,7 +191,7 @@ const seasonalStories = {
 // The lover, the curse's motive and the accident at 13 are left for the ending.
 export const STORY_BEATS=[
  {arrival:['탑 앞 언덕을 내려와 물레방앗간 마을에 들어선다. 열세 살 때 스승들과 지나간 마을인데, 아는 얼굴은 하나도 없다.','숲 어귀에 가시뿌리가 나와 길을 막는다고 한다. 약초사에게 숲 사정을 묻고 갈까, 바로 숲으로 들어갈까.'],
-  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','따라 그리면 기술 하나가 손에 붙는다. 대신 손끝이 상한다.'],
+  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','손끝에 새기면 능력 하나가 몸에 남는다. 대신 손끝이 상한다.'],
   training:['꽃잎이 깔린 공터다. 수호자에게 가기 전에 손을 풀어 둔다.'],
   camp:['큰 나무 너머 공터에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다.','소매에 묶은 리본이 바람에 흔들린다.']},
  {arrival:['여름의 땅. 사람들은 물을 긷고 짐을 나를 때도 마법을 쓴다.','봄의 책을 품고 협곡으로 들어선다. 아무도 내가 어디서 왔는지 묻지 않는다.'],
@@ -259,7 +259,7 @@ const AMBUSHERS=['needleRoot','reedSerpent','leafMantis','snowLynx','shardHare',
 for(const [stage,chapter] of CHAPTERS.entries()){
   const old=chapter.nodes.map((node,legacyIndex)=>({...node,legacyIndex}));
   const study={type:'story',background:'forest',vignette:'study',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:STORY_BEATS[stage].stone,choices:[
-    {label:'문양을 따라 그린다',detail:'체력 −8 · 기술 하나 한 등급 강화',effect:{damage:8},reward:'passive',result:'손끝이 저렸다. 대신 기술 하나가 전보다 손에 붙는다.'},
+    {label:'문양을 손끝에 새긴다',detail:'체력 −8 · 능력 하나 고르기',effect:{damage:8},reward:'passive',result:'손끝이 저렸다. 문양이 몸에 스며든다. 무엇을 새길지 고른다.'},
     {label:'그냥 지나간다',detail:'체력 8 회복',effect:{heal:8},result:'표석을 지나쳐 조용한 길에서 숨을 골랐다.'},
   ]};
   // The first spring keeps its scripted root; later seasons hide one of their own creatures.

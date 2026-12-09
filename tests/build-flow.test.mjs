@@ -22,11 +22,10 @@ test('training raises the basic attack one grade on the spot, with no pick scree
   s=step(s,{type:'continue'}).state;assert.notEqual(s.scene,'reward');assert.equal(s.node,10);
 });
 
-test('a carved stone raises one owned skill a grade for a little health, with no pick screen',()=>{
-  let s=at(1,4);const hp=s.player.hp,passives=Object.keys(s.build.passives).length;
-  s=step(s,{type:'choose',index:pickBy(s,'문양을 따라 그린다')}).state;assert.equal(s.player.hp,hp-8);
-  assert.ok(s.outcome.upgrade&&s.outcome.upgrade.to===s.outcome.upgrade.from+1);assert.equal(Object.keys(s.build.passives).length,passives);
-  s=step(s,{type:'continue'}).state;assert.notEqual(s.scene,'reward');assert.equal(s.node,5);
+test('a carved stone offers three passive cards for a little health',()=>{
+  let s=at(1,4);const hp=s.player.hp;s=step(s,{type:'choose',index:pickBy(s,'문양을 손끝에 새긴다')}).state;assert.equal(s.player.hp,hp-8);
+  s=step(s,{type:'continue'}).state;assert.equal(s.reward.kind,'passive');assert.equal(s.reward.offers.length,3);
+  const before=Object.keys(s.build.passives).length;const next=step(s,{type:'take',index:0}).state;assert.ok(Object.keys(next.build.passives).length>=before);assert.equal(next.node,5);
 });
 
 test('the pedlar sells talent gear, items and potions for silver; several buys, then leave',()=>{

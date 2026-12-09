@@ -5,7 +5,7 @@ import {newRun,step} from '../src/engine.js';
 // and again when fights were lengthened (sturdier, softer-hitting enemies),
 // and again when focus was retired and enemies announce each blow a beat ahead,
 // and again when every action became one enemy move (2026-12-09),
-// and again when story training and the carved stone stopped opening a pick screen.
+// and again when story training stopped opening a pick screen.
 export const TRIAL_SEED=10;
 export const APPROACH=[
   {"type":"choose","index":0},
@@ -26,6 +26,7 @@ export const APPROACH=[
   {"type":"take","index":0},
   {"type":"choose","index":0},
   {"type":"continue"},
+  {"type":"take","index":0},
   {"type":"battle","id":"fireball"},
   {"type":"battle","id":"fireball"},
   {"type":"battle","id":"fireball"},

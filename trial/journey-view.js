@@ -133,7 +133,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
         choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);
-        if(['train','passive'].includes(data.reward)){const item=h('span','choice-effect');item.append(icon('spark'),h('span','',data.reward==='train'?'기본 공격 한 등급':'기술 하나 한 등급'));delta.append(item);}
+        if(data.reward==='train'||data.reward==='passive'){const item=h('span','choice-effect');item.append(icon('spark'),h('span','',data.reward==='train'?'기본 공격 한 등급':'능력 하나 고르기'));delta.append(item);}
         if(delta.childElementCount)choice.append(delta);
         choices.append(choice);
       });view.append(choices);
