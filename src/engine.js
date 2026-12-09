@@ -258,7 +258,8 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
   if(ownedIds.length&&kind!=='item')return withOwned(rawOffers(state,exclude,kind,{ownedBoost,inner:true}));
   if(kind==='skill'){
     if(state.stage===0&&state.node===2&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(skillOffers(state,'runeEdge')),pick(blades)];
-    const pool=[...active,...passive],first=pick(active.length?active:pool.length?pool:stats),other=pool.filter(id=>id!==first);
+    // 2026-12-10: skill rewards hold skills only; abilities come from items and time shards.
+    const pool=active,first=pick(active.length?active:stats),other=pool.filter(id=>id!==first);
     return [first,pick(other.length?other:stats.filter(id=>id!==first))];
   }
   // Story rewards: a training ground upgrades a skill the hero already owns, a carved stone
@@ -464,7 +465,7 @@ function battleAction(state, id, events) {
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
     let blocked=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     for (let i = 0; i < move.hits; i++) {
-      const dodge=(p.evade||0)/100+(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.08:0)+(b.evade>0?TALENT_RULES.evadeChance:0);
+      const dodge=(p.evade||0)/100+(passiveLevel(state,'evasion')?passiveLevel(state,'evasion')*.08:0)+(b.evade>0?(state.build?.path==='blade'?TALENT_RULES.sidestepChance:TALENT_RULES.evadeChance):0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');continue;}
       landed++;
       let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;

@@ -6,11 +6,11 @@ import { ENEMIES } from './content.js';
 
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
 export const TALENT_RULES={
-  resonanceBoost:1,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
-  linkBoost:.45,linkShield:2,                // 마법기사 연계: blade↔magic switch +80% and shield 5
+  resonanceBoost:1.4,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
+  linkBoost:.4,linkShield:2,                // 마법기사 연계: blade↔magic switch +80% and shield 5
   guardShield:4,guardCounter:1,              // 수호자 버티기: shield 4 + power/4 (stacks) and counter 1
   parry:4,smokeTurns:2,                      // 마법기사 받아치기 counter 4 + 20% power; 연금술사 연막 evade 2 turns
-  shieldCounter:1,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
+  shieldCounter:6,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
   deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
   armorCap:.55,reservoir:.15,
@@ -18,13 +18,13 @@ export const TALENT_RULES={
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
   reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
-  evadeChance:.5,                            // 독 안개 회피: 50% per hit
-  toxinPower:.4,venomCap:30,thornCap:35,bladeBoost:.5,bladeCore:.15,mirrorCounter:2,chargeWeight:.08,bladeHits:1,blastCoil:-.15,stepBonus:.4,venomSap:.012,venomSapCap:.3,wispLevel:.8,wispPower:.25,wispChorus:2,
+  evadeChance:.5,sidestepChance:.7,                            // 독 안개 회피: 50% per hit
+  toxinPower:.4,venomCap:30,thornCap:50,bladeBoost:.5,bladeCore:.15,mirrorCounter:2,chargeWeight:.08,bladeHits:1,blastCoil:-.15,stepBonus:.4,venomSap:.012,venomSapCap:.3,wispLevel:.8,wispPower:.15,wispChorus:2,
   fireBurn:3,flameWard:4,frostArmor:20,  // 마법사 길: 화염술 파이어볼 화상 3, 불꽃 장막 화상 4, 서리 갑옷 보호막 12 + 힘/3
   commandBoost:.1,darkShare:.45,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
                                 // 시체 돌격: each corpse hits for its full blow
-  throneGuard:.06,throneAttack:.25,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
+  throneGuard:.06,throneAttack:.15,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:'',toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
   if(b.burnTurns>0&&b.burn>0)b.burnTurns=b.burn;else{b.burn=0;b.burnTurns=0;}

@@ -3,9 +3,9 @@ import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL,BATTLE_SHARDS,shardAbility,SH
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
-  mage:{name:'마법사',icon:'fire',start:'fireball',hp:120,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:90,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +80%, 보호막 5'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:110,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:135,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:80,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:120,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
   necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:60,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
   alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:92,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
@@ -43,9 +43,9 @@ export const SKILLS = {
   splitSpark:active('세 갈래 불씨','mage','연속 시전','fire',8,3,{hits:3,cooldown:1,spread:true,description:'작은 불씨 세 개를 연달아 명중시킨다. 적에게 화상이 있으면 맞힌 불씨마다 화상 +1.'}),
   ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
   // Each talent's own ability: held from the start at Lv1 and raised to Lv7 by gear and time shards.
-  resonance:passive('공명','mage','연속 시전','spark','세 번째 공격 마법마다 피해 +100%, 레벨마다 +15%. 화상도 남긴다.',{core:true}),
-  linkArt:passive('연계','spellblade','검술·마법 연계','sword','검술과 마법을 번갈아 쓰면 피해 +80%·보호막 5. 레벨마다 +10%·+1. 검무 길은 빛결 베기가 레벨마다 +15%.',{core:true}),
-  counterCore:passive('반격','guardian','피해 감소','shield','보호막으로 받아 낸 타격마다 1 + 힘의 5%를 되돌려 준다. 레벨마다 +2.',{core:true}),
+  resonance:passive('공명','mage','연속 시전','spark','세 번째 공격 마법마다 피해 +140%, 레벨마다 +15%. 화상도 남긴다.',{core:true}),
+  linkArt:passive('연계','spellblade','검술·마법 연계','sword','검술과 마법을 번갈아 쓰면 피해 +40%·보호막 2. 레벨마다 +10%·+1. 검무 길은 빛결 베기가 레벨마다 +15%.',{core:true}),
+  counterCore:passive('반격','guardian','피해 감소','shield','보호막으로 받아 낸 타격마다 6 + 힘의 5%를 되돌려 준다. 레벨마다 +2.',{core:true}),
   corpseLord:passive('시체 지배','necromancer','망령 소환','skull','시체 공격 레벨마다 +10%. Lv7이면 시체를 하나 더 거느린다.',{core:true}),
   reagentArt:passive('시약','alchemist','폭발 연계','drop','두 시약을 묻힌 뒤 폭발하면 피해 +120%, 레벨마다 +10%.',{core:true}),
   focusLens:passive('고요한 초점','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 35% 증가한다.'),
@@ -89,7 +89,7 @@ export const SKILLS = {
   graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,route:'corpse',corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
   graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 15%만큼 체력을 회복한다.'),
-  corpseThrone:passive('시체 군주','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +25%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
+  corpseThrone:passive('시체 군주','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +15%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','망령과 시체의 턴당 피해가 레벨당 3 증가한다.'),
   deathPulse:passive('죽음의 맥박','necromancer','저주 축적','skull','저주·망령·시체 피해가 레벨당 10% 증가한다.',{retired:true}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
@@ -122,18 +122,18 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={blade:30,wall:-30,thorns:30,charge:-20,corpse:-20,dark:80,wisp:20};
+export const PATH_HP={blade:20,link:-40,counter:-10,wall:-30,thorns:30,charge:-20,corpse:-30,dark:110,wisp:0};
 export const PATHS={
   mage:{
     fire:{name:'화염술',icon:'fire',start:'fireball',guard:{kind:'flameWard',name:'불꽃 장막',icon:'fire',text:'받는 피해를 줄이고 적에게 화상 4를 건다.'},
       text:'기본 공격 파이어볼이 화상 3을 쌓는다. 방어 불꽃 장막은 막으면서 화상을 건다. 유리별 낙하로 쌓인 화상을 터뜨린다.'},
     arcane:{name:'비전술',icon:'spark',start:'arcaneBolt',guard:{kind:'veil',name:'마력 장막',icon:'book',text:'받는 피해를 줄이고 공명을 1 채운다.'},
-      text:'기본 공격 비전 화살이 공명을 채운다. 세 번째 공격 마법마다 피해 2배. 방어 마력 장막도 공명을 채운다.'},
+      text:'기본 공격 비전 화살이 공명을 채운다. 세 번째 공격 마법마다 피해 +140%. 방어 마력 장막도 공명을 채운다.'},
     frost:{name:'서리술',icon:'snow',start:'iceLance',guard:{kind:'frostArmor',name:'서리 갑옷',icon:'shield',text:'피해를 줄이지 않는 대신 보호막을 두르고 적을 약화 2.'},
       text:'기본 공격 얼음 창이 적을 약화 1, 약화된 적에게 피해 +60%. 방어 서리 갑옷은 보호막과 약화를 준다.'},
   },
   spellblade:{
-    blade:{name:'검무',icon:'sword',start:'arcslash',guard:{kind:'sidestep',name:'흘려 베기',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 2번을 50% 확률로 피하고, 다음 검술 피해 +60%.'},
+    blade:{name:'검무',icon:'sword',start:'arcslash',guard:{kind:'sidestep',name:'흘려 베기',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 2번을 70% 확률로 피하고, 다음 검술 피해 +60%.'},
       text:'기본 공격 빛결 베기가 이 길에서는 세 번 베고 피해 +50%. 방어 흘려 베기는 막지 않고 피하며 다음 검격을 세게 한다. 연속 검격으로 몰아친다.'},
     link:{name:'마검',icon:'spark',start:'spellEdge',guard:{kind:'runeWard',name:'룬 방패',icon:'shield',text:'받는 피해를 줄이고 보호막 6을 얻는다.'},
       text:'기본 공격 마력 검은 검술과 마법을 번갈아 써서 매번 연계가 터진다. 방어 룬 방패는 보호막을 준다.'},
@@ -239,7 +239,7 @@ export function rewardInfo(state,id) {
   if(EQUIPMENT[id]){const item=EQUIPMENT[id],level=state.build.passives[item.passive]||0;if(item.retired||(item.talent!==state.talent&&item.talent!=='common')||level>=SKILLS[item.passive].maxLevel)return null;
     // One stat and one ability level, shown as before → after.
     const e=item.effect,bonus=e.power?'공격 +'+e.power:e.crit?'치명 +'+e.crit+'%':e.evade?'회피 +'+e.evade+'%':e.armor?'방어 +'+e.armor:'체력 +'+e.maxHp;
-    const step=SKILLS[item.passive].name+' Lv '+(level?level+'→'+(level+1):'새로 얻음');
+    const step=level?SKILLS[item.passive].name+' Lv '+level+'→'+(level+1):'새 능력 '+SKILLS[item.passive].name+' Lv1';
     return {...item,type:'equipment',kind:'물품',rarity:'고급',skill:item.passive,level,text:bonus+' · '+step+' · '+passiveBrief(item.passive,level+1),brief:bonus+' · '+step};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id);let data=SKILLS[key];if(!data)return null;
@@ -267,6 +267,6 @@ export function skillPool(state,type) {
 }
 
 export function passiveBrief(id,level=1){
- const notes={resonance:`세 번째 공격 마법 +${100+15*(level-1)}%`,linkArt:`검↔마법 교대 · 피해 +${80+10*(level-1)}% · 보호막 ${4+level} · 검무 빛결 베기 +${15*level}%`,counterCore:`보호막으로 막으면 반격 +${1+2*(level-1)}`,corpseLord:`시체 공격 +${10*(level-1)}%${level>=7?' · 시체 +1':''}`,reagentArt:`두 시약 폭발 +${120+10*(level-1)}%`,focusLens:`방어 후 첫 공격 +${35*level}%`,echoRune:`세 번째 시전 · ${30*level}% 추가 타격`,embers:`화상 +${3*level}`,frostHeart:`약화된 적에게 피해 +${12*level}%`,edgeDrive:`검술 연계 · 피해 +${12*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${4*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${20*level}%`,denseArmor:`받는 타격 -${Math.ceil(level/2)}`,reservoir:`보호막 +${15*level}%`,thorns:`피격 시 ${3*level} 반격`,chargeWeight:`돌진 피해 +${15*level}%`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${15*level}% 흡수`,corpseThrone:`시체가 모든 타격 대신 · 시체 공격 +${25*level}%`,wispChorus:`망령 피해 +${3*level}`,gearTrain:`장치 피해 +${3*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,swordSense:`검술 피해 +${10*level}%`,deathPulse:`저주·망령·시체 피해 +${10*level}%`,refinedMix:`기술·독 피해 +${8*level}%`,might:`공격 +${4*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${20*level}`,ironhide:`받는 타격 -${Math.ceil(level/2)}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${8*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${10*level}%`};
+ const notes={resonance:`세 번째 공격 마법 +${140+15*(level-1)}%`,linkArt:`검↔마법 교대 · 피해 +${40+10*(level-1)}% · 보호막 ${1+level} · 검무 빛결 베기 +${15*level}%`,counterCore:`보호막으로 막으면 반격 +${6+2*(level-1)}`,corpseLord:`시체 공격 +${10*(level-1)}%${level>=7?' · 시체 +1':''}`,reagentArt:`두 시약 폭발 +${120+10*(level-1)}%`,focusLens:`방어 후 첫 공격 +${35*level}%`,echoRune:`세 번째 시전 · ${30*level}% 추가 타격`,embers:`화상 +${3*level}`,frostHeart:`약화된 적에게 피해 +${12*level}%`,edgeDrive:`검술 연계 · 피해 +${12*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${4*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${20*level}%`,denseArmor:`받는 타격 -${Math.ceil(level/2)}`,reservoir:`보호막 +${15*level}%`,thorns:`피격 시 ${3*level} 반격`,chargeWeight:`돌진 피해 +${15*level}%`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${15*level}% 흡수`,corpseThrone:`시체가 모든 타격 대신 · 시체 공격 +${15*level}%`,wispChorus:`망령 피해 +${3*level}`,gearTrain:`장치 피해 +${3*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,swordSense:`검술 피해 +${10*level}%`,deathPulse:`저주·망령·시체 피해 +${10*level}%`,refinedMix:`기술·독 피해 +${8*level}%`,might:`공격 +${4*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${20*level}`,ironhide:`받는 타격 -${Math.ceil(level/2)}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${8*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${10*level}%`};
  return notes[id]||SKILLS[id].description;
 }
