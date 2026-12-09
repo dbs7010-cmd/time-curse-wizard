@@ -1,5 +1,5 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,corpseLimit,PATHS } from './skills.js';
+import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,corpseLimit,PATHS } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 import { BRANCHES,hasSigil,sigilPool,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn } from './combat-skills.js';
@@ -217,7 +217,7 @@ function choosePath(state,path){
   const before=talentOf(state).start;state.build.path=path;const after=talentOf(state).start;
   // The basic attack changes with the path; its grade carries over.
   if(after!==before){const level=state.build.actives[before]||1;delete state.build.actives[before];if(state.build.branch)delete state.build.branch[before];state.build.actives[after]=level;}
-  if(state.talent==='necromancer'&&(path==='dark'||path==='wisp')){state.player.maxHp+=TALENT_RULES.darkHp;state.player.hp+=TALENT_RULES.darkHp;}
+  const hp=PATH_HP[path]||0;if(hp){state.player.maxHp=Math.max(40,state.player.maxHp+hp);state.player.hp=Math.max(1,Math.min(state.player.maxHp,state.player.hp+hp));}
 }
 function raiseCorpse(state,events,replace){
   state.minions??=[];
@@ -400,7 +400,7 @@ function battleAction(state, id, events) {
     if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
     if(gk==='smoke')b.evade=Math.max(b.evade||0,TALENT_RULES.smokeTurns);
     if(legendOf(state,'guard')==='thorn')counter+=5;
-    counter+=passiveLevel(state,'mirrorEdge')*4;
+    counter+=passiveLevel(state,'mirrorEdge')*TALENT_RULES.mirrorCounter;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     if(passiveLevel(state,'focusLens'))b.focused=true;
     events.push({ type: 'guard' }); lines.push(guardOf(state).name+'.');
@@ -436,7 +436,7 @@ function battleAction(state, id, events) {
     if (b.hp <= 0) { win(state, events); return state; }
   }
   if(b.curse>0){const damage=hurtEnemy(Math.round(b.curse*(1+.1*passiveLevel(state,'deathPulse'))),'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.15*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
-  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+3*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?2.5*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1)+(wispPath?p.power*TALENT_RULES.wispPower:0);const damage=hurtEnemy(Math.round((b.summons*each+Math.floor(p.power/5))*(1+.1*passiveLevel(state,'deathPulse'))),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
+  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+TALENT_RULES.wispChorus*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?2.5*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1)+(wispPath?p.power*TALENT_RULES.wispPower:0);const damage=hurtEnemy(Math.round((b.summons*each+Math.floor(p.power/5))*(1+.1*passiveLevel(state,'deathPulse'))),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
   // Alchemist toxin on the enemy: deals its stacks, then fades by one.
   if(b.toxin>0){const damage=hurtEnemy(Math.round((b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower))*(1+.2*passiveLevel(state,'venomGland')+.08*passiveLevel(state,'refinedMix'))),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
   // Necromancer corpses: each raised corpse strikes every turn.

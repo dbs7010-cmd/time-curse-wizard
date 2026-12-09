@@ -3,10 +3,10 @@ import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL,BATTLE_SHARDS,shardAbility,SH
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
-  mage:{name:'마법사',icon:'fire',start:'fireball',hp:110,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:118,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +80%, 보호막 5'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:160,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:70,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:120,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['집중 폭발','연속 시전','잔불 축적'],signature:'공명 · 세 번째 공격 마법마다 피해 2배, 잔불'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:90,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +80%, 보호막 5'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:110,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:60,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
   alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:92,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
 
@@ -44,9 +44,9 @@ export const SKILLS = {
   ashBrand:active('재의 문장','mage','잔불 축적','fire',9,2,{burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
   // Each talent's own ability: held from the start at Lv1 and raised to Lv7 by gear and time shards.
   resonance:passive('공명','mage','연속 시전','spark','세 번째 공격 마법마다 피해 +100%, 레벨마다 +15%. 화상도 남긴다.',{core:true}),
-  linkArt:passive('연계','spellblade','검술·마법 연계','sword','검술과 마법을 번갈아 쓰면 피해 +80%·보호막 5. 레벨마다 +10%·+1.',{core:true}),
+  linkArt:passive('연계','spellblade','검술·마법 연계','sword','검술과 마법을 번갈아 쓰면 피해 +80%·보호막 5. 레벨마다 +10%·+1. 검무 길은 빛결 베기가 레벨마다 +15%.',{core:true}),
   counterCore:passive('반격','guardian','피해 감소','shield','보호막으로 받아 낸 타격마다 1 + 힘의 5%를 되돌려 준다. 레벨마다 +2.',{core:true}),
-  corpseLord:passive('시체 지배','necromancer','망령 소환','skull','시체 공격 레벨마다 +10%. Lv4부터 시체를 하나 더 거느린다.',{core:true}),
+  corpseLord:passive('시체 지배','necromancer','망령 소환','skull','시체 공격 레벨마다 +10%. Lv7이면 시체를 하나 더 거느린다.',{core:true}),
   reagentArt:passive('시약','alchemist','폭발 연계','drop','두 시약을 묻힌 뒤 폭발하면 피해 +120%, 레벨마다 +10%.',{core:true}),
   focusLens:passive('고요한 초점','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 35% 증가한다.'),
   echoRune:passive('되울림의 룬','mage','연속 시전','wind','세 번째 공격 마법마다 레벨당 30%의 추가 타격이 발생한다.'),
@@ -64,7 +64,7 @@ export const SKILLS = {
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
   bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
-  denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','레벨마다 모든 타격의 피해를 1 더 줄인다.'),
+  denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','모든 타격의 피해를 Lv1·3·5·7마다 1 더 줄인다(최대 −4).'),
   reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 15% 증가한다.'),
   thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 3 반격. 보호막이 전부 막으면 발동하지 않는다.'),
   chargeWeight:passive('육중한 걸음','guardian','돌격','sword','돌진 피해가 레벨당 15% 증가한다.'),
@@ -106,7 +106,7 @@ export const SKILLS = {
   mend:active('풀잎의 봉합','common','생존','leaf',0,3,{heal:20,cooldown:3,rarity:'일반',description:'체력 20 회복과 해독. 강화할수록 회복량 증가.'}),
   wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,quick:true,rarity:'일반',description:'턴을 쓰지 않고 보호막을 얻는다. 사용 횟수와 대기 턴은 적용된다.'}),
   vitality:passive('체력','common','체력','heart','레벨마다 최대 체력 +20, 체력 20 회복.',{stat:'체력'}),
-  ironhide:passive('방어','common','방어','shield','레벨마다 받는 타격 피해 −1.',{stat:'방어'}),
+  ironhide:passive('방어','common','방어','shield','받는 타격 피해 −1, Lv3·5·7마다 −1 더(최대 −4).',{stat:'방어'}),
   renewal:passive('재생','common','재생','leaf','턴 종료 시 체력을 레벨당 1 회복한다.',{stat:'재생'}),
   evasion:passive('회피','common','회피','wind','타격마다 레벨당 8% 확률로 회피.',{stat:'회피'}),
   runeLeech:passive('마력의 순환','common','흡수','drop','직접 공격으로 실제 깎은 적 체력의 레벨당 4%를 회복한다. 지속 피해와 반격에는 발동하지 않는다.',{retired:true}),
@@ -119,8 +119,10 @@ export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,ripo
 
 // Each path has its own basic attack (and defense, see guardOf).
 export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,start=PATHS[state.talent]?.[state.build?.path]?.start; return start&&start!==t.start?{...t,start}:t; }
-export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=4?1:0);
+export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
+// Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
+export const PATH_HP={blade:30,wall:-30,thorns:30,charge:-20,corpse:-20,dark:80,wisp:20};
 export const PATHS={
   mage:{
     fire:{name:'화염술',icon:'fire',start:'fireball',guard:{kind:'flameWard',name:'불꽃 장막',icon:'fire',text:'받는 피해를 줄이고 적에게 화상 4를 건다.'},
@@ -156,8 +158,8 @@ export const PATHS={
   },
   necromancer:{
   corpse:{name:'시체 군단',icon:'skull',start:'boneCharge',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 15% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
-  dark:{name:'흑마법',icon:'book',start:'darkBolt',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 최대 체력 +40. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
-    wisp:{name:'망령술',icon:'skull',start:'wispCall',guard:{kind:'wispGuard',name:'망령 방패',icon:'skull',text:'받는 피해를 줄이고 망령마다 반격 3.'},text:'기본 공격 망령 부르기가 망령을 하나씩 부른다(이 길에서는 최대 4). 망령은 턴마다 스스로 공격한다(이 길에서는 망령 피해 2.5배, 등급과 힘에 따라 더 세짐). 최대 체력 +40. 시체는 탱킹만 한다.'},
+  dark:{name:'흑마법',icon:'book',start:'darkBolt',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
+    wisp:{name:'망령술',icon:'skull',start:'wispCall',guard:{kind:'wispGuard',name:'망령 방패',icon:'skull',text:'받는 피해를 줄이고 망령마다 반격 3.'},text:'기본 공격 망령 부르기가 망령을 하나씩 부른다(이 길에서는 최대 4). 망령은 턴마다 스스로 공격한다(이 길에서는 망령 피해 2.5배, 등급과 힘에 따라 더 세짐). 시체는 탱킹만 한다.'},
   },
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
@@ -224,7 +226,7 @@ export function skillOffers(state,id){
 export function rewardInfo(state,id) {
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   // Necromancer: raising the fallen enemy is one of the two reward cards.
-  if(id.startsWith('path:')){const path=PATHS[state.talent]?.[id.slice(5)];if(state.build.path||!path)return null;return {type:'path',kind:'길 고르기',rarity:'희귀',icon:path.icon,title:path.name,text:path.text+(state.talent==='necromancer'?' 이번에 쓰러뜨린 적도 시체로 일으킨다.':'')};}
+  if(id.startsWith('path:')){const path=PATHS[state.talent]?.[id.slice(5)];if(state.build.path||!path)return null;const hp=PATH_HP[id.slice(5)]||0;return {type:'path',kind:'길 고르기',rarity:'희귀',icon:path.icon,title:path.name,text:path.text+(hp?` 최대 체력 ${hp>0?'+':'−'}${Math.abs(hp)}.`:'')+(state.talent==='necromancer'?' 이번에 쓰러뜨린 적도 시체로 일으킨다.':'')};}
   if(id==='corpse:raise'){if(state.talent!=='necromancer'||!state.reward?.corpse)return null;const full=(state.minions||[]).length>=corpseLimit(state);return {type:'corpse',kind:'시체',rarity:'일반',icon:'skull',title:'시체 일으키기',text:full?'가장 약한 시체를 보내고 새로 일으킨다':'쓰러뜨린 적을 시체로 일으킨다 · '+((state.minions||[]).length+1)+'/2'};}
   if(id.startsWith('shard:')){
     const ability=shardAbility(id);
@@ -265,6 +267,6 @@ export function skillPool(state,type) {
 }
 
 export function passiveBrief(id,level=1){
- const notes={resonance:`세 번째 공격 마법 +${100+15*(level-1)}%`,linkArt:`검↔마법 교대 · 피해 +${80+10*(level-1)}% · 보호막 ${4+level}`,counterCore:`보호막으로 막으면 반격 +${1+2*(level-1)}`,corpseLord:`시체 공격 +${10*(level-1)}%${level>=4?' · 시체 +1':''}`,reagentArt:`두 시약 폭발 +${120+10*(level-1)}%`,focusLens:`방어 후 첫 공격 +${35*level}%`,echoRune:`세 번째 시전 · ${30*level}% 추가 타격`,embers:`화상 +${3*level}`,frostHeart:`약화된 적에게 피해 +${12*level}%`,edgeDrive:`검술 연계 · 피해 +${12*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${4*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${20*level}%`,denseArmor:`받는 타격 -${level}`,reservoir:`보호막 +${15*level}%`,thorns:`피격 시 ${3*level} 반격`,chargeWeight:`돌진 피해 +${15*level}%`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${15*level}% 흡수`,corpseThrone:`시체가 모든 타격 대신 · 시체 공격 +${25*level}%`,wispChorus:`망령 피해 +${3*level}`,gearTrain:`장치 피해 +${3*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,swordSense:`검술 피해 +${10*level}%`,deathPulse:`저주·망령·시체 피해 +${10*level}%`,refinedMix:`기술·독 피해 +${8*level}%`,might:`공격 +${4*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${20*level}`,ironhide:`받는 타격 -${level}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${8*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${10*level}%`};
+ const notes={resonance:`세 번째 공격 마법 +${100+15*(level-1)}%`,linkArt:`검↔마법 교대 · 피해 +${80+10*(level-1)}% · 보호막 ${4+level} · 검무 빛결 베기 +${15*level}%`,counterCore:`보호막으로 막으면 반격 +${1+2*(level-1)}`,corpseLord:`시체 공격 +${10*(level-1)}%${level>=7?' · 시체 +1':''}`,reagentArt:`두 시약 폭발 +${120+10*(level-1)}%`,focusLens:`방어 후 첫 공격 +${35*level}%`,echoRune:`세 번째 시전 · ${30*level}% 추가 타격`,embers:`화상 +${3*level}`,frostHeart:`약화된 적에게 피해 +${12*level}%`,edgeDrive:`검술 연계 · 피해 +${12*level}%씩`,mirrorEdge:`방어·자세 · 반격 +${4*level}`,pairedRunes:`검술 ↔ 마법 · 피해 +${20*level}%`,denseArmor:`받는 타격 -${Math.ceil(level/2)}`,reservoir:`보호막 +${15*level}%`,thorns:`피격 시 ${3*level} 반격`,chargeWeight:`돌진 피해 +${15*level}%`,graveInk:`저주 부여 +${level}`,siphonSeal:`저주 피해 ${15*level}% 흡수`,corpseThrone:`시체가 모든 타격 대신 · 시체 공격 +${25*level}%`,wispChorus:`망령 피해 +${3*level}`,gearTrain:`장치 피해 +${3*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,swordSense:`검술 피해 +${10*level}%`,deathPulse:`저주·망령·시체 피해 +${10*level}%`,refinedMix:`기술·독 피해 +${8*level}%`,might:`공격 +${4*level}`,capacitor:`최대 충전 +${level} · 방어·집중 충전`,vitality:`최대 체력 +${20*level}`,ironhide:`받는 타격 -${Math.ceil(level/2)}`,renewal:`턴 종료 시 ${level} 회복`,evasion:`타격 회피 ${8*level}% · 피하면 반격 없음`,runeLeech:`직접 피해 ${4*level}% 흡수`,recovery:`일반 전투 후 최대 체력 ${2*level}% 회복`,precision:`치명타 +${10*level}%`};
  return notes[id]||SKILLS[id].description;
 }

@@ -7,21 +7,21 @@ import { ENEMIES } from './content.js';
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
 export const TALENT_RULES={
   resonanceBoost:1,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
-  linkBoost:.8,linkShield:5,                // 마법기사 연계: blade↔magic switch +80% and shield 5
+  linkBoost:.45,linkShield:2,                // 마법기사 연계: blade↔magic switch +80% and shield 5
   guardShield:4,guardCounter:1,              // 수호자 버티기: shield 4 + power/4 (stacks) and counter 1
   parry:4,smokeTurns:2,                      // 마법기사 받아치기 counter 4 + 20% power; 연금술사 연막 evade 2 turns
   shieldCounter:1,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
   deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
   armorCap:.55,reservoir:.15,
-  corpseLimit:2,corpseHp:.35,corpseAttack:.5,corpseBase:4,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
+  corpseLimit:2,corpseHp:.3,corpseAttack:.5,corpseBase:4,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
   weaken:.2,                                 // 쇠약: enemy damage −20%
   reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
-  toxinPower:.4,venomCap:30,thornCap:25,bladeBoost:.5,bladeHits:1,blastCoil:-.15,stepBonus:.6,venomSap:.012,venomSapCap:.3,wispLevel:.8,wispPower:.35,
+  toxinPower:.4,venomCap:30,thornCap:35,bladeBoost:.5,bladeCore:.15,mirrorCounter:2,chargeWeight:.08,bladeHits:1,blastCoil:-.15,stepBonus:.4,venomSap:.012,venomSapCap:.3,wispLevel:.8,wispPower:.25,wispChorus:2,
   fireBurn:3,flameWard:4,frostArmor:20,  // 마법사 길: 화염술 파이어볼 화상 3, 불꽃 장막 화상 4, 서리 갑옷 보호막 12 + 힘/3
-  commandBoost:.15,darkShare:.35,darkHp:40,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
+  commandBoost:.1,darkShare:.45,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
                                 // 시체 돌격: each corpse hits for its full blow
   throneGuard:.06,throneAttack:.25,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
@@ -138,7 +138,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   // 마력 검 swaps between blade and magic every time, so it always sets off 연계.
   const kind=branch==='flip'?'magic':data.alternate?(b.lastKind==='magic'?'blade':'magic'):data.kind;
   let hits=(data.hits||1)+(id==='arcslash'&&state.build.path==='blade'?TALENT_RULES.bladeHits:0);
-  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?4*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
+  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?TALENT_RULES.mirrorCounter*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?5:0);
   if(branch==='deepStance')counter*=2;
   if(branch==='thornWall'||branch==='spikes')counter+=6;
   if(branch==='rally'||branch==='bleedCut')b.rally=1;
@@ -190,10 +190,10 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='deepStance')boost-=.5;
     if(branch==='heavyBash')boost+=.4;
     if(branch==='heavyCharge')boost+=.3;
-    if(id==='arcslash'&&state.build.path==='blade')boost+=TALENT_RULES.bladeBoost;
+    if(id==='arcslash'&&state.build.path==='blade')boost+=TALENT_RULES.bladeBoost+TALENT_RULES.bladeCore*coreLevel(state);
     if(id==='sparkcoil'&&state.build.path==='blast')boost+=TALENT_RULES.blastCoil;
     if(b.weaken>0)boost+=.12*passiveLevel(state,'frostHeart');
-    if(id==='chargeStrike')boost+=.15*passiveLevel(state,'chargeWeight');
+    if(id==='chargeStrike')boost+=TALENT_RULES.chargeWeight*passiveLevel(state,'chargeWeight');
     if(kind==='blade')boost+=.1*passiveLevel(state,'swordSense');
     boost+=.08*passiveLevel(state,'refinedMix');
     if(branch==='swiftCut')boost+=.4;
@@ -282,7 +282,8 @@ export function learnSkill(state,id,replace) {
   }
   pool[id]=level+1;
   if(data.type==='active'&&id!==talentOf(state).start)state.build.uses[id]=level?Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id,level))+1):maxUses(state,id);
-  if(['denseArmor','ironhide'].includes(id))state.player.armor=Math.min(20,state.player.armor+1);
+  // Armor abilities: −1 at Lv1, 3, 5 and 7 (at most −4 each), so stacking both stays bounded (2026-12-10).
+  if(['denseArmor','ironhide'].includes(id)&&pool[id]%2===1)state.player.armor=Math.min(20,state.player.armor+1);
   if(id==='renewal')state.player.regen=Math.max(state.player.regen,Math.min(8,state.player.regen+1));
   if(id==='might')state.player.power=Math.min(300,state.player.power+4);
   if(id==='vitality'){state.player.maxHp=Math.min(999,state.player.maxHp+20);state.player.hp=Math.min(state.player.maxHp,state.player.hp+20);}
