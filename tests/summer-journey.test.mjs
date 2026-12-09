@@ -15,8 +15,8 @@ function reach(state, predicate, path=2){
 test('the first knight victory offers a real magic-versus-blade decision without granting either',()=>{
   for(let seed=1;seed<=30;seed++){
     const s=reach(newRun(seed,'spellblade'),s=>s.scene==='reward');
-    assert.equal(s.node,2);assert.equal(s.reward.offers[0],'skill:runeEdge');
-    assert.equal(SKILLS[s.reward.offers[1].slice(6)].kind,'blade');
+    assert.equal(s.node,2);assert.match(s.reward.offers[0],/^skill:runeEdge:/);
+    assert.equal(SKILLS[s.reward.offers[1].split(':')[1]].kind,'blade');
     assert.deepEqual(knownSpells(s),['arcslash']);
     const blade=step(s,{type:'take',index:1}).state;
     assert.equal(blade.build.actives.runeEdge,undefined);

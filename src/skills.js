@@ -1,4 +1,4 @@
-import { BRANCHES,needsBranch } from './branches.js';
+import { BRANCHES,branchOf } from './branches.js';
 import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL } from './builds.js';
 import { REWARDS, SPELLS } from './content.js';
 
@@ -130,14 +130,26 @@ export function skillReadiness(state,id){
   return {ready:true,note:''};
 }
 export function skillOfferId(id) { return 'skill:'+id; }
-export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
+export function rewardSkill(id) { return id.startsWith('skill:')?id.split(':')[1]:null; }
+export function rewardBranch(id) { return id.startsWith('skill:')?id.split(':')[2]||null:null; }
+// A skill with branches is never offered plain: each branch is its own reward ('skill:<id>:<branch>'),
+// drawn at random and drawn with the parent's icon so the family reads at a glance. Once one branch
+// is taken, only that branch comes back (as its upgrades).
+export function skillOffers(state,id){
+  if(!BRANCHES[id]||SKILLS[id]?.type!=='active')return [skillOfferId(id)];
+  const taken=branchOf(state,id);
+  return (taken?[taken]:Object.keys(BRANCHES[id])).map(key=>skillOfferId(id)+':'+key);
+}
 export function rewardInfo(state,id) {
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=SKILLS[item.passive].maxLevel)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;
-  const level=skillLevel(state,key);
-  return {...data,branches:needsBranch(state,key)?Object.entries(BRANCHES[key]).map(([k,v])=>({key:k,...v})):null,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?'패시브':data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
+  const level=skillLevel(state,key),branchKey=rewardBranch(id),form=branchKey&&BRANCHES[key]?.[branchKey];
+  if(branchKey&&(!form||(branchOf(state,key)&&branchOf(state,key)!==branchKey)))return null;
+  if(id.split(':').length>3)return null;
+  if(form)return {...data,branch:branchKey,family:data.name,title:form.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:'갈래',text:form.text+' · '+skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:form.text+' · '+data.name+' 계열',skill:key,level};
+  return {...data,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?'패시브':data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
 }
 export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   const data=SKILLS[id];if(data.type==='passive')return data.description;

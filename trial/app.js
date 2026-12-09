@@ -303,7 +303,7 @@ function renderConclusion(panel){
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;if(shop)offers.classList.add('shop-options');
     state.reward.offers.forEach((id,index)=>{
       const sold=shop&&state.reward.sold.includes(index),price=shop?shopPrice(id):0;
-      const data=sold?{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'}:rewardInfo(state,id),needsMore=data.type==='fusion'||Boolean(data.branches)||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
+      const data=sold?{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'}:rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
         choice=button('','reward-option',()=>{
           void sound.effect('tap');
           // One tap takes the reward. Only a fusion (pick a form) or a full skill bar (pick what to give up) asks for one more step.
@@ -321,7 +321,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&data.type!=='passive'&&data.type!=='fusion'&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.sigil?'문장':data.branches?'갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.sigil?'문장':data.branch&&!data.level?data.family+' 갈래':data.type==='fusion'?'레전더리 합성':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
@@ -333,20 +333,14 @@ function renderConclusion(panel){
       candidate.options.forEach((option,i)=>{const pick=button('','legend-form',()=>{replacement=String(i);void sound.effect('tap');renderActions();});pick.setAttribute('aria-pressed',String(replacement===String(i)));pick.disabled=busy;pick.append(h('strong','',legendName(candidate.skill,option.key)),h('small','',option.text));forms.append(pick);});
       view.append(forms);
     }
-    if(candidate?.branches){
-      // The first upgrade asks which way the skill grows.
-      const forms=h('div','legend-forms branch-forms');forms.setAttribute('role','radiogroup');forms.setAttribute('aria-label','갈래');
-      candidate.branches.forEach(option=>{const pick=button('','legend-form',()=>{replacement=option.key;void sound.effect('tap');renderActions();});pick.setAttribute('aria-pressed',String(replacement===option.key));pick.disabled=busy;pick.append(h('strong','',option.name),h('small','',option.text));forms.append(pick);});
-      view.append(forms);requestAnimationFrame(()=>forms.scrollIntoView({block:'nearest',behavior:settings.reducedMotion?'auto':'smooth'}));
-    }
     const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=4;
     if(needsSlot){
       const list=h('div','replace-list');list.id='replace-skill';list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','어느 기술을 내려놓을까요?'));
       for(const id of knownSpells(state).filter(id=>id!==TALENTS[state.talent].start)){const b=button('','replace-option',()=>{replacement=id;void sound.effect('tap');renderActions();});b.setAttribute('aria-pressed',String(replacement===id));b.disabled=busy;b.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'),h('span','',SKILLS[id].name));list.append(b);}
       view.append(list);
     }
-    const fusing=candidate?.type==='fusion',branching=Boolean(candidate?.branches);
-    const confirm=button(fusing?'합성':branching?'이 갈래로':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:branching?{type:'take',index:selected,branch:replacement}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='')||(branching&&!replacement);if(fusing||needsSlot||branching)view.append(confirm);
+    const fusing=candidate?.type==='fusion';
+    const confirm=button(fusing?'합성':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');if(fusing||needsSlot)view.append(confirm);
     // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
     // The gem cost is decided and deducted by the server ledger.
     const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0;
