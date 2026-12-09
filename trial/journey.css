@@ -747,3 +747,9 @@ body[data-mode="journey"] #details .shop-actions button{min-height:34px}
 body[data-mode="journey"] #details .shop-talents{display:flex;gap:6px;margin-top:8px}
 body[data-mode="journey"] #details .shop-talent{flex:1;padding:5px 0;font-size:12px;gap:4px;border:0}
 body[data-mode="journey"] #details .shop-note{font-size:10.5px;line-height:1.45;margin:6px 0 0}
+/* v18b battle (2026-12-09, user: bigger battle picture, smaller text box): the stage takes more of
+   the screen and the log shows three short lines. fitFrame() still trims the stage on short phones. */
+body[data-mode="journey"][data-scene="battle"]{--frame:clamp(200px,52dvh,480px)}
+body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{height:calc(3 * 1.38em + 6px);font-size:13.5px;gap:2px}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line{line-height:1.38}
+body[data-mode="journey"][data-scene="battle"] .result-strip{padding:6px 10px 6px 12px;margin-bottom:6px;max-height:96px}
