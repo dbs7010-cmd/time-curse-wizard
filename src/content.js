@@ -119,12 +119,12 @@ export const CHAPTERS = [{
   intro: '열세 살의 봄, 시간의 저주를 받았다. 열 해가 흐른 지금, 스물세 살의 마법사는 작은 불씨 하나를 품고 숲으로 향한다.',
   nodes: [
     { type: 'story', location: '물레방앗간 마을', title: '불씨 하나의 여행', background: 'village', text: ['열세 살의 봄, 시간의 저주를 받았다. 스승의 연구와 그해의 사고에는 아직 풀리지 않은 비밀이 있다. 이제 스물세 살, 다시 길 위에 선다.', '내게 한 해가 흐르는 동안, 바깥세상에는 백 년이 흐른다. 인간이 악마에게서 빼앗은 마법, 그리고 시간의 악마가 남긴 그림자. 단서는 시간의 탑을 향한다.', '낡은 지도와 약초 두 묶음, 그리고 처음 손에 익힌 파이어볼. 숲에 잠든 사계절의 마법서 네 권을 찾아야 한다.'], choices: [
-      { label: '숲으로 가는 길을 묻는다', detail: '약초사와 이야기한다', result: '물레방앗간 앞에서 약초사가 당신을 부른다.' },
-      { label: '불씨를 품고 천천히 걸어간다', detail: '서두르지 않는 첫걸음', result: '손안의 따뜻한 불씨가 낯선 길을 밝힌다.' },
+      { label: '숲 소식을 묻는다', detail: '마을 사람의 이야기를 듣는다', result: '마을 끝에서 약초사가 손짓한다. “그 숲으로 가려거든 잠깐 서 보게.”' },
+      { label: '곧장 숲으로 향한다', detail: '서둘러 길을 나선다', result: '물레방아 곁을 지나는데, 약초사가 먼저 길을 막는다. “그리 급히 가다간 숲이 먼저 알아채지.”' },
     ] },
     { type: 'story', location: '약초사의 뜰', title: '길을 떠나는 사람에게', background: 'village', npc: 7, portrait: 'herbalist', text: ['“숲이 조금 예민해졌어. 가시가 움직이고, 꽃사슴이 길을 막는단다.” 약초사는 말린 풀을 고르며 고개를 든다.', '그녀의 바구니 옆에는 작은 천 주머니와 튼튼한 나무 단추가 놓여 있다.'], choices: [
-      { label: '약초를 받아 챙긴다', detail: '회복약 +1', effect: { potions: 1 }, flag: 'herbal-gift', result: '쓴 향이 나는 약초를 가방 깊숙이 넣었다. 체력이 줄었을 때 쓸 수 있다.' },
-      { label: '여행복의 단추를 고쳐 단다', detail: '방어 +1', effect: { armor: 1 }, flag: 'mended-coat', result: '약초사가 여행복을 단단히 여며준다. 작은 가시쯤은 막아줄 것이다.' },
+      { label: '약초를 받아 챙긴다', detail: '회복약 +1', effect: { potions: 1 }, flag: 'herbal-gift', result: '쓴 향이 나는 약초를 가방 깊숙이 넣었다. 숲 어귀에 닿자, 길 한가운데서 마른 뿌리가 꿈틀거린다.' },
+      { label: '여행복의 단추를 고쳐 단다', detail: '방어 +1', effect: { armor: 1 }, flag: 'mended-coat', result: '약초사가 여행복을 단단히 여며준다. 숲 어귀에 닿자, 길 한가운데서 마른 뿌리가 꿈틀거린다.' },
     ] },
     { type: 'battle', enemy: 'thorn', background: 'forest', location: '숲의 입구', title: '길을 막은 뿌리' },
     { type: 'story', location: '낮은 돌다리', title: '물소리와 꽃잎', background: 'village', portrait: 'former-lover', text: ['맑은 물 위로 흰 꽃잎이 흘러간다. 다리 건너 이끼숲에서는 포자가 반짝이고, 강기슭의 지름길에는 움직이는 가시뿌리가 보인다.', '따뜻한 강둑에서 쉰 뒤 다리를 건널까. 아니면 시린 물을 건너 지름길로 갈까.'], choices: [
@@ -184,7 +184,7 @@ const seasonalStories = {
 // (worn buildings, strangers, inherited memories), never as counted years.
 // The lover, the curse's motive and the accident at 13 are left for the ending.
 export const STORY_BEATS=[
- {arrival:['열세 살에 받은 시간의 저주. 내게 한 해가 흐르는 동안, 세상에는 백 년이 흐른다.','마법사의 탑에서 나를 가르친 스승들은 먼저 늙어 떠났고, 남은 것은 연구 노트 한 권. 스물셋의 봄, 혼자 길을 나선다.'],
+ {arrival:['아침 안개가 물레방앗간 지붕에 걸려 있다. 마을 사람들은 낯선 여행자를 흘끗 보고는 제 일로 돌아간다. 이곳에 내 얼굴을 아는 사람은 없다.','숲 어귀에서 가시뿌리가 길을 막는다는 소문이 돈다. 길을 아는 이에게 먼저 물을까, 소문은 흘려듣고 곧장 숲으로 갈까.'],
   stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다.','손끝을 대면 힘이 스미지만, 몸에 부담이 남는다.'],
   training:['꽃잎 사이로 불씨를 다듬는다. 혼자 익힌 마법이지만, 다가올 싸움에는 충분해야 한다.'],
   camp:['나무 그늘 너머로 꽃뿔이 보인다. 뿔 사이에 보랏빛 조각이 박혀 있다.','소매에 묶인 리본을 한 번 쥐고, 마지막으로 숨을 고른다.']},

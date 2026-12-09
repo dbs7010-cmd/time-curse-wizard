@@ -2,8 +2,10 @@ import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES,
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING } from '../src/content.js';
 import { springStory } from './journey.js';
+import { typewriter } from './typewriter.js';
+import { PROLOGUE } from './prologue.js';
 
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{}}) {
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false}) {
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
   let tomeKey='',pick=null,replace='',legend='',level=null;
   function tomes(view,state){
@@ -46,13 +48,12 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     return list;
   }
   // Start flow, one page each: title → character (portrait) → difficulty → the first spring.
-  let step='title',talent='mage';
+  let step='title',talent='mage',page=0;
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>['mage','spellblade'].includes(id);
   function menu(panel){
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
-    showHero(step==='talent'?talent:null);showPrologue(step==='difficulty');
+    showHero(step==='talent'||step==='prologue'?talent:null,step==='talent'&&!isFree(talent));showPrologue(step);
     if(step==='title'){
-      view.append(h('span','eyebrow','사계절의 마법서를 찾아'),h('h2','','시간과 저주와 마법사'));
       if(state){
         const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
         view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
@@ -73,6 +74,18 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const next=button(free?'다음':'해금 준비 중','primary',()=>{step='difficulty';rerender();});next.id='talent-next';next.disabled=isBusy()||!free;
       const back=button('뒤로','text-button',()=>{step='title';rerender();});
       view.append(row,next,back);
+    }else if(step==='prologue'){
+      // The story so far, a few lines at a time, typed out. Tap the text to finish a line.
+      const pages=PROLOGUE(talent),last=page>=pages.length-1;
+      view.append(h('span','eyebrow','프롤로그 · '+(page+1)+' / '+pages.length));
+      const text=h('p','prologue-text'),full=h('span','sr-only',pages[page]);text.setAttribute('aria-hidden','true');
+      const writer=typewriter(text,pages[page],{instant:reduced(),tick});
+      const body=button('','prologue-body',()=>writer.skip());body.append(text,full);body.setAttribute('aria-label',pages[page]);
+      const go=button(last?(isBusy()?'숲을 준비하는 중…':'숲으로 나선다'):'다음','primary',()=>{if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
+      go.id='begin-journey';go.disabled=isBusy();
+      const skip=button('건너뛰기','text-button',()=>{if(!isBusy())start(talent,level);});
+      const back=button('뒤로','text-button',()=>{step='difficulty';rerender();});
+      view.append(body,go,last?back:skip);
     }else{
       level??=state?.difficulty||DEFAULT_DIFFICULTY;
       view.append(h('span','eyebrow',TALENTS[talent].name),h('h2','','난이도'));
@@ -85,13 +98,13 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       range.oninput=()=>set(Number(range.value));
       for(let n=1;n<DIFFICULTIES.length;n++){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
       box.append(name,range,marks);view.append(box);
-      const go=button(isBusy()?'숲을 준비하는 중…':'여정 시작','primary',()=>start(talent,level));go.id='start-journey';go.disabled=isBusy();
+      const go=button('여정 시작','primary',()=>{step='prologue';page=0;rerender();});go.id='start-journey';go.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='talent';rerender();});
       view.append(go,back);
     }
     panel.append(view);
   }
-  const resetMenu=()=>{step='title';};
+  const resetMenu=()=>{step='title';page=0;};
   function story(panel){
     const state=getState(),node=springStory(state),view=h('section','story-scene');
     view.append(h('span','eyebrow',node.location),h('h2','',node.title));

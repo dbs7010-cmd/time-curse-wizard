@@ -45,9 +45,10 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0
 const actionNames={guard:'방어',focus:'집중',potion:'약초'};
 const actionIcons={guard:'shield',focus:'spark',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
-const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>renderActions(),heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue});
-function showPrologue(on){const box=$('#menu-prologue');if(box)box.hidden=!on;}
-function showHero(id){const img=$('#talent-hero');if(!img)return;img.hidden=!id;if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}
+const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>renderActions(),heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion)});
+// The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
+function showPrologue(step){document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';}
+function showHero(id,locked=false){const img=$('#talent-hero');if(!img)return;img.hidden=!id;img.classList.toggle('locked',Boolean(id)&&locked);if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}
 
 function button(label,cls,run){const node=h('button',cls,label);node.type='button';node.onclick=run;return node;}
 function dialog(title){$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
@@ -247,7 +248,13 @@ function renderConclusion(panel){
     }
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;
     state.reward.offers.forEach((id,index)=>{
-      const data=rewardInfo(state,id),choice=button('','reward-option',()=>{if(selected!==index)replacement='';selected=index;void sound.effect('tap');renderActions();});
+      const data=rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
+        choice=button('','reward-option',()=>{
+          void sound.effect('tap');
+          // One tap takes the reward. Only a fusion (pick a form) or a full skill bar (pick what to give up) asks for one more step.
+          if(!needsMore){selected=index;replacement='';choice.classList.add('picked');act({type:'take',index});return;}
+          if(selected!==index)replacement='';selected=index;renderActions();
+        });
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy;
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
       const copy=h('span');copy.append(h('strong','',data.title));if(data.brief??data.text)copy.append(h('small','',data.brief??data.text));
@@ -275,12 +282,14 @@ function renderConclusion(panel){
       select.onchange=()=>{replacement=select.value;renderActions();};label.append(select);view.append(label);
     }
     const fusing=candidate?.type==='fusion';
-    const confirm=button(fusing?'합성':'선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');view.append(confirm);
+    const confirm=button(fusing?'합성':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');if(fusing||needsSlot)view.append(confirm);
     // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
     // The gem cost is decided and deducted by the server ledger.
-    const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0,left=true;
-    const reroll=button(free?'새로고침 · 무료':'새로고침 · 보석 '+GEM_COSTS.refresh+' (보유 '+profile.gems+')','text-button'+(free?'':' gem-refresh'),()=>requestReroll());reroll.disabled=busy||!left;reroll.id='reroll-reward';if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}more.append(reroll);
-    more.append(button('호흡 · 최대 체력 +10','text-button',()=>act({type:'restReward'})));view.append(more);
+    const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0;
+    const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
+    const reroll=extra('clock','새로고침',free?'무료 1회':'보석 '+GEM_COSTS.refresh+' · 보유 '+profile.gems,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
+    if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
+    more.append(reroll,extra('heart','호흡','최대 체력 +10','reward-rest',()=>act({type:'restReward'})));view.append(more);
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 장비, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);

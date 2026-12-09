@@ -58,6 +58,17 @@ export class Soundscape {
       source.start(); this.current = current; this.played.add(name);
     } catch (error) { this.error = error.message; }
   }
+  // A short dry click for typewriter text: synthesized, no file to load.
+  tick() {
+    if (!this.context || this.settings.muted) return;
+    try {
+      const c = this.context, now = c.currentTime, osc = c.createOscillator(), gain = c.createGain();
+      osc.type = 'square'; osc.frequency.value = 1300 + Math.random()*500;
+      gain.gain.setValueAtTime(.045,now); gain.gain.exponentialRampToValueAtTime(.0001,now+.03);
+      osc.connect(gain); gain.connect(this.fxGain); osc.start(now); osc.stop(now+.035);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+    } catch (_) {}
+  }
   async effect(name) {
     if (!SFX.has(name) || !this.context || this.settings.muted) return;
     try {
