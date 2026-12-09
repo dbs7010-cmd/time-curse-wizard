@@ -34,7 +34,7 @@ test('upgrading a skill adds only its new capacity; replacement cannot refill a 
 
 test('preparation grants one priority action without ticking enemy intent, damage over time or cooldowns',()=>{
   let s=battle();s.node=chapter(s).nodes.length-1;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;
-  learnSkill(s,'comet');s.battle.burn=2;s.battle.burnTurns=3;s.battle.poison=3;
+  learnSkill(s,'comet');s.battle.burn=0;s.battle.burnTurns=0;s.battle.poison=3;
   s.battle.priority=1;
   const before=structuredClone(s),result=step(s,{type:'battle',id:'comet'});s=result.state;
   assert.equal(s.battle.priority,0);assert.equal(s.battle.index,before.battle.index);assert.equal(s.battle.turn,before.battle.turn);

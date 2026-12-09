@@ -19,7 +19,8 @@ export const TALENT_RULES={
   reagentBurst:2.5,                          // 연금술사 약물: both reagents on the enemy → detonation +250%
   evadeChance:.5,                            // 독 안개 회피: 50% per hit
   toxinPower:.4,
-  chargeBlow:1,                               // 시체 돌격: each corpse hits for its full blow
+  chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
+                                // 시체 돌격: each corpse hits for its full blow
   throneGuard:.06,throneAttack:.2,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:'',toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
@@ -70,7 +71,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(id==='boneCharge'&&b.hp>0){
     for(const m of (state.minions||[]).filter(m=>m.hp>0)){
       if(b.hp<=0)break;
-      const damage=hurtEnemy(Math.round(corpseBlow(state,m)*TALENT_RULES.chargeBlow*(branch==='frenzy'?1.3:1)),'corpse');
+      const damage=hurtEnemy(Math.round(corpseBlow(state,m)*TALENT_RULES.chargeBlow*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1)),'corpse');
       lines.push(m.name+' 시체가 달려든다. '+damage+' 피해.');
       if(branch==='marrow')gainShield(state,3);
       if(branch==='feast')m.hp=Math.min(m.maxHp,m.hp+Math.ceil(damage*.2));
@@ -100,6 +101,9 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='cluster')hits=Math.max(1,b.charges);
     if(branch==='lunge'){base+=Math.round(counter*1.5);counter=0;}
     if(branch==='choke')base+=2*b.curse;
+    // Chains: a skill that feeds on a status another skill left behind (statuses.js).
+    if(data.curseFeed)base+=data.curseFeed*b.curse;
+    if(data.toxinBurst&&b.toxin>0){base+=data.toxinBurst*b.toxin;lines.push('독이 폭발에 휘말린다 (독 '+b.toxin+').');b.toxin=Math.floor(b.toxin/2);}
     base*=1+(level-1)*.2;
     if(id==='returnStrike'){
       const cap=branch==='fullRelease'?60:branch==='keepWave'?20:35,rate=branch==='fullRelease'?.7:data.shieldDamage;
@@ -108,6 +112,8 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     }
     // Flare: the embers already burning go off at once before the new brand.
     if(branch==='flare'&&b.burn>0&&b.burnTurns>0){const flare=hurtEnemy(Math.ceil(b.burn*b.burnTurns/2),'burn');lines.push('남은 불씨가 한꺼번에 터진다. '+flare+' 피해.');b.burn=0;b.burnTurns=0;if(b.hp<=0)return {guard:false,skip:false,counter:0};}
+    // 유리별 낙하: the burn already on the enemy goes off at once.
+    if(data.ignite&&branch!=='flare'&&b.burn>0&&b.burnTurns>0){const left=b.burn*b.burnTurns;const flare=hurtEnemy(Math.ceil(left*TALENT_RULES.igniteRate),'burn');lines.push('화상이 한꺼번에 터진다. '+flare+' 피해.');b.burn=0;b.burnTurns=0;if(b.hp<=0)return {guard:false,skip:false,counter:0};}
     // Alchemist — 약물: a red and a blue reagent on the enemy make the next detonation burst.
     const burst=Boolean(data.detonate&&b.reagentA&&b.reagentB);if(burst){b.reagentA=b.reagentB=false;lines.push('두 시약이 엉겨 붙어 터진다.');}
     if(data.detonate){if(hasSynergy(state,'combustion')){base+=Math.floor(b.burn*b.burnTurns*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*3);if(branch==='shockwave'&&b.charges>=3){skip=true;lines.push('충격파가 적을 묶는다.');}b.charges=branch==='relay'?Math.floor(b.charges/2):0;}
@@ -152,6 +158,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
       totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||['pierce','sever','quake'].includes(branch)});
     }
     if(branch==='shatter'&&b.enemyShield>0){b.enemyShield=0;b.eThorns=0;lines.push('보호막이 산산이 부서졌다.');}
+    if(data.spread&&b.burn>0&&b.burnTurns>0&&b.hp>0){const landed=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.spell===id&&e.amount>0).length;if(landed){b.burn=Math.min(20,b.burn+landed);b.burnTurns=Math.max(b.burnTurns,2);lines.push('화상이 번졌다 (화상 '+b.burn+').');}}
     if((branch==='split'||branch==='kindle')&&b.hp>0){b.burn=Math.max(b.burn,2+level+(branch==='kindle'?hits-1:0));b.burnTurns=Math.max(b.burnTurns,2);}
     if(legend==='echo'&&b.hp>0)totalDamage+=hurtEnemy(Math.max(1,Math.round(base*boost*.5)),'echo',false);
     if(passiveLevel(state,'runeLeech'))heal(Math.floor(totalDamage*.04*passiveLevel(state,'runeLeech')));

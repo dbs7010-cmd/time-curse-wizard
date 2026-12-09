@@ -8,6 +8,7 @@ import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizePro
 import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
+import { enemyStatuses, heroStatuses } from '../src/statuses.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
@@ -164,19 +165,13 @@ function renderStatus(){
   const enemyStates=h('div','status-list');
   enemyStates.append(status('sword',data.attack,'공격 '+data.attack+' · 적의 기본 공격력. 기술에 따라 더 세거나 약하다.','stat'));
   if(state.battle)enemyStates.append(status('shield',state.battle.enemyShield||0,'보호막 '+(state.battle.enemyShield||0)+' · 피해를 먼저 막는다.','stat'));
-  if(state.battle?.burnTurns)enemyStates.append(status('fire',state.battle.burn+'·'+state.battle.burnTurns,'화상 '+state.battle.burn+' · '+state.battle.burnTurns+'턴'));
-  if(state.battle?.toxin)enemyStates.append(status('leaf',state.battle.toxin,'독 '+state.battle.toxin+' · 턴마다 말라 간다'));
-  if(state.battle?.weaken)enemyStates.append(status('wind',state.battle.weaken,'쇠약 '+state.battle.weaken+'턴 · 적 피해 −20%'));
-  if(state.battle?.reagentA||state.battle?.reagentB)enemyStates.append(status('drop',(state.battle.reagentA?'붉':'')+(state.battle.reagentB?'·푸':''),state.battle.reagentA&&state.battle.reagentB?'시약 둘 · 다음 폭발 피해 +250%':'붉은 시약 · 푸른 시약을 더하면 폭발이 커진다'));
-  if(state.battle?.curse)enemyStates.append(status('skull',state.battle.curse,'저주 '+state.battle.curse+' · 턴마다 '+state.battle.curse+' 피해'));
-  if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','수호자 격노'));
-  // Enemy school state, as small marks only; the prose says what they mean.
+  // Every status from the shared dictionary (src/statuses.js): same names on both sides.
+  for(const st of enemyStatuses(state))enemyStates.append(status(st.icon,st.n,st.label));
+  if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','격노 · 공격 패턴이 바뀌고 더 세진다'));
+  // The enemy's own units.
   {const b=state.battle;if(b){
-    if(b.eCharge)enemyStates.append(status('spark',b.eCharge+'/3','모인 마력 '+b.eCharge+' / 3'));
-    if(b.eThorns&&b.enemyShield>0)enemyStates.append(status('leaf','가시','가시 껍질'));
-    if(b.eMinions)enemyStates.append(status('skull',b.eMinions,'망령 '+b.eMinions));
-    if(b.eDevices)enemyStates.append(status('gear',b.eDevices,'장치 '+b.eDevices));
-    if(b.eReagent)enemyStates.append(status('drop',b.eReagent,'스며든 시약 '+b.eReagent));
+    if(b.eMinions)enemyStates.append(status('skull',b.eMinions,'망령 '+b.eMinions+' · 적과 함께 덤벼든다. 연타로 하나씩 부순다.'));
+    if(b.eDevices)enemyStates.append(status('gear',b.eDevices,'장치 '+b.eDevices+' · 적이 공격한 뒤 불꽃을 뱉는다. 연타로 하나씩 부순다.'));
   }}
   if(enemyStates.childElementCount)title.append(enemyStates);
   enemy.append(title,health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp));
@@ -198,20 +193,13 @@ function renderStatus(){
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
   if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[TALENTS[state.talent].start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));const crit=state.player.crit+7*(state.build.passives.precision||0),dodge=state.player.evade+6*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
   else if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
-  if(state.battle?.shield)states.append(status('shield',state.battle.shield,'보호막 '+state.battle.shield));
-  if(state.battle?.focused&&focusBoost(state)>0)states.append(status('spark','↑','다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
-  if(state.battle?.priority)states.append(status('clock','1','다음 행동 우선권'));
-  if(state.battle?.poison)states.append(status(state.battle.poisonKind==='ember'?'fire':'leaf',state.battle.poison,(state.battle.poisonKind==='ember'?'불씨 ':'포자독 ')+state.battle.poison+'턴'));
-  if(state.battle?.hex)states.append(status('skull',state.battle.hex,'저주 '+state.battle.hex));
-  // Each talent's rule, always on screen while it matters.
+  for(const st of heroStatuses(state))states.append(status(st.icon,st.n,st.label));
   const b=state.battle;
-  if(b&&state.talent==='mage')states.append(status('spark',(b.casts%3)+'/3',b.casts%3===2?'공명 · 다음 공격 마법이 터진다':'공명 · 세 번째 공격 마법마다 피해 2배'));
-  if(b&&state.talent==='spellblade'&&b.lastKind)states.append(status(b.lastKind==='blade'?'spark':'sword','연계',b.lastKind==='blade'?'연계 · 다음 마법 피해 +40%':'연계 · 다음 검술 피해 +40%'));
-  if(b&&state.talent==='alchemist')states.append(status('gear',b.devices+'·'+b.charges,'장치 '+b.devices+' · 충전 '+b.charges));
+  if(b?.focused&&focusBoost(state)>0)states.append(status('spark','↑','집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
+  if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
+  if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
   for(const m of state.minions||[])states.append(status('skull',m.hp,'시체 '+m.name+' Lv.'+m.level+' · 체력 '+m.hp+'/'+m.maxHp));
-  if(b?.evade)states.append(status('leaf',b.evade,'회피 '+b.evade+'턴 · 공격을 50% 확률로 피한다'));
-  if(state.battle?.runeBonus)states.append(status('sword','↑','다음 검술 피해 +25%'));
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
