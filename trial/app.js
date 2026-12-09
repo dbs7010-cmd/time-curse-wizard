@@ -1,4 +1,4 @@
-import { step, intent, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
+import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies } from '../src/builds.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS } from '../src/content.js';
@@ -293,7 +293,7 @@ function renderConclusion(panel){
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
     const reroll=extra('clock','새로고침',free?'무료 1회':'보석 '+GEM_COSTS.refresh+' · 보유 '+profile.gems,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
     if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
-    more.append(reroll,extra('heart','호흡','최대 체력 +10','reward-rest',()=>act({type:'restReward'})));view.append(more);
+    more.append(reroll,extra('heart','호흡','최대 체력 +10','reward-rest',()=>act({type:'restReward'})));view.append(more);view.append(slotBar(state));
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 장비, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);
@@ -315,11 +315,30 @@ function buildStrip(run){
     chip.setAttribute('aria-label',b.synergy.name+' 빌드 '+b.have+' / '+b.total+(b.done?' 완성':'')+' · '+b.synergy.effect);list.append(chip);
   }
   box.append(list);
-  // Say what the best unfinished build still needs, so the next pick has a direction.
+  // One short line: the next piece of the build that is furthest along.
   const going=buildOverview(run).filter(b=>b.started&&!b.done).sort((a,b)=>b.have-a.have)[0];
-  if(going){const need=going.parts.filter(p=>p.level<p.need).map(p=>SKILLS[p.id].name+' '+p.level+'→'+p.need);box.append(h('p','build-next',going.synergy.name+' 완성까지 · '+need.join(' · ')+' · '+going.synergy.effect));}
-  else if(!buildOverview(run).some(b=>b.done))box.append(h('p','build-next','기술과 패시브를 한 쌍씩 2단계까지 키우면 빌드가 완성돼요.'));
+  if(going){const part=going.parts.find(p=>p.level<p.need);box.append(h('p','build-next','다음 · '+SKILLS[part.id].name+' '+Math.min(part.level+1,part.need)+'단계'));}
   return box;
+}
+// Bottom slot panel: what the hero carries now. Five skill slots (basic attack, guard, three free),
+// then the passives as small tiles. Empty slots stay visible so the player sees room to grow.
+function slotBar(run){
+  const box=h('div','slot-bar');
+  const tile=(id,kind)=>{
+    const t=h('span','slot'+(id?'':' empty'));
+    if(id){t.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'));
+      const tag=kind==='passive'?'Lv'+(run.build.passives[id]||1):(()=>{try{return gradeName(run,id);}catch{return '';}})();
+      if(tag)t.append(h('small','slot-tag',tag));t.title=SKILLS[id].name+(tag?' · '+tag:'');t.setAttribute('aria-label',SKILLS[id].name+(tag?' '+tag:''));
+    }else t.setAttribute('aria-label','빈 칸');
+    return t;
+  };
+  const primary=primarySkill(run),free=Object.keys(run.build.actives).filter(id=>id!==primary);
+  const skills=h('div','slot-row slot-skills');skills.setAttribute('aria-label','기술 칸');
+  const order=[primary,run.build.basics?.guard?'guard':'guard',...free];
+  for(let i=0;i<5;i++)skills.append(tile(order[i]&&SKILLS[order[i]]?order[i]:null,'active'));
+  const passives=Object.keys(run.build.passives),row=h('div','slot-row slot-passives');row.setAttribute('aria-label','패시브 칸');
+  for(let i=0;i<10;i++)row.append(tile(passives[i]||null,'passive'));
+  box.append(h('span','slot-title','내 칸'),skills,row);return box;
 }
 function announceBuilds(before,after){
   const had=new Set(activeSynergies(before).map(s=>s.id));
