@@ -16,4 +16,6 @@ export const PROLOGUE=talent=>{
 // One painting per page, crossfaded: the fallen hourglass (the curse), the old archive (teachers
 // gone), the open notebook, then the tower he stands before again (with the hero).
 export const PROLOGUE_ART=['death-backdrop','ending-archive','vignette-study','title-backdrop'];
+// Where the subject sits in a wide painting, so the full-screen crop keeps it.
+export const PROLOGUE_FOCUS={'ending-archive':'30%','vignette-study':'40%'};
 export const PROLOGUE_TONE=['','','',''];

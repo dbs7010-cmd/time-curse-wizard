@@ -829,3 +829,13 @@ body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #action-
 .prologue-art[data-shape="wide"] img{object-fit:contain;object-position:50% 34%;transform:none}
 .prologue-art[data-shape="wide"] img.on{animation:none}
 body[data-menu-step="prologue"] .prologue-art::after{background:linear-gradient(#0b151c66,transparent 25%,transparent 48%,#0b151cf2 78%)}
+/* 시간의 조각: 능력 강화(금색)와 전투 시작 효과(푸른색)를 색으로 나눈다. */
+.reward-option[data-shard="level"]{border-color:#d9b25e!important;background:linear-gradient(180deg,#3a3220,#1f2a22)!important}
+.reward-option[data-shard="level"] .reward-rarity{color:#f0cf82!important;font-weight:700}
+.reward-option[data-shard="level"] svg{color:#f0cf82}
+.reward-option[data-shard="battle"]{border-color:#6fa6cf!important;background:linear-gradient(180deg,#1d3040,#16242c)!important}
+.reward-option[data-shard="battle"] .reward-rarity{color:#a9d2f0!important;font-weight:700}
+.reward-option[data-shard="battle"] svg{color:#a9d2f0}
+/* 프롤로그: 네 장 모두 화면 가득 같은 크기(넓은 그림도 채움). */
+.prologue-art[data-shape="wide"]::before{opacity:0}
+.prologue-art[data-shape="wide"] img{object-fit:cover;object-position:var(--focus,50%) 50%}

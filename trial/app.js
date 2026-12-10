@@ -17,7 +17,7 @@ import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, e
 import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews } from './journey-view.js';
-import { PROLOGUE_ART, PROLOGUE_TONE } from './prologue.js';
+import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 
 const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]);
 const $=selector=>document.querySelector(selector);
@@ -63,7 +63,7 @@ function showPrologue(step,page=0){
   if(layer.dataset.art===name)return;layer.dataset.art=name;
   const [a,b]=layer.querySelectorAll('img'),front=a.classList.contains('on')?b:a,back=front===a?b:a;
   // Wide paintings are shown whole over a blurred copy of themselves; tall ones fill the screen.
-  front.onload=()=>{layer.dataset.shape=front.naturalWidth>front.naturalHeight?'wide':'tall';layer.style.setProperty('--art','url("'+url+'")');front.classList.remove('on');void front.offsetWidth;front.classList.add('on');back.classList.remove('on');};
+  front.onload=()=>{layer.dataset.shape=front.naturalWidth>front.naturalHeight?'wide':'tall';layer.style.setProperty('--art','url("'+url+'")');layer.style.setProperty('--focus',PROLOGUE_FOCUS[name]||'50%');front.classList.remove('on');void front.offsetWidth;front.classList.add('on');back.classList.remove('on');};
   front.src=url;if(front.complete&&front.naturalWidth)front.onload();
 }
 function showHero(id,locked=false){const img=$('#talent-hero');if(!img)return;img.hidden=!id;img.classList.toggle('locked',Boolean(id)&&locked);if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}
@@ -210,7 +210,7 @@ function renderStatus(){
     herb.append(icon('potion'),h('span','','약초 '+state.player.potions));states.append(herb);
   }
   name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));
-  if(journeyMode&&state.scene==='reward')player.append(slotBar(state,true));
+  if(journeyMode&&(state.scene==='reward'||startShardOffers(state).length))player.append(slotBar(state,true));
 }
 // Raised corpses show as a strip of small cards above the hero's status: the creature they were,
 // health, attack, the move they will use next when commanded, and the trait they kept.
@@ -317,9 +317,9 @@ function renderOpening(panel){
   const offers=h('div','reward-options');const list=startShardOffers(state);offers.dataset.count=list.length;
   list.forEach((id,index)=>{
     const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
-    choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.disabled=busy;
+    choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
     const copy=h('span');copy.append(h('strong','',data.title),h('small','',data.brief||data.text));
-    choice.append(h('small','reward-rarity','시간의 조각'),icon(data.icon),copy);offers.append(choice);
+    choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),icon(data.icon),copy);offers.append(choice);
   });
   view.append(offers);panel.append(view);
 }
@@ -352,7 +352,7 @@ function renderConclusion(panel){
         });
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins)||(shop&&Boolean(EQUIPMENT[id])&&!equipmentPool(state).includes(id));
       if(shop){choice.dataset.sold=String(sold);choice.append(h('span','shop-price'+(price>state.player.coins&&!sold?' short':''),sold?'구매함':'은화 '+price));choice.setAttribute('aria-label',data.title+(sold?' · 구매함':' · 은화 '+price));}
-      choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
+      choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;if(data.type==='shard')choice.dataset.shard=data.skill?'level':'battle';
       // 2026-12-10: a card is its name and one short line. A skill shows the skill's own name
       // (not its branch), and the line says what it does in numbers.
       const title=data.type==='active'&&data.family?data.family:data.title;
@@ -361,7 +361,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='path'?(state.talent==='necromancer'?'길 고르기 · 이 적도 시체로':'길 고르기'):data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':['equipment','shard','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='path'?(state.talent==='necromancer'?'길 고르기 · 이 적도 시체로':'길 고르기'):data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
