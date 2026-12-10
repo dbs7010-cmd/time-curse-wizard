@@ -800,3 +800,13 @@ body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] :is(.tabbar
 @keyframes corpse-strike{0%{transform:none}35%{transform:translateY(-6px) scale(1.05);border-color:#d8f5c8;box-shadow:0 0 10px rgba(158,214,160,.7)}100%{transform:none}}
 @keyframes corpse-hurt{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 @keyframes corpse-hit{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+/* 2026-12-10 보상 화면: 아래 전투 상태·기술칸은 전투 때 그대로 두고, 가운데에는 선택창만 띄운다. */
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] .commands{justify-content:flex-end;padding:0 0 calc(6px + env(safe-area-inset-bottom))}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #action-panel{order:1;margin:auto 12px;border-bottom:1px solid #d8c99a66;border-radius:14px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status{order:2;display:block;margin:0;padding:10px 12px 4px;border:0;border-top:1px solid #d8c99a33;border-radius:0;background:linear-gradient(#0e1a1ff0,#0e1a1f);animation:none}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status :is(.identity,.health-line){display:revert}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .identity{min-width:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock{margin:8px 0 0}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot-skills{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-content:stretch}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot{width:100%;height:auto;aspect-ratio:1;max-height:72px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot-passives{display:none}

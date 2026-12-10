@@ -338,7 +338,6 @@ function renderConclusion(panel){
       else minions.forEach((m,i)=>{const b=button(m.name+' 보내고 일으키기 (Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+')','text-button corpse-button',()=>act({type:'raise',replace:i}));b.disabled=busy;raise.append(b);});
       view.append(raise);
     }
-    if(state.reward.kind!=='item'&&buildOverview(state).some(b=>b.started))view.append(buildStrip(state));
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;if(shop)offers.classList.add('shop-options');
     state.reward.offers.forEach((id,index)=>{
       const sold=shop&&state.reward.sold.includes(index),price=shop?shopPrice(id):0;
@@ -353,14 +352,15 @@ function renderConclusion(panel){
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins)||(shop&&Boolean(EQUIPMENT[id])&&!equipmentPool(state).includes(id));
       if(shop){choice.dataset.sold=String(sold);choice.append(h('span','shop-price'+(price>state.player.coins&&!sold?' short':''),sold?'구매함':'은화 '+price));choice.setAttribute('aria-label',data.title+(sold?' · 구매함':' · 은화 '+price));}
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
-      const copy=h('span');copy.append(h('strong','',data.title));const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?data.brief:terseCopy(data.brief??data.text);if(terse)copy.append(h('small','',terse));
-      const hint=!sold&&data.skill&&['active','passive','equipment'].includes(data.type)?buildHint(state,data.skill):null;
-      if(hint){choice.dataset.build=hint.done?'done':hint.advances?'feeds':'';const line=h('small','reward-build'+(hint.done?' complete':''),(hint.done?'빌드 완성 · ':'◆ ')+hint.synergy.name+(hint.done?'':' '+hint.have+'/'+hint.total));copy.append(line);}
+      // 2026-12-10: a card is its name and one short line. A skill shows the skill's own name
+      // (not its branch), and the line says what it does in numbers.
+      const title=data.type==='active'&&data.family?data.family:data.title;
+      const copy=h('span');copy.append(h('strong','',title));const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?data.brief:cardLine(data);if(terse)copy.append(h('small','',terse));
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='path'?(state.talent==='necromancer'?'길 고르기 · 이 적도 시체로':'길 고르기'):data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.branch&&!data.level?data.family+' 갈래':data.type==='fusion'?'레전더리 합성':['equipment','shard','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='path'?(state.talent==='necromancer'?'길 고르기 · 이 적도 시체로':'길 고르기'):data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':['equipment','shard','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
@@ -384,7 +384,7 @@ function renderConclusion(panel){
     // The gem cost is decided and deducted by the server ledger.
     const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0;
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
-    const reroll=extra('clock','새로고침',free?'무료 1회':'보석 '+GEM_COSTS.refresh+' · 보유 '+profile.gems,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
+    const reroll=extra('clock','새로고침',free?'무료':'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
     if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
     // No stat pick here: growth comes from levels, rewards are about rules.
     // Skipping the pick gives maximum health instead.
@@ -419,6 +419,11 @@ function buildStrip(run){
 // Bottom slot panel: what the hero carries now. Five skill slots (basic attack, guard, three free),
 // then the passives as small tiles. Empty slots stay visible so the player sees room to grow.
 // Cards say what a thing does in a few numbers, not why or how to use it; the player learns that by playing.
+function cardLine(data){
+  const text=String(data.text||''),hit=text.match(/기본 피해 (\d+(?: × \d+)?)/),heal=text.match(/회복 (\d+)/),cd=data.cooldown?'대기 '+data.cooldown+'턴':'';
+  if(data.type==='active')return [hit?'피해 '+hit[1].replace(' × ','×'):heal?'회복 '+heal[1]:terseCopy(data.brief??data.text).split(' · ')[0],cd].filter(Boolean).join(' · ');
+  return terseCopy(data.brief??data.text);
+}
 function terseCopy(text){
   if(!text)return '';
   const parts=String(text).split(' · ').filter(part=>/[0-9%]/.test(part)&&!/계절당|대기|횟수|무제한|Lv\./.test(part));
