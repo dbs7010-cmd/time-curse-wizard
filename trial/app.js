@@ -62,7 +62,8 @@ function showPrologue(step,page=0){
   layer.classList.remove('leaving');layer.hidden=false;layer.dataset.tone=PROLOGUE_TONE[page]||'';
   if(layer.dataset.art===name)return;layer.dataset.art=name;
   const [a,b]=layer.querySelectorAll('img'),front=a.classList.contains('on')?b:a,back=front===a?b:a;
-  front.onload=()=>{front.classList.remove('on');void front.offsetWidth;front.classList.add('on');back.classList.remove('on');};
+  // Wide paintings are shown whole over a blurred copy of themselves; tall ones fill the screen.
+  front.onload=()=>{layer.dataset.shape=front.naturalWidth>front.naturalHeight?'wide':'tall';layer.style.setProperty('--art','url("'+url+'")');front.classList.remove('on');void front.offsetWidth;front.classList.add('on');back.classList.remove('on');};
   front.src=url;if(front.complete&&front.naturalWidth)front.onload();
 }
 function showHero(id,locked=false){const img=$('#talent-hero');if(!img)return;img.hidden=!id;img.classList.toggle('locked',Boolean(id)&&locked);if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}

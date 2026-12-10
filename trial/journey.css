@@ -810,3 +810,22 @@ body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-stat
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot-skills{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-content:stretch}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot{width:100%;height:auto;aspect-ratio:1;max-height:72px}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot-passives{display:none}
+/* 2026-12-10: the title keeps the page's own picture. The canvas used to take over a moment later
+   with another crop, so the picture jumped right after loading. */
+body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] #render-host{visibility:hidden}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] .game{position:relative}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] #battle-painting{position:absolute;inset:0;height:auto;min-height:0;z-index:0}
+/* 2026-12-10 프롤로그: 그림을 화면 가득 보여 주고, 글은 아래쪽 두세 줄만. 넓은 그림은 잘리지 않게 통째로. */
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game{position:relative;height:100dvh;overflow:hidden}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game>header{position:relative;z-index:3;background:linear-gradient(#0b151ccc,#0b151c00)}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #battle-painting{position:absolute;inset:0;height:auto!important;min-height:0;max-height:none;margin:0;z-index:0}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #battle-painting::after{background:linear-gradient(#0b151c00 45%,#0b151cf5 78%)}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .commands{position:absolute;left:0;right:0;bottom:0;z-index:4;flex:none;min-height:0;overflow:visible;background:none;border:0;box-shadow:none;padding:0 18px calc(12px + env(safe-area-inset-bottom))}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #action-panel{flex:none;background:none}
+.journey-menu[data-step="prologue"] .prologue-body{flex:none;margin:2px 0 8px;padding:4px 0}
+.journey-menu[data-step="prologue"] .prologue-text{min-height:5.4em;font-size:16.5px;line-height:1.8;text-shadow:0 1px 3px #000}
+.prologue-art::before{content:'';position:absolute;inset:-20px;background:var(--art) center/cover;filter:blur(18px) brightness(.45);opacity:0;transition:opacity .8s}
+.prologue-art[data-shape="wide"]::before{opacity:1}
+.prologue-art[data-shape="wide"] img{object-fit:contain;object-position:50% 34%;transform:none}
+.prologue-art[data-shape="wide"] img.on{animation:none}
+body[data-menu-step="prologue"] .prologue-art::after{background:linear-gradient(#0b151c66,transparent 25%,transparent 48%,#0b151cf2 78%)}

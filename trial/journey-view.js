@@ -55,7 +55,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>['mage','spellblade'].includes(id);
   function menu(panel){
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
-    const lastPage=PROLOGUE(talent).length-1;showHero(step==='talent'||(step==='prologue'&&page>=lastPage)?talent:null,step==='talent'&&!isFree(talent));showPrologue(step,page);
+    const lastPage=PROLOGUE(talent).length-1;showHero(step==='talent'?talent:null,step==='talent'&&!isFree(talent));showPrologue(step,page);
     if(step==='title'){
       if(state){
         const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();

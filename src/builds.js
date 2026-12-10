@@ -89,12 +89,12 @@ export function buildHint(state,id){
 // ability's item stat. A battle shard ('shard:<key>') does something at the start of every battle.
 export const SHARD_LEVELS=3;
 export const BATTLE_SHARDS={
- firstWard:{title:'첫 번째 방패',icon:'shield',text:'전투 시작 시 보호막 12',start:{shield:12}},
- frozenHand:{title:'얼어붙은 초침',icon:'drop',text:'전투 시작 시 적 약화 2',start:{weaken:2}},
- emberHandful:{title:'불씨 한 줌',icon:'fire',text:'전투 시작 시 적 화상 5',start:{burn:5}},
- venomSand:{title:'독 묻은 모래시계',icon:'leaf',text:'전투 시작 시 적 독 4',start:{toxin:4}},
- dawnMist:{title:'새벽 안개',icon:'wind',text:'전투 시작 시 회피 2번',start:{evade:2}},
- headStart:{title:'앞서 간 발자국',icon:'clock',text:'전투 시작 시 먼저 움직인다 · 공격 +1',start:{priority:1},effect:{power:1}},
+ firstWard:{title:'시작 보호막',icon:'shield',text:'전투 시작 시 보호막 12',start:{shield:12}},
+ frozenHand:{title:'시작 약화',icon:'drop',text:'전투 시작 시 적 약화 2',start:{weaken:2}},
+ emberHandful:{title:'시작 화상',icon:'fire',text:'전투 시작 시 적 화상 5',start:{burn:5}},
+ venomSand:{title:'시작 독',icon:'leaf',text:'전투 시작 시 적 독 4',start:{toxin:4}},
+ dawnMist:{title:'시작 회피',icon:'wind',text:'전투 시작 시 회피 2번',start:{evade:2}},
+ headStart:{title:'먼저 움직이기',icon:'clock',text:'전투 시작 시 먼저 움직인다 · 공격 +1',start:{priority:1},effect:{power:1}},
 };
 export const shardAbility=id=>id.startsWith('shard:')&&!BATTLE_SHARDS[id.slice(6)]?id.slice(6):null;
 export function shardPool(state){

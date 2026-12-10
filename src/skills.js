@@ -48,26 +48,26 @@ export const SKILLS = {
   counterCore:passive('반격','guardian','피해 감소','shield','보호막으로 받아 낸 타격마다 6 + 힘의 5%를 되돌려 준다. 레벨마다 +2.',{core:true}),
   corpseLord:passive('시체 지배','necromancer','망령 소환','skull','시체 공격 레벨마다 +10%. Lv7이면 시체를 하나 더 거느린다.',{core:true}),
   reagentArt:passive('시약','alchemist','폭발 연계','drop','두 시약을 묻힌 뒤 폭발하면 피해 +120%, 레벨마다 +10%.',{core:true}),
-  focusLens:passive('고요한 초점','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 35% 증가한다.'),
-  echoRune:passive('되울림의 룬','mage','연속 시전','wind','세 번째 공격 마법마다 레벨당 30%의 추가 타격이 발생한다.'),
-  embers:passive('오래 남는 온기','mage','잔불 축적','fire','공격 마법이 화상을 레벨당 3 더 남긴다.'),
-  frostHeart:passive('얼어붙은 심장','mage','서리','drop','약화된 적에게 주는 피해가 레벨당 12% 증가한다.'),
+  focusLens:passive('집중','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 35% 증가한다.'),
+  echoRune:passive('연속 시전','mage','연속 시전','wind','세 번째 공격 마법마다 레벨당 30%의 추가 타격이 발생한다.'),
+  embers:passive('화상','mage','잔불 축적','fire','공격 마법이 화상을 레벨당 3 더 남긴다.'),
+  frostHeart:passive('서리','mage','서리','drop','약화된 적에게 주는 피해가 레벨당 12% 증가한다.'),
   arcslash:active('빛결 베기','spellblade','연속 검격','sword',7,2,{hits:2,kind:'blade',rarity:'일반',description:'검 끝의 빛으로 두 번 베어낸다.'}),
   runeEdge:active('새김의 검광','spellblade','검술·마법 연계','spark',21,3,{kind:'magic',shield:4,cooldown:1,description:'보호막 4를 얻는 검광. 다음 검술 피해 +25%.'}),
   riposte:active('되돌림의 자세','spellblade','방어 반격','shield',9,3,{kind:'blade',shield:8,counter:7,cooldown:2,description:'약하게 베고 보호막과 이번 행동의 반격을 준비한다.'}),
   flurry:active('바람잎 연격','spellblade','연속 검격','sword',7,3,{hits:3,kind:'blade',cooldown:1,description:'세 번의 빠른 검격을 이어간다.'}),
-  edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','검술을 이어 쓰면 피해 +12%씩 쌓인다(최대 3회, 레벨마다 커짐). 마법 공격 시 초기화.'),
-  mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 4 증가한다.'),
-  pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 마법을 번갈아 쓰면 연계 피해가 레벨당 20% 더 늘어난다.'),
-  swordSense:passive('검의 감각','spellblade','연속 검격','sword','검술 공격 피해가 레벨당 10% 증가한다.'),
+  edgeDrive:passive('연속 검격','spellblade','연속 검격','sword','검술을 이어 쓰면 피해 +12%씩 쌓인다(최대 3회, 레벨마다 커짐). 마법 공격 시 초기화.'),
+  mirrorEdge:passive('되받기','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 4 증가한다.'),
+  pairedRunes:passive('검·마법 교대','spellblade','검술·마법 연계','book','검술과 마법을 번갈아 쓰면 연계 피해가 레벨당 20% 더 늘어난다.'),
+  swordSense:passive('검술','spellblade','연속 검격','sword','검술 공격 피해가 레벨당 10% 증가한다.'),
   shieldbash:active('방패의 울림','guardian','보호막 전환','shield',30,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 보호막을 2까지 채운다. 쌓이지는 않는다.'}),
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
   bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
-  denseArmor:passive('겹겹의 수피','guardian','피해 감소','shield','모든 타격의 피해를 Lv1·3·5·7마다 1 더 줄인다(최대 −4).'),
-  reservoir:passive('고요한 저수지','guardian','보호막 전환','drop','얻는 보호막이 레벨당 15% 증가한다.'),
-  thorns:passive('되쏘는 가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 3 반격. 보호막이 전부 막으면 발동하지 않는다.'),
-  chargeWeight:passive('육중한 걸음','guardian','돌격','sword','돌진 피해가 레벨당 15% 증가한다.'),
+  denseArmor:passive('피해 감소','guardian','피해 감소','shield','모든 타격의 피해를 Lv1·3·5·7마다 1 더 줄인다(최대 −4).'),
+  reservoir:passive('보호막','guardian','보호막 전환','drop','얻는 보호막이 레벨당 15% 증가한다.'),
+  thorns:passive('가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 3 반격. 보호막이 전부 막으면 발동하지 않는다.'),
+  chargeWeight:passive('돌진','guardian','돌격','sword','돌진 피해가 레벨당 15% 증가한다.'),
   boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +15%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
   arcaneBolt:active('비전 화살','mage','연속 시전','spark',16,0,{rarity:'일반',description:'순수한 마력을 쏜다. 공명을 채우는 공격 마법이다.'}),
   iceLance:active('얼음 창','mage','집중 폭발','snow',26,0,{rarity:'일반',chill:1,frostBite:.6,description:'얼음 창을 던져 적을 약화 1. 약화된 적에게 피해 +60%.'}),
@@ -87,10 +87,10 @@ export const SKILLS = {
   bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,route:'dark',curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
   rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,route:'dark',weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 약화시킨다(다음 공격 2번 피해 −20%).'}),
   graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,route:'corpse',corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
-  graveInk:passive('스미는 잉크','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
-  siphonSeal:passive('회수의 인장','necromancer','생명력 흡수','drop','저주 피해의 레벨당 15%만큼 체력을 회복한다.'),
-  corpseThrone:passive('시체 군주','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +15%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
-  wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','망령과 시체의 턴당 피해가 레벨당 3 증가한다.'),
+  graveInk:passive('저주','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
+  siphonSeal:passive('흡수','necromancer','생명력 흡수','drop','저주 피해의 레벨당 15%만큼 체력을 회복한다.'),
+  corpseThrone:passive('시체 방패','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +15%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
+  wispChorus:passive('망령','necromancer','망령 소환','wind','망령과 시체의 턴당 피해가 레벨당 3 증가한다.'),
   deathPulse:passive('죽음의 맥박','necromancer','저주 축적','skull','저주·망령·시체 피해가 레벨당 10% 증가한다.',{retired:true}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
@@ -98,11 +98,11 @@ export const SKILLS = {
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'화상 5와 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,toxinBurst:2,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해. 적의 독 1마다 피해 +2, 독은 절반으로 준다.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
-  gearTrain:passive('맞물린 톱니','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 3 증가한다.'),
-  blastSalt:passive('붉은 촉매','alchemist','폭발 연계','fire','폭발의 충전당 피해 +4, 화상 +3. 레벨마다 증가한다.'),
-  venomGland:passive('독샘','alchemist','독 연막','leaf','독 피해가 레벨당 20% 증가한다.'),
+  gearTrain:passive('장치','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 3 증가한다.'),
+  blastSalt:passive('폭발','alchemist','폭발 연계','fire','폭발의 충전당 피해 +4, 화상 +3. 레벨마다 증가한다.'),
+  venomGland:passive('독','alchemist','독 연막','leaf','독 피해가 레벨당 20% 증가한다.'),
   refinedMix:passive('정제된 시약','alchemist','폭발 연계','drop','기술 피해와 독 피해가 레벨당 8% 증가한다.',{retired:true}),
-  capacitor:passive('깊은 축전지','alchemist','장치 강화','drop','최대 충전 +1, 집중/방어 때 충전 +1. 레벨마다 최대 충전 증가.',{rarity:'희귀'}),
+  capacitor:passive('충전','alchemist','장치 강화','drop','최대 충전 +1, 집중/방어 때 충전 +1. 레벨마다 최대 충전 증가.',{rarity:'희귀'}),
   mend:active('풀잎의 봉합','common','생존','leaf',0,3,{heal:20,cooldown:3,rarity:'일반',description:'체력 20 회복과 해독. 강화할수록 회복량 증가.'}),
   wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,quick:true,rarity:'일반',description:'턴을 쓰지 않고 보호막을 얻는다. 사용 횟수와 대기 턴은 적용된다.'}),
   vitality:passive('체력','common','체력','heart','레벨마다 최대 체력 +20, 체력 20 회복.',{stat:'체력'}),
@@ -234,13 +234,13 @@ export function rewardInfo(state,id) {
     const data=SKILLS[ability],item=Object.values(EQUIPMENT).find(e=>e.passive===ability&&!e.retired);if(!data||!item||(data.talent!=='common'&&data.talent!==state.talent))return null;
     const level=state.build.passives[ability]||0,next=Math.min(data.maxLevel,level+SHARD_LEVELS);if(level>=data.maxLevel)return null;
     const e=item.effect,bonus=e.power?'공격 +'+e.power:e.crit?'치명 +'+e.crit+'%':e.evade?'회피 +'+e.evade+'%':'체력 +'+e.maxHp;
-    return {type:'shard',kind:'시간의 조각',rarity:'희귀',icon:data.icon,skill:ability,level,next,title:data.name+'의 조각',text:data.name+' Lv '+(level||0)+'→'+next+' · '+bonus+' · '+passiveBrief(ability,next),brief:data.name+' +'+(next-level)+'Lv · '+bonus,effect:e};
+    return {type:'shard',kind:'시간의 조각',rarity:'희귀',icon:data.icon,skill:ability,level,next,title:data.name+' +'+(next-level),text:data.name+' Lv '+(level||0)+'→'+next+' · '+bonus+' · '+passiveBrief(ability,next),brief:'Lv '+(level||0)+'→'+next+' · '+bonus,effect:e};
   }
   if(EQUIPMENT[id]){const item=EQUIPMENT[id],level=state.build.passives[item.passive]||0;if(item.retired||(item.talent!==state.talent&&item.talent!=='common')||level>=SKILLS[item.passive].maxLevel)return null;
     // One stat and one ability level, shown as before → after.
     const e=item.effect,bonus=e.power?'공격 +'+e.power:e.crit?'치명 +'+e.crit+'%':e.evade?'회피 +'+e.evade+'%':e.armor?'방어 +'+e.armor:'체력 +'+e.maxHp;
-    const step=level?SKILLS[item.passive].name+' Lv '+level+'→'+(level+1):'새 능력 '+SKILLS[item.passive].name+' Lv1';
-    return {...item,type:'equipment',kind:'물품',rarity:'고급',skill:item.passive,level,text:bonus+' · '+step+' · '+passiveBrief(item.passive,level+1),brief:bonus+' · '+step};}
+    const step=level?'Lv '+level+'→'+(level+1):'새 능력 Lv1';
+    return {...item,title:SKILLS[item.passive].name,type:'equipment',kind:'물품',rarity:'고급',skill:item.passive,level,text:bonus+' · '+step+' · '+passiveBrief(item.passive,level+1),brief:bonus+' · '+step};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id);let data=SKILLS[key];if(!data)return null;
   const level=skillLevel(state,key),branchKey=rewardBranch(id),form=branchKey&&BRANCHES[key]?.[branchKey];
