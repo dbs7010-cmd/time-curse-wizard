@@ -841,3 +841,9 @@ body[data-menu-step="prologue"] .prologue-art::after{background:linear-gradient(
 .prologue-art[data-shape="wide"] img{object-fit:cover;object-position:var(--focus,50%) 50%}
 .info-ability,.info-combo{margin:0;padding:4px 2px;font-size:13px;border-bottom:1px solid #d8c99a1a}
 .info-combo{color:#b8b09a}.info-combo.on{color:#f0cf82;font-weight:650}
+
+/* Long press shows a short tip (2026-12-10): a disabled skill lets the press reach its cell,
+   and the phone's own text selection / callout stays out of the way. */
+.skill:disabled{pointer-events:none}
+[data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.skill-tip{margin:0;line-height:1.5}

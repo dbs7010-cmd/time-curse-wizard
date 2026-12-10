@@ -240,12 +240,13 @@ export const BOSS_INTROS=[
 // fork → battle → fork → battle → fork → battle → fork → guardian. A fork offers two of
 // skill / ability / time shard / rest / pedlar and leads straight on (no result screen).
 // The fork's text is the season's story beat; the choices are plain.
+// User 2026-12-10: a choice reads as a step in the story; what it brings shows only after picking.
 export const FORK_OPTIONS={
-  skill:{label:'새 기술을 익힌다',detail:'기술 2장 중 하나',reward:'skill',icon:'book'},
-  ability:{label:'능력을 키운다',detail:'능력 3장 중 하나',reward:'item',icon:'spark'},
-  shard:{label:'시간의 조각을 줍는다',detail:'조각 3개 중 하나',reward:'shard',icon:'clock'},
-  rest:{label:'쉬어 간다',detail:'체력 40% 회복',rest:.4,icon:'heart'},
-  shop:{label:'행상에게 들른다',detail:'은화로 능력·회복약 사기',reward:'shop',icon:'coin'},
+  skill:{labels:['오솔길로 들어간다','불 켜진 창가로 간다','낡은 책장을 뒤져 본다'],reward:'skill'},
+  ability:{labels:['물가를 따라 걷는다','언덕 위로 오른다','바람 부는 쪽으로 간다'],reward:'item'},
+  shard:{labels:['빛이 새는 틈을 살핀다','무너진 돌담 쪽으로 간다','반짝이는 것을 줍는다'],reward:'shard'},
+  rest:{labels:['나무 그늘에 앉는다','모닥불 곁에 머문다','물을 마시고 숨을 고른다'],rest:.4},
+  shop:{labels:['등짐 진 사람을 따라간다','장터 쪽으로 간다','마차 소리를 따라간다'],reward:'shop'},
 };
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
 export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop']];

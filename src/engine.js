@@ -40,7 +40,7 @@ export function chapter(state) { return CHAPTERS[state.stage]; }
 export function currentNode(state) { const node=chapter(state)?.nodes[state.node];const event=state.events?.[state.stage+':'+state.node];
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
-function forkChoice(state,key){const option=FORK_OPTIONS[key];if(!option.rest)return {...option,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest);return {...option,fork:key,effect:{heal}};}
+function forkChoice(state,key){const {labels,...option}=FORK_OPTIONS[key],label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest);return {...option,label,fork:key,effect:{heal}};}
 // Which two options a fork shows: a camp before the guardian always offers a rest; elsewhere a
 // rest shows up only when the hero is hurt, and the pedlar only when there is silver to spend.
 function pickForkPair(state,node){
@@ -601,6 +601,7 @@ export function step(previous, action) {
     if (choice.requires?.coins > state.player.coins) throw new Error('은화가 부족해요.');
     const before = {...state.player};
     effect(state, choice.effect);
+    if(state.player.hp>before.hp)events.push({type:'heal',amount:state.player.hp-before.hp,hp:state.player.hp});
     if (choice.flag) { state.flags[choice.flag] = true; state.inventory.push(choice.flag);state.relations[choice.flag]=(state.relations[choice.flag]||0)+1; }
     state.lastResult = choice.result || '';
     events.push({ type: 'choice' });

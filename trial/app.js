@@ -1,7 +1,6 @@
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
-import { comboHint } from '../src/combos.js';
-import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
+import { SKILLS, TALENTS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -254,9 +253,24 @@ function renderLog(lines){
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
   if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 읽고 행동을 선택하세요.'));
 }
+function skillTip(id){
+  const data=SKILLS[id];if(!data)return '';
+  if(data.type==='passive'){const level=state.build.passives[id]||1;return 'Lv'+level+' · '+passiveBrief(id,level);}
+  if(id==='guard')return guardOf(state).text;
+  const parts=skillSummary(state,id).split(' · ').filter((part,i,all)=>all.indexOf(part)===i&&!/계절당|횟수|무제한|즉시/.test(part)&&part!==data.description);
+  return [gradeName(state,id),...parts.filter(x=>/^기본 피해|^회복|^보호막|^대기/.test(x)).map(x=>x.replace('기본 피해','피해')),data.description].filter(Boolean).join(' · ');
+}
+// Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
+// disabled buttons included (they let the press through to their cell).
+let tipHold=0,tipHeld=false;
+document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;const id=el.dataset.tip;if(SKILLS[id])showSkill(id);},450);});
+for(const end of ['pointerup','pointercancel','pointermove'])document.addEventListener(end,event=>{if(end!=='pointermove'||Math.abs(event.movementX)+Math.abs(event.movementY)>6)clearTimeout(tipHold);});
+document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
+document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
 function showSkill(id){
   const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):id==='guard'?guardOf(state).name:SKILLS[id].name);
-  content.append(h('p','skill-role-note',gradeName(state,id)+' · '+ROLE_NAMES[skillRole(id)]+' 계열'+(SKILLS[id].type==='basic'?' · 기본 기술':'')),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
+  // Long press: the name, then one short line (user 2026-12-10: no wall of text).
+  content.append(h('p','skill-tip',skillTip(id)));
   if(legend)content.append(h('p','legend-note','레전더리 · '+legendOptions(id).find(o=>o.key===legend).text));
 }
 let panelScene='';
@@ -292,7 +306,7 @@ function renderActions(){
     if(Number.isFinite(remaining))action.append(h('span','skill-badge',remaining+'/'+maxUses(state,id)));
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
-    holdInfo(action,()=>showSkill(id));
+    cell.dataset.tip=id;
     cell.append(action);return cell;
   };
   const guardTile=id=>{
@@ -303,7 +317,7 @@ function renderActions(){
     action.setAttribute('aria-label',guardOf(state).name+' · '+stock+'회 남음');
     const emblem=skillArt(id,icon(guardOf(state).icon,true));emblem.classList.add('skill-emblem');
     action.append(emblem,h('span','skill-badge',stock+'/'+cap));
-    holdInfo(action,()=>showSkill(id));
+    cell.dataset.tip=id;
     cell.append(action);return cell;
   };
   // Five slots: basic attack, guard, then three free slots (empty ones stay visible).
@@ -320,7 +334,6 @@ function renderOpening(panel){
     const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
     choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
     const copy=h('span');copy.append(h('strong','',data.title),h('small','',data.brief||data.text));
-    if(data.skill){const c=comboHint(state,data.skill);if(c)copy.append(h('small','reward-build','◆ '+c.name+' · '+SKILLS[c.partner].name+'과 Lv3'));}
     choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),icon(data.icon),copy);offers.append(choice);
   });
   view.append(offers);panel.append(view);
@@ -359,7 +372,6 @@ function renderConclusion(panel){
       // (not its branch), and the line says what it does in numbers.
       const title=data.type==='active'&&data.family?data.family:data.title;
       const copy=h('span');copy.append(h('strong','',title));const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?data.brief:cardLine(data);if(terse)copy.append(h('small','',terse));
-      if(data.skill&&['equipment','shard','passive'].includes(data.type)){const c=comboHint(state,data.skill);if(c)copy.append(h('small','reward-build'+(c.on?' complete':''),'◆ '+c.name+(c.on?' 켜짐':' · '+SKILLS[c.partner].name+'과 Lv3')));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
@@ -436,7 +448,7 @@ function terseCopy(text){
 function slotBar(run,docked=false){
   const box=h('div','slot-bar'+(docked?' slot-dock':''));
   const tile=(id,kind)=>{
-    const t=h('span','slot'+(id?'':' empty'));
+    const t=h('span','slot'+(id?'':' empty'));if(id)t.dataset.tip=id;
     if(id){t.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'));
       const tag=kind==='passive'?'Lv'+(run.build.passives[id]||1):(()=>{try{return gradeName(run,id);}catch{return '';}})();
       t.dataset.grade=kind==='passive'?'':String((()=>{try{return gradeOf(run,id);}catch{return 1;}})());t.title=SKILLS[id].name+(tag?' · '+tag:'');t.setAttribute('aria-label',SKILLS[id].name+(tag?' '+tag:''));
