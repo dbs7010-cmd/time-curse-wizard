@@ -196,11 +196,11 @@ export const PATHS={
   },
   alchemist:{
     blast:{name:'폭발 약제',ability:'blastSalt',icon:'fire',start:'sparkcoil',guard:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
-      text:'기본 공격 불꽃 코일이 충전과 시약을 쌓는다. 압력꽃 폭발로 한꺼번에 터뜨린다.'},
+      text:'불꽃 코일로 충전과 시약을 쌓고, 압력꽃 폭발로 한꺼번에 터뜨린다.'},
     venom:{name:'독 연막',ability:'venomGland',icon:'leaf',start:'venomDart',guard:{kind:'smokeVeil',name:'짙은 연막',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 3번을 50% 확률로 피한다.'},
-      text:'기본 공격 독침이 독 4를 남긴다. 이 길에서는 독이 줄어들지 않고(최대 30), 독 1마다 적 공격 1.2% 약해진다(최대 30%). 방어 짙은 연막은 막지 않고 피한다.'},
+      text:'독침으로 독을 쌓는다. 독은 줄지 않고 적을 약하게 한다. 연막으로 피한다.'},
     machine:{name:'기계공',ability:'gearTrain',icon:'gear',start:'deviceCommand',guard:{kind:'deviceWall',name:'장치 방벽',icon:'gear',text:'받는 피해를 줄이고 장치마다 보호막 8.'},
-      text:'기본 공격 장치 명령은 장치들을 지금 바로 쏘게 한다(충전 소모 없음). 장치를 늘리고 과부하시켜 싸운다.'},
+      text:'장치를 늘리고, 장치 명령으로 한꺼번에 쏜다.'},
   },
   necromancer:{
   corpse:{name:'시체 군단',ability:'corpseThrone',icon:'skull',start:'boneCharge',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 15% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
