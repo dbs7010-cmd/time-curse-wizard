@@ -9,6 +9,7 @@ const GEM_SPENT=new Map();
 export function rewardScore(s,id,path,ban=''){
   const data=rewardInfo(s,id);if(!data)return -100;
   if(process.env.SKILLED)return skilledScore(s,id,data,path,ban);
+  if(process.env.BRUTE)return bruteScore(s,id,data);
   if(data.skill===ban)return -100;
   if(data.type==='fusion')return 20;
   if(data.type==='shard')return data.skill?(data.skill===data.core?7:6)+pathFit(s,data):5;
@@ -25,6 +26,17 @@ export function rewardScore(s,id,path,ban=''){
   if(id==='heart'&&s.player.hp<s.player.maxHp*.5)score+=5;
   if(data.sigil)score=({sigilHunger:10,sigilBreaker:8,sigilWard:9,sigilFirst:9,sigilEcho:s.talent==='mage'?12:0,sigilScatter:7,sigilPure:7,sigilForesight:8,sigilCalm:7,sigilEmber:s.talent==='mage'?8:4})[id]??6-3;
   return score;
+}
+// A button-masher (2026-12-10): pumps the basic attack and raw attack, ignores the path's skills.
+function bruteScore(s,id,data){
+  if(data.type==='fusion')return data.skill===primarySkill(s)?40:1;
+  if(data.type==='path')return 5;
+  if(data.skill===primarySkill(s))return 30;
+  if(data.skill==='might'||id==='ember')return 20;
+  if(data.skill==='precision')return 15;
+  if(data.skill==='vitality'||id==='heart')return 10;
+  if(data.type==='equipment'||data.type==='shard')return 6;
+  return data.type==='active'?0:3;
 }
 // A seasoned player's pick: grow what the build already relies on, take raw power and health,
 // and avoid spreading over new skills that compete for the three free slots.
@@ -50,7 +62,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   if(s.scene==='chapter'){
     if(s.tomes&&!s.tomes.taken){
       const infos=s.tomes.offers.map(id=>tomeInfo(s,id));
-      const score=info=>!info?-1:info.type==='fusion'?100:info.level?10+info.next:knownSpells(s).length<ACTIVE_LIMIT||info.skill==='guard'?5+info.next:info.next>=4?3:-1;
+      const score=info=>!info?-1:process.env.BRUTE&&info.skill===primary?200:info.type==='fusion'?100:info.level?10+info.next:knownSpells(s).length<ACTIVE_LIMIT||info.skill==='guard'?5+info.next:info.next>=4?3:-1;
       const scores=infos.map(score),best=Math.max(...scores);
       if(best>=0){const index=scores.indexOf(best),info=infos[index];
         if(info.type==='fusion')return {type:'tome',index,legend:0};
@@ -82,6 +94,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     return data.type==='fusion'?{type:'take',index,legend:0}:{type:'take',index,replace};
   }
   if(s.scene!=='battle')throw new Error('No policy for '+s.scene);
+  if(process.env.BRUTE&&s.scene==='battle'){const r=id=>!actionAvailability(s,id);if(s.player.hp<s.player.maxHp*.35&&r('potion'))return {type:'battle',id:'potion'};const m=intent(s);if(m.heavy&&!s.battle.priority&&r('guard'))return {type:'battle',id:'guard'};return {type:'battle',id:r(primary)?primary:knownSpells(s).find(r)||primary};}
   const p=s.player,b=s.battle,shown=intent(s),move=b.telegraphed?shown:{...shown,heavy:false,preparing:false,hits:0,damage:0},ready=id=>id!==ban&&!actionAvailability(s,id),act=id=>({type:'battle',id});
   const finishers=knownSpells(s).filter(ready).filter(id=>SKILLS[id].base>0).map(id=>{
     const d=SKILLS[id],hits=d.hits||1,rank=skillLevel(s,id)||1;

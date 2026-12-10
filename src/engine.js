@@ -237,7 +237,8 @@ function storyUpgrade(state,kind){
   const start=talentOf(state).start,level=id=>SPELLS[id].type==='basic'?(state.build.basics?.[id]||1):state.build.actives[id]||0;
   const open=id=>SPELLS[id]&&!legendOf(state,id)&&level(id)<Math.min(SPELLS[id].maxLevel,EPIC);
   const others=[...Object.keys(state.build.actives).filter(id=>id!==start),'guard'].filter(open);
-  const pool=kind==='train'?(open(start)?[start]:others):(others.length?others:open(start)?[start]:[]);
+  // 2026-12-10: the basic attack has no grades any more (it grew legendary in one spring and carried every fight).
+  const pool=others;
   if(!pool.length){effect(state,{heal:16});return null;}
   const id=pool[Math.floor(random(state)*pool.length)],from=level(id);learnSkill(state,id);
   return {id,from,to:level(id)};

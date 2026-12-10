@@ -12,30 +12,35 @@ function battle(seed = 5) {
   return s;
 }
 function toEpic(s, id) { while ((s.build.actives[id] || (id === 'guard' ? s.build.basics?.guard || 1 : 0)) < EPIC) learnSkill(s, id); return s; }
+function onPath(s, path) { s.build.path = path; return s; }
 function chapterWith(s, offers) { s.scene = 'chapter'; s.completed = [s.stage]; s.pendingEnemy = null; s.battle = null; s.reward = null; s.tomes = { offers, taken: false }; return s; }
 
 test('picking the same skill raises its grade up to epic', () => {
   const s = newRun(3, 'mage');
   assert.deepEqual(GRADES, ['일반', '고급', '희귀', '에픽', '레전더리']);
-  const names = [gradeName(s, 'fireball')];
-  for (let n = 0; n < 3; n++) { learnSkill(s, 'fireball'); names.push(gradeName(s, 'fireball')); }
+  learnSkill(s, 'mend');
+  const names = [gradeName(s, 'mend')];
+  for (let n = 0; n < 3; n++) { learnSkill(s, 'mend'); names.push(gradeName(s, 'mend')); }
   assert.deepEqual(names, ['일반', '고급', '희귀', '에픽']);
-  assert.throws(() => learnSkill(s, 'fireball'));
+  assert.throws(() => learnSkill(s, 'mend'));
+  assert.ok(!skillPool(s, 'active').includes('mend'));
+  assert.deepEqual(fusable(s), ['mend']);
+  // 2026-12-10: the basic attack has no grades and never fuses.
   assert.ok(!skillPool(s, 'active').includes('fireball'));
-  assert.deepEqual(fusable(s), ['fireball']);
+  assert.ok(!fusable(toEpic(newRun(3, 'mage'), 'fireball')).includes('fireball'));
 });
 
 test('an epic skill fuses into one of two legendary forms through a spellbook between seasons', () => {
   for (const pick of [0, 1]) {
-    let s = chapterWith(toEpic(battle(), 'fireball'), ['fuse:fireball']);
+    let s = chapterWith(toEpic(onPath(battle(), 'fire'), 'comet'), ['fuse:comet']);
     assert.ok(validRun(s));
-    const info = rewardInfo(s, 'fuse:fireball'); assert.equal(info.type, 'fusion'); assert.equal(info.options.length, 2);
+    const info = rewardInfo(s, 'fuse:comet'); assert.equal(info.type, 'fusion'); assert.equal(info.options.length, 2);
     assert.throws(() => step(s, { type: 'tome', index: 0 }));
     s = step(s, { type: 'tome', index: 0, legend: pick }).state;
     assert.throws(() => step(s, { type: 'tome', index: 0, legend: pick }));
-    const key = legendOptions('fireball')[pick].key;
-    assert.equal(legendOf(s, 'fireball'), key); assert.equal(gradeName(s, 'fireball'), '레전더리');
-    assert.ok(legendName('fireball', key).endsWith('파이어볼'));
+    const key = legendOptions('comet')[pick].key;
+    assert.equal(legendOf(s, 'comet'), key); assert.equal(gradeName(s, 'comet'), '레전더리');
+    assert.ok(legendName('comet', key).endsWith('유리별 낙하'));
     assert.deepEqual(fusable(s), []); assert.ok(validRun(s));
   }
 });

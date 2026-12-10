@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,step,knownSpells,validRun,normalizeRun,intent,enemyStats} from '../src/engine.js';
-import {TALENTS,SKILLS,skillPool,rewardInfo} from '../src/skills.js';
+import {TALENTS,SKILLS,PATHS,skillPool,rewardInfo} from '../src/skills.js';
 import {learnSkill} from '../src/combat-skills.js';
 import {FIGHT_PACE} from '../src/content.js';
 import {CommerceServices,emptyProfile,validProfile,normalizeProfile} from '../src/services.js';
@@ -14,6 +14,7 @@ const damage=result=>result.events.filter(e=>e.type==='hit'&&e.target==='enemy')
 
 for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct start, own and shared pools, three paths, complete death reset',()=>{
   let s=newRun(99,talent);assert.deepEqual(knownSpells(s),[data.start]);assert.equal(s.player.hp,data.hp);
+  s.build.path=Object.keys(PATHS[talent])[0]; // own actives come with the path (the basic attack itself is never offered)
   for(const type of ['active','passive']){const pool=skillPool(s,type);assert.ok(pool.some(id=>SKILLS[id].talent==='common'));assert.ok(pool.some(id=>SKILLS[id].talent===talent));if(type==='passive')assert.ok(pool.every(id=>SKILLS[id].talent==='common'||SKILLS[id].talent===talent));else{assert.ok(pool.every(id=>SKILLS[id].talent==='common'||SKILLS[id].talent===talent),'only the talent\'s own and shared skills appear');assert.ok(pool.every(id=>!Object.values(TALENTS).some(t=>t!==data&&t.start===id)),'no talent\'s basic attack is offered');}}
   for(const path of data.paths){assert.ok(Object.values(SKILLS).some(x=>x.talent===talent&&x.path===path&&x.type==='active'));assert.ok(Object.values(SKILLS).some(x=>x.talent===talent&&x.path===path&&x.type==='passive'));}
   s=fight(talent);s.player.hp=1;s.player.armor=0;s.battle.index=1;s.battle.shield=0;s.player.books=['spring'];s.relations={herbalist:4};s.flags={old:true};s.events={'1:2':1};

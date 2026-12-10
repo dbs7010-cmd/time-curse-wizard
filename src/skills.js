@@ -3,11 +3,11 @@ import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL,BATTLE_SHARDS,shardAbility,SH
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
-  mage:{name:'마법사',icon:'fire',start:'fireball',hp:135,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:120,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:120,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:60,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:115,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:150,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:115,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:105,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:75,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:112,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -226,7 +226,7 @@ const LEGENDS={
 };
 export function legendOptions(id){return id==='focus'?LEGENDS.focus:LEGENDS[skillRole(id)];}
 export function legendName(id,key){const option=legendOptions(id).find(o=>o.key===key);return option?option.name+'의 '+SKILLS[id].name:SKILLS[id].name;}
-export function fusable(state){return [...Object.keys(state.build?.actives||{}),'guard'].filter(id=>skillLevel(state,id)>=EPIC&&!legendOf(state,id));}
+export function fusable(state){return [...Object.keys(state.build?.actives||{}),'guard'].filter(id=>!isTalentStart(id)&&skillLevel(state,id)>=EPIC&&!legendOf(state,id));}
 export const fuseOfferId=id=>'fuse:'+id;
 // Spellbooks between seasons: 'tome:<skill>:<grade>' teaches or raises a skill to that grade;
 // 'fuse:<skill>' turns an epic skill legendary.
@@ -310,7 +310,7 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&!isTalentStart(id)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

@@ -73,8 +73,8 @@ export const ENEMIES = {
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
-  {name:'어려움',hp:1.12,attack:1.25,climb:.12},
-  {name:'악몽',hp:1.15,attack:1.35,climb:.14},
+  {name:'어려움',hp:1.15,attack:1.3,climb:.12},
+  {name:'악몽',hp:1.18,attack:1.35,climb:.14},
   {name:'종말',hp:1.2,attack:1.45,climb:.165}];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
@@ -141,7 +141,7 @@ export const CHAPTERS = [{
     ] },
     { type: 'battle', enemy: 'mushroom', alternates: ['thorn'], background: 'forest', location: '돌다리 너머의 숲', title: '선택한 길의 기척' },
     { type: 'story', location: '꽃잎의 공터', title: '꽃잎의 공터', background: 'forest', vignette: 'study', text: ['꽃잎이 깔린 공터다. 수호자에게 가기 전에 손을 풀어 둔다.'], choices: [
-      { label: '기본 공격을 다듬는다', detail: '기본 공격 한 등급 강화', reward: 'train', result: '같은 동작을 몇십 번 되풀이했다. 이제 생각보다 손이 먼저 나간다.' },
+      { label: '기술을 다듬는다', detail: '가진 기술 하나 한 등급 강화', reward: 'train', result: '같은 동작을 몇십 번 되풀이했다. 이제 생각보다 손이 먼저 나간다.' },
       { label: '여행복 안에 이끼를 덧댄다', detail: '최대 체력 +18 · 체력 18 회복', effect: { maxHp: 18, heal: 18 }, result: '마른 이끼를 여행복 안쪽에 덧댔다. 바람이 덜 들어온다.' },
     ] },
     { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', vignette: 'rest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [

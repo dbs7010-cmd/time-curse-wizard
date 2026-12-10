@@ -1,11 +1,15 @@
 import { hasCombo } from './combos.js';
 import { branchOf,hasSigil } from './branches.js';
-import { SKILLS, PATHS, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
+import { SKILLS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses } from './resources.js';
 import { ENEMIES } from './content.js';
 
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
+// 2026-12-10: the basic attack no longer has grades. It grows only with the path's own ability,
+// so pumping the basic attack alone stays weak and the build axis carries it.
+export const BASIC_LINK=.15;
+export const basicLink=(state,id)=>id===talentOf(state).start?1+BASIC_LINK*passiveLevel(state,pathAbility(state)||''):1;
 export const TALENT_RULES={
   resonanceBoost:1.4,resonanceLevel:.2,freezeAt:5,resonanceBurn:6,          // 마법사 공명: every 3rd attack spell ×2 and embers 6
   linkBoost:.4,linkShield:2,                // 마법기사 연계: blade↔magic switch +80% and shield 5
@@ -129,7 +133,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(data.corpseMend){const mend=branch==='fullMend'?.8:data.corpseMend;for(const m of state.minions||[])m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*mend));}
   // 시체 돌격: the raised corpses fight only when the necromancer sends them in.
   if(id==='boneCharge'&&b.hp>0){
-    const boost=TALENT_RULES.chargeBlow*(state.build.path==='corpse'?1+TALENT_RULES.commandBoost:1)*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1);
+    const boost=basicLink(state,id)*TALENT_RULES.chargeBlow*(state.build.path==='corpse'?1+TALENT_RULES.commandBoost:1)*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1);
     for(const m of (state.minions||[]).filter(m=>m.hp>0)){
       if(b.hp<=0)break;
       const damage=corpseStrike(state,m,{hurtEnemy,lines,boost});
@@ -208,7 +212,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     // Alchemist — 약물: a red and a blue reagent on the enemy make the next detonation burst.
     const burst=Boolean(data.detonate&&b.reagentA&&b.reagentB);if(burst){b.reagentA=b.reagentB=false;lines.push('두 시약이 엉겨 붙어 터진다.');}
     if(data.detonate){if(hasCombo(state,'toxicBlast'))b.toxin=Math.min(state.build.path==='venom'?TALENT_RULES.venomCap:20,b.toxin+4);if(hasSynergy(state,'combustion')){base+=Math.floor(burnLeft(b)*.5);b.burn=0;b.burnTurns=0;}base+=b.charges*(data.detonate+passiveLevel(state,'blastSalt')*4);if(branch==='shockwave'&&b.charges>=3){skip=true;lines.push('충격파가 적을 묶는다.');}b.charges=branch==='relay'?Math.floor(b.charges/2):0;}
-    let boost=1;
+    let boost=basicLink(state,id);
     if(burst)boost+=TALENT_RULES.reagentBurst+.1*(coreLevel(state)-1);
     if(legend==='surge')boost+=.6;
     const focused=b.focused;let alternated=false;
