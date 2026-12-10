@@ -839,3 +839,5 @@ body[data-menu-step="prologue"] .prologue-art::after{background:linear-gradient(
 /* 프롤로그: 네 장 모두 화면 가득 같은 크기(넓은 그림도 채움). */
 .prologue-art[data-shape="wide"]::before{opacity:0}
 .prologue-art[data-shape="wide"] img{object-fit:cover;object-position:var(--focus,50%) 50%}
+.info-ability,.info-combo{margin:0;padding:4px 2px;font-size:13px;border-bottom:1px solid #d8c99a1a}
+.info-combo{color:#b8b09a}.info-combo.on{color:#f0cf82;font-weight:650}

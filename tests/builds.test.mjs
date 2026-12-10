@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,step,intent,enemyStats,chapter,validRun} from '../src/engine.js';
 import {learnSkill,TALENT_RULES} from '../src/combat-skills.js';
-import {SYNERGIES,EQUIPMENT,activeSynergies,hasSynergy,equipmentPool} from '../src/builds.js';
+import {SYNERGIES,EQUIPMENT,activeSynergies,hasSynergy,equipmentPool,RETIRED_ABILITIES} from '../src/builds.js';
 import {NORMAL_ENEMIES,SEASON_ROSTERS,FIGHT_PACE} from '../src/content.js';
 import {rewardInfo,skillPool,TALENTS} from '../src/skills.js';
 // Mechanic checks use the original one-to-one fight pace so their numbers stay readable;
 // the lengthened pace itself is covered by the balance and journey tests.
 Object.assign(FIGHT_PACE,{hp:1,attack:1,firstHp:1,firstAttack:1});
 
-function fight(talent='mage',boss=true){let s=newRun(3014,talent);for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,a).state;if(boss){s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;}s.battle.index=0;s.battle.telegraphed=true;return s;}
+function fight(talent='mage',boss=true){let s=newRun(3014,talent);for(const a of [{type:'choose',index:0}])s=step(s,a).state;if(boss){s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;}s.battle.index=0;s.battle.telegraphed=true;return s;}
 function assembled(id){const synergy=SYNERGIES.find(s=>s.id===id),s=fight(synergy.talent);for(const [skill,level] of synergy.requires)for(let i=0;i<level;i++)learnSkill(s,skill);assert.ok(hasSynergy(s,id));return s;}
 const act=(s,id)=>step(s,{type:'battle',id});
 const hits=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy');
@@ -20,7 +20,6 @@ test('all fifteen conjunctions require both skills at Lv.2 and disappear with a 
 });
 
 test('집광 lets a comet after a guard damage a shielded target',()=>{const s=assembled('glassFocus');s.battle.focused=true;s.battle.enemyShield=80;const r=act(s,'comet');assert.ok(hits(r)[0].amount>0);assert.equal(r.state.battle.enemyShield,88);});
-test('삼중 공명 refunds only once in a battle while reducing the third cast cooldown',()=>{let s=assembled('braidEcho');s.battle.casts=2;const before=s.build.uses.splitSpark;s=act(s,'splitSpark').state;assert.equal(s.build.uses.splitSpark,before);assert.equal(s.battle.cooldowns.splitSpark,0);s.battle.casts=5;s.battle.hp=s.battle.maxHp;s.battle.index=0;s=act(s,'splitSpark').state;assert.equal(s.build.uses.splitSpark,before-1);});
 test('불씨 순환 reduces incoming damage while the same existing burn is active',()=>{const s=assembled('bankedEmbers');s.battle.burn=8;s.battle.burnTurns=3;s.battle.index=1;const weaker=structuredClone(s);weaker.build.passives.embers=1;assert.ok(act(s,'guard').state.player.hp>act(weaker,'guard').state.player.hp);});
 test('잔영 검로 produces a separate extra hit and resets its chain',()=>{const s=assembled('afterimage');s.battle.bladeStreak=2;const r=act(s,'flurry');assert.ok(hits(r).some(e=>e.spell==='echo'));assert.equal(r.state.battle.bladeStreak,0);});
 test('거울의 응수 heals once for a reflected enemy action',()=>{const s=assembled('mirrorReply');s.player.hp=60;s.battle.index=2;const r=act(s,'guard');assert.equal(r.events.filter(e=>e.type==='heal'&&e.amount===3).length,1);});
@@ -35,13 +34,13 @@ test('조립식 둥지 couples installing a new device to protection',()=>{const
 test('연소 반응 consumes existing burn time into direct explosion damage',()=>{const s=assembled('combustion');s.battle.charges=3;s.battle.burn=6;s.battle.burnTurns=3;const plain=structuredClone(s);plain.battle.burn=0;plain.battle.burnTurns=0;const r=act(s,'detonate'),p=act(plain,'detonate');assert.ok(hits(r)[0].amount-hits(p)[0].amount>=9);assert.equal(r.state.battle.burn,p.state.battle.burn);});
 test('폐쇄 회로 protects its caster when a boosted device consumes charge',()=>{const s=assembled('closedCircuit');s.battle.devices=2;s.battle.charges=0;const r=act(s,'overclock');assert.equal(r.state.battle.shield,21);assert.ok(hits(r).some(e=>e.spell==='device'&&e.amount===18));});
 
-for(const [talent,data] of Object.entries(Object.values(EQUIPMENT).filter(item=>!item.retired).reduce((all,item)=>{(all[item.talent]??=[]).push(item);return all;},{})))test(talent+': an item gives one stat and one ability level, can come again, and does not survive death',()=>{
- for(const item of data){let s=fight(talent==='common'?'mage':talent,false);assert.ok(equipmentPool(s).includes(item.id));assert.equal(equipmentPool(s).length,Object.values(EQUIPMENT).filter(e=>!e.retired&&(e.talent===s.talent||e.talent==='common')).length);const other=fight(talent==='mage'?'guardian':'mage');if(talent!=='common')assert.equal(rewardInfo(other,item.id),null);
+for(const [talent,data] of Object.entries(Object.values(EQUIPMENT).filter(item=>!item.retired&&!RETIRED_ABILITIES.includes(item.passive)).reduce((all,item)=>{(all[item.talent]??=[]).push(item);return all;},{})))test(talent+': an ability card raises one ability by one level, can come again, and does not survive death',()=>{
+ for(const item of data){let s=fight(talent==='common'?'mage':talent,false);assert.ok(equipmentPool(s).includes(item.id));assert.equal(equipmentPool(s).length,Object.values(EQUIPMENT).filter(e=>!e.retired&&!RETIRED_ABILITIES.includes(e.passive)&&(e.talent===s.talent||e.talent==='common')).length);const other=fight(talent==='mage'?'guardian':'mage');if(talent!=='common')assert.equal(rewardInfo(other,item.id),null);
   s.scene='reward';s.battle=null;s.reward={offers:[item.id,'heart','ember'],boss:false,rerolls:1};const power=s.player.power,maxHp=s.player.maxHp,level=s.build.passives[item.passive]||0;
   s=step(s,{type:'take',index:0}).state;assert.ok(s.inventory.includes(item.id));assert.equal(s.build.passives[item.passive],level+1);assert.equal(Object.keys(s.build.actives).length,1);
-  assert.equal(s.player.power,power+(item.effect.power||0)+(item.passive==='might'?4:0));assert.equal(s.player.maxHp,maxHp+(item.effect.maxHp||0)+(item.passive==='vitality'?20:0));assert.ok(validRun(s));
+  assert.equal(s.player.power,power+(item.passive==='might'?3:0));assert.equal(s.player.maxHp,maxHp+(item.passive==='vitality'?15:0));assert.ok(validRun(s));
   assert.ok(equipmentPool(s).includes(item.id));assert.ok(rewardInfo(s,item.id));
-  s=step(s,{type:'choose',index:0}).state;s=step(s,{type:'continue'}).state;s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=1;s.battle.telegraphed=true;s=act(s,TALENTS[s.talent].start).state;assert.equal(s.scene,'death');assert.deepEqual(s.inventory,[]);assert.deepEqual(s.build.passives,newRun(1,s.talent).build.passives);}
+  s.events[s.stage+':'+s.node]=6;s=step(s,{type:'choose',index:0}).state;s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=1;s.battle.telegraphed=true;s=act(s,TALENTS[s.talent].start).state;assert.equal(s.scene,'death');assert.deepEqual(s.inventory,[]);assert.deepEqual(s.build.passives,newRun(1,s.talent).build.passives);}
 });
 
 test('evasion avoids the attack and cannot also trigger a counter or consume a shield',()=>{const s=fight('guardian');learnSkill(s,'bastion');learnSkill(s,'thorns');for(let i=0;i<3;i++)learnSkill(s,'evasion');s.rng=1;s.battle.index=1;const r=act(s,'bastion');assert.ok(r.events.some(e=>e.type==='dodge'));assert.ok(!hits(r).some(e=>e.spell==='counter'));assert.equal(r.state.player.hp,s.player.hp);assert.equal(r.state.battle.shield,6);});
@@ -61,6 +60,6 @@ test('a blow fully caught on the shield is answered by 반격 alone; the wounded
 
 
 test('each later season draws from its own roster of ten creatures while keeping the first spring route stable',()=>{
- const seen=new Set();for(let seed=1;seed<=100;seed++){let s=newRun(seed*9973+23);s.stage=1;s.node=0;s.battle=null;s.scene='story';s=step(s,{type:'choose',index:0}).state;s=step(s,{type:'continue'}).state;seen.add(s.battle.enemyId);assert.ok(NORMAL_ENEMIES.includes(s.battle.enemyId));assert.ok(validRun(s));assert.deepEqual(step(structuredClone(s),{type:'battle',id:'fireball'}),step(s,{type:'battle',id:'fireball'}));}
+ const seen=new Set();for(let seed=1;seed<=100;seed++){let s=newRun(seed*9973+23);s.stage=1;s.node=0;s.battle=null;s.scene='story';s.events['1:0']=6;s=step(s,{type:'choose',index:0}).state;seen.add(s.battle.enemyId);assert.ok(NORMAL_ENEMIES.includes(s.battle.enemyId));assert.ok(validRun(s));assert.deepEqual(step(structuredClone(s),{type:'battle',id:'fireball'}),step(s,{type:'battle',id:'fireball'}));}
  assert.equal(seen.size,10);for(const id of seen)assert.ok(SEASON_ROSTERS.summer.includes(id));assert.equal(fight('mage',false).battle.enemyId,'thorn');
 });

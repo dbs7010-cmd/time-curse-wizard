@@ -6,7 +6,7 @@ import {SCHOOL_RULES} from '../src/schools.js';
 import {learnSkill} from '../src/combat-skills.js';
 
 function battle(enemyId,talent='mage'){
-  let s=newRun(3014,talent);for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,a).state;
+  let s=newRun(3014,talent);for(const a of [{type:'choose',index:0}])s=step(s,a).state;
   s.battle.enemyId=enemyId;s.battle.hp=s.battle.maxHp=999;s.battle.priority=0;s.player.hp=s.player.maxHp=999;
   return s;
 }
@@ -69,7 +69,7 @@ test('stat items are retired: battle item rewards now offer sigils that change r
 
 test('each branch is its own reward, drawn with the parent icon, and once taken only that branch returns',()=>{
   let s=battle('thorn');s.battle.enemyShield=0;s.battle.telegraphed=false;
-  assert.deepEqual(skillOffers(s,'fireball'),['skill:fireball:split','skill:fireball:stoke','skill:fireball:seed']);
+  assert.deepEqual(skillOffers(s,'fireball'),['skill:fireball'],'branches are no longer offered (2026-12-10); taken ones still work');
   const card=rewardInfo(s,'skill:fireball:split');assert.equal(card.title,'갈래불');assert.equal(card.icon,SKILLS.fireball.icon);assert.equal(card.family,'파이어볼');
   assert.equal(rewardInfo(s,'skill:fireball:nope'),null);
   s.scene='reward';s.battle=null;s.reward={offers:['skill:fireball:split','skill:comet:pierce'],kind:'skill',boss:false,rerolls:1};
@@ -83,11 +83,11 @@ test('each branch is its own reward, drawn with the parent icon, and once taken 
   const bad=structuredClone(s);bad.build.branch={fireball:'nope'};assert.equal(validRun(bad),false);
 });
 
-test('every talent active skill has three branches; common skills have none',()=>{
+test('branches kept for old saves have three forms; common skills have none',()=>{
   for(const [id,data] of Object.entries(SKILLS)){
     const talentActive=data.type==='active'&&data.talent!=='common'&&!data.retired;
-    assert.equal(Boolean(BRANCHES[id]),talentActive,id);
-    if(talentActive){assert.equal(Object.keys(BRANCHES[id]).length,3,id);for(const b of Object.values(BRANCHES[id]))assert.ok(b.name&&b.text&&b.text.length<=24,id);}
+    if(!talentActive)assert.ok(!BRANCHES[id]||data.retired,id);
+    if(BRANCHES[id]){assert.equal(Object.keys(BRANCHES[id]).length,3,id);for(const b of Object.values(BRANCHES[id]))assert.ok(b.name&&b.text&&b.text.length<=24,id);}
   }
   assert.ok(Object.keys(BRANCHES).length>=24);
 });

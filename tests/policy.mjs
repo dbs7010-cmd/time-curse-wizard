@@ -1,7 +1,9 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
 import { shopPrice,startShardOffers } from '../src/engine.js';
 import { EQUIPMENT,equipmentPool } from '../src/builds.js';
-import { SKILLS,TALENTS,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
+import { SKILLS,TALENTS,PATHS,pathAbility,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
+// Own path first: its route skills and its state ability; other paths' state abilities last.
+function pathFit(s,data){if(!data.skill||!s.build?.path)return 0;if(SKILLS[data.skill]?.route===s.build.path||data.skill===pathAbility(s))return 8;return Object.values(PATHS[s.talent]||{}).some(p=>p.ability===data.skill)?-3:0;}
 
 const GEM_SPENT=new Map();
 export function rewardScore(s,id,path,ban=''){
@@ -9,10 +11,11 @@ export function rewardScore(s,id,path,ban=''){
   if(process.env.SKILLED)return skilledScore(s,id,data,path,ban);
   if(data.skill===ban)return -100;
   if(data.type==='fusion')return 20;
-  if(data.type==='shard')return data.skill?(data.skill===data.core?7:6):5;
+  if(data.type==='shard')return data.skill?(data.skill===data.core?7:6)+pathFit(s,data):5;
   let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
   if(data.talent===s.talent)score+=1;
   if(data.path===path)score+=8;
+  score+=pathFit(s,data);
   if(data.skill&&skillLevel(s,data.skill))score+=1;
   if(data.skill===primarySkill(s))score+=4;
   if(data.type==='active'&&data.base>0&&knownSpells(s).filter(id=>SKILLS[id].base>0).length===1)score+=3;
@@ -34,6 +37,7 @@ function skilledScore(s,id,data,path,ban){
   else if(data.type==='passive')score=(data.talent===s.talent?8:5)+(owned?4:0)+(data.path===path?4:0);
   else if(data.type==='active')score=owned?(primary?16:11)+(data.path===path?3:0):knownSpells(s).length<ACTIVE_LIMIT?(data.path===path?10:4)+(SKILLS[data.skill]?.base>0?1:0):-2;
   else score=3;
+  score+=pathFit(s,data);
   if(data.sigil)score=({sigilHunger:10,sigilBreaker:8,sigilWard:9,sigilFirst:9,sigilEcho:s.talent==='mage'?12:0,sigilScatter:7,sigilPure:7,sigilForesight:8,sigilCalm:7,sigilEmber:s.talent==='mage'?8:4})[id]??6;
   if(data.skill==='mend'&&!owned&&!knownSpells(s).some(k=>['mend','bloom','drainThread'].includes(k)))score+=6;
   return score;
@@ -94,7 +98,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   if((move.heavy||move.hits>=3&&(s.build.passives.thorns||s.build.passives.mirrorEdge))&&!b.priority){for(const id of ['bastion','gale'])if(ready(id))return act(id);if(ready('guard'))return act('guard');}
   if(move.hits>=3&&ready('gale'))return act('gale');
   const sequences={
-    mage:pathIndex===0?['comet']:pathIndex===1?['splitSpark']:b.burnTurns<2?['ashBrand']:[],
+    mage:s.build.path==='fire'?(b.burnTurns<3?['ashBrand','splitSpark']:b.burnTurns>=8?['comet','splitSpark']:['splitSpark']):s.build.path==='arcane'?((b.arcane||0)>=7?['arcaneCollapse']:move.heavy?['manaWard','arcaneVolley']:['arcaneVolley']):s.build.path==='frost'?(b.frozen>0?['iceShatter','iceCage']:(b.chill||0)>=3?['iceCage','blizzard']:['blizzard']):[],
     spellblade:pathIndex===0?['flurry']:pathIndex===1?['riposte']:b.lastKind==='blade'?['runeEdge']:['flurry',primary],
     guardian:b.turn%3===0?[]:pathIndex===0?(b.shield<10&&p.hp<p.maxHp*.7?['bulwark']:[]):pathIndex===1?(b.shield>12?['returnStrike']:b.shield<10?['bulwark']:[]):['bastion'],
     necromancer:s.build.path==='corpse'?((s.minions||[]).some(m=>m.hp>0&&m.hp<m.maxHp*.35)?['corpseBlast','graveCall']:move.heavy&&!b.boneArmor?['boneArmor']:(s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathIndex===0?((s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathIndex===1?(b.weaken<1?['rot']:b.curse<10&&p.hp>20?['bloodPact']:[]):p.hp<p.maxHp-12?['drainThread']:[],

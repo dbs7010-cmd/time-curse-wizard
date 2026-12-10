@@ -236,57 +236,45 @@ export const BOSS_INTROS=[
  '깃 절반이 보랏빛으로 물든 수호자가 협곡을 가린다.',
  '뿔 전체가 보랏빛으로 물든 수호자가 정원 한가운데 서 있다.',
 ];
-for(const [stage,legacy] of [[0,'arrival'],[5,'training'],[6,'camp']].map(([i,k])=>[i,k]))CHAPTERS[0].nodes[stage].text=STORY_BEATS[0][legacy];
-
-for(let index=1;index<ROUTE.length;index++) {
-  const season=ROUTE[index], data=seasonalStories[season], reverse=index>=4;
-  const title=reverse?data.back:data.arrival;
-  CHAPTERS.push({season,title,location:data.place,reverse,nodes:[
-    {type:'story',location:data.place,title,background:'village',text:STORY_BEATS[index].arrival,choices:[
-      {label:'곧장 숲으로 향한다',detail:'첫 전투에서 먼저 움직인다 · 기술 횟수 +2 · 방어 +4',effect:{first:true,refill:true},result:'숨을 고르고 숲길로 들어섰다. 낯선 기척을 먼저 알아챘다.'},
-      {label:'마을 행상에게 들른다',detail:'은화로 물품·회복약을 산다 · 체력 10 회복',effect:{heal:10},reward:'shop',result:'장터 끝, 행상이 낡은 보따리를 펼친다. 이 시대의 물건이지만 내 마법에 맞는 것도 있다.'},
-    ]},
-    {type:'battle',enemy:'thorn',background:'forest',location:data.place+'의 숲 입구',title:'계절 속의 기척'},
-    {type:'story',random:true,location:data.place,title:data.event,background:'village',vignette:'cache',text:data.eventText,choices:[
-      {label:data.gift,detail:'체력 28 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:28,refill:true},result:data.giftResult},
-      {label:data.risk,detail:'체력 6 소모 · 은화 +18',effect:{damage:6,coins:18},result:data.riskResult},
-    ]},
-    {type:'battle',enemy:'mushroom',background:'forest',location:'깊은 '+SEASONS[season].name+' 숲',title:'숲속에서 깜박이는 빛'},
-    {type:'story',location:'나무 사이의 작은 공터',title:data.training,background:'forest',vignette:'study',text:STORY_BEATS[index].training,choices:[
-      {label:'기본 공격을 다듬는다',detail:'기본 공격 한 등급 강화',reward:'train',result:'같은 동작을 몇십 번 되풀이했다. 이제 생각보다 손이 먼저 나간다.'},
-      {label:'여행복을 손질하고 푹 쉰다',detail:'체력 30 회복',effect:{heal:30},result:'여행복을 다시 여미고, 몸의 감각을 가다듬었다.'},
-    ]},
-    {type:'story',location:data.camp,title:'수호자를 만나기 전에',background:'forest',vignette:'rest',text:STORY_BEATS[index].camp,choices:[
-      {label:'따뜻한 차를 마시며 쉰다',detail:'체력 46 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:46,refill:true},result:'따뜻한 차를 마시고 마지막 숲길에 들어섰다.'},
-      {label:'지나가던 행상을 부른다',detail:'은화로 물품·회복약을 산다 · 체력 20 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:20,refill:true},reward:'shop',result:'등짐을 진 행상이 보따리를 풀었다. 수호자 앞에서 마지막으로 채비할 기회다.'},
-      // Kept only so saves made on this removed choice still load; never offered.
-      {label:'재료를 써서 마력을 다듬는다',detail:'은화 20 소모 · 마력 +3 · 체력 16 회복',legacy:true,requires:{coins:20},effect:{coins:-20,power:3,heal:16},result:'남은 재료를 쓰며 마력을 다듬었다.'},
-    ]},
-    {type:'battle',enemy:season,background:'forest',location:data.bossPlace,title:SEASONS[season].name+'의 수호자'},
-  ]});
+// 2026-12-10 flow v3 (user: "뚝뚝 끊기는 흐름, 의미 없는 선택"): every season is
+// fork → battle → fork → battle → fork → battle → fork → guardian. A fork offers two of
+// skill / ability / time shard / rest / pedlar and leads straight on (no result screen).
+// The fork's text is the season's story beat; the choices are plain.
+export const FORK_OPTIONS={
+  skill:{label:'새 기술을 익힌다',detail:'기술 2장 중 하나',reward:'skill',icon:'book'},
+  ability:{label:'능력을 키운다',detail:'능력 3장 중 하나',reward:'item',icon:'spark'},
+  shard:{label:'시간의 조각을 줍는다',detail:'조각 3개 중 하나',reward:'shard',icon:'clock'},
+  rest:{label:'쉬어 간다',detail:'체력 40% 회복',rest:.4,icon:'heart'},
+  shop:{label:'행상에게 들른다',detail:'은화로 능력·회복약 사기',reward:'shop',icon:'coin'},
+};
+// Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
+export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop']];
+const SPRING_BRIDGE=['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “처음 보는 얼굴이네.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.”'];
+const SPRING_HERBALIST=['“탑 쪽 언덕에서 내려오는 사람은 처음 보네. 숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”','약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'];
+STORY_BEATS[0].stone=STORY_BEATS[0].stone.slice(0,1);
+for(let stage=0;stage<ROUTE.length;stage++){
+  const season=ROUTE[stage],data=seasonalStories[season],beat=STORY_BEATS[stage],reverse=stage>=4;
+  const chapter=CHAPTERS[stage]??=(CHAPTERS[stage]={season,title:reverse?data.back:data.arrival,location:data.place,reverse});
+  const fork=(title,location,text,background='forest')=>({type:'story',fork:true,location,title,background,text});
+  const fight=(enemy,location,title)=>({type:'battle',enemy,background:'forest',location,title});
+  const first=stage===0
+    ?{type:'story',location:'약초사의 뜰',title:'물레방앗간 마을',background:'village',npc:7,portrait:'herbalist',text:[beat.arrival[0],...SPRING_HERBALIST],choices:[
+      {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣었다.'},
+      {label:'여행복을 손봐 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 해진 소매와 단추를 단단히 꿰매 준다.'}]}
+    :fork(chapter.title,data.place,beat.arrival,'village');
+  chapter.nodes=[
+    first,
+    fight('thorn',stage===0?'숲의 입구':data.place+'의 숲 입구',stage===0?'길을 막은 뿌리':'계절 속의 기척'),
+    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'village'),portrait:'former-lover'}:fork('희미한 마법의 결','숲속의 오래된 표석',beat.stone),
+    fight('mushroom',stage===0?'돌다리 너머의 숲':'깊은 '+SEASONS[season].name+' 숲',stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
+    stage===0?fork('희미한 마법의 결','숲속의 오래된 표석',beat.stone):fork(data.training,'나무 사이의 작은 공터',beat.training),
+    fight(stage===0?'needleRoot':'thorn','얽힌 가지의 길','좁은 길의 그림자'),
+    {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
+    fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
+  ];
 }
-
-// Who waits in the bushes at the ambush fork, by stage (index 0 is the scripted first spring).
-const AMBUSHERS=['needleRoot','reedSerpent','leafMantis','snowLynx','shardHare','lanternFox','thunderMacaque','vineMantis'];
-// Stable identities let existing saves keep their exact scene after expansion.
-// Only the 12-step structure comes from the reference. These events are original.
-for(const [stage,chapter] of CHAPTERS.entries()){
-  const old=chapter.nodes.map((node,legacyIndex)=>({...node,legacyIndex}));
-  const study={type:'story',background:'forest',vignette:'study',location:'숲속의 오래된 표석',title:'희미한 마법의 결',text:STORY_BEATS[stage].stone,choices:[
-    {label:'문양을 손끝에 새긴다',detail:'체력 −8 · 시간의 조각 하나 고르기',effect:{damage:8},reward:'shard',result:'손끝이 저렸다. 표석 틈에서 빛나는 조각 몇 개가 떨어진다. 하나를 고른다.'},
-    {label:'그냥 지나간다',detail:'체력 8 회복',effect:{heal:8},result:'표석을 지나쳐 조용한 길에서 숨을 골랐다.'},
-  ]};
-  // The first spring keeps its scripted root; later seasons hide one of their own creatures.
-  // needleRoot stays allowed so a save made at this fork before the bestiary still loads.
-  const lurker=AMBUSHERS[stage]||'needleRoot',lurkerName=stage===0?'뿌리':BESTIARY[lurker].name;
-  const ambush={type:'story',background:'forest',location:'갈라진 숲길',title:'덤불 속의 기척',text:[(stage===0?'덤불 뒤에서 가시뿌리 하나가':'덤불 뒤에서 '+lurkerName+((lurkerName.charCodeAt(lurkerName.length-1)-0xac00)%28?'이':'가'))+' 길을 더듬고 있다. 아직 나를 보지 못했다.','맞서면 녀석이 지키던 물건을 얻을 수 있다. 옆길로 돌아가면 마주치지 않는다.'],encounters:[...new Set(['needleRoot',lurker])],rewardKind:'item',choices:[
-    {label:'정면으로 맞선다',detail:'전투 · 승리 시 물품 선택',encounter:lurker,result:stage===0?'가지가 숲길을 가로막았다.':lurkerName+((lurkerName.charCodeAt(lurkerName.length-1)-0xac00)%28?'이':'가')+' 숲길을 가로막았다.'},
-    {label:'옆길로 조용히 지나간다',detail:'전투 회피',result:'기척이 멀어질 때까지 걸음을 늦췄다.'},
-  ]};
-  const event={type:'story',random:true,background:'village',location:'숲길의 작은 공터',title:'길 위의 만남',text:[],choices:[]};
-  const extra={type:'battle',enemy:stage===0?'needleRoot':'thorn',background:'forest',location:'얽힌 가지의 길',title:'좁은 길의 그림자',rewardKind:'skill'};
-  chapter.nodes=stage===0?[...old.slice(0,5),study,extra,ambush,event,...old.slice(5)]:[...old.slice(0,4),study,extra,ambush,event,{type:'battle',enemy:'mushroom',background:'forest',location:'수호자의 숲 입구',title:'마지막 숲의 기척',rewardKind:'item'},...old.slice(4)];
-}
+// Node types of the 12-node layout before flow v3, to move old saves onto the new one.
+export const LEGACY_LAYOUT=['ssbsbsbssssb','sbsbsbssbssb'];
 
 // What the hero sees before the enemy acts. The prose is the only clue: no tier label or
 // number is shown until the action resolves. Cue words stay consistent so they can be learned:

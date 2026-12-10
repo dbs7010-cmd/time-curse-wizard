@@ -4,33 +4,19 @@ import {newRun,step,intent,enemyStats,chapter,normalizeRun,validRun,actionAvaila
 import {learnSkill} from '../src/combat-skills.js';
 import {maxUses,restock,guardCapacity} from '../src/resources.js';
 
-function battle(){let s=newRun(3014);for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,a).state;s.battle.priority=0;s.battle.telegraphed=true;return s;}
-
-test('limited skills spend one use across cooldowns and reloads; the basic spell stays available',()=>{
-  let s=battle();learnSkill(s,'comet');s.battle.index=1;
-  const capacity=maxUses(s,'comet');s=step(s,{type:'battle',id:'comet'}).state;
-  assert.equal(s.build.uses.comet,capacity-1);assert.match(actionAvailability(s,'comet'),/턴/);
-  s=normalizeRun(JSON.parse(JSON.stringify(s)));assert.equal(s.build.uses.comet,capacity-1);
-  s.battle.cooldowns.comet=0;s.build.uses.comet=0;
-  assert.throws(()=>step(s,{type:'battle',id:'comet'}),/횟수/);
-  assert.doesNotThrow(()=>step(s,{type:'battle',id:'fireball'}));
+test('skills have no use count: only the cooldown holds them back',()=>{
+  let s=battle();learnSkill(s,'comet');s.battle.index=1;s.build.uses={comet:0};
+  s=normalizeRun(s);assert.deepEqual(s.build.uses,{});assert.equal(maxUses(s,'comet'),Infinity);
+  s=step(s,{type:'battle',id:'comet'}).state;assert.match(actionAvailability(s,'comet'),/턴/);
+  s.battle.cooldowns.comet=0;assert.doesNotThrow(()=>step(s,{type:'battle',id:'comet'}));
 });
+function battle(){let s=newRun(3014);for(const a of [{type:'choose',index:0}])s=step(s,a).state;s.battle.priority=0;s.battle.telegraphed=true;return s;}
 
-test('rest supplies two uses, but a new season restores the full capacity',()=>{
-  let s=battle();learnSkill(s,'splitSpark');s.build.uses.splitSpark=0;s.supplies={guard:0,focus:0};
-  restock(s);assert.equal(s.build.uses.splitSpark,2);assert.deepEqual(s.supplies,{guard:4,focus:1});
-  s.scene='chapter';s.battle=null;s.completed=[0];s.node=chapter(s).nodes.length-1;
-  s=step(s,{type:'travel'}).state;
-  assert.equal(s.stage,1);assert.equal(s.build.uses.splitSpark,maxUses(s,'splitSpark'));
-  assert.deepEqual(s.supplies,{guard:guardCapacity(s),focus:3});assert.ok(validRun(s));
-});
 
-test('upgrading a skill adds only its new capacity; replacement cannot refill a retained skill',()=>{
-  const s=battle();learnSkill(s,'comet');s.build.uses.comet=0;learnSkill(s,'comet');
-  assert.equal(maxUses(s,'comet'),4);assert.equal(s.build.uses.comet,1);
-  learnSkill(s,'ashBrand','wardWeave');assert.equal(s.build.uses.wardWeave,undefined);
-  assert.equal(s.build.uses.comet,1);assert.ok(validRun(s));
-});
+
+
+
+
 
 test('preparation grants one priority action without ticking enemy intent, damage over time or cooldowns',()=>{
   let s=battle();s.node=chapter(s).nodes.length-1;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;
@@ -65,13 +51,7 @@ test('passing a reward is a max-health growth choice that cannot be claimed twic
   assert.equal(s.player.maxHp,before+20);assert.throws(()=>step(s,{type:'restReward'}));
 });
 
-test('invalid resource counts are rejected and legacy saves receive resources once',()=>{
-  let s=battle();learnSkill(s,'comet');delete s.build.uses;delete s.supplies;
-  s=normalizeRun(s);s.build.uses.comet--;const next=normalizeRun(s);
-  assert.equal(next.build.uses.comet,s.build.uses.comet);assert.ok(validRun(next));
-  next.build.uses.comet=999;assert.equal(validRun(next),false);
-  next.build.uses.comet=1;next.supplies.focus=-1;assert.equal(validRun(next),false);
-});
+
 
 test('death resets uses, focus, guard, stance and learned skills with the whole journey',()=>{
   let s=battle();learnSkill(s,'comet');s.build.uses.comet=0;s.supplies={guard:0,focus:1};s.player.hp=1;s.player.armor=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
@@ -81,14 +61,14 @@ test('death resets uses, focus, guard, stance and learned skills with the whole 
 
 
 test('legacy enemy balance migrates once while preserving the remaining health proportion',()=>{
- let s=battle();s.node=11;s.battle.enemyId='spring';s.battle.maxHp=142;s.battle.hp=71;delete s.rulesVersion;
+ let s=battle();s.node=7;s.battle.enemyId='spring';s.battle.maxHp=142;s.battle.hp=71;delete s.rulesVersion;
  s=normalizeRun(s);assert.equal(s.battle.maxHp,enemyStats(s).maxHp);assert.equal(s.battle.hp,Math.ceil(71*s.battle.maxHp/142));assert.ok(validRun(s));
  assert.deepEqual(normalizeRun(s),s);s.battle.maxHp=99999;delete s.rulesVersion;assert.equal(validRun(normalizeRun(s)),false);
 });
 
 
 test('control cast during a priority action is retained for the following enemy response',()=>{
- let s=battle();s.node=11;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.player.books=['autumn'];learnSkill(s,'gale');
+ let s=battle();s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.player.books=['autumn'];learnSkill(s,'gale');
  s.battle.priority=1;s=step(s,{type:'battle',id:'gale'}).state;assert.ok(s.battle.stanceSkip);
  const before=s.player.hp,result=step(s,{type:'battle',id:'fireball'});assert.equal(result.state.player.hp,before);assert.ok(result.events.some(e=>e.type==='stun'));assert.equal(result.state.battle.stanceSkip,false);assert.ok(validRun(result.state));
 });

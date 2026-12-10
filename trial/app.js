@@ -1,5 +1,6 @@
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
+import { comboHint } from '../src/combos.js';
 import { SKILLS, TALENTS, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
@@ -194,7 +195,7 @@ function renderStatus(){
   }
   }
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
-  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[talentOf(state).start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));const crit=state.player.crit+7*(state.build.passives.precision||0),dodge=state.player.evade+6*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
+  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[talentOf(state).start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));const crit=state.player.crit+5*(state.build.passives.precision||0),dodge=state.player.evade+4*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
   else if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
   for(const st of heroStatuses(state))states.append(status(st.icon,st.n,st.label));
   const b=state.battle;
@@ -319,6 +320,7 @@ function renderOpening(panel){
     const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
     choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
     const copy=h('span');copy.append(h('strong','',data.title),h('small','',data.brief||data.text));
+    if(data.skill){const c=comboHint(state,data.skill);if(c)copy.append(h('small','reward-build','◆ '+c.name+' · '+SKILLS[c.partner].name+'과 Lv3'));}
     choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),icon(data.icon),copy);offers.append(choice);
   });
   view.append(offers);panel.append(view);
@@ -328,7 +330,7 @@ function renderConclusion(panel){
   if(state.scene==='reward'){
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
     const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 능력을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
-    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':kind==='skill'?'기술':kind==='item'?'물품':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
+    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':kind==='skill'?'기술':kind==='item'?'능력':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
@@ -357,6 +359,7 @@ function renderConclusion(panel){
       // (not its branch), and the line says what it does in numbers.
       const title=data.type==='active'&&data.family?data.family:data.title;
       const copy=h('span');copy.append(h('strong','',title));const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?data.brief:cardLine(data);if(terse)copy.append(h('small','',terse));
+      if(data.skill&&['equipment','shard','passive'].includes(data.type)){const c=comboHint(state,data.skill);if(c)copy.append(h('small','reward-build'+(c.on?' complete':''),'◆ '+c.name+(c.on?' 켜짐':' · '+SKILLS[c.partner].name+'과 Lv3')));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.

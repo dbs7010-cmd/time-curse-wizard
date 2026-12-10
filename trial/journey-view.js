@@ -3,6 +3,7 @@ import { chapter, currentNode, primarySkill } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS } from '../src/content.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
+import { combosOf, hasCombo } from '../src/combos.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
@@ -133,7 +134,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
         choice.append(h('span','choice-label',data.label));const delta=effects(data.effect);
-        if(data.reward==='train'||data.reward==='passive'){const item=h('span','choice-effect');item.append(icon('spark'),h('span','',data.reward==='train'?'기본 공격 한 등급':'능력 하나 고르기'));delta.append(item);}
+        if(data.reward&&data.detail){const item=h('span','choice-effect');item.append(icon(data.icon||'spark'),h('span','',data.detail));delta.append(item);}
         if(delta.childElementCount)choice.append(delta);
         choices.append(choice);
       });view.append(choices);
@@ -162,20 +163,22 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     const state=getState();if(!state)return;
     // Character info, as in the reference's info window: the four stats and health, then abilities, gear and skills.
     const p=state.player,start=SKILLS[talentOf(state).start],attack=Math.round((start.base||0)*(start.hits||1)+p.power);
-    const precision=10*(state.build.passives.precision||0),dodge=8*(state.build.passives.evasion||0);
+    const precision=5*(state.build.passives.precision||0),dodge=4*(state.build.passives.evasion||0);
     const grid=h('div','info-stats');
     for(const [label,value,note] of [['공격',attack,'기본 공격 '+start.name+'의 피해 · 힘 '+p.power],['방어',p.armor,'타격마다 덜 받는 피해'],['치명',(p.crit+precision)+'%','치명타 확률 · 피해 1.5배'],['회피',(p.evade+dodge)+'%','적 타격을 피할 확률'],['체력',p.hp+' / '+p.maxHp,'Lv.'+p.level]]){
       const cell=h('div','info-stat');cell.append(h('span','info-label',label),h('strong','info-value',String(value)),h('small','info-note',note));grid.append(cell);
     }
     content.append(h('p','info-name',TALENTS[state.talent].name+' · Lv.'+p.level),grid);
-    // Abilities first (the build): name, Lv X/7 and what that level does now.
+    // Abilities: name, Lv X/7 and what that level does now, one line each.
     const abilities=h('div','bag-list info-abilities');
-    for(const [id,level] of Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1])){
-      const detail=h('details'),summary=h('summary','',(SKILLS[id].core?'★ ':'')+SKILLS[id].name+' · Lv '+level+'/'+SKILLS[id].maxLevel);detail.append(summary,h('p','',passiveBrief(id,level)+' · '+SKILLS[id].description));abilities.append(detail);
-    }
+    for(const [id,level] of Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]))
+      abilities.append(h('p','info-ability',(SKILLS[id].core?'★ ':'')+SKILLS[id].name+' Lv'+level+' · '+passiveBrief(id,level)));
     content.append(h('p','info-section','능력'),abilities);
-    const counts={};for(const id of state.inventory.filter(id=>EQUIPMENT[id]))counts[id]=(counts[id]||0)+1;
-    if(Object.keys(counts).length){const g=h('p','info-gear');g.append(h('strong','','물품 '),document.createTextNode(Object.entries(counts).map(([id,n])=>EQUIPMENT[id].title+(n>1?' ×'+n:'')).join(' · ')));content.append(g);}
+    // Combos: two abilities at Lv3 switch on a new effect.
+    const combos=h('div','bag-list info-combos');
+    for(const c of combosOf(state.talent)){const on=hasCombo(state,c.id),la=state.build.passives[c.a]||0,lb=state.build.passives[c.b]||0;
+      combos.append(h('p','info-combo'+(on?' on':''),(on?'✓ ':'◆ ')+c.name+' · '+c.text+(on?'':' ('+SKILLS[c.a].name+' '+Math.min(la,3)+'/3 · '+SKILLS[c.b].name+' '+Math.min(lb,3)+'/3)')));}
+    if(combosOf(state.talent).length)content.append(h('p','info-section','조합'),combos);
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
     if(omens.length){const g=h('p','info-gear');g.append(h('strong','','시간의 조각 '),document.createTextNode(omens.map(key=>BATTLE_SHARDS[key].title+'('+BATTLE_SHARDS[key].text+')').join(' · ')));content.append(g);}
     const list=h('div','bag-list');

@@ -26,7 +26,7 @@ test('tells use learnable cue words: wind-ups curl up or gather, heavy blows use
 
 function bossFight(seed){
   let s=newRun(seed,'mage');
-  for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,a).state;
+  for(const a of [{type:'choose',index:0}])s=step(s,a).state;
   s.node=chapter(s).nodes.length-1;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;
   s.player.hp=s.player.maxHp=999;
   return s;

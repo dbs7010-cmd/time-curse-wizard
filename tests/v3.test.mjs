@@ -9,7 +9,7 @@ import {CommerceServices,emptyProfile,validProfile,normalizeProfile} from '../sr
 // the lengthened pace itself is covered by the balance and journey tests.
 Object.assign(FIGHT_PACE,{hp:1,attack:1,firstHp:1,firstAttack:1});
 
-function fight(talent,seed=23){let s=newRun(seed,talent);for(const action of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,action).state;s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.battle.index=1;s.battle.priority=0;s.battle.telegraphed=true;s.player.evade=0;return s;}
+function fight(talent,seed=23){let s=newRun(seed,talent);for(const action of [{type:'choose',index:0}])s=step(s,action).state;s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.battle.index=1;s.battle.priority=0;s.battle.telegraphed=true;s.player.evade=0;return s;}
 const damage=result=>result.events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((sum,e)=>sum+e.amount,0);
 
 for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct start, own and shared pools, three paths, complete death reset',()=>{
@@ -22,7 +22,7 @@ for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct st
 });
 
 const scenarios=[
- ['mage','focusLens','comet','focused'],['mage','echoRune','splitSpark','echo'],['mage','embers','ashBrand','burn'],
+ ['mage','echoRune','arcaneCollapse','arcane'],['mage','frostHeart','iceShatter','frozen'],['mage','embers','ashBrand','burn'],
  ['spellblade','edgeDrive','flurry','damage'],['spellblade','mirrorEdge','riposte','damage'],['spellblade','pairedRunes','arcslash','alternate'],
  ['guardian','denseArmor','shieldbash','survival'],['guardian','reservoir','bulwark','shield'],['guardian','thorns','bastion','damage'],
  ['necromancer','graveInk','wither','curse'],['necromancer','siphonSeal','guard','heal'],['necromancer','wispChorus','boneWisp','damage'],
@@ -31,10 +31,10 @@ const scenarios=[
 for(const [talent,passive,active,kind] of scenarios)test(talent+' / '+SKILLS[passive].path+': '+SKILLS[passive].name+' changes the actual combat result',()=>{
   const base=fight(talent);if(SKILLS[active]&&!base.build.actives[active])learnSkill(base,active);
   base.player.mana=base.player.maxMana=10;base.player.maxHp=Math.max(base.player.maxHp,90);base.player.hp=Math.min(base.player.maxHp,Math.max(base.player.hp,65));
-  if(kind==='focused')base.battle.focused=true;if(kind==='echo')base.battle.casts=2;if(kind==='alternate')base.battle.lastKind='magic';if(kind==='heal')base.battle.curse=8;if(kind==='charge'||active==='detonate')base.battle.charges=2;
+  if(kind==='arcane')base.battle.arcane=6;if(kind==='frozen'){base.battle.frozen=2;base.battle.chill=3;}if(kind==='alternate')base.battle.lastKind='magic';if(kind==='heal')base.battle.curse=8;if(kind==='charge'||active==='detonate')base.battle.charges=2;
   const enhanced=structuredClone(base);learnSkill(enhanced,passive);learnSkill(enhanced,passive);
   const ordinary=step(base,{type:'battle',id:active}),synergy=step(enhanced,{type:'battle',id:active});
-  if(['damage','focused','echo','alternate'].includes(kind))assert.ok(damage(synergy)>damage(ordinary));
+  if(['damage','arcane','frozen','alternate'].includes(kind))assert.ok(damage(synergy)>damage(ordinary));
   else if(kind==='burn')assert.ok(synergy.state.battle.burn>ordinary.state.battle.burn);
   else if(kind==='survival'||kind==='heal')assert.ok(synergy.state.player.hp>ordinary.state.player.hp);
   else if(kind==='shield')assert.ok(synergy.state.battle.shield+synergy.state.player.hp>ordinary.state.battle.shield+ordinary.state.player.hp,'a bigger shield leaves more shield or more health');

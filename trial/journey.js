@@ -41,7 +41,7 @@ export function decodeSpringSave(raw) {
     if(!state||!FREE_TALENTS.includes(state.talent)||state.stage>MAX_PLAYABLE_STAGE||!validRun(state))return null;
     const enemyId=saved.enemyId||null;
     if(enemyId&&!ENEMIES[enemyId])return null;
-    if(state.scene==='reward'&&!['train','passive','shop','shard'].includes(state.reward.kind)){
+    if(state.scene==='reward'&&!['train','passive','shop','shard'].includes(state.reward.kind)&&currentNode(state).type==='battle'){
       const node=currentNode(state);
       if(enemyId!==node.enemy&&!node.alternates?.includes(enemyId)&&!node.encounters?.includes(enemyId)&&!(state.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(enemyId)))return null;
     }
@@ -49,31 +49,7 @@ export function decodeSpringSave(raw) {
   }catch{return null;}
 }
 
-const prose={
-  3:['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “처음 보는 얼굴이네.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.” 다리 건너는 이끼숲이고, 강기슭으로는 가시덤불 지름길이 나 있다.'],
-};
-const labels={
-  0:['약초사에게 들른다','바로 숲으로 간다'],
-  1:['약초를 받는다','여행복을 손봐 달라고 한다'],
-  3:['쉬었다가 다리를 건넌다','강기슭 지름길로 간다'],
-  5:['기본 공격을 다듬는다','여행복 안에 이끼를 덧댄다'],
-  6:['차를 끓여 마시고 쉰다','지나가던 행상을 부른다'],
-};
-
-// Presentation copy only: effects, prerequisites, flags and route stay in content.js.
-export function springStory(state) {
-  const node=currentNode(state),legacy=node.legacyIndex;
-  if(state.stage>0){
-    // Story copy now lives in content.js (STORY_BEATS); only the choice labels are shortened here.
-    const copy={};
-    return {...node,text:node.random?node.text:copy[legacy]||node.text};
-  }
-  return {
-    ...node,
-    title:legacy===0?'첫걸음':node.title,
-    text:prose[legacy]||node.text||[],
-    choices:node.choices?.map((choice,index)=>({...choice,label:labels[legacy]?.[index]||choice.label})),
-  };
-}
+// Story copy lives in content.js (STORY_BEATS and the flow-v3 chapter layout).
+export function springStory(state) {return currentNode(state);}
 
 export function freshSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]||712423;}

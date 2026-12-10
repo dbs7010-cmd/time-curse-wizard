@@ -8,7 +8,7 @@ import { maxUses } from '../src/resources.js';
 
 function battle(seed = 5) {
   let s = newRun(seed, 'mage');
-  for (const action of [{ type: 'choose', index: 0 }, { type: 'continue' }, { type: 'choose', index: 1 }, { type: 'continue' }]) s = step(s, action).state;
+  for (const action of [{ type: 'choose', index: 0 }]) s = step(s, action).state;
   return s;
 }
 function toEpic(s, id) { while ((s.build.actives[id] || (id === 'guard' ? s.build.basics?.guard || 1 : 0)) < EPIC) learnSkill(s, id); return s; }
@@ -77,7 +77,7 @@ test('a season ends with up to three graded spellbooks; one may be taken, or non
 test('a spellbook raises an owned skill to its grade, or teaches a new one at that grade', () => {
   const s = chapterWith(battle(4), ['tome:fireball:3', 'tome:comet:4', 'tome:guard:2']);
   const raised = step(s, { type: 'tome', index: 0 }).state; assert.equal(raised.build.actives.fireball, 3);
-  const learned = step(s, { type: 'tome', index: 1 }).state; assert.equal(learned.build.actives.comet, 4); assert.equal(learned.build.uses.comet, maxUses(learned, 'comet'));
+  const learned = step(s, { type: 'tome', index: 1 }).state; assert.equal(learned.build.actives.comet, 4);
   const guarded = step(s, { type: 'tome', index: 2 }).state; assert.equal(guarded.build.basics.guard, 2);
   const left = step(s, { type: 'travel' }).state; assert.equal(left.tomes, undefined);
 });

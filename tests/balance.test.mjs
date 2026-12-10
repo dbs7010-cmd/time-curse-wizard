@@ -5,7 +5,7 @@ import { ROUTE } from '../src/content.js';
 
 function at(stage,enemyId){
   let s=newRun(5,'mage');
-  for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:0},{type:'continue'}])s=step(s,a).state;
+  for(const a of [{type:'choose',index:0}])s=step(s,a).state;
   s.stage=stage;s.node=chapter(s).nodes.length-1;s.battle.enemyId=enemyId;s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;
   return s;
 }
@@ -47,7 +47,7 @@ test('a battle saved under balance v4 keeps its enemy health proportion after fi
 
 test('방패의 울림 only tops the shield up to 2, so a guardian cannot bank shield on announced beats',()=>{
   let s=newRun(5,'guardian');
-  for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:0},{type:'continue'}])s=step(s,a).state;
+  for(const a of [{type:'choose',index:0}])s=step(s,a).state;
   assert.equal(s.scene,'battle');
   s.player.hp=s.player.maxHp=999;s.battle.hp=s.battle.maxHp=9999;
   let most=0;
