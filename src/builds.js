@@ -21,39 +21,40 @@ export const SYNERGIES=[
  branch('closedCircuit','alchemist','장치 강화','폐쇄 회로','overclock','capacitor','clock','강화 장치 공격 시 장치당 보호막 3, 최대 6'),
 ];
 export function synergyProgress(state,synergy){return synergy.requires.map(([id,need])=>({id,need,level:state.build?.actives?.[id]||state.build?.passives?.[id]||0}));}
-export function hasSynergy(state,id){const s=SYNERGIES.find(s=>s.id===id);return Boolean(s&&s.talent===state.talent&&synergyProgress(state,s).every(p=>p.level>=p.need));}
+export function hasSynergy(state,id){return false; // 2026-12-10: skill+ability synergies retired with the other layers.
+const s=SYNERGIES.find(s=>s.id===id);return Boolean(s&&s.talent===state.talent&&synergyProgress(state,s).every(p=>p.level>=p.need));}
 export function activeSynergies(state){return SYNERGIES.filter(s=>hasSynergy(state,s.id));}
 const equipment=(passive,talent,path,title,icon,effect)=>({id:'gear:'+passive,passive,talent,path,title,icon,effect});
 export const EQUIPMENT=Object.fromEntries([
  // 2026-12-10: one item per ability. An item gives one stat and raises its ability by one level,
  // and the same item can be found again until that ability reaches Lv7.
- equipment('resonance','mage','연속 시전','떨리는 수정','spark',{power:2}),
- equipment('embers','mage','잔불 축적','재를 담은 핀','fire',{power:2}),
+ equipment('resonance','mage','연속 시전','떨리는 수정','spark',{power:1}),
+ equipment('embers','mage','잔불 축적','재를 담은 핀','fire',{power:1}),
  equipment('echoRune','mage','연속 시전','울림 고리','wind',{crit:3}),
  equipment('focusLens','mage','집중 폭발','유리빛 초점','spark',{crit:3}),
  equipment('frostHeart','mage','서리','서리 낀 브로치','drop',{maxHp:8,heal:8}),
- equipment('linkArt','spellblade','검술·마법 연계','검과 책의 끈','book',{power:2}),
- equipment('edgeDrive','spellblade','연속 검격','바람잎 검유','sword',{power:2}),
+ equipment('linkArt','spellblade','검술·마법 연계','검과 책의 끈','book',{power:1}),
+ equipment('edgeDrive','spellblade','연속 검격','바람잎 검유','sword',{power:1}),
  equipment('mirrorEdge','spellblade','방어 반격','거울 조각 검집','shield',{maxHp:8,heal:8}),
  equipment('pairedRunes','spellblade','검술·마법 연계','쌍문장 숫돌','book',{crit:3}),
  equipment('swordSense','spellblade','연속 검격','닳은 검 손잡이','sword',{crit:3}),
  equipment('counterCore','guardian','피해 감소','못 박힌 방패테','shield',{maxHp:8,heal:8}),
  equipment('denseArmor','guardian','피해 감소','겹수피 어깨덮개','shield',{maxHp:8,heal:8}),
  equipment('reservoir','guardian','보호막 전환','이슬 담는 병','drop',{maxHp:8,heal:8}),
- equipment('thorns','guardian','가시 반격','가시 매듭','leaf',{power:2}),
- equipment('chargeWeight','guardian','돌격','무쇠 정강이받이','sword',{power:2}),
- equipment('corpseLord','necromancer','망령 소환','뼈 지팡이','skull',{power:2}),
- equipment('graveInk','necromancer','저주 축적','뼈촉 깃펜','skull',{power:2}),
+ equipment('thorns','guardian','가시 반격','가시 매듭','leaf',{power:1}),
+ equipment('chargeWeight','guardian','돌격','무쇠 정강이받이','sword',{power:1}),
+ equipment('corpseLord','necromancer','망령 소환','뼈 지팡이','skull',{power:1}),
+ equipment('graveInk','necromancer','저주 축적','뼈촉 깃펜','skull',{power:1}),
  equipment('siphonSeal','necromancer','생명력 흡수','붉은 실 인장','drop',{maxHp:8,heal:8}),
  equipment('wispChorus','necromancer','망령 소환','망령의 작은 종','wind',{crit:3}),
  equipment('corpseThrone','necromancer','망령 소환','검은 뼈 왕관','skull',{maxHp:8,heal:8}),
- equipment('reagentArt','alchemist','폭발 연계','시약 거름망','drop',{power:2}),
- equipment('blastSalt','alchemist','폭발 연계','붉은 촉매 주머니','fire',{power:2}),
+ equipment('reagentArt','alchemist','폭발 연계','시약 거름망','drop',{power:1}),
+ equipment('blastSalt','alchemist','폭발 연계','붉은 촉매 주머니','fire',{power:1}),
  equipment('venomGland','alchemist','독 연막','독샘 주머니','leaf',{evade:2}),
- equipment('gearTrain','alchemist','자동 장치','맞춤 황동 나사','gear',{power:2}),
+ equipment('gearTrain','alchemist','자동 장치','맞춤 황동 나사','gear',{power:1}),
  equipment('capacitor','alchemist','장치 강화','유리 축전통','clock',{maxHp:8,heal:8}),
  // Shared abilities: each is one stat, named as it is.
- equipment('might','common','공격','숫돌','sword',{power:2}),
+ equipment('might','common','공격','숫돌','sword',{power:1}),
  equipment('vitality','common','체력','두꺼운 망토','heart',{maxHp:10,heal:10}),
  equipment('ironhide','common','방어','덧댄 가죽 조끼','shield',{maxHp:4,heal:4}),
  equipment('precision','common','치명','맑은 외알 안경','spark',{crit:3}),

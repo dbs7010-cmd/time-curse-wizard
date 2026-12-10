@@ -17,17 +17,18 @@ function chapterWith(s, offers) { s.scene = 'chapter'; s.completed = [s.stage]; 
 
 test('picking the same skill raises its grade up to epic', () => {
   const s = newRun(3, 'mage');
-  assert.deepEqual(GRADES, ['일반', '고급', '희귀', '에픽', '레전더리']);
+  // 2026-12-10 (user): Lv1–3, then a rare legendary.
+  assert.deepEqual(GRADES, ['Lv1', 'Lv2', 'Lv3', '레전더리']);
   learnSkill(s, 'mend');
   const names = [gradeName(s, 'mend')];
-  for (let n = 0; n < 3; n++) { learnSkill(s, 'mend'); names.push(gradeName(s, 'mend')); }
-  assert.deepEqual(names, ['일반', '고급', '희귀', '에픽']);
+  for (let n = 0; n < 2; n++) { learnSkill(s, 'mend'); names.push(gradeName(s, 'mend')); }
+  assert.deepEqual(names, ['Lv1', 'Lv2', 'Lv3']);
   assert.throws(() => learnSkill(s, 'mend'));
   assert.ok(!skillPool(s, 'active').includes('mend'));
   assert.deepEqual(fusable(s), ['mend']);
-  // 2026-12-10: the basic attack has no grades and never fuses.
-  assert.ok(!skillPool(s, 'active').includes('fireball'));
-  assert.ok(!fusable(toEpic(newRun(3, 'mage'), 'fireball')).includes('fireball'));
+  // The basic attack grows too, and only one skill per run turns legendary.
+  assert.ok(skillPool(s, 'active').includes('fireball'));
+  s.build.legend = { mend: 'spring' }; assert.deepEqual(fusable(toEpic(s, 'fireball')), []);
 });
 
 test('an epic skill fuses into one of two legendary forms through a spellbook between seasons', () => {
@@ -52,7 +53,7 @@ test('legendary forms change the actual fight', () => {
   const dmg = s => step(s, { type: 'battle', id: 'fireball' }).events.filter(e => e.type === 'hit' && e.target === 'enemy').reduce((a, e) => a + e.amount, 0);
   for (const s of [plain, surge, echo]) { s.battle.hp = s.battle.maxHp = 999; }
   assert.ok(dmg(surge) > dmg(plain)); assert.ok(dmg(echo) > dmg(plain));
-  const g = newRun(1); toEpic(g, 'guard'); assert.equal(guardFactor(g), .15); g.build.legend = { guard: 'bulwark' }; assert.equal(guardFactor(g), .1);
+  const g = newRun(1); toEpic(g, 'guard'); assert.equal(guardFactor(g), .2); g.build.legend = { guard: 'bulwark' }; assert.equal(guardFactor(g), .1);
   const f = newRun(1); toEpic(f, 'focus'); const before = focusBoost(f); f.build.legend = { focus: 'clarity' }; assert.ok(Math.abs(focusBoost(f) - before - .4) < 1e-9);
   const c = newRun(1); toEpic(c, 'comet'); const uses = maxUses(c, 'comet'); c.build.legend = { comet: 'echo' }; assert.equal(maxUses(c, 'comet'), uses + 2);
 });
@@ -80,9 +81,9 @@ test('a season ends with up to three graded spellbooks; one may be taken, or non
 });
 
 test('a spellbook raises an owned skill to its grade, or teaches a new one at that grade', () => {
-  const s = chapterWith(battle(4), ['tome:fireball:3', 'tome:comet:4', 'tome:guard:2']);
+  const s = chapterWith(battle(4), ['tome:fireball:3', 'tome:comet:3', 'tome:guard:2']);
   const raised = step(s, { type: 'tome', index: 0 }).state; assert.equal(raised.build.actives.fireball, 3);
-  const learned = step(s, { type: 'tome', index: 1 }).state; assert.equal(learned.build.actives.comet, 4);
+  const learned = step(s, { type: 'tome', index: 1 }).state; assert.equal(learned.build.actives.comet, 3);
   const guarded = step(s, { type: 'tome', index: 2 }).state; assert.equal(guarded.build.basics.guard, 2);
   const left = step(s, { type: 'travel' }).state; assert.equal(left.tomes, undefined);
 });

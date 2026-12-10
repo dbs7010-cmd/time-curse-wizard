@@ -9,6 +9,7 @@ import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { enemyStatuses, heroStatuses } from '../src/statuses.js';
+import { attackOf, defenseOf } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { enemyKey } from './b-art.js';
@@ -90,7 +91,7 @@ function showHelp(){
   const c=dialog('안내');
   const part=(title,lines)=>{const box=h('section','help-part');box.append(h('h3','',title));for(const l of lines)box.append(h('p','',l));c.append(box);};
   part('전투',['기술을 눌러 공격하고, 적의 예고 문장을 읽고 막거나 피해요.','방어는 받는 피해를 줄이고, 집중은 다음 공격을 키워요. 약초는 체력을 회복해요.']);
-  part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','같은 쌍의 기술과 패시브를 2단계까지 키우면 빌드가 완성돼요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 호흡은 최대 체력을 올려요.']);
+  part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 호흡은 최대 체력을 올려요.']);
   part('죽으면',['모든 성장이 사라지고 첫 봄부터 다시 시작해요. 영구 능력치는 없어요.']);
 }
 
@@ -166,7 +167,7 @@ function showStatusTip(anchor,label){
   setTimeout(()=>{if(statusTip===tip){tip.remove();statusTip=null;}},2400);
 }
 // Always-on numbers, both sides: attack and defence first, then every status.
-function heroAttack(state){const data=SKILLS[talentOf(state).start];return Math.round(((data.base||0)*(data.hits||1))+state.player.power);}
+function heroAttack(state){return attackOf(state);}
 function renderStatus(){
   const enemy=$('#enemy-status'),player=$('#player-status');enemy.replaceChildren();player.replaceChildren();
   player.hidden=menu||!state||(journeyMode&&['finale','threshold'].includes(state.scene));enemy.hidden=menu||!state||(journeyMode&&state.scene!=='battle');
@@ -203,8 +204,8 @@ function renderStatus(){
   }
   }
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
-  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 기본 공격 '+SKILLS[talentOf(state).start].name+'의 피해','stat'));states.append(status('shield',state.player.armor,'방어 '+state.player.armor+' · 타격마다 이만큼 덜 받는다','stat'));const crit=state.player.crit+5*(state.build.passives.precision||0),dodge=state.player.evade+4*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
-  else if(state.player.armor)states.append(status('shield',state.player.armor,'방어 '+state.player.armor));
+  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 모든 공격과 화상·독·저주를 키운다','stat'));states.append(status('shield',defenseOf(state),'방어 '+defenseOf(state)+' · 모든 보호막을 키운다','stat'));const crit=state.player.crit+5*(state.build.passives.precision||0),dodge=state.player.evade+4*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
+  else states.append(status('coin',state.player.coins,'은화 '+state.player.coins+' · 행상에게서 물건을 산다'));
   for(const st of heroStatuses(state))states.append(status(st.icon,st.n,st.label));
   const b=state.battle;
   if(b?.focused&&focusBoost(state)>0)states.append(status('spark','↑','집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));

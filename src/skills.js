@@ -3,15 +3,15 @@ import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL,BATTLE_SHARDS,shardAbility,SH
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
-  mage:{name:'마법사',icon:'fire',start:'fireball',hp:150,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:115,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:105,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:75,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:112,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:150,atk:16,def:6,crit:10,evade:5,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:95,atk:12,def:9,crit:20,evade:8,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:95,atk:9,def:15,crit:0,evade:0,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:120,atk:11,def:8,crit:5,evade:5,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:72,atk:11,def:8,crit:0,evade:15,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
-  return {name,talent,path,icon,type:'active',rarity:'고급',maxLevel:4,base,cost,cooldown:0,kind:'magic',description:'',...options};
+  return {name,talent,path,icon,type:'active',rarity:'고급',maxLevel:3,base,cost,cooldown:0,kind:'magic',description:'',...options};
 }
 function passive(name,talent,path,icon,description,options={}) {
   return {name,talent,path,icon,type:'passive',rarity:'일반',maxLevel:PASSIVE_MAX_LEVEL,description,...options};
@@ -34,11 +34,11 @@ export const guardOf=state=>PATHS[state?.talent]?.[state?.build?.path]?.guard||T
 export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
 export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id)||Object.values(PATHS).some(paths=>Object.values(paths).some(p=>p.start===id));
-function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:4,base:0,cooldown:0,kind:'magic',description};}
+function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:3,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
   focus:active('집중','common','기본','spark',0,0,{retired:true,role:'attack',rarity:'일반',description:'숨을 골라 다음 공격을 강하게 한다. 적이 준비 중이면 먼저 움직인다.'}),
-  ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:4,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'화염술':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
+  ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'화염술':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','화염술','spark',32,4,{route:'fire',cooldown:2,ignite:true,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다. 적에게 화상이 있으면 남은 화상 피해의 60%를 지금 한 번에 준다.'}),
   splitSpark:active('세 갈래 불씨','mage','화염술','fire',8,3,{route:'fire',hits:3,cooldown:1,spread:true,description:'작은 불씨 세 개를 연달아 명중시킨다. 적에게 화상이 있으면 맞힌 불씨마다 화상 +1.'}),
   ashBrand:active('재의 문장','mage','화염술','fire',9,2,{route:'fire',burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
@@ -84,7 +84,7 @@ export const SKILLS = {
   chargeStrike:active('돌진','guardian','피해 감소','sword',22,0,{kind:'blade',rarity:'일반',description:'방패를 앞세우고 크게 들이받는다.'}),
   venomDart:active('독침','alchemist','장치 강화','leaf',12,0,{toxin:4,rarity:'일반',description:'독침을 쏘아 독 4를 남긴다. 독은 턴마다 중첩 수 + 힘의 40% 피해를 주고 1씩 준다.'}),
   deviceCommand:active('장치 명령','alchemist','자동 장치','gear',6,0,{commandDevices:2.0,rarity:'일반',description:'설치한 장치들이 지금 바로 쏜다(충전을 쓰지 않음, 위력 200%).'}),
-  darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',30,0,{kind:'magic',curse:2,route:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
+  darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',26,0,{kind:'magic',curse:2,route:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
   boneArmor:active('뼈 갑주','necromancer','망령 소환','shield',0,3,{bound:true,route:'corpse',cooldown:2,description:'시체마다 최대 체력 30%의 보호막. 적의 다음 공격 2번은 시체들이 피해의 절반을 나눠 받고, 시체가 받는 피해 −30%.'}),
   corpseBlast:active('시체 폭발','necromancer','망령 소환','fire',0,3,{bound:true,route:'corpse',cooldown:1,description:'맨 앞 시체를 터뜨린다. 남은 체력 + 시체 공격력 ×2만큼 피해. 시체는 사라지고, 다음 승리에서 새 시체를 일으킨다.'}),
   wither:active('시드는 매듭','necromancer','저주 축적','skull',13,2,{curse:1,route:'dark',rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
@@ -112,13 +112,13 @@ export const SKILLS = {
   mend:active('풀잎의 봉합','common','생존','leaf',0,3,{heal:20,cooldown:3,rarity:'일반',description:'체력 20 회복과 해독. 강화할수록 회복량 증가.'}),
   wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,quick:true,rarity:'일반',description:'턴을 쓰지 않고 보호막을 얻는다. 사용 횟수와 대기 턴은 적용된다.'}),
   vitality:passive('체력','common','체력','heart','레벨마다 최대 체력 +15.',{stat:'체력'}),
-  ironhide:passive('방어','common','방어','shield','받는 타격 피해가 레벨마다 −1.',{stat:'방어'}),
+  ironhide:passive('방어','common','방어','shield','방어 +2. 방어는 보호막·방어 기술을 키운다.',{stat:'방어'}),
   renewal:passive('재생','common','재생','leaf','턴이 끝날 때 레벨마다 체력 1 회복.',{stat:'재생'}),
   evasion:passive('회피','common','회피','wind','레벨마다 회피 +4%.',{stat:'회피'}),
   runeLeech:passive('마력의 순환','common','흡수','drop','직접 공격으로 실제 깎은 적 체력의 레벨당 4%를 회복한다. 지속 피해와 반격에는 발동하지 않는다.',{retired:true}),
   recovery:passive('숨 고르는 걸음','common','생존','leaf','일반 전투 승리 시 최대 체력의 레벨당 2%를 회복한다.',{retired:true}),
   precision:passive('치명','common','치명','spark','레벨마다 치명 +5%.',{stat:'치명'}),
-  might:passive('공격','common','공격','spark','레벨마다 공격 +3.',{stat:'공격'}),
+  might:passive('공격','common','공격','spark','레벨마다 공격 +2.',{stat:'공격'}),
 };
 
 for(const id of ['bloom','sunburst','frost'])if(SKILLS[id])SKILLS[id].retired=true;
@@ -213,24 +213,28 @@ export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
 export const guardFactor=state=>legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1];
 // Grades: picking the same skill again raises it 일반 → 고급 → 희귀 → 에픽 (Lv.1-4).
 // An epic skill can be fused into one of two legendary forms (grade 5).
-export const GRADES=['일반','고급','희귀','에픽','레전더리'];
-export const EPIC=4;
+// 2026-12-10 (user): a skill has Lv1–3. Legendary stays as a rare last step: one per run, never the
+// basic attack, offered only by a late spellbook, and worth it when it lands (LEGENDS).
+export const GRADES=['Lv1','Lv2','Lv3','레전더리'];
+export const EPIC=3;
+export const MAX_SKILL_LEVEL=3;
+export const LEGEND_FROM_STAGE=3,LEGEND_CHANCE=.35;
 export const legendOf=(state,id)=>state.build?.legend?.[id]||'';
-export function gradeOf(state,id){return legendOf(state,id)?5:Math.max(1,skillLevel(state,id));}
+export function gradeOf(state,id){return legendOf(state,id)?4:Math.min(MAX_SKILL_LEVEL,Math.max(1,skillLevel(state,id)));}
 export const gradeName=(state,id)=>GRADES[gradeOf(state,id)-1];
 const LEGENDS={
-  attack:[{key:'surge',name:'격류',text:'피해 +60%'},{key:'echo',name:'메아리',text:'명중 뒤 절반 위력으로 한 번 더 · 계절 횟수 +2'}],
-  guard:[{key:'bulwark',name:'불굴',text:'보호 효과 +60% (방어는 받는 피해 −90%)'},{key:'thorn',name:'가시',text:'쓸 때마다 반격 +5'}],
-  heal:[{key:'spring',name:'샘',text:'회복 +60%'},{key:'ward',name:'수호',text:'회복량의 절반만큼 보호막'}],
+  attack:[{key:'surge',name:'격류',text:'피해 +120%'},{key:'echo',name:'메아리',text:'명중 뒤 같은 위력으로 한 번 더'}],
+  guard:[{key:'bulwark',name:'불굴',text:'보호 효과 +120%'},{key:'thorn',name:'가시',text:'쓸 때마다 반격 = 공격의 100%'}],
+  heal:[{key:'spring',name:'샘',text:'회복 +120%'},{key:'ward',name:'수호',text:'회복량만큼 보호막'}],
   focus:[{key:'clarity',name:'명경',text:'다음 공격 강화 +40%p 추가'},{key:'initiative',name:'선수',text:'언제나 다음 행동 우선권'}],
 };
 export function legendOptions(id){return id==='focus'?LEGENDS.focus:LEGENDS[skillRole(id)];}
 export function legendName(id,key){const option=legendOptions(id).find(o=>o.key===key);return option?option.name+'의 '+SKILLS[id].name:SKILLS[id].name;}
-export function fusable(state){return [...Object.keys(state.build?.actives||{}),'guard'].filter(id=>!isTalentStart(id)&&skillLevel(state,id)>=EPIC&&!legendOf(state,id));}
+export function fusable(state){if(Object.keys(state.build?.legend||{}).length)return [];return [...Object.keys(state.build?.actives||{}),'guard'].filter(id=>skillLevel(state,id)>=EPIC&&!legendOf(state,id));}
 export const fuseOfferId=id=>'fuse:'+id;
 // Spellbooks between seasons: 'tome:<skill>:<grade>' teaches or raises a skill to that grade;
 // 'fuse:<skill>' turns an epic skill legendary.
-export function parseTome(id){const m=/^tome:([A-Za-z]+):([2-4])$/.exec(id);return m?{skill:m[1],grade:Number(m[2])}:null;}
+export function parseTome(id){const m=/^tome:([A-Za-z]+):([2-3])$/.exec(id);return m?{skill:m[1],grade:Number(m[2])}:null;}
 export function tomeInfo(state,id){
   if(id.startsWith('fuse:'))return rewardInfo(state,id);
   const t=parseTome(id);const data=t&&SKILLS[t.skill];if(!data||!['active','basic'].includes(data.type))return null;
@@ -310,14 +314,14 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&!isTalentStart(id)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){
  // One short line, one number: what this ability makes stronger at this level.
  const notes={
   resonance:`세 번째 마법 +${140+20*(level-1)}%`,embers:`화상 +${level}`,echoRune:`충전 효과 +${level}`,frostHeart:`빙결 피해 +${10*level}%`,
-  might:`공격 +${3*level}`,vitality:`최대 체력 +${15*level}`,ironhide:`받는 피해 −${level}`,precision:`치명 +${5*level}%`,evasion:`회피 +${4*level}%`,renewal:`턴마다 회복 ${level}`,
+  might:`공격 +${2*level}`,vitality:`최대 체력 +${15*level}`,ironhide:`방어 +${2*level}`,precision:`치명 +${5*level}%`,evasion:`회피 +${4*level}%`,renewal:`턴마다 회복 ${level}`,
   linkArt:`검↔마법 교대 피해 +${40+10*(level-1)}%`,counterCore:`막으면 반격 ${6+2*(level-1)}`,corpseLord:`시체 공격 +${10*(level-1)}%`,reagentArt:`두 시약 폭발 +${120+10*(level-1)}%`,
   edgeDrive:`검기 하나당 +${level}`,mirrorEdge:`반격 +${2*level}`,pairedRunes:`룬 하나당 +${level}`,swordSense:`검술 피해 +${10*level}%`,
   denseArmor:`받는 피해 −${Math.ceil(level/2)}`,reservoir:`보호막 +${15*level}%`,thorns:`가시 +${3*level}`,chargeWeight:`기세 하나당 +${level}`,

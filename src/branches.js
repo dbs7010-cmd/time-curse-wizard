@@ -193,7 +193,8 @@ export const BRANCHES={
     instant:{name:'즉시 가동',text:'장치가 곧장 한 번 쏜다'},
   },
 };
-export function branchOf(state,id){return state.build.branch?.[id]||null;}
+// 2026-12-10 (user): branches and sigils are gone. Old saves keep the data, but it no longer changes anything.
+export function branchOf(state,id){return null;}
 
 // Sigils (문장): rule-changing marks that replace plain stat items. A sigil adds no number to the
 // hero; it changes when something is worth doing.
@@ -209,5 +210,5 @@ export const SIGILS={
   sigilPure:{title:'정화의 문장',icon:'leaf',text:'독·저주가 1을 넘지 않음'},
   sigilFirst:{title:'선수의 문장',icon:'clock',text:'전투마다 먼저 움직임'},
 };
-export const hasSigil=(state,id)=>Array.isArray(state.perks)&&state.perks.includes(id);
-export function sigilPool(state){return Object.keys(SIGILS).filter(id=>!hasSigil(state,id)&&(!SIGILS[id].talent||SIGILS[id].talent===state.talent));}
+export const hasSigil=(state,id)=>false;
+export function sigilPool(state){return [];return Object.keys(SIGILS).filter(id=>!hasSigil(state,id)&&(!SIGILS[id].talent||SIGILS[id].talent===state.talent));}

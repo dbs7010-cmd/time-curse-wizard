@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { atkScale } from '../src/combat-skills.js';
 import assert from 'node:assert/strict';
 import { newRun, step } from '../src/engine.js';
 import { STATUSES, TALENT_STATUSES, enemyStatuses, heroStatuses } from '../src/statuses.js';
@@ -36,7 +37,7 @@ test('chains: 압력꽃 폭발 bursts the poison and halves it',()=>{
 test('화상 deals its number at the end of the turn and drops by one; more burn adds on',()=>{
   const s=fightWith('mage','ashBrand');s.battle.priority=0;s.battle.burn=4;s.battle.burnTurns=4;
   const r=step(s,{type:'battle',id:'guard'});
-  assert.ok(r.events.some(e=>e.type==='hit'&&e.spell==='burn'&&e.amount===4));assert.equal(r.state.battle.burn,3);
+  assert.ok(r.events.some(e=>e.type==='hit'&&e.spell==='burn'&&e.amount===Math.round(4*atkScale(s))));assert.equal(r.state.battle.burn,3);
 });
 test('회피 and 약화 are spent only on turns the enemy actually attacks',()=>{
   const s=fightWith('alchemist');s.battle.priority=0;s.battle.evade=3;s.battle.weaken=2;s.battle.index=1; // thorn: 가지를 꼰다 (prepares)

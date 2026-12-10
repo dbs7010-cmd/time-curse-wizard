@@ -67,22 +67,6 @@ test('stat items are retired: battle item rewards now offer sigils that change r
   for(const id of Object.keys(SIGILS))assert.ok(REWARDS[id].sigil);
 });
 
-test('each branch is its own reward, drawn with the parent icon, and once taken only that branch returns',()=>{
-  let s=battle('thorn');s.battle.enemyShield=0;s.battle.telegraphed=false;
-  assert.deepEqual(skillOffers(s,'fireball'),['skill:fireball'],'branches are no longer offered (2026-12-10); taken ones still work');
-  const card=rewardInfo(s,'skill:fireball:split');assert.equal(card.title,'갈래불');assert.equal(card.icon,SKILLS.fireball.icon);assert.equal(card.family,'파이어볼');
-  assert.equal(rewardInfo(s,'skill:fireball:nope'),null);
-  s.scene='reward';s.battle=null;s.reward={offers:['skill:fireball:split','skill:comet:pierce'],kind:'skill',boss:false,rerolls:1};
-  s=step(s,{type:'take',index:0}).state;assert.equal(s.build.branch.fireball,'split');assert.equal(s.build.actives.fireball,2);assert.ok(validRun(s));
-  assert.deepEqual(skillOffers(s,'fireball'),['skill:fireball:split']);assert.equal(rewardInfo(s,'skill:fireball:stoke'),null);
-  // A new skill can arrive already in its branch form.
-  const fresh=battle('thorn');fresh.scene='reward';fresh.battle=null;fresh.reward={offers:['skill:comet:shower','skill:splitSpark:chain'],kind:'skill',boss:false,rerolls:1};
-  const taken=step(fresh,{type:'take',index:0}).state;assert.equal(taken.build.actives.comet,1);assert.equal(taken.build.branch.comet,'shower');
-  const t=battle('thorn');t.build.actives.fireball=2;t.build.branch={fireball:'split'};t.battle.telegraphed=false;
-  const r=act(t,'fireball');assert.equal(r.events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.spell==='fireball').length,3);assert.ok(r.state.battle.burnTurns>0);
-  const bad=structuredClone(s);bad.build.branch={fireball:'nope'};assert.equal(validRun(bad),false);
-});
-
 test('branches kept for old saves have three forms; common skills have none',()=>{
   for(const [id,data] of Object.entries(SKILLS)){
     const talentActive=data.type==='active'&&data.talent!=='common'&&!data.retired;
@@ -100,48 +84,3 @@ const plainOf=(talent,id)=>{const s=battle('thorn',talent);s.build.actives[id]=2
 const dealt=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((n,e)=>n+e.amount,0);
 const enemyHits=(r,id)=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.spell===id).length;
 
-test('spellblade branches: more cuts, magic cuts, cuts through shells, twin runes, a parrying stance',()=>{
-  assert.equal(enemyHits(act(branched('spellblade','arcslash','triple'),'arcslash'),'arcslash'),3);
-  const flip=act(branched('spellblade','arcslash','flip'),'arcslash').state;assert.equal(flip.battle.lastKind,'magic');
-  const shell=branched('spellblade','arcslash','sever');shell.battle.enemyShield=40;assert.equal(act(shell,'arcslash').state.battle.enemyShield,40);
-  let twin=branched('spellblade','runeEdge','twinRune');twin=act(twin,'runeEdge').state;twin.battle.telegraphed=false;twin=act(twin,'arcslash').state;assert.ok(twin.battle.runeBonus);
-  assert.equal(enemyHits(act(branched('spellblade','flurry','gale'),'flurry'),'flurry'),5);
-  const step1=act(branched('spellblade','flurry','windStep'),'flurry').state;assert.ok(step1.battle.evade>=0);
-  assert.ok(dealt(act(branched('spellblade','riposte','lunge'),'riposte'))>dealt(act(plainOf('spellblade','riposte'),'riposte')));
-});
-
-test('guardian branches never add stacking shield to the unlimited bash',()=>{
-  const heavy=branched('guardian','shieldbash','heavyBash');heavy.battle.shield=0;const r=act(heavy,'shieldbash');assert.equal(r.state.battle.shield,0);
-  let st=branched('guardian','shieldbash','stagger');let stunned=0;for(let i=0;i<4;i++){st.battle.telegraphed=false;const res=act(st,'shieldbash');if(res.events.some(e=>e.type==='stun'))stunned++;st=res.state;}
-  assert.equal(stunned,1);
-  const full=branched('guardian','returnStrike','fullRelease');full.battle.shield=40;assert.equal(act(full,'returnStrike').state.battle.shield,0);
-  const keep=branched('guardian','returnStrike','keepWave');keep.battle.shield=40;assert.equal(act(keep,'returnStrike').state.battle.shield,40);
-  const sap=branched('guardian','bulwark','sapWall');sap.player.hp=500;assert.ok(act(sap,'bulwark').state.player.hp>500);
-});
-
-test('necromancer branches: deeper curses, blood shields, a pack of wisps, corpses that wake at once',()=>{
-  assert.equal(act(branched('necromancer','wither','deepKnot'),'wither').state.battle.curse,2);
-  const shield=branched('necromancer','drainThread','bloodShield');shield.player.hp=100;const r=act(shield,'drainThread').state;assert.ok(r.battle.shield>0);assert.equal(r.player.hp,100);
-  assert.equal(act(branched('necromancer','boneWisp','pack'),'boneWisp').state.battle.summons,2);
-  const free=branched('necromancer','bloodPact','noCost');const hp=free.player.hp;assert.ok(!act(free,'bloodPact').events.some(e=>e.cost));assert.equal(free.player.hp,hp);
-  assert.equal(act(branched('necromancer','rot','longRot'),'rot').state.battle.weaken>=3,true);
-  const wake=branched('necromancer','graveCall','wake');wake.minions=[{id:'thorn',name:'가시',level:1,maxHp:20,hp:20,attack:4}];assert.ok(act(wake,'graveCall').events.some(e=>e.spell==='corpse'));
-});
-
-test('alchemist branches: both reagents at once, twin nests, clusters by charge, an instant volley',()=>{
-  const dip=act(branched('alchemist','sparkcoil','dualDip'),'sparkcoil').state;assert.ok(dip.battle.reagentA&&dip.battle.reagentB);
-  assert.equal(act(branched('alchemist','deployTurret','twinNest'),'deployTurret').state.battle.devices,3);
-  const cl=branched('alchemist','detonate','cluster');cl.battle.charges=3;assert.equal(enemyHits(act(cl,'detonate'),'detonate'),3);
-  const relay=branched('alchemist','detonate','relay');relay.battle.charges=3;relay.battle.devices=0;assert.equal(act(relay,'detonate').state.battle.charges,1);
-  const now=branched('alchemist','overclock','instant');assert.ok(act(now,'overclock').events.some(e=>e.spell==='device'));
-  const venom=act(branched('alchemist','emberVial','venom'),'emberVial').state;assert.ok(venom.battle.toxin>=6&&!venom.battle.burn);
-});
-
-test('sigils change when an action is worth taking',()=>{
-  const plain=battle('thorn');plain.battle.telegraphed=true;plain.rng=7;
-  const sharp=structuredClone(plain);sharp.perks=['sigilForesight'];
-  const dmg=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((n,e)=>n+e.amount,0);
-  assert.ok(dmg(act(sharp,'fireball'))>dmg(act(plain,'fireball')));
-  const shell=battle('thorn');shell.battle.enemyShield=30;shell.battle.telegraphed=false;const broke=structuredClone(shell);broke.perks=['sigilBreaker'];
-  assert.ok(act(broke,'fireball').state.battle.enemyShield<act(shell,'fireball').state.battle.enemyShield);
-});

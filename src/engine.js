@@ -1,10 +1,11 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,corpseLimit,PATHS,pathAbility } from './skills.js';
+import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 import { BRANCHES,hasSigil,sigilPool,branchOf } from './branches.js';
-import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack } from './combat-skills.js';
+import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
 import { hasCombo } from './combos.js';
-export const SEASON_GROWTH={power:4,maxHp:15};
+// 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
+export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
 
@@ -24,7 +25,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   const state = {
     version: VERSION, rulesVersion:2, contentVersion:3, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
-    player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: BASE_CRIT, evade: BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
+    player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
   };if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
@@ -84,6 +85,12 @@ export function normalizeRun(input){
     // 2026-12-09: the necromancer's basic attack became 시체 돌격; an old 시드는 매듭 start turns into it.
     if(s.talent==='necromancer'&&!s.build.path&&!actives.boneCharge){const level=actives.wither||1;delete actives.wither;if(s.build.uses)delete s.build.uses.wither;if(s.build.branch?.wither)delete s.build.branch.wither;if(s.build.legend?.wither){s.build.legend.boneCharge=s.build.legend.wither;delete s.build.legend.wither;}actives.boneCharge=level;s.build.actives=actives;}
     // 집중 was retired (2026-12-09): only the basic attack and guard are fixed, every other slot is free.
+    // 2026-12-10 (user): grades past Lv3, legendary forms, branches and sigils are gone.
+    for(const key of Object.keys(actives))if(actives[key]>3)actives[key]=3;
+    if(s.build.basics)for(const key of Object.keys(s.build.basics))if(s.build.basics[key]>3)s.build.basics[key]=3;
+    if(s.build.legend)for(const key of Object.keys(s.build.legend))if(key==='focus')delete s.build.legend[key];
+    if(s.build.legend&&Object.keys(s.build.legend).length>1)s.build.legend=Object.fromEntries(Object.entries(s.build.legend).slice(0,1));
+    delete s.build.branch;
     if(actives.focus){delete actives.focus;if(s.build.uses)delete s.build.uses.focus;if(s.build.legend)delete s.build.legend.focus;}
     const extra=Object.keys(actives).filter(id=>id!==start).sort((a,b)=>actives[b]-actives[a]).slice(ACTIVE_LIMIT-1);
     for(const id of extra){delete actives[id];if(s.build.uses)delete s.build.uses[id];}
@@ -237,8 +244,8 @@ function storyUpgrade(state,kind){
   const start=talentOf(state).start,level=id=>SPELLS[id].type==='basic'?(state.build.basics?.[id]||1):state.build.actives[id]||0;
   const open=id=>SPELLS[id]&&!legendOf(state,id)&&level(id)<Math.min(SPELLS[id].maxLevel,EPIC);
   const others=[...Object.keys(state.build.actives).filter(id=>id!==start),'guard'].filter(open);
-  // 2026-12-10: the basic attack has no grades any more (it grew legendary in one spring and carried every fight).
-  const pool=others;
+  // 2026-12-10 (user): training lifts the basic attack only to Lv2; past that it must be found.
+  const pool=kind==='train'?(level(start)<2&&open(start)?[start]:others):(others.length?others:open(start)&&level(start)<2?[start]:[]);
   if(!pool.length){effect(state,{heal:16});return null;}
   const id=pool[Math.floor(random(state)*pool.length)],from=level(id);learnSkill(state,id);
   return {id,from,to:level(id)};
@@ -260,6 +267,8 @@ function raiseCorpse(state,events,replace){
   state.minions.push({id:state.reward.corpse,name:e.name,level:1,maxHp:hp,hp,attack:Math.max(1,TALENT_RULES.corpseBase+Math.round(e.attack*TALENT_RULES.corpseAttack))});
   state.reward.corpse=null;events.push({type:'raise',text:e.name});
 }
+// How often an owned skill's next grade turns up (×weight): Lv1→2, Lv2→3. The basic attack also ×basic.
+export const UPGRADE_ODDS={owned:[1.4,.35,0],basic:.5};
 // Pedlar prices in silver (a fight pays 7, a guardian 20).
 export const SHOP_PRICES={gear:32,stat:20,potion:10};
 export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[id]||rewardSkill(id)?SHOP_PRICES.gear:SHOP_PRICES.stat;}
@@ -274,7 +283,8 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // With only three free slots, owned skills come back more often so builds can climb grades.
     // The three branches of one skill share its chance between them.
     if(data?.branch&&!state.build.branch?.[data.skill])weight/=3;
-    if(data?.skill&&data.type==='active'){if(state.build.actives[data.skill])weight*=2.2;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;
+    // 2026-12-10 (user): each grade is harder to reach than the last, the basic attack most of all.
+    if(data?.skill&&data.type==='active'){const lv=state.build.actives[data.skill]||0;if(data.skill===talentOf(state).start)weight*=UPGRADE_ODDS.basic;if(lv)weight*=UPGRADE_ODDS.owned[lv-1]??0;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;
     // A gem refresh leans toward upgrades of skills the hero already owns.
     if(ownedBoost!==1&&data?.skill&&(state.build.actives[data.skill]||state.build.passives[data.skill]||state.build.basics?.[data.skill]))weight*=ownedBoost;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
@@ -327,11 +337,12 @@ function tomeOffers(state){
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
   const pool=[...skillPool(state,'active').filter(id=>state.stage>0||own(id)),...skillPool(state,'basic')];
   const picks=[],fuse=fusable(state);
-  if(fuse.length)picks.push('fuse:'+fuse[Math.floor(random(state)*fuse.length)]);
-  const epic=.06+.03*state.stage,rare=.28+.03*state.stage;
+  // Legendary is the rare last step: from the second half of the journey, and only sometimes.
+  if(fuse.length&&state.stage>=LEGEND_FROM_STAGE&&random(state)<LEGEND_CHANCE)picks.push('fuse:'+fuse[Math.floor(random(state)*fuse.length)]);
+  const epic=0,rare=.08+.03*state.stage;
   for(let n=0;picks.length<3&&n<30;n++){
     const left=pool.filter(id=>!picks.some(p=>p.split(':')[1]===id));if(!left.length)break;
-    const id=left[Math.floor(random(state)*left.length)],roll=random(state),grade=roll<epic?4:roll<epic+rare?3:2;
+    const id=left[Math.floor(random(state)*left.length)],roll=random(state),grade=roll<epic+rare?3:2;
     picks.push('tome:'+id+':'+grade);
   }
   return picks;
@@ -345,7 +356,7 @@ function learnAtGrade(state,id,grade,replace){
   if(false)state.build.uses[id]=Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id))+(grade-before));
 }
 // Growth with no choice attached: stats rise with level, so rewards can be about rules instead.
-export const LEVEL_UP={maxHp:8,heal:8,power:2};
+export const LEVEL_UP={maxHp:8,heal:8,power:1};
 function win(state, events) {
   if(state.battle.finale){
     // The tower's guardian falls; its last words open the epilogue (ENDING in content.js).
@@ -416,9 +427,9 @@ function battleAction(state, id, events) {
     guard = true;state.supplies.guard--;
     // Every talent defends in its own way (TALENT_GUARDS in skills.js).
     const gk=guardOf(state).kind;
-    if(gk==='hold'){gainShield(state,TALENT_RULES.guardShield+Math.floor(p.power/4));counter+=TALENT_RULES.guardCounter;}
+    if(gk==='hold'){gainShield(state,TALENT_RULES.guardShield);counter+=TALENT_RULES.guardCounter;}
     if(gk==='veil'){b.casts=(b.casts||0)+1;if(state.build.path==='arcane')b.arcane=Math.min(10,(b.arcane||0)+1);}
-    if(gk==='parry')counter+=TALENT_RULES.parry+Math.floor(p.power*.2);
+    if(gk==='parry')counter+=Math.round(TALENT_RULES.parry*atkScale(state));
     if(gk==='flameWard')addBurn(b,TALENT_RULES.flameWard);
     if(gk==='wispGuard')counter+=3*(b.summons||0);
     // 흘려 베기 and 짙은 연막 do not block: they dodge.
@@ -429,13 +440,13 @@ function battleAction(state, id, events) {
     if(gk==='brace'){b.braced=.6;addStack(state,2,lines);}
     if(gk==='deviceWall')gainShield(state,8*(b.devices||0));
     // 서리 갑옷 takes no less damage: it wraps a shield instead and weakens the enemy.
-    if(gk==='frostArmor'){guard=false;gainShield(state,TALENT_RULES.frostArmor+Math.floor(p.power/3));addChill(state,2,lines);}
+    if(gk==='frostArmor'){guard=false;gainShield(state,TALENT_RULES.frostArmor);addChill(state,2,lines);}
     if(hasCombo(state,'frostShell'))addChill(state,2,lines);
     if(hasCombo(state,'thornHide'))b.heroThorns=Math.min(TALENT_RULES.thornCap,(b.heroThorns||0)+3);
     if(hasCombo(state,'venomCloud'))b.toxin=Math.min(state.build.path==='venom'?TALENT_RULES.venomCap:20,(b.toxin||0)+3);
     if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
     if(gk==='smoke')b.evade=Math.max(b.evade||0,TALENT_RULES.smokeTurns);
-    if(legendOf(state,'guard')==='thorn')counter+=5;
+    if(legendOf(state,'guard')==='thorn')counter+=attackOf(state);
     counter+=passiveLevel(state,'mirrorEdge')*TALENT_RULES.mirrorCounter;
     if(passiveLevel(state,'capacitor'))b.charges=Math.min(chargeLimit(state),b.charges+Math.min(2,passiveLevel(state,'capacitor')));
     events.push({ type: 'guard' }); lines.push(guardOf(state).name+'.');
@@ -467,14 +478,14 @@ function battleAction(state, id, events) {
     b.log=[...b.log,...lines,'적보다 한발 먼저 움직였다.'].slice(-40);events.push({type:'priority'});return state;
   }
   if (b.burn > 0 && b.burnTurns > 0) {
-    const damage = hurtEnemy(b.burn, 'burn'); b.burn--; b.burnTurns=b.burn; lines.push('화상이 '+foe+josa(foe,'을','를')+' 태운다. '+damage+' 피해.');
+    const damage = hurtEnemy(Math.max(1,Math.round(b.burn*atkScale(state))), 'burn'); b.burn--; b.burnTurns=b.burn; lines.push('화상이 '+foe+josa(foe,'을','를')+' 태운다. '+damage+' 피해.');
     if (b.hp <= 0) { win(state, events); return state; }
   }
   if(hasCombo(state,'manaCycle')&&(b.arcane||0)>=2)heal(Math.floor(b.arcane/2));
-  if(b.curse>0){const damage=hurtEnemy(Math.round(b.curse*(1+.1*passiveLevel(state,'deathPulse'))),'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.15*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
-  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+TALENT_RULES.wispChorus*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?2.5*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1)+(wispPath?p.power*TALENT_RULES.wispPower:0);const damage=hurtEnemy(Math.round((b.summons*each+Math.floor(p.power/5))*(1+.1*passiveLevel(state,'deathPulse'))),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(hasCombo(state,'cursedWisp'))b.curse=Math.min(14,b.curse+1);if(b.hp<=0){win(state,events);return state;}}
+  if(b.curse>0){const damage=hurtEnemy(Math.max(1,Math.round(b.curse*atkScale(state))),'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.15*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
+  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+TALENT_RULES.wispChorus*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?2.5*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1);const damage=hurtEnemy(Math.round(b.summons*each*atkScale(state)),'summon');lines.push('망령이 달려든다. '+damage+' 피해.');if(hasCombo(state,'cursedWisp'))b.curse=Math.min(14,b.curse+1);if(b.hp<=0){win(state,events);return state;}}
   // Alchemist toxin on the enemy: deals its stacks, then fades by one.
-  if(b.toxin>0){const damage=hurtEnemy(Math.round((b.toxin+Math.floor(p.power*TALENT_RULES.toxinPower))*(1+.2*passiveLevel(state,'venomGland')+.08*passiveLevel(state,'refinedMix'))),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
+  if(b.toxin>0){const damage=hurtEnemy(Math.max(1,Math.round(b.toxin*1.4*atkScale(state)*(1+.2*passiveLevel(state,'venomGland')))),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
   // Necromancer corpses: each raised corpse strikes every turn.
   // Necromancer corpses no longer strike on their own: 시체 돌격 sends them in (combat-skills.js).
   // Alchemist — 장치: devices fire every turn; a charge makes the shot full strength (and is spent).
@@ -527,7 +538,8 @@ function battleAction(state, id, events) {
         if(!throne&&!wall)break;
       }
       if(corpseTotal&&incoming<=0)continue;
-      let damage = Math.max(1,incoming-Math.min(p.armor,Math.floor(incoming*TALENT_RULES.armorCap)));
+      // 2026-12-10: 방어 no longer cuts each blow; it grows shields (combat-skills defScale).
+      let damage = Math.max(1,incoming);
       if (guard){const before=damage;damage = Math.max(0, Math.ceil(damage * guardFactor(state)));blocked+=before-damage;}
       const piercing=Math.ceil(damage*(move.pierce||0));
       const absorbed = Math.min(b.shield, damage-piercing); b.shield -= absorbed; damage -= absorbed;if(absorbed>0&&b.shield===0)shieldBroke=true;
@@ -535,7 +547,7 @@ function battleAction(state, id, events) {
       events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, absorbed, hit: i, hits: move.hits, guarded: guard });
       if(p.hp<=0)break;
       // Guardian — 반격: every blow caught on the shield is answered.
-      const riposte=state.talent==='guardian'&&absorbed>0?TALENT_RULES.shieldCounter+2*(coreLevel(state)-1)+Math.floor(p.power*TALENT_RULES.shieldCounterPower):0;
+      const riposte=state.talent==='guardian'&&absorbed>0?Math.round((TALENT_RULES.shieldCounter+2*(coreLevel(state)-1))*defScale(state)):0;
       const baseReflection=counter+riposte+(b.heroThorns||0)+(damage>0?passiveLevel(state,'thorns')*3:0);
       const reflected=baseReflection+(baseReflection>0&&hasSynergy(state,'woundedThorns')&&p.hp<=p.maxHp*.65?3:0);
       if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(state.talent==='spellblade'&&state.build.path==='counter'&&damage>0)addStack(state,1,null);if(damage>0&&(hasCombo(state,'mirrorWall')||hasCombo(state,'rootCounter')))heal(2);if(b.rally)heal(2);if(b.hp<=0)break;}
@@ -684,7 +696,7 @@ export function step(previous, action) {
         events.push({ type: 'book', season });
       }
       // 2026-12-10: items no longer carry stats, so each cleared season makes the hero stronger instead.
-      if (!state.completed.includes(state.stage)){ state.completed.push(state.stage);effect(state,{power:SEASON_GROWTH.power,maxHp:SEASON_GROWTH.maxHp,heal:SEASON_GROWTH.maxHp});events.push({type:'growth',...SEASON_GROWTH}); }
+      if (!state.completed.includes(state.stage)){ state.completed.push(state.stage);effect(state,{heal:SEASON_GROWTH.heal}); }
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + Math.ceil(state.player.maxHp * 0.32));
       state.player.mana = state.player.maxMana;
       state.scene = 'chapter';state.tomes={offers:tomeOffers(state),taken:false};
