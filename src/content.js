@@ -48,7 +48,7 @@ export const ENEMIES = {
   thorn: { name: '뒤엉킨 가시뿌리', sprite: 1, hp: 40, attack: 9, description: '길을 막은 뿌리가 내 쪽으로 몸을 일으킨다.', pattern: [
     { name: '잔가지 채찍', multiplier: 1, hits: 1 }, { name: '뿌리를 움켜쥔다', multiplier: 0, shield: 5, preparing: true }, { name: '가시 돌진', multiplier: 2, hits: 1, heavy: true },
   ] },
-  mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 11, description: '모자 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
+  mushroom: { name: '이끼등불 버섯', sprite: 2, hp: 58, attack: 11, description: '갓 아래의 등불이 낯선 색으로 깜박인다.', pattern: [
     { name: '포자 흩뿌리기', multiplier: 0.7, hits: 1, poison: 2 }, { name: '모자 내려치기', multiplier: 1.35, hits: 1, heavy: true }, { name: '이끼 탄환', multiplier: 0.55, hits: 2 },
   ] },
   spring: { name: '꽃뿔의 수호자', sprite: 3, facing: 'right', hp: 154, attack: 14, boss: true, description: '꽃을 피운 뿔 사이, 보랏빛 저주의 조각이 흔들린다.', pattern: [
@@ -86,16 +86,16 @@ export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];
 Object.assign(ENEMIES,{
- needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:8,description:'가는 가지를 연달아 뻗는다. 작은 타격 여러 번에 대비해야 한다.',pattern:[
+ needleRoot:{name:'바늘가지 뿌리',sprite:1,hp:36,attack:8,description:'가는 가지 수십 개가 바늘처럼 곤두서 있다.',pattern:[
   {name:'바늘가지',multiplier:.6,hits:3},{name:'가지를 꼰다',multiplier:0,shield:4,preparing:true},{name:'꼬인 가지 돌진',multiplier:2,hits:1,heavy:true},
  ]},
- huskRoot:{name:'수피 감긴 뿌리',sprite:1,hp:42,attack:8,description:'수피를 포개어 보호막을 두른다. 준비하는 동안 힘을 모을 수 있다.',pattern:[
+ huskRoot:{name:'수피 감긴 뿌리',sprite:1,hp:42,attack:8,description:'두꺼운 수피를 갑옷처럼 겹겹이 두른 뿌리다.',pattern:[
   {name:'수피를 포갠다',multiplier:0,shield:16,preparing:true},{name:'수피 내려치기',multiplier:1.1,hits:1},{name:'쪼개진 뿌리',multiplier:1.8,hits:1,heavy:true,pierce:.15},
  ]},
- leechSpore:{name:'흡수등불 버섯',sprite:2,hp:52,attack:10,description:'체력에 닿은 피해를 흡수한다. 방어와 보호막으로 흡수를 줄일 수 있다.',pattern:[
+ leechSpore:{name:'흡수등불 버섯',sprite:2,hp:52,attack:10,description:'갓 아래 등불이 붉게 맥동한다.',pattern:[
   {name:'흡수 포자',multiplier:.9,hits:1,drain:.5},{name:'마른 포자',multiplier:.65,hits:1,poison:2},{name:'등불을 부풀린다',multiplier:0,shield:5,preparing:true},
  ]},
- dartSpore:{name:'탄환갓 버섯',sprite:2,hp:44,attack:9,description:'짧은 연사와 큰 일격을 번갈아 쓴다.',pattern:[
+ dartSpore:{name:'탄환갓 버섯',sprite:2,hp:44,attack:9,description:'갓 가장자리에 단단한 이끼 덩이가 맺혀 있다.',pattern:[
   {name:'포자 연사',multiplier:.6,hits:3},{name:'굵은 이끼 탄환',multiplier:1.8,hits:1,heavy:true},{name:'탄환을 모은다',multiplier:0,shield:4,preparing:true},
  ]},
 });
@@ -155,7 +155,7 @@ export const CHAPTERS = [{
 // Seasonal content is enabled after the complete spring loop was verified.
 const seasonalStories = {
   summer: {
-    arrival: '햇빛이 머무는 협곡', back: '멈춘 수차의 협곡', place: '수차의 협곡 도시',
+    arrival: '수차의 협곡', back: '멈춘 수차의 협곡', place: '수차의 협곡 도시',
     event: '협곡 아래의 샘', eventText: ['바위 그늘 안쪽에 맑은 샘이 있다. 차가운 물 옆에 여행자가 놓고 간 천 주머니가 보인다.'],
     gift: '샘물을 마시고 쉰다', giftResult: '차가운 샘물에 열기가 가라앉았다.',
     risk: '주머니를 찾아 바위를 오른다', riskResult: '바위에 조금 긁혔지만 은화와 튼튼한 천 조각을 찾았다.',
@@ -163,7 +163,7 @@ const seasonalStories = {
     camp: '축제 불빛이 켜지기 전', bossPlace: '금빛 깃의 벼랑',
   },
   autumn: {
-    arrival: '바람이 넘기는 페이지', back: '문패가 바뀐 기록실', place: '풍차 언덕의 기록실',
+    arrival: '풍차 언덕', back: '문패가 바뀐 기록실', place: '풍차 언덕의 기록실',
     event: '낙엽에 덮인 돌의자', eventText: ['돌의자 위에 낙엽이 쌓여 있다. 그 옆에 길을 잃은 작은 상자 하나가 놓였다.'],
     gift: '낙엽을 털고 앉는다', giftResult: '조용한 바람 속에서 몸을 쉬었다.',
     risk: '가시덤불 속 상자를 꺼낸다', riskResult: '손등에 작은 상처가 생겼지만 은화와 두꺼운 천을 건졌다.',
@@ -171,7 +171,7 @@ const seasonalStories = {
     camp: '기록실 뒤뜰', bossPlace: '낙엽관의 정원',
   },
   winter: {
-    arrival: '눈 아래 잠든 문장', back: '두꺼워진 빙하', place: '눈 덮인 관측소',
+    arrival: '눈 덮인 산길', back: '두꺼워진 빙하', place: '눈 덮인 관측소',
     event: '얼음 사이의 따뜻한 돌', eventText: ['얼지 않은 물 한 줄기가 바위 사이를 흐른다. 눈 쌓인 바위 너머에 누군가 떨어뜨린 가방이 걸려 있다.'],
     gift: '온기 곁에서 손을 녹인다', giftResult: '손끝에 감각이 돌아왔다.',
     risk: '눈길을 건너 가방을 건진다', riskResult: '미끄러운 길에서 조금 다쳤지만 은화와 방한 천을 구했다.',
@@ -179,7 +179,7 @@ const seasonalStories = {
     camp: '관측소 처마 아래', bossPlace: '서리날개의 지붕',
   },
   spring: {
-    arrival: '봄빛을 향해 돌아오는 길', back: '봄빛을 향해 돌아오는 길', place: '물레방앗간 마을',
+    arrival: '다시 물레방앗간 마을', back: '다시 물레방앗간 마을', place: '물레방앗간 마을',
     event: '물 위로 흐르는 꽃잎', eventText: ['돌다리 아래로 꽃잎이 흘러간다. 마을은 저마다의 아침을 시작하고 있다.'],
     gift: '햇볕 아래에서 쉬어간다', giftResult: '물소리 속에서 몸의 긴장이 풀렸다.',
     risk: '가시 사이의 주머니를 건진다', riskResult: '가지에 긁혔지만 마지막 길에 쓸 은화와 천을 챙겼다.',
@@ -266,9 +266,9 @@ for(let stage=0;stage<ROUTE.length;stage++){
   chapter.nodes=[
     first,
     fight('thorn',stage===0?'숲의 입구':data.place+'의 숲 입구',stage===0?'길을 막은 뿌리':'계절 속의 기척'),
-    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'village'),portrait:'former-lover'}:fork('희미한 마법의 결','숲속의 오래된 표석',beat.stone),
+    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'village'),portrait:'former-lover'}:fork('오래된 표석','숲속의 표석',beat.stone),
     fight('mushroom',stage===0?'돌다리 너머의 숲':'깊은 '+SEASONS[season].name+' 숲',stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
-    stage===0?fork('희미한 마법의 결','숲속의 오래된 표석',beat.stone):fork(data.training,'나무 사이의 작은 공터',beat.training),
+    stage===0?fork('오래된 표석','숲속의 표석',beat.stone):fork(data.training,'나무 사이의 작은 공터',beat.training),
     fight(stage===0?'needleRoot':'thorn','얽힌 가지의 길','좁은 길의 그림자'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
@@ -276,6 +276,21 @@ for(let stage=0;stage<ROUTE.length;stage++){
 }
 // Node types of the 12-node layout before flow v3, to move old saves onto the new one.
 export const LEGACY_LAYOUT=['ssbsbsbssssb','sbsbsbssbssb'];
+
+// One line when a season's guardian falls, before the road moves on (story-arc threads:
+// ribbon, violet shard, teachers' stones). Plain facts, first person, no lesson.
+export const SEASON_ENDS=[
+ '돌다리를 지난다. 그녀가 손을 흔든다. 돌아오겠다고 말하고 봄을 떠난다.',
+ '협곡에 축제 등불이 켜진다. 그 불빛 아래서 책을 가방에 넣는다.',
+ '사서가 옛 지도를 베껴 준다. 다음 점은 북쪽 눈길 끝에 찍혀 있다.',
+ '관측소를 나서는데 등 뒤에서 얼음 갈라지는 소리가 난다.',
+ '산길 아래로 풍차 언덕이 보인다. 풍차 수가 줄었다.',
+ '노트 여백에 지나온 표석을 하나씩 지운다. 남은 자리는 둘이다.',
+ '협곡을 떠난다. 등불 줄 끝에 빛바랜 리본 하나가 묶여 있다.',
+ '마지막 표석에서 손을 뗀다. 언덕 위, 탑의 문이 열려 있다.',
+];
+// Title card when the road enters the next land (the first spring has its own, in app.js).
+export const LAND_CARDS=['첫 번째 땅','두 번째 땅','세 번째 땅','네 번째 땅','돌아오는 길','돌아오는 길','돌아오는 길','돌아오는 길'];
 
 // What the hero sees before the enemy acts. The prose is the only clue: no tier label or
 // number is shown until the action resolves. Cue words stay consistent so they can be learned:

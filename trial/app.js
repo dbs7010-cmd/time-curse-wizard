@@ -1,7 +1,7 @@
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
 import { SKILLS, TALENTS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
@@ -51,7 +51,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0
 const actionNames={guard:'방어',potion:'약초'};
 const actionIcons={guard:'shield',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
-const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion)});
+const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
 // The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
 function showPrologue(step,page=0){
   document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';
@@ -124,15 +124,24 @@ function syncPainting(){
   // screen over the dimmed scene, not as cards under a big painting (user, 2026-12-09).
   const overlay=!menu&&(['reward','chapter'].includes(state?.scene)||Boolean(state&&startShardOffers(state).length));
   document.body.dataset.overlay=String(overlay);
-  // The ending first lets the seasons slip by (snow road, old archive, summer lights), then settles on the bridge.
-  if(!menu&&state.scene==='finale'&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
-    glimpsed=true;glimpsing=true;const names=['ending-snow','ending-archive','ending-summer'].map(n=>illustrationKey(n)),hold=settings.reducedMotion?900:2300;
-    names.forEach((k,i)=>setTimeout(()=>{if(state?.scene==='finale')renderer.show(k,{story:true,season:'winter'});},i*hold));
-    setTimeout(()=>{glimpsing=false;if(state?.scene==='finale')renderer.show(key,{story:true,season:'spring'});},names.length*hold);
+  // The epilogue is read a line at a time; each line has its scene: the tower top, the seasons
+  // slipping by (snow road, old archive, summer lights), the bridge that morning, then the reunion.
+  let finaleKey=null;
+  if(!menu&&state.scene==='finale'){
+    const page=journeyViews.endingPage();
+    finaleKey=page===0?battleBackgroundKey('final',stageIndex):page===1?null:page===2?illustrationKey('ending-bridge'):illustrationKey('reunion')||illustrationKey('ending-bridge');
+    if(page===1&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
+      glimpsed=true;glimpsing=true;const names=['ending-snow','ending-archive','ending-summer'].map(n=>illustrationKey(n)),hold=settings.reducedMotion?900:1800;
+      names.forEach((k,i)=>setTimeout(()=>{if(state?.scene==='finale'&&journeyViews.endingPage()===1)renderer.show(k,{story:true,season:'winter'});},i*hold));
+      setTimeout(()=>{glimpsing=false;},names.length*hold);
+    }
+    if(page!==1)glimpsing=false;
+    if(finaleKey){stage.dataset.art=finaleKey;if(image.dataset.art!==finaleKey){image.src=B_MANIFEST[finaleKey];image.dataset.art=finaleKey;}}
   }
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
-  if(paintingReady&&!(state?.scene==='finale'&&glimpsing))renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,defeated:state.scene==='reward'}:null});
-  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
+  if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
+  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,defeated:state.scene==='reward'}:null});
+  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
 function health(target,hp,max){
@@ -160,7 +169,7 @@ function showStatusTip(anchor,label){
 function heroAttack(state){const data=SKILLS[talentOf(state).start];return Math.round(((data.base||0)*(data.hits||1))+state.player.power);}
 function renderStatus(){
   const enemy=$('#enemy-status'),player=$('#player-status');enemy.replaceChildren();player.replaceChildren();
-  player.hidden=menu||!state;enemy.hidden=menu||!state||(journeyMode&&state.scene!=='battle');
+  player.hidden=menu||!state||(journeyMode&&['finale','threshold'].includes(state.scene));enemy.hidden=menu||!state||(journeyMode&&state.scene!=='battle');
   if(menu||!state)return;
   if(!enemy.hidden){
   const data=enemyStats(state,state.battle?.enemyId||lastEnemyId);
@@ -338,6 +347,8 @@ function renderOpening(panel){
   });
   view.append(offers);panel.append(view);
 }
+// A bought card keeps the name it was sold under (an ability's own name, not an old gear name).
+function soldInfo(state,id){let info=null;try{info=rewardInfo(state,id);}catch{}return info?.title?{...info,rarity:'일반'}:{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'};}
 function renderConclusion(panel){
   const view=h('section','conclusion');
   if(state.scene==='reward'){
@@ -357,7 +368,7 @@ function renderConclusion(panel){
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;if(shop)offers.classList.add('shop-options');
     state.reward.offers.forEach((id,index)=>{
       const sold=shop&&state.reward.sold.includes(index),price=shop?shopPrice(id):0;
-      const data=sold?{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'}:rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
+      const data=sold?soldInfo(state,id):rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
         choice=button('','reward-option',()=>{
           void sound.effect('tap');
           // One tap takes the reward. Only a fusion (pick a form) or a full skill bar (pick what to give up) asks for one more step.
@@ -490,6 +501,7 @@ function render(){
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();
+  if(journeyMode&&paintingReady)renderer.statusAura?.(!menu&&state?.scene==='battle'?enemyStatuses(state).map(st=>st.id):[]);
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
 }
@@ -501,6 +513,14 @@ function compactResult(events,id,move,striking=true){
     {icon:SKILLS[id]?.icon||actionIcons[id]||'spark',text:(id==='guard'?guardOf(state).name:SKILLS[id]?.name||actionNames[id])+(outgoing?' · '+outgoing:heal?' · +'+heal:'')},
     {icon:move.preparing?'clock':move.heavy?'fire':'sword',text:events.some(e=>e.type==='victory')?(enemyStats(state).boss?'수호자 격파':'전투 승리'):events.some(e=>e.type==='quick')?'즉시 · 예고 유지':events.some(e=>e.type==='priority')?'우선권 · 예고 유지':!striking?'움직임을 드러낸다':move.preparing?move.name:move.name+' · '+incoming+(id==='guard'?' · 방어':'')},
   ];
+}
+// Which statuses grew this turn, for the words that float over the target (talent-fx.js).
+function statusGains(before,after){
+  const num=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:0;},gains=[];
+  const diff=(list0,list1,side,only)=>{const old=new Map(list0.map(st=>[st.id+'|'+st.name,num(st.n)]));
+    for(const st of list1){if(only&&!only.includes(st.id))continue;if(st.name==='공명')continue;const was=old.get(st.id+'|'+st.name)||0,now=num(st.n);if(now>was)gains.push({id:st.id,name:st.name,delta:now-was,side});}};
+  if(before?.battle&&after?.battle){diff(enemyStatuses(before),enemyStatuses(after),'enemy',['burn','toxin','curse','chill','frozen','weaken','reagent']);diff(heroStatuses(before),heroStatuses(after),'hero',['charge','stack','thorns','evade']);}
+  return gains;
 }
 const effectNames={cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
 async function requestReroll(){
@@ -522,10 +542,15 @@ function corpseCue(name,kind,amount){
 async function act(action){
   if(busy)return;
   busy=true;notice='';void sound.unlock();
-  const previous=state,move=intent(state);let result;
+  const previous=state,move=intent(state);let result,curtain=null;
   try{
-    if(journeyMode&&action.type==='ascend'){notice='탑에 오르는 중…';render();await renderer.prepare(portraitEpisode(state.talent,state.stage));notice='';}
-    if(journeyMode&&action.type==='travel'&&state.stage<MAX_PLAYABLE_STAGE){notice=SEASONS[CHAPTERS[state.stage+1].season].name+'의 길을 준비하는 중…';render();await renderer.prepare(portraitEpisode(state.talent,state.stage+1));notice='';}
+    // Entering a new land (or the tower) is a short title card, as at the first spring, while its art loads.
+    if(journeyMode&&action.type==='ascend'){curtain=raiseCurtain('마지막','시간의 탑','꼭대기','tower',2800);await Promise.all([renderer.prepare(portraitEpisode(state.talent,state.stage)),curtain.held]);}
+    if(journeyMode&&action.type==='travel'){
+      const next=CHAPTERS[state.stage+1];
+      if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,2800);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
+      else{curtain=raiseCurtain('여덟 계절의 끝','시간의 탑','탑 앞','tower',2800);await curtain.held;}
+    }
     result=step(previous,action);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
@@ -537,7 +562,9 @@ async function act(action){
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
+      const gains=statusGains(previous,result.state);let popped=false;const popGains=()=>{if(!popped){popped=true;renderer.statusPop?.(gains);}};
       for(const [index,event] of result.events.entries()){
+        if(['enemyTell','enemyPrepare','enemyAttack','stun','victory'].includes(event.type))popGains();
         document.body.dataset.event=event.type;document.body.dataset.eventIndex=index;
         const effect=cue(event),atImpact=['hit','heal','enemyHeal'].includes(event.type);
         if(event.type==='hit'&&event.spell==='corpse'&&event.corpse)corpseCue(event.corpse,'strike');
@@ -551,6 +578,7 @@ async function act(action){
           }
         });
       }
+      popGains();
       const lines=compactResult(result.events,action.id,move,Boolean(previous.battle.telegraphed));
       history.push({turn:previous.battle.turn,lines});
       lastEnemyHp=result.events.filter(event=>event.type==='hit'&&event.target==='enemy').at(-1)?.hp??previous.battle.hp;
@@ -566,7 +594,7 @@ async function act(action){
     if(state.scene==='death')void sound.change('death');
     selected=null;replacement='';
   }catch(error){notice=error.message;}
-  finally{busy=false;delete document.body.dataset.event;delete document.body.dataset.eventIndex;render();}
+  finally{busy=false;delete document.body.dataset.event;delete document.body.dataset.eventIndex;render();curtain?.();}
   if(result&&previous.scene!==state.scene)$('#commands').scrollIntoView({behavior:settings.reducedMotion?'instant':'smooth',block:'start'});
 }
 async function restart(){
@@ -585,19 +613,19 @@ async function startJourney(talent,difficulty){
   busy=true;notice='';render();
   // The prologue's last page fades to a short title card for the first land; the village
   // scene appears behind it, so the story never cuts straight from the prologue to play.
-  const curtain=raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location);
+  const curtain=raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location,'spring');
   try{const next=createSpringRun(freshSeed(),talent,difficulty);await Promise.all([renderer.prepare(portraitEpisode(talent,0)),curtain.held]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
 }
-function raiseCurtain(eyebrow,title,place){
-  const layer=$('#scene-curtain');if(!layer)return Object.assign(()=>{},{held:Promise.resolve()});
+function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600){
+  const layer=$('#scene-curtain');if(!layer)return Object.assign(()=>{},{held:Promise.resolve()});layer.dataset.tone=tone;
   layer.querySelector('.curtain-eyebrow').textContent=eyebrow;layer.querySelector('.curtain-title').textContent=title;layer.querySelector('.curtain-place').textContent=place||'';
   layer.hidden=false;void layer.offsetWidth;layer.classList.add('on');
   // The card is a pause, not a flash: the title finishes fading in at about 1.5s and then stays.
   // Its own clock, so the fast-combat setting never shortens it; a tap after 1.2s moves on.
-  const shown=Date.now(),hold=settings.reducedMotion?1400:3600;
+  const shown=Date.now(),hold=settings.reducedMotion?1400:holdMs;
   const held=new Promise(resolve=>{const t=setTimeout(resolve,hold);layer.onclick=()=>{if(Date.now()-shown>=1200){clearTimeout(t);resolve();}};});
   const close=()=>{layer.onclick=null;layer.classList.remove('on');layer.classList.add('leaving');setTimeout(()=>{layer.classList.remove('leaving');if(!layer.classList.contains('on'))layer.hidden=true;},settings.reducedMotion?0:900);};
   close.held=held;return close;

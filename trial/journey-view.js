@@ -1,6 +1,6 @@
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS } from '../src/content.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
 import { combosOf, hasCombo } from '../src/combos.js';
@@ -8,7 +8,9 @@ import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
 
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false}) {
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+  // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
+  let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
   let tomeKey='',pick=null,replace='',legend='',level=null;
   function tomes(view,state){
@@ -112,9 +114,9 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }
     panel.append(view);
   }
-  const resetMenu=()=>{step='title';page=0;};
+  const resetMenu=()=>{step='title';page=0;endPage=0;};
   function story(panel){
-    const state=getState(),node=springStory(state),view=h('section','story-scene');
+    endPage=0;const state=getState(),node=springStory(state),view=h('section','story-scene');
     view.append(h('span','eyebrow',node.location),h('h2','',node.title));
     if(state.scene==='outcome'){
       const choice=node.choices[state.outcome.index];
@@ -146,15 +148,25 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
     }
-    else if(state.scene==='finale'){view.append(h('span','eyebrow','에필로그'),h('h2','','다시, 그 봄'));for(const line of ENDING.lines)view.append(h('p','',line));view.append(h('p','ending-mark','— 끝 —'));}
+    else if(state.scene==='finale'){
+      const lines=ENDING.lines,last=endPage>=lines.length-1;
+      view.classList.add('ending-view');view.append(h('span','eyebrow','에필로그 · '+(endPage+1)+' / '+lines.length));
+      const text=h('p','prologue-text ending-line'),full=h('span','sr-only',lines[endPage]);text.setAttribute('aria-hidden','true');
+      const writer=typewriter(text,lines[endPage],{instant:reduced(),tick});
+      const armed=Date.now()+450,ready=()=>Date.now()>=armed;
+      const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;endPage+=1;repaint();};
+      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);
+      if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
+      view.append(h('p','ending-mark','— 끝 —'));
+    }
     else{
-      const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
-      if(state.stage===0)view.append(h('p','','돌아가는 길에 돌다리를 지난다. 그녀가 손을 흔든다. 꼭 돌아오겠다고 말하고 봄을 떠난다.'));
+      const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','season-end',SEASON_ENDS[state.stage]||''));
       tomes(view,state);
       const pending=state.tomes&&!state.tomes.taken&&state.tomes.offers.length;
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);
       panel.append(view);return;
     }
+    if(state.scene!=='finale')endPage=0;
     const again=button(state.scene==='death'?'다시 걷는다':'새로운 여정',state.scene==='death'?'primary death-retry':'primary',restart);again.id='retry';again.disabled=isBusy();view.append(again);panel.append(view);
   }
   function bag(content){
@@ -190,5 +202,5 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     content.append(builds);
     if(state.player.books.length)content.append(h('p','',state.player.books.map(id=>SEASONS[id].book).join(' · ')));
   }
-  return {menu,story,ending,bag,resetMenu};
+  return {menu,story,ending,bag,resetMenu,endingPage:()=>endPage};
 }

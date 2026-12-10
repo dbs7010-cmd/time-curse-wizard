@@ -1,0 +1,215 @@
+import * as Phaser from './vendor/phaser.esm.js';
+
+// Talent-flavoured combat effects (2026-12-10, user: "전투 이펙트 비주얼 재능별로 특색있게").
+// Each skill has a style drawn from its talent and path, so a fire mage, a frost mage and a rune
+// knight never look alike:
+//   마법사   fire (불덩이·화상) · arcane (보라 마력 구슬·충전) · frost (얼음 창·냉기·빙결)
+//   마법기사 slash (초승달 검기) · rune (룬 원진 + 검광) · counter (받아치는 섬광)
+//   수호자   bash (방패 충격파) · thorn (땅에서 솟는 가시) · charge (뒤로 물러섰다 돌진·충격파)
+//   네크로   dark (휘어 나는 저주) · bone (땅에서 솟는 뼈·시체) · wisp (흔들리며 나는 망령)
+//   연금술사 zap (번개 장치) · venom (약병·독 안개) · blast (약병 폭발)
+// The renderer only shows engine events: numbers, health and outcomes never come from here.
+export const SKILL_STYLE={
+  fireball:'fire',comet:'meteor',splitSpark:'fire',ashBrand:'fire',embers:'fire',sunburst:'fire',
+  arcaneBolt:'arcane',arcaneVolley:'arcane',arcaneCollapse:'arcaneBig',manaWard:'arcane',
+  iceLance:'ice',blizzard:'blizzard',iceCage:'iceCage',iceShatter:'shatter',frost:'ice',
+  arcslash:'slash',flurry:'slash',bladeStorm:'slash',finishCut:'slashBig',counterCut:'counter',
+  runeEdge:'rune',runeSlash:'rune',runeBurst:'runeBig',spellEdge:'rune',
+  riposte:'counter',edgeGuard:'counter',counterRush:'counter',
+  shieldbash:'bash',shieldCrash:'bashBig',bulwark:'bash',returnStrike:'bashBig',
+  thornBash:'thorn',thornGrow:'thorn',thornBurst:'thornBig',bastion:'thorn',
+  chargeStrike:'charge',warCry:'charge',heavyBlow:'chargeBig',rampage:'chargeBig',
+  darkBolt:'dark',wither:'dark',bloodPact:'dark',rot:'dark',drainThread:'dark',curse:'dark',
+  boneCharge:'bone',boneArmor:'bone',corpseBlast:'boneBig',graveCall:'bone',corpse:'bone',
+  wispCall:'wisp',boneWisp:'wisp',wispVolley:'wisp',wispBurst:'wispBig',summon:'wisp',
+  sparkcoil:'zap',deviceCommand:'zap',deployTurret:'zap',overclock:'zap',fullSalvo:'zap',device:'zap',arcFlash:'zapBig',
+  venomDart:'venom',toxicMist:'mist',emberVial:'vial',venomBurst:'mistBig',toxin:'mist',
+  detonate:'blast',chargeVial:'blast',
+  gale:'gale',
+};
+const COLOR={fire:0xffa050,meteor:0xffc070,arcane:0xb88cff,arcaneBig:0xc9a2ff,ice:0xa8e4ff,blizzard:0xd8f2ff,iceCage:0x9fd8ff,shatter:0xcff0ff,
+  slash:0xeaf3ff,slashBig:0xfff2c8,rune:0x7fe8ff,runeBig:0x8ff0ff,counter:0xfff6d8,
+  bash:0xffd27a,bashBig:0xffc24a,thorn:0x8fd16a,thornBig:0xa6e07a,charge:0xff8a4a,chargeBig:0xff7038,
+  dark:0xa46bff,bone:0xdfe9cf,boneBig:0xc6f0b0,wisp:0xbfe8ff,wispBig:0xd6f4ff,
+  zap:0x9fe6ff,zapBig:0xfff27a,venom:0x9be35a,mist:0x8fd35a,mistBig:0x7ccf4a,vial:0xff9a4a,blast:0xff7a3a,gale:0xb8e6c4};
+// Which family a style belongs to: how the hero moves and which sheet lands on the enemy.
+const MELEE=new Set(['slash','slashBig','counter','bash','bashBig','charge','chargeBig','thorn','thornBig']);
+const SHEET={fire:'fire-impact',meteor:'fire-impact',arcane:'spark',arcaneBig:'spark',ice:'frost',blizzard:'frost',iceCage:'frost',shatter:'frost',
+  slash:'blade-slash',slashBig:'blade-slash',rune:'blade-slash',runeBig:'spark',counter:'blade-slash',bash:'spark',bashBig:'spark',
+  thorn:'vine',thornBig:'vine',charge:'heavy-claw',chargeBig:'heavy-claw',dark:'curse',bone:'raise',boneBig:'raise',wisp:'curse',wispBig:'curse',
+  zap:'spark',zapBig:'spark',venom:'toxin',mist:'toxin',mistBig:'toxin',vial:'reagent',blast:'reagent',gale:'blade-slash'};
+// The talent's guard, drawn on the hero: veil, parry, hold, bone wall, smoke.
+const GUARD={mage:{color:0xb88cff,sheet:'ward'},spellblade:{color:0xeaf3ff,sheet:'blade-slash'},guardian:{color:0xffd27a,sheet:'ward'},necromancer:{color:0xc6f0b0,sheet:'raise'},alchemist:{color:0xb9c2c8,sheet:'toxin'}};
+// Lingering marks on the enemy for the statuses the hero put there.
+const AURA={burn:0xff9a4a,toxin:0x9be35a,curse:0xa46bff,chill:0xbfe8ff,frozen:0xa8e4ff,weaken:0x9a9aa6,reagent:0xff6a8a};
+export const STATUS_POP={burn:'화상',toxin:'독',curse:'저주',chill:'냉기',frozen:'빙결',weaken:'약화',reagent:'시약',charge:'충전',stack:'기세',thorns:'가시',evade:'회피'};
+const POP_COLOR={burn:'#ffb06a',toxin:'#b8e67a',curse:'#c79cff',chill:'#cdeeff',frozen:'#a8e4ff',weaken:'#c8c8d2',reagent:'#ff9ab0',charge:'#d6b8ff',stack:'#ffe2a0',thorns:'#b8e08a',evade:'#d8e4ea'};
+
+export const styleOf=spell=>SKILL_STYLE[spell]||null;
+
+export function createTalentFx(k){
+  // k: {scene,keep,discard,wait,tween,duration,motion,burst,shake,anchor,actor,width,height}
+  const {keep,discard,wait,tween,duration,motion,burst,shake,anchor}=k;
+  const S=()=>k.scene();
+  const glow=(x,y,r,color,alpha=.5,depth=21)=>keep(S().add.circle(x,y,r,color,alpha).setDepth(depth).setBlendMode(Phaser.BlendModes.ADD));
+  const fade=(obj,ms,extra={})=>tween(obj,{alpha:0,duration:ms,...extra}).then(()=>discard(obj));
+
+  // An expanding ring: shockwaves, rune circles, shield impacts.
+  function ring(x,y,color,{from=20,to=160,width=10,ms=260,squash=1}={}){
+    const g=keep(S().add.graphics().setDepth(23));const p={r:from,a:1};
+    return tween(p,{r:to,a:0,duration:ms,ease:'Quad.easeOut',onUpdate:()=>{g.clear();g.lineStyle(width*(.5+p.a*.8),color,p.a*.9);g.strokeEllipse(x,y,p.r*2,p.r*2*squash);g.lineStyle(width*.35,0xffffff,p.a*.8);g.strokeEllipse(x,y,p.r*2,p.r*2*squash);}}).then(()=>discard(g));
+  }
+  // A crescent sword-light across the target: an arc of about 110 degrees whose middle passes
+  // through the target, drawn from one end to the other, then it fades outward.
+  function crescent(x,y,color,{angle=-.5,size=190,thick=22,ms=200,flip=false}={}){
+    const span=Math.PI*.62,start=(flip?Math.PI*.15:-Math.PI*.85)+angle*.4,mid=start+span/2;
+    const cx=x-Math.cos(mid)*size,cy=y-Math.sin(mid)*size;
+    const g=keep(S().add.graphics().setDepth(24));
+    const draw=t=>{g.clear();for(const [w,a,c] of [[thick*1.6,.25,color],[thick,.8,color],[thick*.4,1,0xffffff]]){g.lineStyle(w,c,a);g.beginPath();g.arc(cx,cy,size,start,start+span*t,false);g.strokePath();}};
+    const p={t:0};
+    return tween(p,{t:1,duration:ms*.5,ease:'Quad.easeOut',onUpdate:()=>draw(p.t)}).then(()=>fade(g,ms*.7));
+  }
+  // A ring of short strokes that turns: a rune circle.
+  function runeCircle(x,y,color,{size=120,ms=420}={}){
+    const g=keep(S().add.graphics().setDepth(22).setBlendMode(Phaser.BlendModes.ADD));g.setPosition(x,y);
+    g.lineStyle(6,color,.9);g.strokeCircle(0,0,size);g.lineStyle(3,color,.7);g.strokeCircle(0,0,size*.72);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;g.lineStyle(5,color,.95);g.lineBetween(Math.cos(a)*size*.74,Math.sin(a)*size*.74,Math.cos(a+.25)*size*.96,Math.sin(a+.25)*size*.96);}
+    const pts=[0,1,2].map(i=>{const a=-Math.PI/2+i*Math.PI*2/3;return [Math.cos(a)*size*.7,Math.sin(a)*size*.7];});g.lineStyle(4,color,.8);g.strokeTriangle(...pts.flat());
+    g.setScale(.5).setAlpha(0);
+    return tween(g,{scale:1,alpha:1,angle:60,duration:ms*.5,ease:'Back.easeOut'}).then(()=>fade(g,ms*.5,{angle:120,scale:1.1}));
+  }
+  // Something flying from the hero's hand to the enemy.
+  async function fly(kind,color,{from=anchor('player','hand'),to=anchor('enemy'),ms=210,arc=36,wave=0,size=16}={}){
+    const s=S();let body;
+    if(kind==='shard'){body=keep(s.add.triangle(from.x,from.y,0,0,60,9,0,18,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));body.setRotation(Math.atan2(to.y-from.y,to.x-from.x));}
+    else if(kind==='vial'){body=keep(s.add.rectangle(from.x,from.y,18,28,color,1).setDepth(22).setStrokeStyle(3,0xfff4dc,.9));}
+    else body=keep(s.add.circle(from.x,from.y,size,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));
+    const halo=glow(from.x,from.y,size*2.4,color,.3,21);const p={t:0};let trail=0;
+    await tween(p,{t:1,duration:ms,ease:kind==='shard'?'Quad.easeIn':'Sine.easeIn',onUpdate:()=>{
+      const t=p.t,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*arc+Math.sin(t*Math.PI*3)*wave;
+      body.setPosition(x,y);halo.setPosition(x,y);if(kind==='vial')body.setAngle(t*540);
+      if(++trail%2===0&&motion()){const d=glow(x,y,size*.8,color,.45,20);fade(d,180,{scale:.2});}
+    }});
+    discard(body);discard(halo);
+  }
+  // Spikes, bones or ice rising from the ground under the enemy.
+  async function rise(color,{count=5,tall=150,spread=220,shape='spike'}={}){
+    const e=k.actor('enemy'),base=e?.visible?e.y-6:k.height()*.7,cx=anchor('enemy').x,s=S(),parts=[];
+    for(let i=0;i<count;i++){const x=cx+((i/(count-1||1))-.5)*spread+(Math.random()-.5)*24,h=tall*(.6+Math.random()*.5);
+      const part=shape==='bone'?keep(s.add.rectangle(x,base,14,h,color,1).setOrigin(.5,1).setDepth(23).setAngle((Math.random()-.5)*30)):keep(s.add.triangle(x,base,0,h,28,h,14,0,color,1).setOrigin(.5,1).setDepth(23));
+      part.setScale(1,.05);parts.push(part);}
+    await Promise.all(parts.map((p,i)=>tween(p,{scaleY:1,duration:90,delay:i*25,ease:'Back.easeOut'})));
+    for(const p of parts)fade(p,260,{scaleY:.2});
+  }
+  // A cloud that swells and drifts: poison mist, smoke.
+  function cloud(x,y,color,{n=6,r=60,spread=150,ms=520}={}){
+    for(let i=0;i<n;i++){const c=keep(S().add.circle(x+(Math.random()-.5)*spread,y+(Math.random()-.5)*spread*.5,r*(.6+Math.random()*.5),color,.38).setDepth(22));c.setScale(.3);
+      tween(c,{scale:1.3,alpha:0,y:c.y-30,duration:ms+i*40,ease:'Sine.easeOut'}).then(()=>discard(c));}
+  }
+  // A forked lightning line, redrawn a few times.
+  async function bolt(color,{from=anchor('player','hand'),to=anchor('enemy'),flicks=3}={}){
+    const g=keep(S().add.graphics().setDepth(24).setBlendMode(Phaser.BlendModes.ADD));
+    for(let f=0;f<flicks;f++){g.clear();for(const [w,c,a] of [[12,color,.5],[4,0xffffff,1]]){g.lineStyle(w,c,a);g.beginPath();g.moveTo(from.x,from.y);
+      for(let i=1;i<8;i++){const t=i/8;g.lineTo(from.x+(to.x-from.x)*t+(Math.random()-.5)*50,from.y+(to.y-from.y)*t+(Math.random()-.5)*50);}g.lineTo(to.x,to.y);g.strokePath();}
+      await wait(45);}
+    discard(g);
+  }
+  // A soft wash of the style's colour over the stage (a camera flash is too harsh for every cast).
+  function tint(color,ms=120,alpha=.22){if(!motion())return;const r=keep(S().add.rectangle(0,0,k.width,k.height(),color,alpha).setOrigin(0).setDepth(29).setBlendMode(Phaser.BlendModes.ADD));fade(r,ms*2);}
+  async function heroStep(distance=60,back=false){
+    const h=k.actor('player');if(!motion()||!h?.visible)return;const x=h.x,y=h.y;
+    if(back)await tween(h,{x:x-26,duration:110,ease:'Quad.easeOut'});
+    await tween(h,{x:x+distance,y:y-distance*.25,duration:back?80:90,ease:'Quad.easeIn'});
+    S().tweens.add({targets:h,x,y,duration:duration(170),ease:'Quad.easeOut'});
+  }
+  async function heroCast(color){
+    const h=k.actor('player'),p=anchor('player','hand');const g=glow(p.x,p.y,26,color,.6,21);fade(g,260,{scale:2.4});
+    if(motion()&&h?.visible){const s=h.getData('scale');await tween(h,{scaleX:s*1.025,scaleY:s*1.025,duration:80,yoyo:true});}else await wait(80);
+  }
+
+  // The hero's blow: returns once it lands, so the number and recoil follow at impact.
+  async function attack(spell,event={}){
+    // Fire keeps the painted firebolt and impact sheets in portrait-scene.js.
+    const style=styleOf(spell);if(!style||style==='fire')return false;
+    const color=COLOR[style],to=anchor('enemy'),later=(event.hit||0)>0,big=/Big$/.test(style)||style==='meteor'||style==='shatter';
+    const sheet=SHEET[style];
+    if(!motion()){void burst(sheet,to.x,to.y,{size:360,tint:color});return true;}
+    if(MELEE.has(style)){
+      if(style.startsWith('charge'))await heroStep(big?110:85,!later);
+      else if(!later)await heroStep(style.startsWith('bash')?60:70);
+      else await wait(40);
+    }else if(!later)await heroCast(color);
+    switch(style){
+            case 'meteor':await fly('orb',color,{from:{x:to.x+180,y:-60},size:30,ms:260,arc:0});shake(.012,160);void ring(to.x,to.y+60,color,{to:220,squash:.35});break;
+      case 'arcane':await fly('orb',color,{size:14,ms:190,wave:22});void ring(to.x,to.y,color,{from:10,to:90,width:6,ms:200});break;
+      case 'arcaneBig':void ring(to.x,to.y,color,{from:220,to:20,width:12,ms:240});await wait(200);void ring(to.x,to.y,0xffffff,{from:10,to:240,width:14,ms:300});tint(color,120);shake(.01,140);break;
+      case 'ice':await fly('shard',color,{ms:170,arc:6});break;
+      case 'blizzard':for(let i=0;i<5;i++){void fly('shard',color,{from:{x:to.x-160+i*60,y:-40},to:{x:to.x-60+i*30,y:to.y+40},ms:170,arc:0});await wait(28);}await wait(120);break;
+      case 'iceCage':await fly('shard',color,{ms:160,arc:4});await rise(color,{count:6,tall:200,spread:260});break;
+      case 'shatter':await fly('shard',color,{ms:150,arc:0});for(let i=0;i<10;i++){const a=i/10*Math.PI*2,sh=keep(S().add.triangle(to.x,to.y,0,0,28,4,0,8,COLOR.shatter,1).setDepth(24).setRotation(a));tween(sh,{x:to.x+Math.cos(a)*180,y:to.y+Math.sin(a)*180,alpha:0,duration:320}).then(()=>discard(sh));}tint(0xcff0ff,110);shake(.012,150);break;
+      case 'slash':await crescent(to.x,to.y,color,{angle:later?.9:-.5,flip:Boolean(later&&event.hit%2),ms:180});break;
+      case 'slashBig':void crescent(to.x,to.y,color,{angle:-.5,size:230,thick:30,ms:220});await crescent(to.x,to.y,color,{angle:.7,size:230,thick:30,ms:220,flip:true});tint(color,90);shake(.012,150);break;
+      case 'counter':tint(0xffffff,70);await crescent(to.x,to.y,color,{angle:.2,size:200,thick:16,ms:150});break;
+      case 'rune':void runeCircle(to.x,to.y,color,{size:110,ms:380});await wait(120);await crescent(to.x,to.y,color,{angle:-.4,ms:180});break;
+      case 'runeBig':await runeCircle(to.x,to.y,color,{size:170,ms:360});void ring(to.x,to.y,color,{from:30,to:260,width:14});tint(color,120);shake(.012,150);break;
+      case 'bash':void ring(to.x,to.y,color,{from:30,to:200,width:16,ms:240});shake(.01,120);break;
+      case 'bashBig':void ring(to.x,to.y,color,{from:30,to:260,width:20,ms:280});void ring(to.x,to.y+80,color,{from:40,to:280,width:10,ms:320,squash:.3});shake(.016,180);break;
+      case 'thorn':await rise(color,{count:5,tall:150,spread:200});break;
+      case 'thornBig':await rise(color,{count:8,tall:230,spread:300});shake(.012,150);break;
+      case 'charge':void ring(to.x,to.y+70,color,{from:30,to:220,width:12,ms:260,squash:.35});shake(.012,150);break;
+      case 'chargeBig':void ring(to.x,to.y+70,color,{from:30,to:300,width:16,ms:300,squash:.35});void ring(to.x,to.y,0xffd0a0,{from:20,to:200,width:10});tint(color,110);shake(.018,200);break;
+      case 'dark':await fly('orb',color,{size:15,ms:240,arc:80,wave:18});break;
+      case 'bone':await rise(color,{count:4,tall:140,spread:180,shape:'bone'});break;
+      case 'boneBig':await rise(color,{count:8,tall:210,spread:280,shape:'bone'});void ring(to.x,to.y,color,{to:240});shake(.014,170);break;
+      case 'wisp':await fly('orb',color,{size:12,ms:260,arc:110,wave:30});break;
+      case 'wispBig':for(let i=0;i<3;i++){void fly('orb',color,{size:12,ms:240,arc:60+i*40,wave:24});await wait(50);}await wait(150);void ring(to.x,to.y,color,{to:200});break;
+      case 'zap':await bolt(color,{flicks:3});break;
+      case 'zapBig':tint(0xffffff,140);await bolt(color,{flicks:4});void ring(to.x,to.y,color,{to:220});break;
+      case 'venom':await fly('shard',color,{ms:150,arc:10});break;
+      case 'mist':await fly('vial',color,{ms:240,arc:90});cloud(to.x,to.y,color,{});break;
+      case 'mistBig':await fly('vial',color,{ms:240,arc:90});cloud(to.x,to.y,color,{n:10,r:80,spread:240});break;
+      case 'vial':await fly('vial',color,{ms:240,arc:90});void ring(to.x,to.y,color,{to:150});break;
+      case 'blast':await fly('vial',color,{ms:240,arc:90});void ring(to.x,to.y,0xfff0c0,{from:10,to:260,width:18,ms:260});cloud(to.x,to.y,0x55433a,{n:6,r:70,spread:160,ms:620});tint(color,120);shake(.016,180);break;
+      case 'gale':await crescent(to.x,to.y,color,{angle:0,size:170,thick:12,ms:200});break;
+      default:await fly('orb',color);
+    }
+    void burst(sheet,to.x,to.y,{size:big?440:later?280:360,tint:sheet==='fire-impact'?null:color});
+    return true;
+  }
+  // A shield-type cast (spellShield) or the talent's guard, drawn on the hero.
+  async function guard(talent,spell){
+    const style=styleOf(spell),g=GUARD[talent]||GUARD.mage,color=style?COLOR[style]:g.color,p=anchor('player');
+    if(!motion()){void burst(g.sheet,p.x,p.y,{size:420,tint:color});return;}
+    if(talent==='spellblade'){void crescent(p.x+30,p.y,color,{angle:-1.2,size:150,thick:14,ms:180});void crescent(p.x+30,p.y,color,{angle:.4,size:150,thick:14,ms:180,flip:true});}
+    else if(talent==='guardian'){void ring(p.x,p.y,color,{from:180,to:120,width:14,ms:240});}
+    else if(talent==='necromancer'){void ring(p.x,p.y+40,color,{to:200,squash:.35});}
+    else if(talent==='alchemist'){cloud(p.x,p.y,0xb9c2c8,{n:7,r:60,spread:160,ms:600});}
+    else void runeCircle(p.x,p.y,color,{size:130,ms:420});
+    await burst(g.sheet,p.x,p.y,{size:420,tint:color});
+  }
+  // Floating words when a status lands or grows: "화상 +3", "빙결".
+  function pop(list){
+    const s=S();if(!s)return;const base=anchor('enemy');
+    list.slice(0,3).forEach((item,i)=>{
+      const onHero=item.side==='hero',at=onHero?anchor('player','face'):base,x=at.x+(onHero?90:-40),y=at.y-30-i*48;
+      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0));
+      tween(text,{alpha:1,y:y-14,duration:140,delay:i*90}).then(()=>tween(text,{alpha:0,y:y-50,duration:420,delay:420})).then(()=>discard(text));
+      if(item.id==='frozen'&&motion())void ring(at.x,at.y,AURA.frozen,{from:40,to:200,width:12});
+    });
+  }
+  // Lingering marks: embers, bubbles, smoke, frost on the enemy while a status stays on it.
+  let auras=[],timer=null,frozenTint=false;
+  function aura(list){
+    auras=list.filter(id=>AURA[id]);const e=k.actor('enemy');
+    const frozen=list.includes('frozen');if(e?.visible&&frozen!==frozenTint){frozenTint=frozen;frozen?e.setTint(0xa8dcff):e.clearTint();}
+    if(!timer&&S())timer=S().time.addEvent({delay:320,loop:true,callback:()=>{
+      const en=k.actor('enemy');if(!auras.length||!motion()||!en?.visible)return;
+      const id=auras[Math.floor(Math.random()*auras.length)],color=AURA[id],left=en.x-en.displayWidth*.3,w=en.displayWidth*.6,top=en.y-en.displayHeight*.75;
+      const x=left+Math.random()*w,y=top+Math.random()*en.displayHeight*.6;
+      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,3,8,color,.9).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?9:5,color,id==='curse'||id==='weaken'?.4:.85).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
+      tween(mote,{y:y-(id==='chill'||id==='frozen'?-30:70),x:x+(Math.random()-.5)*30,alpha:0,scale:id==='curse'?2.2:1,duration:1100}).then(()=>discard(mote));
+    }});
+  }
+  function reset(){auras=[];frozenTint=false;}
+  return {attack,guard,pop,aura,reset,styleOf};
+}

@@ -1,6 +1,7 @@
 import * as Phaser from './vendor/phaser.esm.js';
 import {SKILLS} from '../src/skills.js';
 import {B_MANIFEST,battleBackgroundKey,heroKey,enemyKey,enemyIsBoss,castAnchor,hitAnchor,skillFx,fxFrames} from './b-art.js';
+import {createTalentFx} from './talent-fx.js';
 
 // Combat stage: the approved B art (background, the talent's fixed portrait, the enemy) with
 // short, readable feedback. Every number, HP change and outcome still comes from engine events;
@@ -15,7 +16,7 @@ const MAGIC_TINT={fireball:0xffb066,ashBrand:0xff9a6a,comet:0xc8b8ff,splitSpark:
 const FAMILY_TINT={'fire-impact':0xffb066,curse:0xb48cff,spark:0xffe27a,frost:0xbfe6ff,heal:0xc8f0a8,ward:0xcfe4ff,'blade-slash':0xe8f0ff};
 
 export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initialKeys=[]}={}){
-  let pendingHeavy=false,pendingHits=1,scene,backdrop,shadeTop,shadeBottom,hero,enemy,enemyShadow,art='',story=true,season='spring',reverse=false,encounter=null,flash='',particles=0,idle=[];
+  let lastCast=null,pendingHeavy=false,pendingHits=1,scene,backdrop,shadeTop,shadeBottom,hero,enemy,enemyShadow,art='',story=true,season='spring',reverse=false,encounter=null,flash='',particles=0,idle=[];
   let retained=new Set(initialKeys.filter(key=>B_MANIFEST[key]));
   const live=new Set(),variants=new Set();
   let resolveReady,rejectReady;
@@ -112,7 +113,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     discard(core);discard(glow);
   }
 
-  async function heroAttack(spell){
+  async function heroAttack(spell,event={}){
+    // Talent styles first (talent-fx.js); skills without one keep the shared sheets below.
+    if(await fx.attack(spell,event))return;
     const family=skillFx(spell);const to=anchor('enemy');
     if(SKILLS[spell]?.kind==='blade'||family==='blade-slash'){await lunge('player',70);void burst('blade-slash',to.x,to.y,{size:420});return;}
     if(family==='ward'||family==='heal'){return;}
@@ -147,6 +150,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     for(const [sprite,delay] of [[hero,0],[enemy,600]]){if(!sprite.visible)continue;const s=sprite.getData('scale');idle.push(scene.tweens.add({targets:sprite,scaleY:s*1.012,scaleX:s*.996,duration:1700,delay,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));}
   }
 
+  const fx=createTalentFx({scene:()=>scene,keep,discard,wait,tween,duration,motion,burst,shake,anchor,actor,width:W,height:()=>stageH});
   const game=new Phaser.Game({type:Phaser.CANVAS,parent:host,width:W,height:STORY_H,transparent:true,banner:false,audio:{noAudio:true},input:{mouse:false,touch:false,keyboard:false},fps:{target:30,forceSetTimeOut:true},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:{
     preload(){for(const key of retained)this.load.image(key,B_MANIFEST[key]);this.load.on('loaderror',()=>rejectReady(new Error('원화를 불러오지 못했어요.')));},
     create(){
@@ -186,7 +190,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(art===key&&story===nextStory&&fitted===stageH&&JSON.stringify(encounter)===JSON.stringify(nextEncounter)){prune();return;}
       // A new painting fades in from the dark instead of cutting; a resize or the same scene does not.
       const changed=art!==''&&(art!==key||story!==nextStory||JSON.stringify(encounter?.enemy)!==JSON.stringify(nextEncounter?.enemy));
-      clear();hero.setVisible(false);enemy.setVisible(false);enemyShadow.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
+      clear();fx.reset();enemy.clearTint();hero.setVisible(false);enemy.setVisible(false);enemyShadow.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
       const height=stageH=fitted;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
       if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
       else{
@@ -210,21 +214,21 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     },
     async event(event,onImpact=()=>{}){
       await ready;
-      if(event.type==='cast')return;
+      if(event.type==='cast'){lastCast=event.spell;return;}
       if(event.type==='hit'){
         const dot=Boolean(event.label||event.poison||event.cost),heavy=event.target==='player'&&!dot&&pendingHeavy;
         // Corpses strike on their own: the hero stays put, a pale claw lands on the enemy.
         const minion=event.spell==='corpse';
-        if(minion&&event.target==='enemy')void burst('heavy-claw',anchor('enemy').x,anchor('enemy').y,{size:300,tint:0x9ed6a0});
-        else if(!dot&&event.target==='enemy')await heroAttack(event.spell);
+        if(minion&&event.target==='enemy')void fx.attack('corpse',{hit:1});
+        else if(!dot&&event.target==='enemy')await heroAttack(event.spell,event);
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
         onImpact();number(event.target,event.amount,event);
         if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy)scene.cameras.main.flash(duration(90),120,20,10);}
         await recoil(event.target,{heavy});
-        if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
+        if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
       }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
-      else if(event.type==='guard'){await burst('ward',anchor('player').x,anchor('player').y,{size:440});}
+      else if(event.type==='guard'){await fx.guard(encounter?.talent,event.spellShield?lastCast:null);}
       // The enemy shows its next move: a short beat so the player reads it before answering.
       else if(event.type==='enemyTell'){await wait(320);if(motion()){const sx=enemy.scaleX,sy=enemy.scaleY;await tween(enemy,{scaleX:sx*1.035,scaleY:sy*1.035,duration:170,yoyo:true});}await wait(180);}
       else if(event.type==='enemyPrepare'){await burst('ward',anchor('enemy').x,anchor('enemy').y,{size:440,tint:0xffd9a0});}
@@ -237,6 +241,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       else if(event.type==='victory'&&motion()){for(const t of idle)t.remove();idle=[];await tween(enemy,{alpha:0,y:enemy.y+40,duration:380});}
     },
     clear,
+    // Status words over the target when one lands, and lingering marks while it stays.
+    statusPop(list){if(scene&&!story&&list.length)fx.pop(list);},
+    statusAura(ids){if(scene&&!story)fx.aura(ids);else fx.reset();},
     inspect(){return {style:'b-art-stage',art,story,season,reverse,encounter,flash,ambient:{spring:'petals',summer:'light',autumn:'leaves',winter:'snow'}[season],petals:particles,residentArt:scene?scene.textures.getTextureKeys().filter(key=>B_MANIFEST[key]):[],effectTextures:variants.size,actors:!story?{hero:{key:hero.getData('baseKey'),face:anchor('player','face'),hand:anchor('player','hand'),bounds:hero.getBounds()},enemy:{key:enemy.getData('baseKey'),face:anchor('enemy','face'),bounds:enemy.getBounds()}}:null,frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
     destroy(){game.destroy(true);},
   };

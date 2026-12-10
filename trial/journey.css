@@ -623,6 +623,15 @@ body[data-mode="journey"][data-scene="outcome"] .story-scene>.primary{margin-top
 /* Title card between the prologue and the first land. */
 .scene-curtain{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b1316;color:#f4ecd6;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .scene-curtain.on{opacity:1;pointer-events:auto}
+/* Each land's card carries a trace of its season's light. */
+.scene-curtain[data-tone="spring"]{background:radial-gradient(ellipse at 50% 46%,#1d2a22 0%,#0b1316 62%)}
+.scene-curtain[data-tone="summer"]{background:radial-gradient(ellipse at 50% 46%,#2b2a16 0%,#0e1210 62%)}
+.scene-curtain[data-tone="autumn"]{background:radial-gradient(ellipse at 50% 46%,#2e1f14 0%,#110e0c 62%)}
+.scene-curtain[data-tone="winter"]{background:radial-gradient(ellipse at 50% 46%,#1a2633 0%,#0a1117 62%)}
+.scene-curtain[data-tone="tower"]{background:radial-gradient(ellipse at 50% 46%,#241a2e 0%,#0b0a10 62%)}
+.ending-view .prologue-body{min-height:0;margin:4px 0 10px;padding:6px 2px}
+.ending-view .ending-line{min-height:5.4em;font-size:17px;line-height:1.8}
+.conclusion .season-end{color:#e8dfc4;font-size:15px;line-height:1.6;word-break:keep-all}
 .scene-curtain[hidden]{display:none}
 .scene-curtain .curtain-eyebrow{font-size:12px;letter-spacing:.34em;color:#d8c99a;opacity:0;transition:opacity .6s ease .5s}
 .scene-curtain .curtain-title{font-size:34px;font-weight:600;letter-spacing:.2em;opacity:0;transform:translateY(6px);transition:opacity .8s ease .7s,transform .8s ease .7s}
