@@ -23,23 +23,23 @@ for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct st
 
 const scenarios=[
  ['mage','echoRune','arcaneCollapse','arcane'],['mage','frostHeart','iceShatter','frozen'],['mage','embers','ashBrand','burn'],
- ['spellblade','edgeDrive','flurry','damage'],['spellblade','mirrorEdge','riposte','damage'],['spellblade','pairedRunes','arcslash','alternate'],
- ['guardian','denseArmor','shieldbash','survival'],['guardian','reservoir','bulwark','shield'],['guardian','thorns','bastion','damage'],
- ['necromancer','graveInk','wither','curse'],['necromancer','siphonSeal','guard','heal'],['necromancer','wispChorus','boneWisp','damage'],
- ['alchemist','gearTrain','sparkcoil','damage'],['alchemist','blastSalt','detonate','damage'],['alchemist','capacitor','overclock','charge'],
+ ['spellblade','edgeDrive','finishCut','blade'],['spellblade','mirrorEdge','riposte','damage'],['spellblade','pairedRunes','runeBurst','link'],
+ ['guardian','chargeWeight','heavyBlow','charge'],['guardian','reservoir','bulwark','shield'],['guardian','thorns','bastion','damage'],
+ ['necromancer','graveInk','wither','curse'],['necromancer','wispChorus','wispVolley','wisp'],['necromancer','wispChorus','boneWisp','damage'],
+ ['alchemist','gearTrain','sparkcoil','damage'],['alchemist','blastSalt','detonate','damage'],['alchemist','venomGland','venomDart','venom'],
 ];
 for(const [talent,passive,active,kind] of scenarios)test(talent+' / '+SKILLS[passive].path+': '+SKILLS[passive].name+' changes the actual combat result',()=>{
   const base=fight(talent);if(SKILLS[active]&&!base.build.actives[active])learnSkill(base,active);
   base.player.mana=base.player.maxMana=10;base.player.maxHp=Math.max(base.player.maxHp,90);base.player.hp=Math.min(base.player.maxHp,Math.max(base.player.hp,65));
-  if(kind==='arcane')base.battle.arcane=6;if(kind==='frozen'){base.battle.frozen=2;base.battle.chill=3;}if(kind==='alternate')base.battle.lastKind='magic';if(kind==='heal')base.battle.curse=8;if(kind==='charge'||active==='detonate')base.battle.charges=2;
+  if(kind==='arcane')base.battle.arcane=6;if(['blade','link','charge'].includes(kind)){base.build.path=kind;base.battle.stack=5;}if(kind==='wisp')base.battle.summons=3;if(kind==='venom')base.battle.toxin=6;if(kind==='frozen'){base.battle.frozen=2;base.battle.chill=3;}if(kind==='alternate')base.battle.lastKind='magic';if(kind==='heal')base.battle.curse=8;if(kind==='charge'||active==='detonate')base.battle.charges=2;
   const enhanced=structuredClone(base);learnSkill(enhanced,passive);learnSkill(enhanced,passive);
   const ordinary=step(base,{type:'battle',id:active}),synergy=step(enhanced,{type:'battle',id:active});
-  if(['damage','arcane','frozen','alternate'].includes(kind))assert.ok(damage(synergy)>damage(ordinary));
+  if(['damage','arcane','frozen','alternate','blade','link','charge','wisp'].includes(kind))assert.ok(damage(synergy)>damage(ordinary));
   else if(kind==='burn')assert.ok(synergy.state.battle.burn>ordinary.state.battle.burn);
   else if(kind==='survival'||kind==='heal')assert.ok(synergy.state.player.hp>ordinary.state.player.hp);
   else if(kind==='shield')assert.ok(synergy.state.battle.shield+synergy.state.player.hp>ordinary.state.battle.shield+ordinary.state.player.hp,'a bigger shield leaves more shield or more health');
   else if(kind==='curse')assert.ok(synergy.state.battle.curse>ordinary.state.battle.curse);
-  else if(kind==='charge')assert.ok(synergy.state.battle.charges>ordinary.state.battle.charges);
+  else if(kind==='venom')assert.ok(synergy.state.battle.hp<ordinary.state.battle.hp,'stronger poison takes more');
 });
 
 test('the bar holds a basic attack and three free slots; a full bar needs an explicit replacement',()=>{

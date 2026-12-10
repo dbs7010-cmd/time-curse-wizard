@@ -88,7 +88,7 @@ export function buildHint(state,id){
 // A level shard ('shard:<ability>') raises one of the hero's abilities by three levels and gives that
 // ability's item stat. A battle shard ('shard:<key>') does something at the start of every battle.
 // Abilities left out of the 2026-12-10 build (old saves keep them; they are never offered).
-export const RETIRED_ABILITIES=['focusLens','runeLeech','recovery','deathPulse','refinedMix'];
+export const RETIRED_ABILITIES=['focusLens','runeLeech','recovery','deathPulse','refinedMix','swordSense','denseArmor','siphonSeal','capacitor'];
 export const SHARD_LEVELS=3;
 export const BATTLE_SHARDS={
  firstWard:{title:'시작 보호막',icon:'shield',text:'보호막 12',start:{shield:12}},

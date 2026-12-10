@@ -73,15 +73,15 @@ export const ENEMIES = {
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
-  {name:'어려움',hp:1.12,attack:1.45,climb:.12},
-  {name:'악몽',hp:1.15,attack:1.6,climb:.14},
-  {name:'종말',hp:1.2,attack:1.75,climb:.165}];
+  {name:'어려움',hp:1.12,attack:1.25,climb:.12},
+  {name:'악몽',hp:1.15,attack:1.35,climb:.14},
+  {name:'종말',hp:1.2,attack:1.45,climb:.165}];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
 // A gem refresh makes upgrades of owned skills this many times likelier (free refreshes do not).
 export const GEM_REFRESH={ownedBoost:3};
-export const FIGHT_PACE={hp:3.4,attack:.55,firstHp:1.7,firstAttack:.5};
+export const FIGHT_PACE={hp:2.6,attack:.55,firstHp:1.7,firstAttack:.5};
 export const ENCOUNTER_SCALING={normal:{hp:24,hpCurve:4,attack:3,attackCurve:3},guardian:{hp:55,hpCurve:12,attack:3,attackCurve:3}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];
