@@ -9,7 +9,7 @@ const pickBy=(s,label)=>currentNode(s).choices.findIndex(c=>c.label===label);
 
 test('rushing into the first forest skips the herbalist and gives the first move in the first fight',()=>{
   let s=newRun(5150);
-  s=step(s,{type:'choose',index:pickBy(s,'곧장 숲으로 향한다')}).state;s=step(s,{type:'continue'}).state;
+  s=step(s,{type:'choose',index:pickBy(s,'바로 숲으로 간다')}).state;s=step(s,{type:'continue'}).state;
   assert.equal(s.scene,'battle');assert.equal(s.node,2);assert.equal(s.battle.priority,1);assert.ok(validRun(s));
   assert.equal(s.flags.firstStrike,undefined);
 });
@@ -17,9 +17,9 @@ test('rushing into the first forest skips the herbalist and gives the first move
 test('training upgrades only skills the hero owns, and cannot be breathed away or refreshed',()=>{
   let s=at(1,9);s=step(s,{type:'choose',index:pickBy(s,'가진 기술을 수련한다')}).state;s=step(s,{type:'continue'}).state;
   assert.equal(s.scene,'reward');assert.equal(s.reward.kind,'train');assert.ok(validRun(s));
-  for(const id of s.reward.offers){const k=id.slice(6);assert.ok(s.build.actives[k]||k==='guard',id);}
+  for(const id of s.reward.offers){const k=id.split(':')[1];assert.ok(s.build.actives[k]||k==='guard',id);}
   assert.throws(()=>step(s,{type:'restReward'}));assert.throws(()=>step(s,{type:'reroll',paid:true}));
-  const before=s.build.actives.fireball;const index=s.reward.offers.indexOf('skill:fireball');
+  const before=s.build.actives.fireball;const index=s.reward.offers.findIndex(id=>id.split(':')[1]==='fireball');
   if(index>=0){const next=step(s,{type:'take',index}).state;assert.equal(next.build.actives.fireball,before+1);assert.equal(next.node,10);}
 });
 

@@ -1,4 +1,4 @@
-import { BRANCHES,needsBranch } from './branches.js';
+import { BRANCHES,branchOf } from './branches.js';
 import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL } from './builds.js';
 import { REWARDS, SPELLS } from './content.js';
 
@@ -42,7 +42,7 @@ export const SKILLS = {
   edgeDrive:passive('가벼운 검끝','spellblade','연속 검격','sword','공격을 검술로 이어가면 피해 +8%씩, 최대 3회. 일반 행동에는 유지되고 마법 공격 시 초기화. 레벨마다 효과가 커진다.'),
   mirrorEdge:passive('거울의 칼날','spellblade','방어 반격','shield','방어하거나 반격 기술을 쓸 때 타격당 반격 피해가 레벨당 3 증가한다.'),
   pairedRunes:passive('서로 잇는 문장','spellblade','검술·마법 연계','book','검술과 공격 마법을 번갈아 쓰면 추가 피해가 레벨당 15% 증가한다.',{rarity:'희귀'}),
-  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',21,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 작은 보호막을 얻는다.'}),
+  shieldbash:active('방패의 울림','guardian','보호막 전환','shield',21,2,{shield:2,kind:'blade',rarity:'일반',description:'충격을 가하고 보호막을 2까지 채운다. 쌓이지는 않는다.'}),
   bulwark:active('나무성벽','guardian','피해 감소','shield',0,3,{shield:23,cooldown:2,description:'큰 보호막을 얻어 다음 타격들을 흡수한다.'}),
   returnStrike:active('축적된 파동','guardian','보호막 전환','spark',9,3,{shieldDamage:.55,cooldown:1,description:'보호막의 55%만큼 추가 피해(최대 35). 사용 후 보호막 절반 소모.'}),
   bastion:active('물러서지 않는 선','guardian','가시 반격','shield',0,2,{shield:6,counter:8,guard:true,cooldown:3,description:'방어하며 보호막을 두르고 타격마다 반격한다.'}),
@@ -61,7 +61,7 @@ export const SKILLS = {
   wispChorus:passive('망령의 합창','necromancer','망령 소환','wind','소환수와 시체의 턴당 피해가 레벨당 2 증가한다.',{rarity:'희귀'}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',18,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
-  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:3,cooldown:2,description:'적에게 독 6을 남기고, 3턴 동안 공격을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
+  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 4턴 동안 공격을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'불을 붙이고(잔불 5) 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
@@ -130,14 +130,26 @@ export function skillReadiness(state,id){
   return {ready:true,note:''};
 }
 export function skillOfferId(id) { return 'skill:'+id; }
-export function rewardSkill(id) { return id.startsWith('skill:')?id.slice(6):null; }
+export function rewardSkill(id) { return id.startsWith('skill:')?id.split(':')[1]:null; }
+export function rewardBranch(id) { return id.startsWith('skill:')?id.split(':')[2]||null:null; }
+// A skill with branches is never offered plain: each branch is its own reward ('skill:<id>:<branch>'),
+// drawn at random and drawn with the parent's icon so the family reads at a glance. Once one branch
+// is taken, only that branch comes back (as its upgrades).
+export function skillOffers(state,id){
+  if(!BRANCHES[id]||SKILLS[id]?.type!=='active')return [skillOfferId(id)];
+  const taken=branchOf(state,id);
+  return (taken?[taken]:Object.keys(BRANCHES[id])).map(key=>skillOfferId(id)+':'+key);
+}
 export function rewardInfo(state,id) {
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   if(EQUIPMENT[id]){const item=EQUIPMENT[id];if(item.talent!==state.talent||state.inventory.includes(id)||(state.build.passives[item.passive]||0)>=SKILLS[item.passive].maxLevel)return null;const bonus=item.effect.power?'마력 +'+item.effect.power:'최대 체력 +'+item.effect.maxHp;return {...item,type:'equipment',kind:'장비',rarity:'고급',skill:item.passive,text:bonus+' · '+SKILLS[item.passive].name+' +1',brief:bonus+' · '+SKILLS[item.passive].name+' +1'};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id),data=SKILLS[key];if(!data)return null;
-  const level=skillLevel(state,key);
-  return {...data,branches:needsBranch(state,key)?Object.entries(BRANCHES[key]).map(([k,v])=>({key:k,...v})):null,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?'패시브':data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
+  const level=skillLevel(state,key),branchKey=rewardBranch(id),form=branchKey&&BRANCHES[key]?.[branchKey];
+  if(branchKey&&(!form||(branchOf(state,key)&&branchOf(state,key)!==branchKey)))return null;
+  if(id.split(':').length>3)return null;
+  if(form)return {...data,branch:branchKey,family:data.name,title:form.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:'갈래',text:form.text+' · '+skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:form.text+' · '+data.name+' 계열',skill:key,level};
+  return {...data,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?'패시브':data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
 }
 export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   const data=SKILLS[id];if(data.type==='passive')return data.description;

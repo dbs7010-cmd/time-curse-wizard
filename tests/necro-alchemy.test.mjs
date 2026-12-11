@@ -60,3 +60,8 @@ test('시체 군주: corpses take the whole blow, the next one stepping in, and 
   const n=r.state;n.player.hp=n.player.maxHp;n.minions.at(-1).hp=10;n.build.actives.drainThread=1;n.build.uses.drainThread=5;
   const healed=step(n,{type:'battle',id:'drainThread'}).state;assert.ok(healed.minions.at(-1).hp>10);
 });
+test('toxic mist evasion lasts four enemy turns, so the poison build can outlast late guardians',()=>{
+  let s=battle('alchemist');s.battle.hp=9999;s.battle.maxHp=9999;s.build.actives.toxicMist=1;s.build.uses.toxicMist=5;
+  const r=step(s,{type:'battle',id:'toxicMist'}).state;
+  assert.equal(SKILLS.toxicMist.evade,4);assert.equal(r.battle.evade,3,'one enemy turn already spent after casting');
+});

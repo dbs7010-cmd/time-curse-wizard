@@ -87,11 +87,12 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
       const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;page+=1;rerender();};
       const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);
-      const go=button(last?(isBusy()?'숲을 준비하는 중…':'숲으로 나선다'):'다음','primary',()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
+      // No skip-all: the story is read to its last page before the journey starts. A tap while a
+      // line is typing only finishes that line.
+      const go=button(last?'길을 나선다':'다음','primary',()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
       go.id='begin-journey';go.disabled=isBusy();
-      const skip=button('건너뛰기','text-button',()=>{if(!isBusy())start(talent,level);});
-      const back=button('뒤로','text-button',()=>{step='difficulty';rerender();});
-      view.append(body,go,last?back:skip);
+      const back=button(page?'이전':'뒤로','text-button',()=>{if(page){page-=1;}else step='difficulty';rerender();});
+      view.append(body,go,back);
     }else{
       level??=state?.difficulty||DEFAULT_DIFFICULTY;
       view.append(h('span','eyebrow',TALENTS[talent].name),h('h2','','난이도'));
@@ -147,7 +148,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     else if(state.scene==='finale'){view.append(h('span','eyebrow','에필로그'),h('h2','','다시, 그 봄'));for(const line of ENDING.lines)view.append(h('p','',line));view.append(h('p','ending-mark','— 끝 —'));}
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 숲길':season.book),h('p','',returning?'책 속의 문장이 조용히 잦아든다.':'책장이 손안에서 조용히 펼쳐진다.'));
-      if(state.stage===0)view.append(h('p','','돌다리 위에서 그녀가 손을 흔든다. 돌아오겠다고 말하고, 그는 봄을 떠난다.'));
+      if(state.stage===0)view.append(h('p','','돌아가는 길에 돌다리를 지난다. 그녀가 손을 흔든다. 꼭 돌아오겠다고 말하고 봄을 떠난다.'));
       tomes(view,state);
       const pending=state.tomes&&!state.tomes.taken&&state.tomes.offers.length;
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);

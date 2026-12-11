@@ -44,3 +44,15 @@ test('a battle saved under balance v4 keeps its enemy health proportion after fi
   assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
   assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
 });
+
+test('방패의 울림 only tops the shield up to 2, so a guardian cannot bank shield on announced beats',()=>{
+  let s=newRun(5,'guardian');
+  for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:0},{type:'continue'}])s=step(s,a).state;
+  assert.equal(s.scene,'battle');
+  s.player.hp=s.player.maxHp=999;s.battle.hp=s.battle.maxHp=9999;
+  let most=0;
+  for(let i=0;i<8&&s.scene==='battle';i++){s=step(s,{type:'battle',id:'shieldbash'}).state;most=Math.max(most,s.battle.shield);}
+  assert.ok(most<=2,'shield stacked to '+most);
+  s.battle.shield=10;s=step(s,{type:'battle',id:'shieldbash'}).state;
+  assert.ok(s.battle.shield<=10,'a larger shield is kept, never raised by the bash');
+});
