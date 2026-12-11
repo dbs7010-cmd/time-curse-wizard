@@ -9,6 +9,8 @@ import { BRANCHES,hasSigil,sigilPool,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,burnLeft,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
 import { hasCombo,COMBOS } from './combos.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
+// Guardian: a big body early that wears down through the middle seasons (max HP lost after seasons 2~5).
+export const TALENT_FADE={guardian:18};
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
@@ -742,7 +744,7 @@ export function step(previous, action) {
         events.push({ type: 'book', season });
       }
       // 2026-12-10: items no longer carry stats, so each cleared season makes the hero stronger instead.
-      if (!state.completed.includes(state.stage)){ state.completed.push(state.stage);effect(state,{heal:SEASON_GROWTH.heal}); }
+      if (!state.completed.includes(state.stage)){ state.completed.push(state.stage);effect(state,{heal:SEASON_GROWTH.heal});if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)effect(state,{maxHp:-TALENT_FADE.guardian}); }
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + Math.ceil(state.player.maxHp * 0.32));
       state.player.mana = state.player.maxMana;
       state.scene = 'chapter';state.tomes={offers:tomeOffers(state),taken:false};
