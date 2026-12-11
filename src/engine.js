@@ -205,6 +205,8 @@ function applyShard(state,id,events){
 export function startShardOffers(state){
   if(state.scene!=='story'||state.stage!==0||state.node!==0||state.shards)return [];
   let seed=7;for(const ch of String(state.id))seed=(seed*31+ch.charCodeAt(0))>>>0;
+  // 2026-12-11 user: the opening shard pick has one free refresh, like a reward.
+  seed=(seed+7919*(state.shardRoll||0))>>>0;
   return offers({...state,rng:seed||1},[],'shard');
 }
 function startBattle(state,id,events,fromEvent=false){
@@ -671,6 +673,10 @@ export function step(previous, action) {
     state.pendingEnemy = choice.nextEnemy || null;
     // Flow v3: no result screen. The choice leads straight to its reward or the next scene.
     proceed(state,state.outcome,events);
+  } else if(action.type === 'rerollShard') {
+    if(!startShardOffers(state).length)throw new Error('지금은 조각을 고를 수 없어요.');
+    if((state.shardRoll||0)>=1)throw new Error('조각 새로고침은 한 번이에요.');
+    state.shardRoll=1;events.push({type:'choice'});
   } else if(action.type === 'startShard') {
     const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금은 조각을 고를 수 없어요.');
     applyShard(state,id,events);

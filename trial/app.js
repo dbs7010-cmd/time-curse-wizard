@@ -357,7 +357,10 @@ function renderOpening(panel){
     const copy=h('span');copy.append(h('strong','',data.title));choice.dataset.tip=data.skill||id;
     choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),icon(data.icon),copy);offers.append(choice);
   });
-  view.append(offers);panel.append(view);
+  view.append(offers);
+  const more=h('div','reward-more');more.dataset.count='1';const used=(state.shardRoll||0)>=1;
+  const reroll=button('','reward-extra reward-reroll',()=>{void sound.effect('tap');act({type:'rerollShard'});});reroll.id='reroll-shard';reroll.append(icon('clock'),h('strong','','새로고침'),h('small','',used?'사용함':'무료 1회'));reroll.disabled=busy||used;more.append(reroll);view.append(more);
+  panel.append(view);
 }
 // A bought card keeps the name it was sold under (an ability's own name, not an old gear name).
 function soldInfo(state,id){let info=null;try{info=rewardInfo(state,id);}catch{}return info?.title?{...info,rarity:'일반'}:{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'};}

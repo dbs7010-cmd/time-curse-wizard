@@ -903,3 +903,12 @@ body[data-mode="journey"][data-scene="battle"] #action-panel{padding-top:0!impor
 /* 2026-12-11 sweep: in battle the skill row fades in without sliding under the bottom menu. */
 body[data-mode="journey"][data-scene="battle"] #action-panel.scene-enter>*{animation-name:battle-fade}
 @keyframes battle-fade{from{opacity:0}to{opacity:1}}
+/* 2026-12-11 user "이미지 어긋나는거": pick windows keep the battle's bottom layout
+   (name and chips on one row, health number right of the bar, same tile height). */
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .identity{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .identity h2{font-size:15px;margin:0;color:#f4ecd6;white-space:nowrap}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .status-list{display:flex;gap:6px;margin:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .health-line{display:flex!important;align-items:center;gap:10px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .health-line .bar{flex:1}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .hp-value{font-size:14px;color:#f6efda;margin:0}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot{aspect-ratio:auto!important;height:62px!important;max-height:62px}

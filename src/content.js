@@ -250,7 +250,7 @@ export const FORK_OPTIONS={
 };
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
 export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop']];
-const SPRING_BRIDGE=['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “처음 보는 얼굴이네.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.”'];
+const SPRING_BRIDGE=['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “어디서 본 것 같은데.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.”'];
 const SPRING_HERBALIST=['“탑 쪽 언덕에서 내려오는 사람은 처음 보네. 숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”','약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'];
 STORY_BEATS[0].stone=STORY_BEATS[0].stone.slice(0,1);
 for(let stage=0;stage<ROUTE.length;stage++){
@@ -259,14 +259,14 @@ for(let stage=0;stage<ROUTE.length;stage++){
   const fork=(title,location,text,background='forest')=>({type:'story',fork:true,location,title,background,text});
   const fight=(enemy,location,title)=>({type:'battle',enemy,background:'forest',location,title});
   const first=stage===0
-    ?{type:'story',location:'약초사의 뜰',title:'물레방앗간 마을',background:'village',npc:7,portrait:'herbalist',text:[beat.arrival[0],...SPRING_HERBALIST],choices:[
+    ?{type:'story',location:'약초사의 뜰',title:'물레방앗간 마을',background:'village',npc:7,text:[beat.arrival[0],...SPRING_HERBALIST],choices:[
       {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣었다.'},
       {label:'여행복을 손봐 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 해진 소매와 단추를 단단히 꿰매 준다.'}]}
     :fork(chapter.title,data.place,beat.arrival,'village');
   chapter.nodes=[
     first,
     {...fight('thorn',stage===0?'숲의 입구':data.place+'의 숲 입구',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
-    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'village'),portrait:'former-lover'}:fork('오래된 표석','숲속의 표석',beat.stone),
+    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),portrait:'former-lover'}:fork('오래된 표석','숲속의 표석',beat.stone),
     fight('mushroom',stage===0?'돌다리 너머의 숲':'깊은 '+SEASONS[season].name+' 숲',stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
     stage===0?fork('오래된 표석','숲속의 표석',beat.stone):fork(data.training,'나무 사이의 작은 공터',beat.training),
     fight(stage===0?'needleRoot':'thorn','얽힌 가지의 길','좁은 길의 그림자'),
