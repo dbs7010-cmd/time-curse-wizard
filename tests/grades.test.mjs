@@ -69,7 +69,7 @@ test('a season ends with up to three graded spellbooks; one may be taken, or non
   let s = newRun(3, 'mage'), checked = 0;
   for (let n = 0; n < 900 && s.scene !== 'death' && s.scene !== 'threshold' && checked < 3; n++) {
     if (s.scene === 'chapter' && s.tomes && !s.tomes.taken) {
-      assert.ok(s.tomes.offers.length >= 1 && s.tomes.offers.length <= 3);
+      assert.ok(s.tomes.offers.length <= 3); // empty once every skill is at Lv3
       for (const id of s.tomes.offers) { const info = tomeInfo(s, id); assert.ok(info); if (info.type === 'tome') { assert.ok(info.grade >= 2 && info.grade <= 4); assert.ok(info.next > info.level); } }
       assert.throws(() => step(s, { type: 'tome', index: 7 }));
       checked++;

@@ -1,3 +1,4 @@
+import { comboActions } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
 import { SKILLS, TALENTS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
@@ -90,7 +91,7 @@ if(journeyMode){
 function showHelp(){
   const c=dialog('안내');
   const part=(title,lines)=>{const box=h('section','help-part');box.append(h('h3','',title));for(const l of lines)box.append(h('p','',l));c.append(box);};
-  part('전투',['기술을 눌러 공격하고, 적의 예고 문장을 읽고 막거나 피해요.','방어는 받는 피해를 줄이고, 집중은 다음 공격을 키워요. 약초는 체력을 회복해요.']);
+  part('전투',['적의 예고 문장마다 맞는 대응이 달라요.','크게 내려치면 막고, 여러 번 빠르게 치면 피하거나 받아쳐요. 막기는 절반만 통해요.','힘을 모으면 두 번 이상 때려서 끊어요. 못 끊으면 다음 공격이 훨씬 세요.','껍질을 두르면 기본 공격이 덜 들어가요. 쌓은 상태를 쏟는 기술은 그대로 들어가요.','조합이 켜지면 기술 칸 위에 금색 버튼이 떠요.']);
   part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 호흡은 최대 체력을 올려요.']);
   part('죽으면',['모든 성장이 사라지고 첫 봄부터 다시 시작해요. 영구 능력치는 없어요.']);
 }
@@ -334,6 +335,9 @@ function renderActions(){
   const start=talentOf(state).start,free=knownSpells(state).filter(id=>id!==start);
   skills.append(skillTile(start),guardTile('guard'),...free.map(skillTile));
   for(let i=free.length;i<3;i++){const empty=h('div','skill-cell empty-slot');empty.setAttribute('aria-label','빈 기술 칸');skills.append(empty);}
+  // Combo buttons (combos.js): they appear only while the combo is on and the moment fits.
+  const ready=comboActions(state);
+  if(ready.length){const row=h('div','combo-actions');for(const id of ready){const cell=h('div','skill-cell');const b=button(SKILLS[id].name,'combo-action',()=>act({type:'battle',id}));b.dataset.skill=id;b.disabled=busy;cell.dataset.tip=id;cell.append(b);row.append(cell);}panel.append(row);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
 // The journey opens with one 시간의 조각 picked from three, in the same middle window as rewards.

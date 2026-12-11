@@ -225,6 +225,8 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     const focused=b.focused;let alternated=false;
     if(b.frozen>0)boost+=.1*passiveLevel(state,'frostHeart')+(data.frozenBoost||0);
     const piercing=focused&&id==='comet'&&hasSynergy(state,'glassFocus');
+    // 몰아치기 (2026-12-11): a skill that spends a state goes through an enemy's shell.
+    const finisher=Boolean(data.stackSpend||data.arcaneSpend||data.shatter||data.ignite||data.detonate||data.toxinBurst||data.thornDamage||data.summonSpend||data.shieldSpend||data.chargeDamage);
     if(kind==='blade'){
       b.bladeStreak=Math.min(3,b.bladeStreak+1);
       if(b.runeBonus){boost+=branchOf(state,'runeEdge')==='deepRune'?.6:.25;if(b.runeTwin>0)b.runeTwin--;else b.runeBonus=false;}
@@ -250,7 +252,9 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(b.lastKind&&b.lastKind!==kind&&state.talent==='spellblade'){boost+=TALENT_RULES.linkBoost+.1*(coreLevel(state)-1)+(branch==='edgeSurge'?.3:0);gainShield(state,TALENT_RULES.linkShield+coreLevel(state)-1+(hasSynergy(state,'crossedRunes')?5:0)+(branch==='edgeShield'?3:0));lines.push('검과 마법이 맞물린다.');alternated=true;}
     b.lastKind=kind;b.focused=false;b.casts++;
     // Mage — 공명: every third attack spell bursts, hits harder and leaves embers.
-    const resonance=state.talent==='mage'&&b.casts%(hasSigil(state,'sigilEcho')?2:3)===0;
+    let resonance=state.talent==='mage'&&b.casts%3===0;
+    // 역류 combo: a guard that filled the charge makes the next attack resonate.
+    if(state.talent==='mage'&&b.surge){resonance=true;b.surge=false;}
     // 얼음 창: a weakened enemy takes more.
     if(data.frostBite&&b.weaken>0)boost+=data.frostBite;
     // Sigils: rules that make a moment worth acting in.
@@ -268,7 +272,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
       const critical=random()<(p.crit??12)/100+.05*passiveLevel(state,'precision');
       const finish=branch==='finisher'&&i===hits-1?2:1;
       const amount=Math.max(1,Math.round((base/hits*boost*finish+scatter+Math.floor(random()*5)-2)*(critical?1.5:1)));
-      totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||['pierce','sever','quake'].includes(branch)});
+      totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||finisher});
       if(critical&&b.hp>0&&hasCombo(state,'emberCrit')){addBurn(b,3);lines.push('불티가 튄다 (화상 '+b.burn+').');}
       if(critical&&b.hp>0){if(hasCombo(state,'keenEdge')&&state.build.path==='blade')addStack(state,1,null);if(hasCombo(state,'inkRot'))b.curse=Math.min(14,b.curse+2);if(hasCombo(state,'saltSpark'))b.charges=Math.min(chargeLimit(state),b.charges+1);}
     }

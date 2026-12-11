@@ -1,4 +1,4 @@
-import { actionAvailability,currentNode,intent,knownSpells,primarySkill } from '../src/engine.js';
+import { actionAvailability,currentNode,intent,knownSpells,primarySkill,comboActions } from '../src/engine.js';
 import { shopPrice,startShardOffers } from '../src/engine.js';
 import { EQUIPMENT,equipmentPool } from '../src/builds.js';
 import { SKILLS,TALENTS,PATHS,pathAbility,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
@@ -104,6 +104,10 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
     return {id,damage:Math.floor(damage-hits*2-b.enemyShield)};
   }).filter(x=>x.damage>=b.hp);
   if(finishers.length)return act(finishers.some(x=>x.id===primary)?primary:finishers[0].id);
+  // 2026-12-11: combo buttons, breaking a wind-up, and spending states into a shell.
+  for(const id of comboActions(s)){if(id==='sacrifice'?p.hp<p.maxHp*.45:true)return act(id);}
+  if(b.telegraphed&&shown.preparing&&!process.env.NOREAD){if(s.talent==='guardian'&&ready(primary))return act(primary);const multi=knownSpells(s).filter(ready).filter(id=>SKILLS[id].base>0&&(SKILLS[id].hits||1)>=2);if(multi.length)return act(multi[0]);}
+  if(b.enemyShield>0&&!process.env.NOREAD){const spend=knownSpells(s).filter(ready).filter(id=>{const d=SKILLS[id];return d.base>0&&(d.stackSpend&&(b.stack||0)>=4||d.arcaneSpend&&(b.arcane||0)>=4||d.shatter&&(b.chill||0)>=3||d.ignite&&b.burn>=4||d.detonate&&b.charges>=3||d.toxinBurst&&b.toxin>=6||d.thornDamage&&(b.heroThorns||0)>=8||d.summonSpend&&(b.summons||0)>=2||d.shieldSpend&&b.shield>=25||d.chargeDamage&&b.charges>=3);});if(spend.length)return act(spend[0]);}
   const healing=()=>{for(const id of ['bloom','mend','drainThread'])if(ready(id))return act(id);if(ready('potion')&&p.hp<p.maxHp-28)return act('potion');};
   const urgent=move.hits*Math.ceil(Math.max(1,move.damage-Math.min(p.armor,Math.floor(move.damage*.55)))*.3);
   if(p.hp<urgent+3){const a=healing();if(a)return a;}

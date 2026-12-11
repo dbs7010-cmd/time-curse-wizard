@@ -856,3 +856,10 @@ body[data-menu-step="prologue"] .prologue-art::after{background:linear-gradient(
 .skill:disabled{pointer-events:none}
 [data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .skill-tip{margin:0;line-height:1.5}
+
+/* Combo buttons (2026-12-11): shown above the skill bar only while a combo can fire. */
+body[data-mode="journey"] .combo-actions{display:flex;gap:8px;margin:0 0 6px}
+body[data-mode="journey"] .combo-actions .skill-cell{flex:1}
+body[data-mode="journey"] .combo-action{width:100%;min-height:40px;border-radius:10px;border:1px solid #f0a23a;background:linear-gradient(#5a3b12,#3a260b);color:#ffe2b0;font-weight:700;font-size:15px;box-shadow:0 0 10px #f0a23a66;animation:comboPulse 1.4s ease-in-out infinite}
+@keyframes comboPulse{50%{box-shadow:0 0 16px #f0a23aaa}}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"] .combo-action{animation:none}}

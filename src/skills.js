@@ -4,10 +4,10 @@ import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
   mage:{name:'마법사',icon:'fire',start:'fireball',hp:150,atk:16,def:6,crit:10,evade:5,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
-  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:95,atk:12,def:9,crit:20,evade:8,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:95,atk:9,def:15,crit:0,evade:0,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:115,atk:12,def:9,crit:20,evade:8,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:90,atk:10,def:16,crit:0,evade:0,mana:5,armor:0,tag:'방어의 재능',summary:'피해를 견디며 보호막과 반격을 쌓기',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
   necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:120,atk:11,def:8,crit:5,evade:5,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:72,atk:11,def:8,crit:0,evade:15,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:66,atk:11,def:8,crit:0,evade:15,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -78,7 +78,7 @@ export const SKILLS = {
   iceShatter:active('깨뜨리기','mage','서리술','snow',18,4,{route:'frost',shatter:6,frozenBoost:1.2,cooldown:3,description:'냉기를 모두 써서 하나당 피해 +6. 얼어붙은 적이면 피해 +120%, 얼음이 깨진다.'}),
   iceLance:active('얼음 창','mage','서리술','snow',22,0,{rarity:'일반',chillGain:1,frozenBoost:.6,description:'얼음 창. 냉기 1, 얼어붙은 적에게 피해 +60%.'}),
   wispCall:active('망령 부르기','necromancer','망령 소환','skull',10,0,{kind:'magic',summon:1,route:'wisp',rarity:'일반',description:'작게 치고 망령을 하나 부른다(최대 3). 망령은 턴마다 공격한다.'}),
-  spellEdge:active('마력 검','spellblade','검술·마법 연계','spark',7,0,{kind:'magic',alternate:true,rarity:'일반',description:'검술과 마법을 번갈아 쓰는 검. 쓸 때마다 앞 공격과 종류가 바뀌어 연계가 터진다.'}),
+  spellEdge:active('마력 검','spellblade','검술·마법 연계','spark',5,0,{kind:'magic',alternate:true,hits:2,rarity:'일반',description:'검술과 마법을 번갈아 쓰는 검. 쓸 때마다 앞 공격과 종류가 바뀌어 연계가 터진다.'}),
   counterCut:active('되받아 베기','spellblade','방어 반격','sword',24,0,{kind:'blade',counter:10,rarity:'일반',description:'베고, 이번 턴에 맞을 때마다 10을 되돌려 준다.'}),
   thornBash:active('가시 방패','guardian','가시 반격','leaf',18,0,{kind:'blade',thornGain:3,rarity:'일반',description:'방패로 치고 가시 +3(등급마다 +1, 최대 25), 가시 절반만큼 더 세게 친다. 가시는 맞을 때마다 그만큼 되돌려 준다.'}),
   chargeStrike:active('돌진','guardian','피해 감소','sword',22,0,{kind:'blade',rarity:'일반',description:'방패를 앞세우고 크게 들이받는다.'}),
@@ -122,6 +122,13 @@ export const SKILLS = {
 };
 
 for(const id of ['bloom','sunburst','frost'])if(SKILLS[id])SKILLS[id].retired=true;
+// Combo buttons (combos.js): never offered as rewards; they appear in battle while their combo is on
+// and the moment fits (engine comboReady).
+Object.assign(SKILLS,{
+  steamBurst:{name:'증기 폭발',talent:'mage',path:'조합',icon:'fire',type:'combo',combo:'steam',maxLevel:1,base:0,cooldown:0,kind:'magic',description:'얼어붙은 적의 화상을 전부 한 번에 터뜨린다. 얼음도 깨진다.'},
+  clash:{name:'맞돌진',talent:'guardian',path:'조합',icon:'sword',type:'combo',combo:'clash',maxLevel:1,base:0,cooldown:0,kind:'blade',description:'기세를 모두 실어 들이받는다. 적이 내려치려던 공격이 끊긴다.'},
+  sacrifice:{name:'제물',talent:'necromancer',path:'조합',icon:'skull',type:'combo',combo:'sacrifice',maxLevel:1,base:0,cooldown:0,quick:true,kind:'magic',description:'맨 앞 시체를 바쳐 최대 체력의 25%를 회복한다. 다음에 일으키는 시체가 강해진다. 턴을 쓰지 않는다.'},
+});
 // 2026-12-10 redesign: every path builds one state with three skills (쌓기 → 활용 → 마무리).
 // 검기·룬·기세 are one shared counter (battle.stack, max 10) named by the path.
 for(const id of ['swordSense','denseArmor','siphonSeal','capacitor'])if(SKILLS[id])SKILLS[id].retired=true;
@@ -166,7 +173,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={blade:40,link:20,counter:145,wall:30,thorns:-20,charge:0,corpse:30,dark:100,wisp:0,arcane:60,blast:90,venom:40,machine:-20};
+export const PATH_HP={blade:40,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:100,wisp:0,arcane:-30,frost:100,blast:90,venom:40,machine:20};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={
