@@ -1,6 +1,6 @@
 import { comboActions } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
-import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool } from '../src/builds.js';
+import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { SKILLS, TALENTS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
@@ -274,7 +274,7 @@ function skillTip(id){
 // Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
 // disabled buttons included (they let the press through to their cell).
 let tipHold=0,tipHeld=false;
-document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;const id=el.dataset.tip;if(SKILLS[id])showSkill(id);},450);});
+document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}},450);});
 for(const end of ['pointerup','pointercancel','pointermove'])document.addEventListener(end,event=>{if(end!=='pointermove'||Math.abs(event.movementX)+Math.abs(event.movementY)>6)clearTimeout(tipHold);});
 document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
@@ -347,7 +347,8 @@ function renderOpening(panel){
   list.forEach((id,index)=>{
     const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
     choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
-    const copy=h('span');copy.append(h('strong','',data.title),h('small','',data.brief||data.text));
+    // 2026-12-11 user: no effect line under the card; long-press shows it.
+    const copy=h('span');copy.append(h('strong','',data.title));choice.dataset.tip=data.skill||id;
     choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),icon(data.icon),copy);offers.append(choice);
   });
   view.append(offers);panel.append(view);
@@ -388,7 +389,7 @@ function renderConclusion(panel){
       // (not its branch), and the line says what it does in numbers.
       const title=data.type==='active'&&data.family?data.family:data.title;
       const copy=h('span');copy.append(h('strong','',title));// 2026-12-11 user: ability/shard cards show only the name; the effect is on long-press.
-      const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?'':cardLine(data);if(terse)copy.append(h('small','',terse));if(!terse&&data.skill)choice.dataset.tip=data.skill;
+      const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?'':cardLine(data);if(terse)copy.append(h('small','',terse));if(!terse&&(data.skill||data.type==='shard'))choice.dataset.tip=data.skill||id;
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.

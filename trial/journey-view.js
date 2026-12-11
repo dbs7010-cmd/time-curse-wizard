@@ -187,7 +187,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
     chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,3)+Math.min(state.build.passives[c.b]||0,3);return [on?c.name:c.name+' '+n+'/6',on?'on':'off',''];}));
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
-    chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','']));
+    chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','shard:'+key]));
   }
   return {menu,story,ending,bag,resetMenu,endingPage:()=>endPage};
 }
