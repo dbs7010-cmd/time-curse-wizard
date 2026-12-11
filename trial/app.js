@@ -227,6 +227,14 @@ function renderLog(lines){
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
   if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 읽고 행동을 선택하세요.'));
 }
+// Long-press shows details; a normal tap still acts.
+function holdInfo(action,show){
+  let hold=0,held=false;
+  action.addEventListener('pointerdown',()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;show();},450);});
+  for(const end of ['pointerup','pointerleave','pointercancel'])action.addEventListener(end,()=>clearTimeout(hold));
+  action.addEventListener('click',event=>{if(held){event.stopImmediatePropagation();event.preventDefault();held=false;}},true);
+  action.addEventListener('contextmenu',event=>event.preventDefault());
+}
 function showSkill(id){
   const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):SKILLS[id].name);
   content.append(h('p','skill-role-note',gradeName(state,id)+' · '+ROLE_NAMES[skillRole(id)]+' 계열'+(SKILLS[id].type==='basic'?' · 기본 기술':'')),h('p','',skillSummary(state,id).split(' · ').filter((part,i,parts)=>parts.indexOf(part)===i).join(' · ')));
@@ -243,13 +251,6 @@ function renderActions(){
   if(journeyMode&&['death','chapter','threshold','finale'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
   const skills=h('div','skill-grid');skills.setAttribute('aria-label','기술');
-  const holdInfo=(action,show)=>{
-    let hold=0,held=false;
-    action.addEventListener('pointerdown',()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;show();},450);});
-    for(const end of ['pointerup','pointerleave','pointercancel'])action.addEventListener(end,()=>clearTimeout(hold));
-    action.addEventListener('click',event=>{if(held){event.stopImmediatePropagation();event.preventDefault();held=false;}},true);
-    action.addEventListener('contextmenu',event=>event.preventDefault());
-  };
   const skillTile=id=>{
     const data=SKILLS[id],cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
     action.dataset.skill=id;action.dataset.grade=String(gradeOf(state,id));const remaining=remainingUses(state,id),unavailable=actionAvailability(state,id),cd=state.battle.cooldowns[id]||0;
@@ -314,7 +315,7 @@ function renderConclusion(panel){
       choice.dataset.reward=id;choice.setAttribute('aria-pressed',String(selected===index));choice.disabled=busy||sold||(shop&&price>state.player.coins);
       if(shop){choice.dataset.sold=String(sold);choice.append(h('span','shop-price'+(price>state.player.coins&&!sold?' short':''),sold?'구매함':'은화 '+price));choice.setAttribute('aria-label',data.title+(sold?' · 구매함':' · 은화 '+price));}
       choice.dataset.rarity=data.rarity;choice.dataset.kind=data.type;
-      const copy=h('span');copy.append(h('strong','',data.title));const terse=data.sigil?data.text:terseCopy(data.brief??data.text);if(terse)copy.append(h('small','',terse));
+      const copy=h('span');copy.append(h('strong','',data.title));const detail=data.text||data.brief||'';if(detail){holdInfo(choice,()=>{const content=dialog(data.title);content.append(h('p','',detail));});if(!shop)choice.setAttribute('aria-label',data.title+' · '+detail);}
       const hint=!sold&&data.skill&&['active','passive','equipment'].includes(data.type)?buildHint(state,data.skill):null;
       if(hint){choice.dataset.build=hint.done?'done':hint.advances?'feeds':'';const line=h('small','reward-build'+(hint.done?' complete':''),(hint.done?'빌드 완성 · ':'◆ ')+hint.synergy.name+(hint.done?'':' '+hint.have+'/'+hint.total));copy.append(line);}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
@@ -384,11 +385,6 @@ function buildStrip(run){
 // Bottom slot panel: what the hero carries now. Five skill slots (basic attack, guard, three free),
 // then the passives as small tiles. Empty slots stay visible so the player sees room to grow.
 // Cards say what a thing does in a few numbers, not why or how to use it; the player learns that by playing.
-function terseCopy(text){
-  if(!text)return '';
-  const parts=String(text).split(' · ').filter(part=>/[0-9%]/.test(part)&&!/계절당|대기|횟수|무제한|Lv\./.test(part));
-  return parts.slice(0,2).join(' · ');
-}
 function slotBar(run,docked=false){
   const box=h('div','slot-bar'+(docked?' slot-dock':''));
   const tile=(id,kind)=>{
