@@ -369,7 +369,7 @@ function renderConclusion(panel){
   if(state.scene==='reward'){
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
     const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 능력을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
-    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':kind==='skill'?'기술':kind==='item'?'능력':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
+    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'능력':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
@@ -404,7 +404,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='path'?(state.talent==='necromancer'?'길 고르기 · 이 적도 시체로':'길 고르기'):data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
@@ -514,7 +514,7 @@ function render(){
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
   const tabbar=$('#tabbar');if(tabbar){tabbar.hidden=menu||!state;for(const tab of tabbar.querySelectorAll('.tab'))tab.disabled=busy;}
   $('.result-strip').hidden=menu||(journeyMode&&state.scene!=='battle');
-  if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'사계절':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+  if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();

@@ -68,7 +68,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const fresh=button(isBusy()?'숲을 준비하는 중…':'새로운 여정',state?'secondary-button':'primary',()=>{step='talent';rerender();});fresh.id='new-journey';fresh.disabled=isBusy();view.append(fresh);
     }else if(step==='talent'){
       const data=TALENTS[talent],free=isFree(talent);
-      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary));
+      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),h('p','talent-stats','공격 '+data.atk+' · 방어 '+data.def+' · 치명 '+data.crit+'% · 회피 '+data.evade+'%'));
       const row=h('div','talent-cards');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','재능');
       for(const id of TALENT_ORDER){
         const pick=button('','talent-card',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));

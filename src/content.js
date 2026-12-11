@@ -17,12 +17,12 @@ export const SPELLS = {
   frost: { name: '눈꽃의 장막', icon: 'snow', cost: 3, description: '얼음 피해 · 보호막 16', short: '피해 · 보호막', cooldown: 3 },
 };
 export const REWARDS = {
-  ember: { title: '선명한 불씨', icon: 'fire', kind: '마법 강화', text: '이번 여정의 마력 +3', effect: { power: 3 } },
-  heart: { title: '단단한 심장', icon: 'heart', kind: '생존', text: '최대 체력 +14 · 체력 14 회복', effect: { maxHp: 14, heal: 14 } },
+  ember: { title: '공격', icon: 'fire', kind: '성장', text: '공격 +3', effect: { power: 3 } },
+  heart: { title: '최대 체력', icon: 'heart', kind: '성장', text: '최대 체력 +14', effect: { maxHp: 14, heal: 14 } },
   cinder: { title: '남겨진 온기', icon: 'spark', kind: '화상', text: '공격의 화상 피해 +2', effect: { burn: 2 } },
   bark: { title: '숲의 감싸임', icon: 'shield', kind: '방어', text: '받는 타격마다 피해 1 감소', effect: { armor: 1 } },
   well: { title: '맑은 샘', icon: 'drop', kind: '집중', text: '방어 한도 +2 · 기술 횟수 +2 · 방어 +4', effect: { maxMana: 2, refill: true } },
-  dew: { title: '새벽의 이슬', icon: 'leaf', kind: '재생', text: '전투의 턴 종료 시 체력 1 회복', effect: { regen: 1 } },
+  dew: { title: '재생', icon: 'leaf', kind: '성장', text: '턴이 끝날 때 체력 1 회복', effect: { regen: 1 } },
   potion: { title: '약초 꾸러미', icon: 'potion', kind: '회복약', text: '회복약 +1', effect: { potions: 1 }, shopOnly: true },
 };
 // Plain stat items are retired from every pool (old saves keep them); sigils take their place.
@@ -243,11 +243,11 @@ export const BOSS_INTROS=[
 // User 2026-12-10: a choice reads as a step in the story; what it brings shows only after picking.
 // 2026-12-11: a label fits where the fork stands (town or forest), so a forest clearing never offers a lit window.
 export const FORK_OPTIONS={
-  skill:{labels:{town:['불 켜진 창가로 간다','낡은 책방에 들른다'],forest:['오솔길로 들어간다','노트를 펴고 문양을 따라 그린다']},reward:'skill'},
-  ability:{labels:{town:['물가를 따라 걷는다','언덕 위로 오른다'],forest:['물소리를 따라 걷는다','바람 부는 쪽으로 간다']},reward:'item'},
-  shard:{labels:{town:['무너진 돌담 쪽으로 간다','반짝이는 것을 줍는다'],forest:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다']},reward:'shard'},
-  rest:{labels:{town:['처마 밑에 앉아 쉰다','우물물을 마신다'],forest:['나무 그늘에 앉는다','모닥불 곁에 머문다']},rest:.4},
-  shop:{labels:{town:['장터 쪽으로 간다','등짐 진 사람을 따라간다'],forest:['등짐 진 사람을 따라간다','마차 소리를 따라간다']},reward:'shop'},
+  skill:{labels:{town:['불 켜진 창가로 간다','낡은 책방에 들른다'],spring:['오솔길로 들어간다','노트를 펴고 문양을 따라 그린다'],summer:['그늘진 골목으로 들어간다','노트를 펴고 문양을 따라 그린다'],autumn:['낙엽 쌓인 길로 들어간다','노트를 펴고 문양을 따라 그린다'],winter:['눈 위의 발자국을 따라간다','노트를 펴고 문양을 따라 그린다']},reward:'skill'},
+  ability:{labels:{town:['물가를 따라 걷는다','언덕 위로 오른다'],spring:['물소리를 따라 걷는다','바람 부는 쪽으로 간다'],summer:['수로를 따라 걷는다','바람 부는 쪽으로 간다'],autumn:['풍차 쪽으로 걷는다','바람 부는 쪽으로 간다'],winter:['얼어붙은 개울을 따라 걷는다','눈보라를 등지고 걷는다']},reward:'item'},
+  shard:{labels:{town:['무너진 돌담 쪽으로 간다','반짝이는 것을 줍는다'],spring:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다'],summer:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다'],autumn:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다'],winter:['얼음 속 빛을 살핀다','반짝이는 것을 줍는다']},reward:'shard'},
+  rest:{labels:{town:['처마 밑에 앉아 쉰다','우물물을 마신다'],spring:['나무 그늘에 앉는다','모닥불 곁에 머문다'],summer:['나무 그늘에 앉는다','물을 마시고 숨을 고른다'],autumn:['낙엽 위에 앉아 쉰다','모닥불 곁에 머문다'],winter:['모닥불 곁에 머문다','바람 없는 바위 뒤에서 쉰다']},rest:.4},
+  shop:{labels:{town:['장터 쪽으로 간다','등짐 진 사람을 따라간다'],spring:['등짐 진 사람을 따라간다','마차 소리를 따라간다'],summer:['등짐 진 사람을 따라간다','마차 소리를 따라간다'],autumn:['등짐 진 사람을 따라간다','마차 소리를 따라간다'],winter:['썰매 자국을 따라간다','등짐 진 사람을 따라간다']},reward:'shop'},
 };
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
 export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop']];
@@ -258,6 +258,7 @@ for(let stage=0;stage<ROUTE.length;stage++){
   const season=ROUTE[stage],data=seasonalStories[season],beat=STORY_BEATS[stage],reverse=stage>=4;
   const chapter=CHAPTERS[stage]??=(CHAPTERS[stage]={season,title:reverse?data.back:data.arrival,location:data.place,reverse});
   const fork=(title,location,text,background='forest')=>({type:'story',fork:true,location,title,background,text});
+  const [land,deep]={spring:['숲','깊은 숲'],summer:['협곡','협곡 아래 물길'],autumn:['언덕','언덕 너머 들판'],winter:['설원','깊은 눈길']}[season];
   const fight=(enemy,location,title)=>({type:'battle',enemy,background:'forest',location,title});
   const first=stage===0
     ?{type:'story',location:'약초사의 뜰',title:'물레방앗간 마을',background:'village',npc:7,text:[beat.arrival[0],...SPRING_HERBALIST],choices:[
@@ -266,11 +267,11 @@ for(let stage=0;stage<ROUTE.length;stage++){
     :fork(chapter.title,data.place,beat.arrival,'village');
   chapter.nodes=[
     first,
-    {...fight('thorn',stage===0?'숲의 입구':data.place+'의 숲 입구',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
-    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),portrait:'former-lover'}:fork('오래된 표석','숲속의 표석',beat.stone),
-    fight('mushroom',stage===0?'돌다리 너머의 숲':'깊은 '+SEASONS[season].name+' 숲',stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
-    stage===0?fork('오래된 표석','숲속의 표석',beat.stone):fork(data.training,'나무 사이의 작은 공터',beat.training),
-    fight(stage===0?'needleRoot':'thorn','얽힌 가지의 길','좁은 길의 그림자'),
+    {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
+    stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),portrait:'former-lover'}:fork('오래된 표석','길가의 표석',beat.stone),
+    fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
+    stage===0?fork('오래된 표석','숲속의 표석',beat.stone):fork(data.training,'길가의 작은 공터',beat.training),
+    fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
   ];

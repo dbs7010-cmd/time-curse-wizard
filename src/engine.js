@@ -45,7 +45,7 @@ export function chapter(state) { return CHAPTERS[state.stage]; }
 export function currentNode(state) { const node=chapter(state)?.nodes[state.node];const event=state.events?.[state.stage+':'+state.node];
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
-function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'?'town':'forest'],label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest);return {...option,label,fork:key,effect:{heal}};}
+function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest);return {...option,label,fork:key,effect:{heal}};}
 // Which two options a fork shows: a camp before the guardian always offers a rest; elsewhere a
 // rest shows up only when the hero is hurt, and the pedlar only when there is silver to spend.
 function pickForkPair(state,node){
@@ -286,7 +286,7 @@ export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[
 // When every skill and ability is already at its top, plain growth cards fill the empty places.
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
-  const out=[...new Set(list.filter(Boolean))];for(const id of ['ember','heart','cinder'])if(out.length<(kind==='skill'?2:3)&&!out.includes(id))out.push(id);
+  const out=[...new Set(list.filter(Boolean))];for(const id of ['ember','heart','dew'])if(out.length<(kind==='skill'?2:3)&&!out.includes(id))out.push(id);
   return out.slice(0,kind==='skill'?2:3);
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {

@@ -912,3 +912,4 @@ body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-stat
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .health-line .bar{flex:1}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .hp-value{font-size:14px;color:#f6efda;margin:0}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot{aspect-ratio:auto!important;height:62px!important;max-height:62px}
+.journey-menu .talent-stats{margin:-4px 0 10px;font-size:12.5px;letter-spacing:.02em;color:#b9b29c}
