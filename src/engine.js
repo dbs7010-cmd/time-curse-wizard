@@ -162,7 +162,7 @@ export function intent(state) {
   const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
   const tier=move.preparing?'준비':move.heavy||burst||charged?'강공':move.multiplier<1?'약공':'중공';
-  return { ...move, heavy:Boolean(move.heavy||charged), tell:(move.tell||'')+cue, damage, hits: move.hits || 0, enraged,pressure,tier,burst,linked,minion,minions:move.preparing?0:b.eMinions||0,school:enemy.school };
+  return { ...move, heavy:Boolean(move.heavy||charged), tell:charged?'모아 둔 힘을 한꺼번에 싣는다.':(move.tell||'')+cue, damage, hits: move.hits || 0, enraged,pressure,tier,burst,linked,minion,minions:move.preparing?0:b.eMinions||0,school:enemy.school };
 }
 
 // Enemies no longer walk a fixed loop the player can memorise; each turn the next action is
@@ -210,7 +210,9 @@ export function startShardOffers(state){
 function startBattle(state,id,events,fromEvent=false){
   const enemy=enemyStats(state,id);
   state.pendingEnemy=null;state.scene='battle';
-  state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},telegraphed:true,log:[(id===ROUTE[state.stage]&&BOSS_INTROS[state.stage])||enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
+  state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},telegraphed:true,log:[...(state.lastResult&&!fromEvent?[state.lastResult]:[]),(id===ROUTE[state.stage]&&BOSS_INTROS[state.stage])||(!fromEvent&&currentNode(state)?.intro)||enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
+  // 2026-12-11 user: the scene before a fight must lead into it, so its result line comes first.
+  state.lastResult='';
   normalizeCombat(state.battle,state.talent);
   // 화상 ability: each level also lets the burn pile 3 higher.
   state.battle.burnCap=BURN_CAP+3*passiveLevel(state,'embers');

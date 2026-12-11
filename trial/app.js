@@ -205,8 +205,9 @@ function renderStatus(){
   }
   }
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
-  if(state.battle){states.append(status('sword',heroAttack(state),'공격 '+heroAttack(state)+' · 모든 공격과 화상·독·저주를 키운다','stat'));states.append(status('shield',defenseOf(state),'방어 '+defenseOf(state)+' · 모든 보호막을 키운다','stat'));const crit=state.player.crit+5*(state.build.passives.precision||0),dodge=state.player.evade+4*(state.build.passives.evasion||0);states.append(status('spark',crit+'%','치명 '+crit+'% · 치명타면 피해 1.5배','stat'));states.append(status('wind',dodge+'%','회피 '+dodge+'% · 적 타격을 피할 확률','stat'));}
-  else states.append(status('coin',state.player.coins,'은화 '+state.player.coins+' · 행상에게서 물건을 산다'));
+  // 2026-12-11 user ("정보가 곳곳에 너무 많아"): the four numbers live in 정보 only; the battle bar keeps
+  // health, states and herbs.
+  if(!state.battle)states.append(status('coin',state.player.coins,'은화 '+state.player.coins+' · 행상에게서 물건을 산다'));
   for(const st of heroStatuses(state))states.append(status(st.icon,st.n,st.label));
   const b=state.battle;
   if(b?.focused&&focusBoost(state)>0)states.append(status('spark','↑','집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));

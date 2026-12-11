@@ -886,3 +886,17 @@ body[data-mode="journey"] #details .shop-note{text-align:center;font-size:11.5px
 .info-chip.core{border-color:#e6c98a;color:#f0cf82}
 .info-chip.on{border-color:#e6c98a;background:#5a4a2266;color:#f0cf82;font-weight:650}
 .info-chip.off{color:#9a937f;border-style:dashed}
+/* 2026-12-11 user: "전투 시작하니까 화면이 달라졌어" -> the battle text box keeps one size:
+   two log lines (one line each) and the enemy's move in at most two lines. */
+body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{height:calc(2 * 1.38em + 2 * 1.4em + 26px)!important;min-height:0!important;overflow:hidden;justify-content:flex-end}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:nth-last-child(-n+2){white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;flex:none}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell{flex:none}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-mode="journey"][data-scene="battle"] .result-strip{max-height:none!important}
+/* 2026-12-11 user "잘려있어": skill tiles keep one height whatever skills are in the row,
+   so the bottom bar never covers them. */
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{aspect-ratio:auto!important;height:62px!important;max-height:62px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:62px;max-height:62px}
+body[data-mode="journey"][data-scene="battle"] #action-panel{overflow:visible}
+body[data-mode="journey"][data-scene="battle"] #action-panel .skill-grid{margin-top:0!important;margin-bottom:0!important}
+body[data-mode="journey"][data-scene="battle"] #action-panel{padding-top:0!important;padding-bottom:0!important}
