@@ -274,7 +274,7 @@ function skillTip(id){
 // Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
 // disabled buttons included (they let the press through to their cell).
 let tipHold=0,tipHeld=false;
-document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}},450);});
+document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(!el.dataset.tipText&&BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}else if(el.dataset.tipText){const [name,...rest]=el.dataset.tipText.split('\n');dialog(name).append(h('p','skill-tip',rest.join(' ')));}},450);});
 for(const end of ['pointerup','pointercancel','pointermove'])document.addEventListener(end,event=>{if(end!=='pointermove'||Math.abs(event.movementX)+Math.abs(event.movementY)>6)clearTimeout(tipHold);});
 document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
@@ -389,7 +389,8 @@ function renderConclusion(panel){
       // (not its branch), and the line says what it does in numbers.
       const title=data.type==='active'&&data.family?data.family:data.title;
       const copy=h('span');copy.append(h('strong','',title));// 2026-12-11 user: ability/shard cards show only the name; the effect is on long-press.
-      const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?'':cardLine(data);if(terse)copy.append(h('small','',terse));if(!terse&&(data.skill||data.type==='shard'))choice.dataset.tip=data.skill||id;
+      // 2026-12-11 user (comment): no line under any card; long-press shows it.
+      choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
