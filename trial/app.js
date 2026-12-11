@@ -10,7 +10,7 @@ import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { enemyStatuses, heroStatuses } from '../src/statuses.js';
-import { attackOf, defenseOf } from '../src/combat-skills.js';
+import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { enemyKey } from './b-art.js';
@@ -92,7 +92,7 @@ function showHelp(){
   const c=dialog('안내');
   const part=(title,lines)=>{const box=h('section','help-part');box.append(h('h3','',title));for(const l of lines)box.append(h('p','',l));c.append(box);};
   part('전투',['적의 예고 문장마다 맞는 대응이 달라요.','크게 내려치면 막고, 여러 번 빠르게 치면 피하거나 받아쳐요. 막기는 절반만 통해요.','힘을 모으면 두 번 이상 때려서 끊어요. 못 끊으면 다음 공격이 훨씬 세요.','껍질을 두르면 기본 공격이 덜 들어가요. 쌓은 상태를 쏟는 기술은 그대로 들어가요.','조합이 켜지면 기술 칸 위에 금색 버튼이 떠요.']);
-  part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 호흡은 최대 체력을 올려요.']);
+  part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 고르지 않고 포기하면 최대 체력이 올라요.']);
   part('죽으면',['모든 성장이 사라지고 첫 봄부터 다시 시작해요. 영구 능력치는 없어요.']);
 }
 
@@ -270,7 +270,12 @@ function skillTip(id){
   if(data.type==='passive'){const level=state.build.passives[id]||1;return 'Lv'+level+' · '+passiveBrief(id,level);}
   if(id==='guard')return guardOf(state).text;
   const parts=skillSummary(state,id).split(' · ').filter((part,i,all)=>all.indexOf(part)===i&&!/계절당|횟수|무제한|즉시/.test(part)&&part!==data.description);
-  return [gradeName(state,id),...parts.filter(x=>/^기본 피해|^회복|^보호막|^대기/.test(x)).map(x=>x.replace('기본 피해','피해')),data.description].filter(Boolean).join(' · ');
+  // 2026-12-11: the number shown is the one the fight uses (skill × 공격/12, level step, basic link).
+  const level=skillLevel(state,id)||1,start=id===talentOf(state).start,hits=data.hits||1;
+  let hit=data.base>0?Math.round(data.base*atkScale(state)*(1+(level-1)*(start?BASIC_STEP:LEVEL_STEP))*basicLink(state,id)):0,whole=false;
+  // In a fight, run the skill on a copy (no crit) so the tip matches what it will do right now.
+  if(state.battle&&data.base>0){try{const copy=structuredClone(state);let total=0;resolveSkill(copy,id,{random:()=>.5,hurtEnemy:a=>{total+=a;return a;},heal:()=>0,events:[],lines:[]});if(total>0){hit=Math.round(total);whole=true;}}catch{}}
+  return [gradeName(state,id),hit?'피해 '+hit+(hits>1&&!whole?'×'+hits:''):'',...parts.filter(x=>/^회복|^보호막|^대기/.test(x)),data.description].filter(Boolean).join(' · ');
 }
 // Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
 // disabled buttons included (they let the press through to their cell).

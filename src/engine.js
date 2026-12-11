@@ -522,7 +522,7 @@ function battleAction(state, id, events) {
   let attacked=false;
   const striking=Boolean(b.telegraphed);
   const frozen=b.skipNext;if(frozen){skip=true;b.skipNext=false;}
-  if (skip) { events.push({ type: 'stun' }); lines.push(frozen?foe+josa(foe,'이','가')+' 얼어붙어 움직이지 못한다.':'소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.'); }
+  if (skip) { events.push({ type: 'stun' }); lines.push(frozen?foe+josa(foe,'이','가')+(b.frozen>0?' 얼어붙어 움직이지 못한다.':' 움직이지 못한다.'):id==='gale'?'소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.':foe+josa(foe,'이','가')+' 이번 턴 움직이지 못한다.'); }
   else if (!striking) {
     b.telegraphed=true;events.push({type:'enemyTell',text:move.tell});lines.push(move.tell);
   }

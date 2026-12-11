@@ -41,11 +41,11 @@ export const SKILLS = {
   ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'화염술':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','화염술','spark',32,4,{route:'fire',cooldown:2,ignite:true,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다. 적에게 화상이 있으면 남은 화상 피해의 60%를 지금 한 번에 준다.'}),
   splitSpark:active('세 갈래 불씨','mage','화염술','fire',8,3,{route:'fire',hits:3,cooldown:1,spread:true,description:'작은 불씨 세 개를 연달아 명중시킨다. 적에게 화상이 있으면 맞힌 불씨마다 화상 +1.'}),
-  ashBrand:active('재의 문장','mage','화염술','fire',9,2,{route:'fire',burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
+  ashBrand:active('불씨 낙인','mage','화염술','fire',9,2,{route:'fire',burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
   // Each talent's own ability: held from the start at Lv1 and raised to Lv7 by gear and time shards.
-  resonance:passive('공명','mage','공명','spark','세 번째 공격 마법 피해 +140%. 레벨마다 +20%.',{core:true}),
+  resonance:passive('공명','mage','공명','spark','세 번째 공격 마법마다 피해가 크게 늘어난다.',{core:true}),
   linkArt:passive('연계','spellblade','검술·마법 연계','sword','검술과 마법을 번갈아 쓰면 피해 +40%·보호막 2. 레벨마다 +10%·+1. 검무 길은 빛결 베기가 레벨마다 +15%.',{core:true}),
-  counterCore:passive('반격','guardian','피해 감소','shield','보호막으로 받아 낸 타격마다 6 + 힘의 5%를 되돌려 준다. 레벨마다 +2.',{core:true}),
+  counterCore:passive('반격','guardian','피해 감소','shield','보호막으로 받아 낸 타격마다 되돌려 준다.',{core:true}),
   corpseLord:passive('시체 지배','necromancer','망령 소환','skull','시체 공격 레벨마다 +10%. Lv7이면 시체를 하나 더 거느린다.',{core:true}),
   reagentArt:passive('시약','alchemist','폭발 연계','drop','두 시약을 묻힌 뒤 폭발하면 피해 +120%, 레벨마다 +10%.',{core:true}),
   focusLens:passive('집중','mage','집중 폭발','spark','방어 다음의 첫 공격 마법 피해가 레벨당 35% 증가한다.',{retired:true}),
@@ -80,9 +80,9 @@ export const SKILLS = {
   wispCall:active('망령 부르기','necromancer','망령 소환','skull',10,0,{kind:'magic',summon:1,route:'wisp',rarity:'일반',description:'작게 치고 망령을 하나 부른다(최대 3). 망령은 턴마다 공격한다.'}),
   spellEdge:active('마력 검','spellblade','검술·마법 연계','spark',5,0,{kind:'magic',alternate:true,hits:2,rarity:'일반',description:'검술과 마법을 번갈아 쓰는 검. 쓸 때마다 앞 공격과 종류가 바뀌어 연계가 터진다.'}),
   counterCut:active('되받아 베기','spellblade','방어 반격','sword',24,0,{kind:'blade',counter:10,rarity:'일반',description:'베고, 이번 턴에 맞을 때마다 10을 되돌려 준다.'}),
-  thornBash:active('가시 방패','guardian','가시 반격','leaf',18,0,{kind:'blade',thornGain:3,rarity:'일반',description:'방패로 치고 가시 +3(등급마다 +1, 최대 25), 가시 절반만큼 더 세게 친다. 가시는 맞을 때마다 그만큼 되돌려 준다.'}),
+  thornBash:active('가시 방패','guardian','가시 반격','leaf',18,0,{kind:'blade',thornGain:3,rarity:'일반',description:'방패로 치고 가시 +3(최대 25), 가시 절반만큼 더 세게 친다. 가시는 맞을 때마다 그만큼 되돌려 준다.'}),
   chargeStrike:active('돌진','guardian','피해 감소','sword',22,0,{kind:'blade',rarity:'일반',description:'방패를 앞세우고 크게 들이받는다.'}),
-  venomDart:active('독침','alchemist','장치 강화','leaf',12,0,{toxin:4,rarity:'일반',description:'독침을 쏘아 독 4를 남긴다. 독은 턴마다 중첩 수 + 힘의 40% 피해를 주고 1씩 준다.'}),
+  venomDart:active('독침','alchemist','장치 강화','leaf',12,0,{toxin:4,rarity:'일반',description:'독침을 쏘아 독 4를 남긴다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
   deviceCommand:active('장치 명령','alchemist','자동 장치','gear',6,0,{commandDevices:2.0,rarity:'일반',description:'설치한 장치들이 지금 바로 쏜다(충전을 쓰지 않음, 위력 200%).'}),
   darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',26,0,{kind:'magic',curse:2,route:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
   boneArmor:active('뼈 갑주','necromancer','망령 소환','shield',0,3,{bound:true,route:'corpse',cooldown:2,description:'시체마다 최대 체력 30%의 보호막. 적의 다음 공격 2번은 시체들이 피해의 절반을 나눠 받고, 시체가 받는 피해 −30%.'}),
@@ -100,7 +100,7 @@ export const SKILLS = {
   deathPulse:passive('죽음의 맥박','necromancer','저주 축적','skull','저주·망령·시체 피해가 레벨당 10% 증가한다.',{retired:true}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
-  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 적의 다음 공격 4번을 50% 확률로 피한다. 독은 턴마다 중첩 수 + 힘의 40%만큼 피해를 주고 1씩 줄어든다.'}),
+  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 적의 다음 공격 4번을 50% 확률로 피한다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'화상 5와 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,toxinBurst:2,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해. 적의 독 1마다 피해 +2, 독은 절반으로 준다.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
@@ -179,7 +179,7 @@ export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.abil
 export const PATHS={
   mage:{
     fire:{name:'화염술',icon:'fire',start:'fireball',ability:'embers',guard:{kind:'flameWard',name:'불꽃 장막',icon:'fire',text:'받는 피해를 줄이고 적에게 화상 4를 건다.'},
-      text:'화상을 쌓고(재의 문장) 번지게 한 뒤(세 갈래 불씨) 유리별 낙하로 한 번에 터뜨린다.'},
+      text:'화상을 쌓고 번지게 한 뒤 유리별 낙하로 한 번에 터뜨린다.'},
     arcane:{name:'비전술',icon:'spark',start:'arcaneBolt',ability:'echoRune',guard:{kind:'veil',name:'마력 장막',icon:'book',text:'받는 피해를 줄이고 공명을 1 채운다.'},
       text:'충전을 모아(최대 10) 방패로 쓰거나 붕괴로 한 번에 터뜨린다.'},
     frost:{name:'서리술',icon:'snow',start:'iceLance',ability:'frostHeart',guard:{kind:'frostArmor',name:'서리 갑옷',icon:'shield',text:'피해를 줄이지 않는 대신 보호막을 두르고 적에게 냉기 2.'},
@@ -212,7 +212,7 @@ export const PATHS={
   necromancer:{
   corpse:{name:'시체 군단',ability:'corpseThrone',icon:'skull',start:'boneCharge',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 15% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
   dark:{name:'흑마법',ability:'graveInk',icon:'book',start:'darkBolt',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
-    wisp:{name:'망령술',ability:'wispChorus',icon:'skull',start:'wispCall',guard:{kind:'wispGuard',name:'망령 방패',icon:'skull',text:'받는 피해를 줄이고 망령마다 반격 3.'},text:'기본 공격 망령 부르기가 망령을 하나씩 부른다(이 길에서는 최대 4). 망령은 턴마다 스스로 공격한다(이 길에서는 망령 피해 2.5배, 등급과 힘에 따라 더 세짐). 시체는 탱킹만 한다.'},
+    wisp:{name:'망령술',ability:'wispChorus',icon:'skull',start:'wispCall',guard:{kind:'wispGuard',name:'망령 방패',icon:'skull',text:'받는 피해를 줄이고 망령마다 반격 3.'},text:'기본 공격 망령 부르기가 망령을 하나씩 부른다(이 길에서는 최대 4). 망령은 턴마다 스스로 공격한다(이 길에서는 망령 피해 2.5배). 시체는 탱킹만 한다.'},
   },
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }

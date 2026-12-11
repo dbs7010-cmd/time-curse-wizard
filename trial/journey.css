@@ -900,3 +900,6 @@ body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:62
 body[data-mode="journey"][data-scene="battle"] #action-panel{overflow:visible}
 body[data-mode="journey"][data-scene="battle"] #action-panel .skill-grid{margin-top:0!important;margin-bottom:0!important}
 body[data-mode="journey"][data-scene="battle"] #action-panel{padding-top:0!important;padding-bottom:0!important}
+/* 2026-12-11 sweep: in battle the skill row fades in without sliding under the bottom menu. */
+body[data-mode="journey"][data-scene="battle"] #action-panel.scene-enter>*{animation-name:battle-fade}
+@keyframes battle-fade{from{opacity:0}to{opacity:1}}

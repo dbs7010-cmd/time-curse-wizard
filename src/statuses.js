@@ -6,7 +6,7 @@ import { TALENT_RULES,stackName } from './combat-skills.js';
 
 export const STATUSES={
   burn:   {name:'화상',  icon:'fire',  text:n=>'턴이 끝날 때 '+n+' 피해, 그 뒤 1 줄어든다'},
-  toxin:  {name:'독',    icon:'leaf',  text:n=>'턴이 끝날 때 '+n+' 피해(연금술사는 힘의 40% 더), 그 뒤 1 줄어든다'},
+  toxin:  {name:'독',    icon:'leaf',  text:n=>'턴이 끝날 때 '+n+'만큼 피해'},
   curse:  {name:'저주',  icon:'skull', text:n=>'턴이 끝날 때 '+n+' 피해, 2턴마다 1 줄어든다'},
   shield: {name:'보호막',icon:'shield',text:n=>'피해 '+n+'을 먼저 막는다'},
   armor:  {name:'방어',icon:'shield',text:n=>'타격마다 '+n+' 덜 받는다'},
