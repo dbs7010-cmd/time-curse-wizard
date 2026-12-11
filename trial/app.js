@@ -387,7 +387,8 @@ function renderConclusion(panel){
       // 2026-12-10: a card is its name and one short line. A skill shows the skill's own name
       // (not its branch), and the line says what it does in numbers.
       const title=data.type==='active'&&data.family?data.family:data.title;
-      const copy=h('span');copy.append(h('strong','',title));const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?data.brief:cardLine(data);if(terse)copy.append(h('small','',terse));
+      const copy=h('span');copy.append(h('strong','',title));// 2026-12-11 user: ability/shard cards show only the name; the effect is on long-press.
+      const terse=data.sigil?data.text:['equipment','shard'].includes(data.type)?'':cardLine(data);if(terse)copy.append(h('small','',terse));if(!terse&&data.skill)choice.dataset.tip=data.skill;
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
