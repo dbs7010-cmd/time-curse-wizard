@@ -241,12 +241,13 @@ export const BOSS_INTROS=[
 // skill / ability / time shard / rest / pedlar and leads straight on (no result screen).
 // The fork's text is the season's story beat; the choices are plain.
 // User 2026-12-10: a choice reads as a step in the story; what it brings shows only after picking.
+// 2026-12-11: a label fits where the fork stands (town or forest), so a forest clearing never offers a lit window.
 export const FORK_OPTIONS={
-  skill:{labels:['오솔길로 들어간다','불 켜진 창가로 간다','낡은 책장을 뒤져 본다'],reward:'skill'},
-  ability:{labels:['물가를 따라 걷는다','언덕 위로 오른다','바람 부는 쪽으로 간다'],reward:'item'},
-  shard:{labels:['빛이 새는 틈을 살핀다','무너진 돌담 쪽으로 간다','반짝이는 것을 줍는다'],reward:'shard'},
-  rest:{labels:['나무 그늘에 앉는다','모닥불 곁에 머문다','물을 마시고 숨을 고른다'],rest:.4},
-  shop:{labels:['등짐 진 사람을 따라간다','장터 쪽으로 간다','마차 소리를 따라간다'],reward:'shop'},
+  skill:{labels:{town:['불 켜진 창가로 간다','낡은 책방에 들른다'],forest:['오솔길로 들어간다','노트를 펴고 문양을 따라 그린다']},reward:'skill'},
+  ability:{labels:{town:['물가를 따라 걷는다','언덕 위로 오른다'],forest:['물소리를 따라 걷는다','바람 부는 쪽으로 간다']},reward:'item'},
+  shard:{labels:{town:['무너진 돌담 쪽으로 간다','반짝이는 것을 줍는다'],forest:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다']},reward:'shard'},
+  rest:{labels:{town:['처마 밑에 앉아 쉰다','우물물을 마신다'],forest:['나무 그늘에 앉는다','모닥불 곁에 머문다']},rest:.4},
+  shop:{labels:{town:['장터 쪽으로 간다','등짐 진 사람을 따라간다'],forest:['등짐 진 사람을 따라간다','마차 소리를 따라간다']},reward:'shop'},
 };
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
 export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop']];
