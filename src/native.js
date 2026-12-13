@@ -1,0 +1,101 @@
+// Native app services (Google Play / App Store builds made with Capacitor).
+// In a browser this module returns nothing and the game keeps its web behaviour:
+// no purchases, no ads, no sign-in. Nothing here pretends a purchase or an ad worked;
+// every right (gems, talents, pass) comes back from the server after it checked the receipt.
+import { NATIVE_CONFIG } from './native-config.js';
+import { PRODUCTS, TALENT_PRODUCTS } from './catalog.js';
+
+const cap=globalThis.Capacitor;
+export const isNative=Boolean(cap?.isNativePlatform?.());
+export const platform=isNative?cap.getPlatform():'web';
+const plugin=name=>cap?.registerPlugin?cap.registerPlugin(name):cap?.Plugins?.[name];
+
+// ---- Account (Firebase Authentication: Google and Apple sign-in) ----
+const Auth=isNative?plugin('FirebaseAuthentication'):null;
+export const account={
+  available:Boolean(Auth),
+  async current(){if(!Auth)return null;try{return (await Auth.getCurrentUser()).user||null;}catch{return null;}},
+  async signIn(provider){if(!Auth)throw new Error('이 기기에서는 로그인할 수 없어요.');const result=provider==='apple'?await Auth.signInWithApple():await Auth.signInWithGoogle();return result.user||null;},
+  async signOut(){if(Auth)await Auth.signOut();},
+  async token(){if(!Auth)return null;try{return (await Auth.getIdToken()).token||null;}catch{return null;}},
+};
+
+// ---- Server (Firebase Cloud Functions, see server/functions) ----
+async function api(path,body={}){
+  if(!NATIVE_CONFIG.apiBase)throw new Error('server-not-configured');
+  const token=await account.token();if(!token)throw new Error('not-signed-in');
+  const response=await fetch(NATIVE_CONFIG.apiBase.replace(/\/$/,'')+'/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({...body,platform})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('server-'+response.status));
+  return data;
+}
+export const cloud={
+  profile:()=>api('profile'),
+  loadRun:()=>api('loadRun'),
+  saveRun:(run,savedAt)=>api('saveRun',{run,savedAt}),
+  deleteAccount:()=>api('deleteAccount'),
+};
+
+// ---- Purchases (cordova-plugin-purchase: Google Play Billing and StoreKit) ----
+function createStore(){
+  const Cdv=globalThis.CdvPurchase;if(!Cdv)return null;
+  const {store,ProductType,Platform}=Cdv,target=platform==='ios'?Platform.APPLE_APPSTORE:Platform.GOOGLE_PLAY;
+  const all=[...PRODUCTS,...TALENT_PRODUCTS];
+  store.register(all.map(p=>({id:p.id,platform:target,type:p.kind==='talents'||p.kind==='talent'?ProductType.NON_CONSUMABLE:ProductType.CONSUMABLE})));
+  const waiting=new Map();
+  // Every approved transaction goes to the server first; only a verified one is finished.
+  store.when().approved(async transaction=>{
+    const id=transaction.products?.[0]?.id,pending=waiting.get(id);
+    try{
+      const receipt=platform==='ios'?{transactionId:transaction.transactionId,jws:transaction.nativePurchase?.jwsRepresentation||transaction.parentReceipt?.nativeData?.appStoreReceipt}:{purchaseToken:transaction.purchaseId||transaction.nativePurchase?.purchaseToken,orderId:transaction.transactionId};
+      const result=await api('verifyPurchase',{productId:id,receipt});
+      if(result.verified){await transaction.finish();pending?.resolve({verified:true,profile:result.profile});}
+      else pending?.resolve({verified:false});
+    }catch(error){pending?.reject(error);}
+    finally{waiting.delete(id);}
+  });
+  const ready=store.initialize([target]).catch(()=>{});
+  return {
+    async products(){await ready;return all.map(p=>store.get(p.id,target)).filter(Boolean).map(p=>({id:p.id,localizedPrice:p.pricing?.price||''})).filter(p=>p.localizedPrice);},
+    async purchaseVerified({id}){
+      await ready;const product=store.get(id,target),offer=product?.getOffer();if(!offer)throw new Error('no-offer');
+      return new Promise((resolve,reject)=>{waiting.set(id,{resolve,reject});offer.order().then(error=>{if(error){waiting.delete(id);if(error.code===Cdv.ErrorCode.PAYMENT_CANCELLED)resolve({cancelled:true});else reject(error);}});});
+    },
+    async restoreVerifiedEntitlements(){await ready;await store.restorePurchases();return (await api('restore')).profile;},
+  };
+}
+
+// ---- Rewarded ads (AdMob) ----
+function createAds(){
+  const AdMob=plugin('AdMob');if(!AdMob)return null;
+  const unit=NATIVE_CONFIG.admob?.[platform]?.rewarded;if(!unit)return null;
+  const ready=AdMob.initialize({initializeForTesting:Boolean(NATIVE_CONFIG.admob.testing)}).catch(()=>{});
+  return {
+    async showRewarded({placement}){
+      await ready;
+      let rewarded=false;const listener=await AdMob.addListener('onRewardedVideoAdReward',()=>{rewarded=true;});
+      try{
+        const user=await account.current();
+        await AdMob.prepareRewardVideoAd({adId:unit,isTesting:Boolean(NATIVE_CONFIG.admob.testing),ssv:user?{userId:user.uid,customData:placement}:undefined});
+        await AdMob.showRewardVideoAd();
+        if(!rewarded)return {completed:false};
+        // AdMob tells the server directly (server-side verification); the server hands out a
+        // one-time proof only when that callback arrived for this user and placement.
+        const result=await api('adReward',{placement});
+        return {completed:true,verified:Boolean(result.verified),proof:result.proof};
+      }finally{listener?.remove?.();}
+    },
+  };
+}
+
+// ---- Gem ledger (server side) ----
+const ledger={
+  async unlockTalent({talent}){return (await api('unlockTalent',{talent})).profile;},
+  async spendGems({purpose,amount}){return api('spendGems',{purpose,amount});},
+  async claimAdReward({proof}){return (await api('claimAdReward',{proof})).profile;},
+};
+
+export function nativeServices(){
+  if(!isNative)return {};
+  return {store:createStore(),ads:createAds(),ledger:NATIVE_CONFIG.apiBase?ledger:null};
+}

@@ -16,7 +16,7 @@ function recordClear(state){
     const entry=all[key]||{count:0,last:''};if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));}
     return entry.count;}catch{return 1;}
 }
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -63,11 +63,18 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   }
   // Start flow, one page each: title → character (portrait) → difficulty → the first spring.
   let step='title',talent='mage',page=0;
-  const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>['mage','spellblade'].includes(id);
+  const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>unlocked().includes(id);
   function menu(panel){
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
     const lastPage=PROLOGUE(talent).length-1;showHero(step==='talent'?talent:null,step==='talent'&&!isFree(talent));showPrologue(step,page);
     if(step==='title'){
+      // App builds: Google (and on iPhone, Apple) sign-in comes first, so the journey can be restored.
+      if(signIn?.needed()){
+        const providers=signIn.platform==='ios'?[['apple','Apple로 계속'],['google','Google로 계속']]:[['google','Google로 계속']];
+        for(const [id,label] of providers){const b=button(label,id===providers[0][0]?'primary':'secondary-button',()=>signIn.go(id));b.dataset.signin=id;b.disabled=isBusy();view.append(b);}
+        if(signIn.message())view.append(h('p','menu-save',signIn.message()));
+        panel.append(view);return;
+      }
       if(state){
         const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
         view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
@@ -85,7 +92,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         if(!isFree(id)){const lock=icon('lock');lock.classList.add('talent-lock');pick.append(lock);}
         row.append(pick);
       }
-      const next=button(free?'다음':'해금 준비 중','primary',()=>{step='difficulty';rerender();});next.id='talent-next';next.disabled=isBusy()||!free;
+      const next=button(free?'다음':'상점에서 열기','primary',()=>{if(free){step='difficulty';rerender();}else openShop();});next.id='talent-next';next.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='title';rerender();});
       view.append(row,next,back);
     }else if(step==='prologue'){

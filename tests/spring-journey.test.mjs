@@ -32,11 +32,12 @@ test('death saves only the reset spring and cannot restore the defeated build',(
   assert.throws(()=>encodeSpringSave(revived));
 });
 
-test('invalid, unsupported-season and paid-character saves do not resume through this entry',()=>{
+test('invalid, unsupported-season and unknown-talent saves do not resume; a paid talent run that was started does',()=>{
   assert.equal(decodeSpringSave('{'),null);
   const base=JSON.parse(encodeSpringSave(createSpringRun(12)));
   base.state.stage=8;assert.equal(decodeSpringSave(JSON.stringify(base)),null);
-  base.state=newRun(12,'guardian');assert.equal(decodeSpringSave(JSON.stringify(base)),null);
+  base.state=newRun(12,'guardian');assert.ok(decodeSpringSave(JSON.stringify(base)));
+  base.state={...newRun(12,'guardian'),talent:'pirate'};assert.equal(decodeSpringSave(JSON.stringify(base)),null);
 });
 
 

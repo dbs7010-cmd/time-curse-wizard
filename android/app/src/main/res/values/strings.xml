@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">시간과 저주와 마법사</string>
+    <string name="title_activity_main">시간과 저주와 마법사</string>
+    <string name="package_name">com.timecursewizard.game</string>
+    <string name="custom_url_scheme">com.timecursewizard.game</string>
+</resources>

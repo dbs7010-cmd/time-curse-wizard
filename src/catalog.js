@@ -15,3 +15,5 @@ export const PRODUCTS=[
 export const GEM_COSTS={refresh:20,talent:600};
 export const TALENT_KRW={guardian:3900,necromancer:3900,alchemist:3900};
 export const DAILY_GEMS={amount:10,limit:null}; // Footage shows 12 remaining, not a proven global daily cap.
+// One paid talent each (TALENT_KRW). Store product ids; the server maps them to the talent.
+export const TALENT_PRODUCTS=Object.entries(TALENT_KRW).map(([talent,krw])=>({id:'tcw.talent.'+talent,name:talent,kind:'talent',talent,recommendedKRW:krw}));
