@@ -9,7 +9,14 @@ import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
 
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+// Endings reached on this device, per talent and difficulty (no effect on the next run).
+const CLEAR_KEY='tcw.clears.v1';
+function recordClear(state){
+  try{const all=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}'),key=state.talent+':'+state.difficulty;
+    const entry=all[key]||{count:0,last:''};if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));}
+    return entry.count;}catch{return 1;}
+}
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -159,6 +166,9 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
+      const count=recordClear(state);
+      view.append(h('p','ending-record',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 길':season.book),h('p','season-end',SEASON_ENDS[state.stage]||''));if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)view.append(h('p','season-end','몸이 무거워졌다. 최대 체력 −'+TALENT_FADE.guardian));

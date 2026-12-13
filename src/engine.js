@@ -4,7 +4,7 @@ import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
 // A gathered blow lands ×charged unless two blows break it; a shell halves the basic attack.
 // Talent traits: a guardian's shield blow breaks a wind-up alone, and its guard holds against a flurry.
-export const TELL_RULES={charged:1.6,shellBasic:.7,flurry:true};
+export const TELL_RULES={charged:2,shellBasic:.5,flurry:true};
 import { BRANCHES,hasSigil,sigilPool,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,burnLeft,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
 import { hasCombo,COMBOS } from './combos.js';
@@ -236,7 +236,7 @@ function beginNode(state, events) {
   if (!node) throw new Error('다음 장면을 찾지 못했어요.');
   if (node.type === 'battle') {
     let id = state.pendingEnemy || node.enemy;
-    if(!state.pendingEnemy&&state.stage>0&&NORMAL_ENEMIES.includes(id)){const pool=SEASON_ROSTERS[ROUTE[state.stage]]||NORMAL_ENEMIES;id=pool[Math.floor(random(state)*pool.length)];}
+    if(!state.pendingEnemy&&state.stage>0&&NORMAL_ENEMIES.includes(id)){const all=SEASON_ROSTERS[ROUTE[state.stage]]||NORMAL_ENEMIES,met=Array.isArray(state.flags.met)?state.flags.met:[],fresh=all.filter(e=>!met.includes(e)),pool=fresh.length?fresh:all;id=pool[Math.floor(random(state)*pool.length)];state.flags.met=[...met.filter(e=>e!==id),id].slice(-40);}
     if(id !== node.enemy && !node.alternates?.includes(id)&&!(state.stage>0&&NORMAL_ENEMIES.includes(id))) throw new Error('이 길에서 만날 수 없는 적이에요.');
     startBattle(state,id,events);
   } else state.scene = 'story';
@@ -330,7 +330,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     const owned=id=>{const k=rewardSkill(id);return k&&(state.build.actives[k]||state.build.basics?.[k]);};
     const take=(pool,count)=>{const out=[];for(let n=0;n<count;n++){const left=pool.filter(id=>!out.includes(id));if(!left.length)break;out.push(pick(left));}return out;};
     if(kind==='train'){const pool=[...skillPool(state,'active'),...skillPool(state,'basic')].flatMap(id=>skillOffers(state,id)).filter(owned);if(pool.length)return take(pool,3);}
-    if(kind==='shop')return [...take(stats,3),'potion'];
+    if(kind==='shop')return [...take(stats.filter(id=>rewardInfo(state,id)),3),'potion'];
     return take(passive.length?passive:stats,3);
   }
   if(kind==='item'){
