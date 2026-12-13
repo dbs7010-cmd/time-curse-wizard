@@ -383,6 +383,7 @@ function renderConclusion(panel){
     const offers=h('div','reward-options');offers.dataset.count=state.reward.offers.length;if(shop)offers.classList.add('shop-options');
     state.reward.offers.forEach((id,index)=>{
       const sold=shop&&state.reward.sold.includes(index),price=shop?shopPrice(id):0;
+      if(!sold&&!rewardInfo(state,id))return;
       const data=sold?soldInfo(state,id):rewardInfo(state,id),needsMore=data.type==='fusion'||(data.type==='active'&&!state.build.actives[data.skill]&&knownSpells(state).length>=4),
         choice=button('','reward-option',()=>{
           void sound.effect('tap');
