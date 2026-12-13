@@ -270,7 +270,7 @@ for(let stage=0;stage<ROUTE.length;stage++){
     {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
     stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),portrait:'former-lover'}:fork('오래된 표석','길가의 표석',beat.stone),
     fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
-    stage===0?fork('오래된 표석','숲속의 표석',beat.stone):fork(data.training,'길가의 작은 공터',beat.training),
+    stage===0?fork('오래된 표석','숲속의 표석',beat.stone):{...fork(data.training,'길가의 작은 공터',beat.training),maybeEvent:true},
     fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),

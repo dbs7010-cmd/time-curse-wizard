@@ -683,6 +683,15 @@ $('#settings-open').onclick=()=>{
       $('#details').close();void restart();
     });again.id='restart-run';
   }
+  // App builds: sign out, and delete the account with its journey and rights (both stores require this).
+  if(signIn.user){
+    row('로그아웃',async()=>{await account.signOut().catch(()=>{});signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();});
+    const remove=row('계정 삭제',async()=>{
+      if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제할까요? 여정·보석·구매 기록이 모두 사라져요';remove.classList.add('danger');return;}
+      try{await cloud.deleteAccount();await account.signOut().catch(()=>{});localStorage.removeItem(SPRING_SAVE_KEY);localStorage.removeItem(PROFILE_KEY);profile=emptyProfile();signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
+      catch{remove.textContent='삭제하지 못했어요. 연결을 확인하고 다시 눌러 주세요.';}
+    });remove.id='delete-account';
+  }
   const close=row('닫기',()=>$('#details').close());close.classList.add('quiet');
 };
 document.addEventListener('keydown',event=>{

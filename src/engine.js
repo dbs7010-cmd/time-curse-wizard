@@ -11,6 +11,8 @@ import { hasCombo,COMBOS } from './combos.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
 // Guardian: a big body early that wears down through the middle seasons (max HP lost after seasons 2~5).
 export const TALENT_FADE={guardian:18};
+// Chance that a season's second roadside fork is a small event instead (2026-12-13: less repetition).
+export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
@@ -45,6 +47,9 @@ function random(state) {
 }
 export function chapter(state) { return CHAPTERS[state.stage]; }
 export function currentNode(state) { const node=chapter(state)?.nodes[state.node];const event=state.events?.[state.stage+':'+state.node];
+  // Some forks become a small roadside event instead (picked once per run, see beginNode).
+  const roadside=node?.maybeEvent?state.events?.[state.stage+':'+state.node+'e']:undefined;
+  if(roadside!==undefined){const picked=RANDOM_EVENTS[roadside];return {...node,fork:false,random:true,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})};}
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
 function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest);return {...option,label,fork:key,effect:{heal}};}
@@ -231,7 +236,8 @@ function startBattle(state,id,events,fromEvent=false){
 function beginNode(state, events) {
   const raw=chapter(state)?.nodes[state.node],key=state.stage+':'+state.node;
   if(raw?.random&&state.events[key]===undefined)state.events[key]=Math.floor(random(state)*RANDOM_EVENTS.length);
-  if(raw?.fork&&state.events[key]===undefined)state.events[key]=pickForkPair(state,raw);
+  if(raw?.maybeEvent&&state.events[key]===undefined&&state.events[key+'e']===undefined&&random(state)<ROADSIDE_CHANCE)state.events[key+'e']=Math.floor(random(state)*RANDOM_EVENTS.length);
+  if(raw?.fork&&state.events[key]===undefined&&state.events[key+'e']===undefined)state.events[key]=pickForkPair(state,raw);
   const node = currentNode(state);
   if (!node) throw new Error('다음 장면을 찾지 못했어요.');
   if (node.type === 'battle') {
