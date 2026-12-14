@@ -8,15 +8,22 @@ import { combosOf, hasCombo } from '../src/combos.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
+import { earned, achievement, ACHIEVEMENTS } from '../src/achievements.js';
 
 // Endings reached on this device, per talent and difficulty (no effect on the next run).
-const CLEAR_KEY='tcw.clears.v1';
+const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1';
 function recordClear(state){
   try{const all=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}'),key=state.talent+':'+state.difficulty;
-    const entry=all[key]||{count:0,last:''};if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));}
-    return entry.count;}catch{return 1;}
+    const entry=all[key]||{count:0,last:''};let fresh=[];
+    if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));
+      const held=JSON.parse(localStorage.getItem(ACH_KEY)||'[]'),counts=Object.fromEntries(Object.entries(all).map(([k,v])=>[k,v.count||0]));
+      fresh=earned(counts).filter(id=>!held.includes(id));localStorage.setItem(ACH_KEY,JSON.stringify([...held,...fresh]));
+      try{sessionStorage.setItem('tcw.fresh-ach',JSON.stringify({id:state.id,fresh}));}catch{}}
+    else{try{const kept=JSON.parse(sessionStorage.getItem('tcw.fresh-ach')||'null');if(kept?.id===state.id)fresh=kept.fresh;}catch{}}
+    return {count:entry.count,fresh};}catch{return {count:1,fresh:[]};}
 }
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+export function heldAchievements(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||'[]');}catch{return [];}}
+export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -173,8 +180,12 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
-      const count=recordClear(state);
+      const {count,fresh}=recordClear(state);
       view.append(h('p','ending-record',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      // New achievements and their gems (granted by the server in the app; next runs are unchanged).
+      if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
+        const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);
+        if(claimClear)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받았어요.':'이미 받은 보상이에요.'):r?.status==='unavailable'?'보석은 앱에서 로그인하면 받아요.':'보석을 받지 못했어요. 나중에 다시 엔딩을 보면 함께 받아요.';});}
       const home=button('처음 화면으로','primary',toTitle);home.id='to-title';home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
     else{

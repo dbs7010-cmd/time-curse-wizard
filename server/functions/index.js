@@ -11,6 +11,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
 import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload } from './rules.js';
+import { claimClear } from './achievements.js';
 
 initializeApp();
 const db=getFirestore(),auth=getAuth();
@@ -91,6 +92,18 @@ const handlers={
       if(old&&old.deadRun===runId&&!parsed.death)return {saved:false,reason:'dead'};
       tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null)});
       return {saved:true};
+    });
+  },
+  // An ending reached: the cloud save must be that run at its ending. Each run counts once;
+  // achievements pay their gems once, so the most anyone can get is the sum of the list.
+  async claimClear(uid,{runId}){
+    const saved=await runs(uid).get();if(!saved.exists)throw new Fail('no-run');
+    let state;try{state=JSON.parse(saved.data().run).state;}catch{throw new Fail('bad-run');}
+    if(!runId||state?.id!==runId||state.scene!=='finale')throw new Fail('not-finished');
+    return changeProfile(uid,p=>{
+      const done=Array.isArray(p.clearedRuns)?p.clearedRuns:[];if(done.includes(runId))return {already:true,fresh:[],gems:0,achievements:p.achievements||[]};
+      const r=claimClear(p.achievements,p.clears,state.talent,state.difficulty);
+      return {fresh:r.fresh,gems:r.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
     });
   },
   async deleteAccount(uid){await runs(uid).delete();await users(uid).delete();await auth.deleteUser(uid);return {deleted:true};},

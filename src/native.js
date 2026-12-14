@@ -93,6 +93,7 @@ const ledger={
   async unlockTalent({talent}){return (await api('unlockTalent',{talent})).profile;},
   async spendGems({purpose,amount}){return api('spendGems',{purpose,amount});},
   async claimAdReward({proof}){return (await api('claimAdReward',{proof})).profile;},
+  async claimClear({runId}){return api('claimClear',{runId});},
 };
 
 export function nativeServices(){

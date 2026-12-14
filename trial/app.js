@@ -16,10 +16,11 @@ import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { enemyKey } from './b-art.js';
 import { corpseNext, corpseTrait, corpseBlow } from '../src/combat-skills.js';
+import { ACHIEVEMENTS } from '../src/achievements.js';
 import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
 import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
-import { createJourneyViews } from './journey-view.js';
+import { createJourneyViews, heldAchievements } from './journey-view.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 
 const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
@@ -65,7 +66,15 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0
 const actionNames={guard:'방어',potion:'약초'};
 const actionIcons={guard:'shield',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
-const journeyViews=createJourneyViews({h,icon,button,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:()=>shop.show(),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
+// Ending achievements: the server checks the cloud save is this run at its ending, then grants gems.
+async function claimEndingGems(runId){
+  if(!signIn.user)return {status:'unavailable'};
+  try{clearTimeout(cloudTimer);await cloud.saveRun(localStorage.getItem(SPRING_SAVE_KEY),Number(localStorage.getItem('tcw.saved-at'))||Date.now());}catch{}
+  const r=await commerce.claimClear(runId);
+  if(r.status==='granted'){profile=r.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
+  return r;
+}
+const journeyViews=createJourneyViews({h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:()=>shop.show(),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
 // The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
 function showPrologue(step,page=0){
   document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';
@@ -666,6 +675,10 @@ $('#history-open').onclick=()=>{
   if(!history.length&&state?.battle?.log.length){for(const line of state.battle.log)content.append(h('p','history-line',line));}
   else if(!history.length)content.append(h('p','','아직 행동하지 않았습니다.'));
   for(const entry of history){content.append(h('p','history-line','T'+entry.turn+' · '+entry.lines.map(line=>line.text).join(' / ')));}
+  // Achievements earned at endings on this device (gems for them are paid in the app).
+  const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
+  for(const a of ACHIEVEMENTS){const chip=h('span','achievement-chip'+(held.includes(a.id)?' on':''),a.name);chip.dataset.tip=a.name;chip.dataset.tipText='보석 '+a.gems;box.append(chip);}
+  content.append(box);
 };
 $('#settings-open').onclick=()=>{
   const content=dialog('설정'),list=h('div','settings-list');content.append(list);

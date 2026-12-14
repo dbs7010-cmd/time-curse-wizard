@@ -11,3 +11,4 @@ native-www/
 server/functions/node_modules/
 server/functions/catalog.js
 server/functions/certs/*.cer
+server/functions/achievements.js

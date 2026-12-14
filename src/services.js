@@ -41,6 +41,12 @@ export class CommerceServices {
     try{const result=await this.ledger.spendGems({purpose:'reward-redraw',amount:GEM_COSTS.refresh});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
     catch(_){return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
   }
+  // Gems for achievements at an ending: only the server ledger grants them.
+  async claimClear(runId){
+    if(!this.ledger?.claimClear)return {status:'unavailable'};
+    try{const r=await this.ledger.claimClear({runId});if(!validProfile(r?.profile))throw new Error('bad');return {status:'granted',gems:r.gems||0,fresh:r.fresh||[],profile:normalizeProfile(r.profile)};}
+    catch(_){return {status:'failed'};}
+  }
   async restore(){
     if(!this.store)return {status:'unavailable',message:'구매 복원 서비스가 아직 연결되지 않았습니다. 실제 결제는 진행되지 않습니다.'};
     try{const result=await this.store.restoreVerifiedEntitlements();if(!validProfile(result))return {status:'failed',message:'검증된 구매 권한을 받지 못했습니다.'};return {status:'restored',profile:normalizeProfile(result)};}
