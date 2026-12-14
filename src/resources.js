@@ -4,7 +4,7 @@ import { sandCost,talentOf,skillLevel,basicLevel,legendOf } from './skills.js';
 // restocks them; resting restores two uses, not an unlimited combat loop.
 // 2026-12-14: skills share the season's hourglass sand (skills.js sandCost). The camp before a
 // guardian offers health or turning the hourglass. Out of sand, a skill costs health instead.
-export const SAND_MAX=Number(globalThis.process?.env?.SANDMAX)||16,SAND_BLOOD=.05;
+export const SAND_MAX=16,SAND_BLOOD=.05;
 export const sandHp=(state,id)=>Math.max(1,Math.round(state.player.maxHp*SAND_BLOOD*sandCost(id)));
 export const sandShort=(state,id)=>sandCost(id)>(state.supplies?.sand??SAND_MAX);
 export function maxUses(){return Infinity;}
