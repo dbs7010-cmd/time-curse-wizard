@@ -39,8 +39,9 @@ export function backgroundKey(stage = 0, kind = 'combat') {
 
 // Each season has its own roster (src/bestiary.js); returning seasons show the stronger form.
 // The scripted first spring also meets autumn's mushroom, which falls back to its own season.
-export function enemyKey(id, stage = 0, boss = false) {
-  if (id === 'final') return INDEX.monsters['final-boss'] ? 'b:monster:final-boss' : null;
+export function enemyKey(id, stage = 0, boss = false, unmasked = false) {
+  // The tower's demon drops its mask in its last phase (art delivered 2026-12-14).
+  if (id === 'final') return unmasked && INDEX.monsters['final-boss-unmasked'] ? 'b:monster:final-boss-unmasked' : INDEX.monsters['final-boss'] ? 'b:monster:final-boss' : null;
   const art = chapterArt(stage);
   if (boss) return 'b:monster:' + art.boss;
   const season = ROUTE[stage] || 'spring', suffix = art.returned ? '-returned' : '';
@@ -74,7 +75,7 @@ export function episodeKeys(talent, stage = 0, enemies = []) {
   keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true));
   for (const id of enemies) keys.add(enemyKey(id, stage, enemyIsBoss(id)));
   // The last chapter also readies the tower, so climbing it needs no wait.
-  if (stage >= INDEX.chapters.length - 1) { keys.add(battleBackgroundKey('final')); keys.add(enemyKey('final')); keys.add(illustrationKey('reunion')); for (const name of ['ending-bridge', 'ending-snow', 'ending-archive', 'ending-summer']) keys.add(illustrationKey(name)); }
+  if (stage >= INDEX.chapters.length - 1) { keys.add(battleBackgroundKey('final')); keys.add(enemyKey('final')); keys.add(enemyKey('final', 0, true, true)); keys.add(illustrationKey('reunion')); for (const name of ['ending-bridge', 'ending-snow', 'ending-archive', 'ending-summer']) keys.add(illustrationKey(name)); }
   for (const family of ['firebolt', 'ascend', 'fire-impact', 'blade-slash', 'heavy-claw', 'pierce', 'ward', 'heal', 'spore', 'curse', 'spark', 'frost', 'vine', 'toxin', 'raise', 'reagent']) if (INDEX.fx[family]) keys.add('b:fx:' + family);
   return [...keys].filter(Boolean);
 }

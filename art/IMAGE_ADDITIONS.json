@@ -1,0 +1,1432 @@
+{
+  "format": 1,
+  "scope": "Original requested batch plus the latest IMAGE_REQUESTS reward/equipment/sigil additions.",
+  "rights": "Original project imagery generated with OpenAI imagegen; OpenAI terms apply; no third-party game assets extracted.",
+  "sourceIndex": "art/b-source/codex-2026-12-09/source-index.json",
+  "requestedImages": 48,
+  "derivedPwaIcons": 1,
+  "assets": [
+    {
+      "id": "final-boss",
+      "nameKo": "시간의 악마 · 가면",
+      "role": "monster",
+      "file": "art-runtime/monster/final-boss.webp",
+      "w": 900,
+      "h": 818,
+      "source": "art/b-source/codex-2026-12-09/19.png",
+      "sourceSha256": "fe66a06e3580af11ea4ec625ec2b82e7b683ed968781a4d6bdda92f30ef069b3",
+      "sha256": "1f830820299756f4b46c15794a271d319f6f0297f6196f77ebe150fa2aeb230d",
+      "bytes": 642192,
+      "packing": [
+        "-resize",
+        "884x802",
+        "-background",
+        "none",
+        "-gravity",
+        "center",
+        "-extent",
+        "900x818"
+      ],
+      "collection": "monsters",
+      "facing": "left",
+      "identityRevealed": false
+    },
+    {
+      "id": "final-boss-unmasked",
+      "nameKo": "시간의 악마 · 가면이 떨어지는 순간",
+      "role": "monster",
+      "file": "art-runtime/monster/final-boss-unmasked.webp",
+      "w": 900,
+      "h": 818,
+      "source": "art/b-source/codex-2026-12-09/07.png",
+      "sourceSha256": "d6d04ef520cd271dde0aa1b3ad53c1cf6570c7fd97914218fb7c49a79aacc26e",
+      "sha256": "1793861138aa1b0aad9ad8202afe5a16192cee1181582d50956e8e32fe98a201",
+      "bytes": 630054,
+      "packing": [
+        "-resize",
+        "884x802",
+        "-background",
+        "none",
+        "-gravity",
+        "center",
+        "-extent",
+        "900x818"
+      ],
+      "collection": "monsters",
+      "facing": "left",
+      "identityRevealed": false
+    },
+    {
+      "id": "rot",
+      "nameKo": "쇠약의 숨",
+      "role": "skill",
+      "file": "art-runtime/skill/rot.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/18.png",
+      "sourceSha256": "9f1b7adb1f90d7a9abf5f882aa6fa47923e2012ce5501dd047562d30aabf5543",
+      "sha256": "b0f617c8fe2744d394cbc1d1cd43206d6c2570557e2a1157bc8df229c4cab8e2",
+      "bytes": 14548,
+      "packing": [
+        "-crop",
+        "478x478+29+18",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        29,
+        18,
+        478,
+        478
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/rot.png",
+      "nativeFrameSha256": "dca19b65ca47944cd2276bbc99c877ecbe4d2db2c2f635fade49d76ffb610f55"
+    },
+    {
+      "id": "graveCall",
+      "nameKo": "시체의 부름",
+      "role": "skill",
+      "file": "art-runtime/skill/graveCall.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/18.png",
+      "sourceSha256": "9f1b7adb1f90d7a9abf5f882aa6fa47923e2012ce5501dd047562d30aabf5543",
+      "sha256": "5e718bd7bb32795b90b0216461b738cce8f193fe1cbd54f9b5c6037678f0fab0",
+      "bytes": 15726,
+      "packing": [
+        "-crop",
+        "478x478+530+18",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        530,
+        18,
+        478,
+        478
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/graveCall.png",
+      "nativeFrameSha256": "980cb14fb05d705d8b4fef77965123078ca1252ab01b0312944955a14a113d5d"
+    },
+    {
+      "id": "corpseThrone",
+      "nameKo": "시체 군주",
+      "role": "skill",
+      "file": "art-runtime/skill/corpseThrone.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/18.png",
+      "sourceSha256": "9f1b7adb1f90d7a9abf5f882aa6fa47923e2012ce5501dd047562d30aabf5543",
+      "sha256": "78091763c19b1be040d7b26cbb82fb2531c99dc326efd4de30db40d579580b32",
+      "bytes": 14912,
+      "packing": [
+        "-crop",
+        "478x478+1029+17",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        1029,
+        17,
+        478,
+        478
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/corpseThrone.png",
+      "nativeFrameSha256": "5ef3e5cf2ae8ff05c41199b5c83038bac0c273589ac834d550184d5414e5d6e3"
+    },
+    {
+      "id": "toxicMist",
+      "nameKo": "독 안개",
+      "role": "skill",
+      "file": "art-runtime/skill/toxicMist.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/18.png",
+      "sourceSha256": "9f1b7adb1f90d7a9abf5f882aa6fa47923e2012ce5501dd047562d30aabf5543",
+      "sha256": "8cddf6e7a92a0c16254be4b356944d96d36b370be0d2c43079464b3c16f7bb16",
+      "bytes": 15774,
+      "packing": [
+        "-crop",
+        "478x478+30+520",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        30,
+        520,
+        478,
+        478
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/toxicMist.png",
+      "nativeFrameSha256": "dda269e4607e16a1e2e45b9c08453c6a47b7fd623d84d578efce564034c969ce"
+    },
+    {
+      "id": "emberVial",
+      "nameKo": "불씨 약병",
+      "role": "skill",
+      "file": "art-runtime/skill/emberVial.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/18.png",
+      "sourceSha256": "9f1b7adb1f90d7a9abf5f882aa6fa47923e2012ce5501dd047562d30aabf5543",
+      "sha256": "01362ed92a71938d282e72fe1c0631b8bdc143609ca6b2d2e6eb68d0717f2d0c",
+      "bytes": 15894,
+      "packing": [
+        "-crop",
+        "478x478+530+520",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        530,
+        520,
+        478,
+        478
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/emberVial.png",
+      "nativeFrameSha256": "a5cc77f7e509e70bd78fc222cad6bc4356eab493341bfcf9a6acae9b72e547a8"
+    },
+    {
+      "id": "ember",
+      "nameKo": "선명한 불씨",
+      "role": "reward-item",
+      "file": "art-runtime/skill/ember.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/20.png",
+      "sourceSha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "sha256": "5651699c07e5eb586c762c6dad9974a56cc8283baa6f21f94f092ab295891abb",
+      "bytes": 16154,
+      "packing": [
+        "-crop",
+        "461x461+41+20",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        41,
+        20,
+        461,
+        461
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/ember.png",
+      "nativeFrameSha256": "b2c5b497caa84e667f89058897658db6494df79063bb8f3b2ce592d2763537e2"
+    },
+    {
+      "id": "heart",
+      "nameKo": "단단한 심장",
+      "role": "reward-item",
+      "file": "art-runtime/skill/heart.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/20.png",
+      "sourceSha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "sha256": "bbe9d00f6e133be7c75b8fd79913be757999f0912f5ff1c506843ee003161a0d",
+      "bytes": 16122,
+      "packing": [
+        "-crop",
+        "461x461+538+20",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        538,
+        20,
+        461,
+        461
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/heart.png",
+      "nativeFrameSha256": "9ccb9b1709bd4b6ceb7b0f87acfd73e01b6fdc956bcb9754cf0591d04d081958"
+    },
+    {
+      "id": "cinder",
+      "nameKo": "남겨진 온기",
+      "role": "reward-item",
+      "file": "art-runtime/skill/cinder.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/20.png",
+      "sourceSha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "sha256": "04711e22ac60862e8fdaddfc31d21fa90e3ab353c1b0c1aa62f8e08e3abcbd25",
+      "bytes": 15874,
+      "packing": [
+        "-crop",
+        "461x461+1034+20",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        1034,
+        20,
+        461,
+        461
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/cinder.png",
+      "nativeFrameSha256": "5e4b1404f888595757700e96290468882038ff6ca0686e884189750adef2f7b8"
+    },
+    {
+      "id": "bark",
+      "nameKo": "숲의 감싸임",
+      "role": "reward-item",
+      "file": "art-runtime/skill/bark.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/20.png",
+      "sourceSha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "sha256": "25de4c46a68c46f700b861af4c77cd9b996adcbbc76a22855a90ad50e34b4b32",
+      "bytes": 16498,
+      "packing": [
+        "-crop",
+        "461x461+41+526",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        41,
+        526,
+        461,
+        461
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/bark.png",
+      "nativeFrameSha256": "53671561931edeb3b5e748cfcfdb9bd73b1a1a86f0a1b4d2bdbe2c1729d25328"
+    },
+    {
+      "id": "well",
+      "nameKo": "맑은 샘",
+      "role": "reward-item",
+      "file": "art-runtime/skill/well.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/20.png",
+      "sourceSha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "sha256": "52a5b72ff5c76e8aca8f9e2168dbf40920ffbabfbbcb028cf0dabdd6a20bc2e0",
+      "bytes": 16936,
+      "packing": [
+        "-crop",
+        "461x461+538+526",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        538,
+        526,
+        461,
+        461
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/well.png",
+      "nativeFrameSha256": "f16fd7692ac84234ca3760f6a80c8aced60c927a167ee917ca7aea8fb8f5ce85"
+    },
+    {
+      "id": "dew",
+      "nameKo": "새벽의 이슬",
+      "role": "reward-item",
+      "file": "art-runtime/skill/dew.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/20.png",
+      "sourceSha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "sha256": "0d7faff988c34683f53bf68aa3fccb7c1832632e01adbbd1e14d8afc74e640ed",
+      "bytes": 14522,
+      "packing": [
+        "-crop",
+        "461x461+1034+527",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        1034,
+        527,
+        461,
+        461
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/dew.png",
+      "nativeFrameSha256": "ce69ef4880ac4bbb763eb72605aa3b4eae830af9233e34c3255fb04609574e06"
+    },
+    {
+      "id": "gear:focusLens",
+      "nameKo": "유리빛 초점",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-focusLens.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "0571f7386f551001dfd452dbeb061c5cd3a92874b29ea4c4a3ad3afb2e8ad7fa",
+      "bytes": 16966,
+      "packing": [
+        "-crop",
+        "297x297+14+16",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        14,
+        16,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-focusLens.png",
+      "nativeFrameSha256": "64767d4df50a39caebba688226dc833feebd98b3600d7e564009c90439dab59e"
+    },
+    {
+      "id": "gear:echoRune",
+      "nameKo": "울림 고리",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-echoRune.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "9bbdf29d3a92a0e511ce85174e31a550d16353d1c51cd9b2b761e14014050343",
+      "bytes": 16776,
+      "packing": [
+        "-crop",
+        "297x297+323+16",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        323,
+        16,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-echoRune.png",
+      "nativeFrameSha256": "36d427e27f6dcd184aaf7d344c281b95f93a846d2d6822d4100f6671ab9cee1c"
+    },
+    {
+      "id": "gear:embers",
+      "nameKo": "재를 담은 핀",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-embers.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "da8615190715c2049daab7ff5eb6d5bc7194916f4cb22268f4fec2b0da196603",
+      "bytes": 15980,
+      "packing": [
+        "-crop",
+        "297x297+636+16",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        636,
+        16,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-embers.png",
+      "nativeFrameSha256": "f2b753e47d6e0b655085e9917207eb24942870a76401e3a34fe4df62555eee91"
+    },
+    {
+      "id": "gear:edgeDrive",
+      "nameKo": "바람잎 검유",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-edgeDrive.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "41db52d2bf84bc1e8c2a9db96cce70430c74fbdd321c6ee104287689e7e2a462",
+      "bytes": 16652,
+      "packing": [
+        "-crop",
+        "297x297+945+16",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        945,
+        16,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-edgeDrive.png",
+      "nativeFrameSha256": "bdbbaf1ade06dd9b56233ffa1d398f223c9489318ac851e35a1f6a6f04e0127b"
+    },
+    {
+      "id": "gear:mirrorEdge",
+      "nameKo": "거울 조각 검집",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-mirrorEdge.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "6f489156e56af09f1e1ecb9d0e64fa0aff3fc3e5165e867725965bf72afbf4e0",
+      "bytes": 15220,
+      "packing": [
+        "-crop",
+        "297x297+14+324",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        14,
+        324,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-mirrorEdge.png",
+      "nativeFrameSha256": "8793f08a5578b6d455d95326ad534a60cdb8d5c0f4400d70b9269c00a495e9b5"
+    },
+    {
+      "id": "gear:pairedRunes",
+      "nameKo": "쌍문장 숫돌",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-pairedRunes.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "e5f0561ebc4758f2c99a47f531e4dc6ab78f5c3593cb0e42ede3ad6510c87db2",
+      "bytes": 15650,
+      "packing": [
+        "-crop",
+        "297x297+323+324",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        323,
+        324,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-pairedRunes.png",
+      "nativeFrameSha256": "54acb52ecf9b46e8d72a5094cb3964878fe95266574602eaf8b9312a8b14c71f"
+    },
+    {
+      "id": "gear:denseArmor",
+      "nameKo": "겹수피 어깨덮개",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-denseArmor.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "ec76e1c558f188ae47c9df0798cacf76d79d141c66ff1d396b0a49c2365dc4fe",
+      "bytes": 18112,
+      "packing": [
+        "-crop",
+        "297x297+635+324",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        635,
+        324,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-denseArmor.png",
+      "nativeFrameSha256": "c6a37557cc40f9b1a9a92b6c724bf5c3e19f58918f23fcda87603c07c0e94b5c"
+    },
+    {
+      "id": "gear:reservoir",
+      "nameKo": "이슬 담는 병",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-reservoir.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "8f404d685b0126b1d8431c63592d140a976167f03a2522802c730c3574a347df",
+      "bytes": 15604,
+      "packing": [
+        "-crop",
+        "297x297+945+324",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        945,
+        324,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-reservoir.png",
+      "nativeFrameSha256": "1bd9fa7257d1aba5f97cd939bab82121e147cfee75dcac963c60be746b4609ef"
+    },
+    {
+      "id": "gear:thorns",
+      "nameKo": "가시 매듭",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-thorns.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "adc45ad2182ad461bd0774e8dff1b985200142ac7b79f9bbad3bce433a67a9f8",
+      "bytes": 17012,
+      "packing": [
+        "-crop",
+        "297x297+14+632",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        14,
+        632,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-thorns.png",
+      "nativeFrameSha256": "b94731336123104f70a9df73926b0eb4f13f323de20c029534840a1d06cb03ed"
+    },
+    {
+      "id": "gear:graveInk",
+      "nameKo": "뼈촉 깃펜",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-graveInk.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "3a6fde088804fd01b77dacb78fdc4b788a1442d1f040909a61d1059ae8689316",
+      "bytes": 15278,
+      "packing": [
+        "-crop",
+        "297x297+324+632",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        324,
+        632,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-graveInk.png",
+      "nativeFrameSha256": "6dd8254c332bdddcd7e51c5b940cf820c95befe7db04c8867868f05133620227"
+    },
+    {
+      "id": "gear:siphonSeal",
+      "nameKo": "붉은 실 인장",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-siphonSeal.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "28b1e72a123328e13bd129465844ee20264884e38864fcf905f3026338a266a0",
+      "bytes": 16950,
+      "packing": [
+        "-crop",
+        "297x297+636+632",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        636,
+        632,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-siphonSeal.png",
+      "nativeFrameSha256": "f58cfee64adb08a22d4b91ee9d6689e0cf9ffe60b4426f1e45e1c63dd38d523e"
+    },
+    {
+      "id": "gear:wispChorus",
+      "nameKo": "망령의 작은 종",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-wispChorus.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "cff597644ab1ffce63de1ae64669b982e89d2abf9d010370de512c898463dda2",
+      "bytes": 16382,
+      "packing": [
+        "-crop",
+        "297x297+945+632",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        945,
+        632,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-wispChorus.png",
+      "nativeFrameSha256": "ad092a28e56af05c0f8fc18147b175f36bf2d78e405971460fe13aa2780d3d8f"
+    },
+    {
+      "id": "gear:gearTrain",
+      "nameKo": "맞춤 황동 나사",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-gearTrain.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "645db93f97477f572f43db9012f6b7c127110e7cdedb5b9aa29717a682d0c99e",
+      "bytes": 17148,
+      "packing": [
+        "-crop",
+        "297x297+14+942",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        14,
+        942,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-gearTrain.png",
+      "nativeFrameSha256": "956a0de28fc26d8aaaedfd48185367558c955a37f449b1af367312bba2efba5e"
+    },
+    {
+      "id": "gear:blastSalt",
+      "nameKo": "붉은 촉매 주머니",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-blastSalt.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "2e0bb3121b04b38f6c371496737440be4bd99488de1f3e7af5f635bc22276283",
+      "bytes": 17348,
+      "packing": [
+        "-crop",
+        "297x297+324+942",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        324,
+        942,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-blastSalt.png",
+      "nativeFrameSha256": "c58c01172596c3c381529766e19fa6489c9e06303f58dbb27c247a7dff0c2d4e"
+    },
+    {
+      "id": "gear:capacitor",
+      "nameKo": "유리 축전통",
+      "role": "equipment",
+      "file": "art-runtime/skill/gear-capacitor.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/21.png",
+      "sourceSha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "sha256": "e7e303fdb0e2c05488f0574051cf7d0566f64d51c51d7ba0bcf699c6d7fb1c55",
+      "bytes": 15498,
+      "packing": [
+        "-crop",
+        "297x297+636+942",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "skillIcons",
+      "atlasCrop": [
+        636,
+        942,
+        297,
+        297
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/gear-capacitor.png",
+      "nativeFrameSha256": "ff4aee8459a1e9ce01ca7d6a703c34b49ed2ec602543b34c6509c7b8d4bee850"
+    },
+    {
+      "id": "sigilForesight",
+      "nameKo": "눈의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilForesight.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "a2ae9836e43b1051049e2fb30526cb2257eb10c9a65a0c6c1b7c53235ffa2eed",
+      "bytes": 15702,
+      "packing": [
+        "-crop",
+        "341x341+12+12",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        12,
+        12,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilForesight.png",
+      "nativeFrameSha256": "417247a49c1ea42e7ade892de2edb3a6943048a7ace6e6bd329ad0b32138051b"
+    },
+    {
+      "id": "sigilCalm",
+      "nameKo": "잔잔한 물결 방패의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilCalm.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "736117ca2b8ae22f756cf79978bbe7db97812037772476d8391f65c3b2f4eeb9",
+      "bytes": 16090,
+      "packing": [
+        "-crop",
+        "341x341+372+12",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        372,
+        12,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilCalm.png",
+      "nativeFrameSha256": "cca2b48aee808fad84229eca759d2b6776fa4fa7ba03c8680db8e57620726f4b"
+    },
+    {
+      "id": "sigilBreaker",
+      "nameKo": "금 간 보호막의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilBreaker.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "9b71cc1a65f0a34f5afb12a5717fdcb63fcc105ecb5551bef5e08f30fa7a55f4",
+      "bytes": 15658,
+      "packing": [
+        "-crop",
+        "341x341+734+12",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        734,
+        12,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilBreaker.png",
+      "nativeFrameSha256": "a14dd1537f9f02478f150094f7a3c471df3a1236e652bfcc892f5c85d95b243e"
+    },
+    {
+      "id": "sigilScatter",
+      "nameKo": "흩어지는 불꽃의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilScatter.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "45612f6e25450d76cca85d40a0303d65797dec80e6063fe1a8ae148268ff446a",
+      "bytes": 16666,
+      "packing": [
+        "-crop",
+        "341x341+1096+12",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        1096,
+        12,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilScatter.png",
+      "nativeFrameSha256": "f46b0df7d5a3eab871372305429e7c2addceef30484f57224a9016161618f143"
+    },
+    {
+      "id": "sigilEmber",
+      "nameKo": "잿불의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilEmber.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "e8542355b486dc3fe811c612762e7707cb69bc7a1484e75d4f3fa16d04c781d8",
+      "bytes": 15980,
+      "packing": [
+        "-crop",
+        "341x341+10+374",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        10,
+        374,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilEmber.png",
+      "nativeFrameSha256": "fd17129e635d35455d0f57e25f9f8e25d48c76ea0de339ca956e798ee0d993a3"
+    },
+    {
+      "id": "sigilEcho",
+      "nameKo": "세 겹 고리의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilEcho.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "01fb11240bad4ee74b16db57050f99df0ac454ee4f46e2fafd610846fa76fc60",
+      "bytes": 15038,
+      "packing": [
+        "-crop",
+        "341x341+372+374",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        372,
+        374,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilEcho.png",
+      "nativeFrameSha256": "a246c1dd57a31c456b8e1f3a2f3234993951eff64759985796489576c3127bdf"
+    },
+    {
+      "id": "sigilWard",
+      "nameKo": "되비치는 거울의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilWard.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "aff8061b5ed226ffebaefde5df71a87ac9b6d04702f34e2502f2e67d767cd496",
+      "bytes": 16152,
+      "packing": [
+        "-crop",
+        "341x341+734+374",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        734,
+        374,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilWard.png",
+      "nativeFrameSha256": "9b71f217b8d4ab6e50f883b2df4df57f37cd6228d8ba949afb5411e7a9b623c3"
+    },
+    {
+      "id": "sigilHunger",
+      "nameKo": "이빨의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilHunger.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "600abe1f10b2e789c606f6c42d10c8d260bbed4bf0fda9dfa5ce23deef30f3e2",
+      "bytes": 14804,
+      "packing": [
+        "-crop",
+        "341x341+1096+373",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        1096,
+        373,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilHunger.png",
+      "nativeFrameSha256": "bc7cc5bb90e82e6fe11654f363b8c83bd8ccd893d7f22f54f5d805d28644d39c"
+    },
+    {
+      "id": "sigilPure",
+      "nameKo": "맑은 잎의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilPure.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "17a4555fec227fb8445c748bb4bd7476ea04fa0ebfad0a33566f682cc35ea597",
+      "bytes": 15706,
+      "packing": [
+        "-crop",
+        "341x341+12+735",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        12,
+        735,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilPure.png",
+      "nativeFrameSha256": "951485483105211eee70381a4d086d992dba93f02d7a4d39be1f0cd93e435f6e"
+    },
+    {
+      "id": "sigilFirst",
+      "nameKo": "앞으로 기운 모래시계의 문장",
+      "role": "sigil",
+      "file": "art-runtime/sigil/sigilFirst.webp",
+      "w": 112,
+      "h": 112,
+      "source": "art/b-source/codex-2026-12-09/22.png",
+      "sourceSha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "sha256": "c00d9c20b6a23216c605b4f2abb1e3df43ce0c4bf3074b2a1128b6380031326b",
+      "bytes": 17042,
+      "packing": [
+        "-crop",
+        "341x341+372+735",
+        "+repage",
+        "-resize",
+        "112x112"
+      ],
+      "collection": "sigils",
+      "atlasCrop": [
+        372,
+        735,
+        341,
+        341
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-09/frames/sigilFirst.png",
+      "nativeFrameSha256": "8ec7ebddccfa99458b51a7d47589bb43977d3cdcc06dd67f3c9a10abca74e6fe"
+    },
+    {
+      "id": "toxin",
+      "nameKo": "독 안개",
+      "role": "fx",
+      "file": "art-runtime/fx/fx-toxin.webp",
+      "w": 768,
+      "h": 512,
+      "source": "art/b-source/codex-2026-12-09/12.png",
+      "sourceSha256": "d6070e23079928e1b33d1985f26746f66ade990fc23d52774364f0936636f931",
+      "sha256": "cc17955f8095846c9c36735b81faf9f27a1954f2572b0fb3d382f9f6bb6d808e",
+      "bytes": 285864,
+      "packing": [
+        "-resize",
+        "768x512"
+      ],
+      "collection": "fx",
+      "frames": [
+        [
+          6,
+          6,
+          244,
+          244
+        ],
+        [
+          262,
+          6,
+          244,
+          244
+        ],
+        [
+          518,
+          6,
+          244,
+          244
+        ],
+        [
+          6,
+          262,
+          244,
+          244
+        ],
+        [
+          262,
+          262,
+          244,
+          244
+        ],
+        [
+          518,
+          262,
+          244,
+          244
+        ]
+      ],
+      "frameMs": 70,
+      "frameCount": 6,
+      "sharedScale": true
+    },
+    {
+      "id": "raise",
+      "nameKo": "시체 소환",
+      "role": "fx",
+      "file": "art-runtime/fx/fx-raise.webp",
+      "w": 768,
+      "h": 512,
+      "source": "art/b-source/codex-2026-12-09/13.png",
+      "sourceSha256": "44d795dfe255a94152cfad3cd9af7cfd56c833e0963e24fc7c3e482a4b8baa5c",
+      "sha256": "e348471ae7cdfa9a26e964f70d9e733a677945f3f9a87ab7f9a2d02ed264a0f1",
+      "bytes": 325750,
+      "packing": [
+        "-resize",
+        "768x512"
+      ],
+      "collection": "fx",
+      "frames": [
+        [
+          6,
+          6,
+          244,
+          244
+        ],
+        [
+          262,
+          6,
+          244,
+          244
+        ],
+        [
+          518,
+          6,
+          244,
+          244
+        ],
+        [
+          6,
+          262,
+          244,
+          244
+        ],
+        [
+          262,
+          262,
+          244,
+          244
+        ],
+        [
+          518,
+          262,
+          244,
+          244
+        ]
+      ],
+      "frameMs": 70,
+      "frameCount": 6,
+      "sharedScale": true
+    },
+    {
+      "id": "reagent",
+      "nameKo": "시약 혼합 폭발",
+      "role": "fx",
+      "file": "art-runtime/fx/fx-reagent.webp",
+      "w": 768,
+      "h": 512,
+      "source": "art/b-source/codex-2026-12-09/14.png",
+      "sourceSha256": "14ceba6f7c9289a045dde9343cda3b8a3fadbc1508daaea3504339bebcb9459d",
+      "sha256": "213759cd7a878400b9d9dad3c4b40a0086fc6f48226f7213bc298c7df0d2e28c",
+      "bytes": 196354,
+      "packing": [
+        "-resize",
+        "768x512"
+      ],
+      "collection": "fx",
+      "frames": [
+        [
+          6,
+          6,
+          244,
+          244
+        ],
+        [
+          262,
+          6,
+          244,
+          244
+        ],
+        [
+          518,
+          6,
+          244,
+          244
+        ],
+        [
+          6,
+          262,
+          244,
+          244
+        ],
+        [
+          262,
+          262,
+          244,
+          244
+        ],
+        [
+          518,
+          262,
+          244,
+          244
+        ]
+      ],
+      "frameMs": 70,
+      "frameCount": 6,
+      "sharedScale": true
+    },
+    {
+      "id": "ending-snow",
+      "nameKo": "엔딩 · 눈길",
+      "role": "illustration",
+      "file": "art-runtime/illus/ending-snow.webp",
+      "w": 800,
+      "h": 450,
+      "source": "art/b-source/codex-2026-12-09/10.png",
+      "sourceSha256": "72630a95b0f70a5685472dac0e1c8a2158024134ef8c401e1af1b589cb7540bd",
+      "sha256": "6731dfd8bde6ecc7f54454fb21cf92294ea25c9b15faf6542b5f4e2a7e9033f3",
+      "bytes": 490004,
+      "packing": [
+        "-resize",
+        "800x450^",
+        "-gravity",
+        "center",
+        "-extent",
+        "800x450",
+        "-alpha",
+        "off"
+      ],
+      "collection": "illustrations"
+    },
+    {
+      "id": "ending-archive",
+      "nameKo": "엔딩 · 낡은 기록실",
+      "role": "illustration",
+      "file": "art-runtime/illus/ending-archive.webp",
+      "w": 800,
+      "h": 450,
+      "source": "art/b-source/codex-2026-12-09/09.png",
+      "sourceSha256": "b2037ab1da34c7349241d3605009fee55f097602ffebdb5657685c439e2638b6",
+      "sha256": "1a1288a96fe4aa327fb683fc4ef0d54be4424cc246b446e4f4730d6bb5b6ea58",
+      "bytes": 526100,
+      "packing": [
+        "-resize",
+        "800x450^",
+        "-gravity",
+        "center",
+        "-extent",
+        "800x450",
+        "-alpha",
+        "off"
+      ],
+      "collection": "illustrations"
+    },
+    {
+      "id": "ending-summer",
+      "nameKo": "엔딩 · 여름의 불빛",
+      "role": "illustration",
+      "file": "art-runtime/illus/ending-summer.webp",
+      "w": 800,
+      "h": 450,
+      "source": "art/b-source/codex-2026-12-09/11.png",
+      "sourceSha256": "c2dbada62fc891b67b3b2200c9899e37a97fdb4b1fe217bc51c068985bb97d59",
+      "sha256": "2ee471931d18c6e4832bd1eb95b614a509439e0b98297ea8f21d431509a4a8c8",
+      "bytes": 538456,
+      "packing": [
+        "-resize",
+        "800x450^",
+        "-gravity",
+        "center",
+        "-extent",
+        "800x450",
+        "-alpha",
+        "off"
+      ],
+      "collection": "illustrations"
+    },
+    {
+      "id": "ending-bridge",
+      "nameKo": "엔딩 마지막 장 · 돌다리와 잘린 리본",
+      "role": "illustration",
+      "file": "art-runtime/illus/ending-bridge.webp",
+      "w": 800,
+      "h": 1200,
+      "source": "art/b-source/codex-2026-12-09/08.png",
+      "sourceSha256": "0b1e2f54e2048daf5f9b809c5d496766e93c0652d8085d03d6e621e3526b0d5c",
+      "sha256": "f044715ee8b750fd206495af05349cd7651ed45bbc0f78a59faa2ef38682f1f8",
+      "bytes": 1435118,
+      "packing": [
+        "-resize",
+        "800x1200^",
+        "-gravity",
+        "center",
+        "-extent",
+        "800x1200",
+        "-alpha",
+        "off"
+      ],
+      "collection": "illustrations"
+    },
+    {
+      "id": "icon-512",
+      "nameKo": "스토어 앱 아이콘",
+      "role": "store-icon",
+      "file": "assets/ui/icon-512.png",
+      "w": 512,
+      "h": 512,
+      "source": "art/b-source/codex-2026-12-09/16.png",
+      "sourceSha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "sha256": "79f5dc8b435a2506e00325fdf2f91892f87dc5dc463d92fbfef6046f1eb23137",
+      "bytes": 422292,
+      "packing": [
+        "-resize",
+        "512x512",
+        "-alpha",
+        "off"
+      ]
+    },
+    {
+      "id": "icon-192",
+      "nameKo": "PWA 앱 아이콘 · 동일 그림 파생본",
+      "role": "derived-pwa-icon",
+      "file": "assets/ui/icon-192.png",
+      "w": 192,
+      "h": 192,
+      "source": "art/b-source/codex-2026-12-09/16.png",
+      "sourceSha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "sha256": "8128eb7b328071102fa94997dae7ee69077419ea78ffaa1d55c3d1a91d987b31",
+      "bytes": 72052,
+      "packing": [
+        "-resize",
+        "192x192",
+        "-alpha",
+        "off"
+      ]
+    },
+    {
+      "id": "icon-adaptive-foreground-432",
+      "nameKo": "적응형 앱 아이콘 전경",
+      "role": "adaptive-foreground",
+      "file": "store/icon-adaptive-foreground-432.png",
+      "w": 432,
+      "h": 432,
+      "source": "art/b-source/codex-2026-12-09/15.png",
+      "sourceSha256": "d6f7b97fd725351a0f318130c58b3f44ac5a3a48f49298a6e1cccad07176f563",
+      "sha256": "2f5220a94ccac91f2d7575fb26e961c29dd766d5201b6456043a4d050df19a32",
+      "bytes": 112968,
+      "packing": [
+        "-crop",
+        "999x1138+124+42",
+        "+repage",
+        "-resize",
+        "284x284",
+        "-background",
+        "none",
+        "-gravity",
+        "center",
+        "-extent",
+        "432x432"
+      ],
+      "safeArea": [
+        72,
+        72,
+        288,
+        288
+      ],
+      "recommendedBackground": "#15313a"
+    },
+    {
+      "id": "feature-1024x500",
+      "nameKo": "구글 플레이 대표 이미지",
+      "role": "store-feature",
+      "file": "store/feature-1024x500.png",
+      "w": 1024,
+      "h": 500,
+      "source": "art/b-source/codex-2026-12-09/17.png",
+      "sourceSha256": "50ce4de7a555a8ab1abdf88f086d9aa628d6746a95ff4754deba3cd6b4fc15ac",
+      "sha256": "f0619970a1b0105d26487ce9114f9af4b0e103e9413a49ca067499f7d488258c",
+      "bytes": 874459,
+      "packing": [
+        "-crop",
+        "1536x750+0+90",
+        "+repage",
+        "-resize",
+        "1024x500",
+        "-alpha",
+        "off"
+      ],
+      "onlyText": "시간과 저주와 마법사"
+    }
+  ],
+  "skillFxOverrides": {
+    "rot": "curse",
+    "graveCall": "raise",
+    "toxicMist": "toxin",
+    "detonate": "reagent",
+    "emberVial": "fire-impact"
+  },
+  "baseArtPreserved": true
+}

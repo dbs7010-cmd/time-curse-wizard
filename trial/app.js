@@ -154,7 +154,7 @@ function syncPainting(){
   }
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
-  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,defeated:state.scene==='reward'}:null});
+  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle?.finale&&state.battle.hp<=state.battle.maxHp*.35),defeated:state.scene==='reward'}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
@@ -420,7 +420,7 @@ function renderConclusion(panel){
       const tag=data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
-      choice.append(h('small','reward-rarity',tag),['active','passive','basic','fusion'].includes(data.type)?skillArt(data.skill||id,icon(data.icon),'reward-art'):icon(data.icon),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),skillArt(['active','passive','basic','fusion'].includes(data.type)?data.skill||id:id,icon(data.icon),'reward-art'),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate?.type==='fusion'){

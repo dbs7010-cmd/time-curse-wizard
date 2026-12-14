@@ -195,7 +195,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
       else{
         const stage=encounter?.stage||0,boss=enemyIsBoss(encounter?.enemy);
-        const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss);
+        const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss,Boolean(encounter?.unmasked));
         if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화를 불러오지 못했어요.');
         fitBackground(background,height);
         // Depth, not a line-up: the hero is near the viewer in the lower left (a half-length

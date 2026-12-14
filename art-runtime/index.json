@@ -951,19 +951,19 @@
    "file": "monster/final-boss.webp",
    "w": 900,
    "h": 818,
-   "name": "최종 보스",
-   "season": null,
+   "name": "시간의 악마 · 가면",
    "kind": "final-boss",
-   "returned": false
+   "returned": false,
+   "season": null
   },
   "final-boss-unmasked": {
    "file": "monster/final-boss-unmasked.webp",
    "w": 900,
    "h": 818,
-   "name": "가면이 벗겨진 악마",
-   "season": null,
+   "name": "시간의 악마 · 가면이 떨어지는 순간",
    "kind": "final-boss",
-   "returned": false
+   "returned": false,
+   "season": null
   }
  },
  "fx": {
@@ -1625,126 +1625,135 @@
   },
   "toxin": {
    "file": "fx/fx-toxin.webp",
+   "w": 768,
+   "h": 512,
    "frames": [
     [
-     0,
-     0,
-     256,
-     256
+     6,
+     6,
+     244,
+     244
     ],
     [
-     256,
-     0,
-     256,
-     256
+     262,
+     6,
+     244,
+     244
     ],
     [
-     512,
-     0,
-     256,
-     256
+     518,
+     6,
+     244,
+     244
     ],
     [
-     0,
-     256,
-     256,
-     256
+     6,
+     262,
+     244,
+     244
     ],
     [
-     256,
-     256,
-     256,
-     256
+     262,
+     262,
+     244,
+     244
     ],
     [
-     512,
-     256,
-     256,
-     256
+     518,
+     262,
+     244,
+     244
     ]
-   ]
+   ],
+   "frameMs": 70
   },
   "raise": {
    "file": "fx/fx-raise.webp",
+   "w": 768,
+   "h": 512,
    "frames": [
     [
-     0,
-     0,
-     256,
-     256
+     6,
+     6,
+     244,
+     244
     ],
     [
-     256,
-     0,
-     256,
-     256
+     262,
+     6,
+     244,
+     244
     ],
     [
-     512,
-     0,
-     256,
-     256
+     518,
+     6,
+     244,
+     244
     ],
     [
-     0,
-     256,
-     256,
-     256
+     6,
+     262,
+     244,
+     244
     ],
     [
-     256,
-     256,
-     256,
-     256
+     262,
+     262,
+     244,
+     244
     ],
     [
-     512,
-     256,
-     256,
-     256
+     518,
+     262,
+     244,
+     244
     ]
-   ]
+   ],
+   "frameMs": 70
   },
   "reagent": {
    "file": "fx/fx-reagent.webp",
+   "w": 768,
+   "h": 512,
    "frames": [
     [
-     0,
-     0,
-     256,
-     256
+     6,
+     6,
+     244,
+     244
     ],
     [
-     256,
-     0,
-     256,
-     256
+     262,
+     6,
+     244,
+     244
     ],
     [
-     512,
-     0,
-     256,
-     256
+     518,
+     6,
+     244,
+     244
     ],
     [
-     0,
-     256,
-     256,
-     256
+     6,
+     262,
+     244,
+     244
     ],
     [
-     256,
-     256,
-     256,
-     256
+     262,
+     262,
+     244,
+     244
     ],
     [
-     512,
-     256,
-     256,
-     256
+     518,
+     262,
+     244,
+     244
     ]
-   ]
+   ],
+   "frameMs": 70
   }
  },
  "anchors": {
@@ -2020,18 +2029,18 @@
   },
   "ending-snow": {
    "file": "illus/ending-snow.webp",
-   "w": 1000,
-   "h": 563
+   "w": 800,
+   "h": 450
   },
   "ending-archive": {
    "file": "illus/ending-archive.webp",
-   "w": 1000,
-   "h": 563
+   "w": 800,
+   "h": 450
   },
   "ending-summer": {
    "file": "illus/ending-summer.webp",
-   "w": 1000,
-   "h": 563
+   "w": 800,
+   "h": 450
   }
  },
  "portraits": {
@@ -2216,19 +2225,184 @@
    "file": "skill/potion.webp"
   },
   "rot": {
-   "file": "skill/rot.webp"
+   "file": "skill/rot.webp",
+   "w": 112,
+   "h": 112
   },
   "graveCall": {
-   "file": "skill/graveCall.webp"
+   "file": "skill/graveCall.webp",
+   "w": 112,
+   "h": 112
   },
   "corpseThrone": {
-   "file": "skill/corpseThrone.webp"
+   "file": "skill/corpseThrone.webp",
+   "w": 112,
+   "h": 112
   },
   "toxicMist": {
-   "file": "skill/toxicMist.webp"
+   "file": "skill/toxicMist.webp",
+   "w": 112,
+   "h": 112
   },
   "emberVial": {
-   "file": "skill/emberVial.webp"
+   "file": "skill/emberVial.webp",
+   "w": 112,
+   "h": 112
+  },
+  "ember": {
+   "file": "skill/ember.webp",
+   "w": 112,
+   "h": 112
+  },
+  "heart": {
+   "file": "skill/heart.webp",
+   "w": 112,
+   "h": 112
+  },
+  "cinder": {
+   "file": "skill/cinder.webp",
+   "w": 112,
+   "h": 112
+  },
+  "bark": {
+   "file": "skill/bark.webp",
+   "w": 112,
+   "h": 112
+  },
+  "well": {
+   "file": "skill/well.webp",
+   "w": 112,
+   "h": 112
+  },
+  "dew": {
+   "file": "skill/dew.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:focusLens": {
+   "file": "skill/gear-focusLens.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:echoRune": {
+   "file": "skill/gear-echoRune.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:embers": {
+   "file": "skill/gear-embers.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:edgeDrive": {
+   "file": "skill/gear-edgeDrive.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:mirrorEdge": {
+   "file": "skill/gear-mirrorEdge.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:pairedRunes": {
+   "file": "skill/gear-pairedRunes.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:denseArmor": {
+   "file": "skill/gear-denseArmor.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:reservoir": {
+   "file": "skill/gear-reservoir.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:thorns": {
+   "file": "skill/gear-thorns.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:graveInk": {
+   "file": "skill/gear-graveInk.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:siphonSeal": {
+   "file": "skill/gear-siphonSeal.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:wispChorus": {
+   "file": "skill/gear-wispChorus.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:gearTrain": {
+   "file": "skill/gear-gearTrain.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:blastSalt": {
+   "file": "skill/gear-blastSalt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:capacitor": {
+   "file": "skill/gear-capacitor.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilForesight": {
+   "file": "sigil/sigilForesight.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilCalm": {
+   "file": "sigil/sigilCalm.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilBreaker": {
+   "file": "sigil/sigilBreaker.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilScatter": {
+   "file": "sigil/sigilScatter.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilEmber": {
+   "file": "sigil/sigilEmber.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilEcho": {
+   "file": "sigil/sigilEcho.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilWard": {
+   "file": "sigil/sigilWard.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilHunger": {
+   "file": "sigil/sigilHunger.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilPure": {
+   "file": "sigil/sigilPure.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilFirst": {
+   "file": "sigil/sigilFirst.webp",
+   "w": 112,
+   "h": 112
   }
  },
  "skillFx": {
@@ -2284,5 +2458,57 @@
   "graveCall": "raise",
   "emberVial": "fire-impact",
   "rot": "curse"
+ },
+ "sigils": {
+  "sigilForesight": {
+   "file": "sigil/sigilForesight.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilCalm": {
+   "file": "sigil/sigilCalm.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilBreaker": {
+   "file": "sigil/sigilBreaker.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilScatter": {
+   "file": "sigil/sigilScatter.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilEmber": {
+   "file": "sigil/sigilEmber.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilEcho": {
+   "file": "sigil/sigilEcho.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilWard": {
+   "file": "sigil/sigilWard.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilHunger": {
+   "file": "sigil/sigilHunger.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilPure": {
+   "file": "sigil/sigilPure.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sigilFirst": {
+   "file": "sigil/sigilFirst.webp",
+   "w": 112,
+   "h": 112
+  }
  }
 }
