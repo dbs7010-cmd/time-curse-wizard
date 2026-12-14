@@ -22,7 +22,7 @@ import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLA
 import { createJourneyViews } from './journey-view.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 
-const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]);
+const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
 const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
 const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;};
@@ -154,7 +154,7 @@ function syncPainting(){
   }
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
-  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle?.finale&&state.battle.hp<=state.battle.maxHp*.35),defeated:state.scene==='reward'}:null});
+  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle?.finale&&state.battle.hp<=state.battle.maxHp*.35),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 

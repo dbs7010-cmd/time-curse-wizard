@@ -16,7 +16,7 @@ const MAGIC_TINT={fireball:0xffb066,ashBrand:0xff9a6a,comet:0xc8b8ff,splitSpark:
 const FAMILY_TINT={'fire-impact':0xffb066,curse:0xb48cff,spark:0xffe27a,frost:0xbfe6ff,heal:0xc8f0a8,ward:0xcfe4ff,'blade-slash':0xe8f0ff};
 
 export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initialKeys=[]}={}){
-  let lastCast=null,pendingHeavy=false,pendingHits=1,scene,backdrop,shadeTop,shadeBottom,hero,enemy,enemyShadow,art='',story=true,season='spring',reverse=false,encounter=null,flash='',particles=0,idle=[];
+  let corpses=new Map(),wisps=[],lastCast=null,pendingHeavy=false,pendingHits=1,scene,backdrop,shadeTop,shadeBottom,hero,enemy,enemyShadow,art='',story=true,season='spring',reverse=false,encounter=null,flash='',particles=0,idle=[];
   let retained=new Set(initialKeys.filter(key=>B_MANIFEST[key]));
   const live=new Set(),variants=new Set();
   let resolveReady,rejectReady;
@@ -144,6 +144,47 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);
     sprite.setTexture(key).setData('baseKey',key).setOrigin(.5,1).setScale(scale).setData('scale',scale).setPosition(box.x+box.w/2,box.y+box.h).setAlpha(1).setVisible(true);
   }
+  // 네크로맨서: raised corpses stand on the field between the hero and the enemy, pale and turned
+  // toward the foe; wisps hover over the hero's shoulder. They step in when they strike.
+  function placeAllies(height,ground,stage){
+    corpses=new Map();wisps=[];
+    const list=(encounter?.minions||[]).slice(0,2);
+    list.forEach((m,i)=>{
+      const key=enemyKey(m.id,stage,false);if(!key||!scene.textures.exists(key))return;
+      const sprite=keep(scene.add.image(0,0,key).setDepth(i?6.2:6.4).setFlipX(true).setTint(0xb8a4e6).setAlpha(.94));
+      const box={w:250,h:Math.min(height*.3,280)},x=W*(.52-.14*i),base=Math.min(height-20,ground+70+i*30);
+      const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);
+      sprite.setOrigin(.5,1).setScale(scale).setData('scale',scale).setPosition(x,base);
+      const shadow=keep(scene.add.ellipse(x,base-3,sprite.displayWidth*.7,14,0x05090b,.4).setDepth(sprite.depth-.1));
+      corpses.set(m.name,{sprite,shadow});
+      if(motion())idle.push(scene.tweens.add({targets:sprite,y:base-5,duration:1300+i*200,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+    });
+    const count=Math.min(3,encounter?.wisps||0);
+    for(let i=0;i<count;i++){
+      const x=120+i*95,y=height*.5-30*(i%2);
+      const glow=keep(scene.add.circle(x,y,26,0xbfe8ff,.25).setDepth(7).setBlendMode(Phaser.BlendModes.ADD)),core=keep(scene.add.circle(x,y,10,0xeaf8ff,.95).setDepth(7.1).setBlendMode(Phaser.BlendModes.ADD));
+      wisps.push({glow,core});
+      if(motion())idle.push(scene.tweens.add({targets:[glow,core],y:y-22,x:x+12,duration:1100+i*170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+    }
+  }
+  async function corpseStrike(name){
+    const ally=corpses.get(name)||[...corpses.values()][0];if(!ally||!motion())return;
+    const {sprite}=ally,x=sprite.x,y=sprite.y,to=anchor('enemy');
+    await tween(sprite,{x:x+(to.x-x)*.55,y:y-28,duration:120,ease:'Quad.easeIn'});
+    scene.tweens.add({targets:sprite,x,y,duration:duration(200),ease:'Quad.easeOut'});
+  }
+  async function corpseHurt(name,lost=false){
+    const ally=corpses.get(name);if(!ally)return;const {sprite,shadow}=ally;
+    if(lost){corpses.delete(name);await tween([sprite,shadow],{alpha:0,y:'+=30',duration:300});discard(sprite);discard(shadow);return;}
+    if(!motion())return;const x=sprite.x;sprite.setTint(0xff7a6a);
+    await tween(sprite,{x:x-16,duration:70,yoyo:true});sprite.x=x;sprite.setTint(0xb8a4e6);
+  }
+  async function wispVolley(){
+    if(!motion()||!wisps.length)return;const to=anchor('enemy');
+    await Promise.all(wisps.map(({core},i)=>{const ghost=keep(scene.add.circle(core.x,core.y,12,0xeaf8ff,1).setDepth(21).setBlendMode(Phaser.BlendModes.ADD));
+      return wait(i*50).then(()=>tween(ghost,{x:to.x+(i-1)*30,y:to.y,duration:200,ease:'Sine.easeIn'})).then(()=>discard(ghost));}));
+  }
+
   function startIdle(){
     for(const t of idle)t.remove();idle=[];
     if(!motion()||story)return;
@@ -208,6 +249,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.7,Math.max(16,enemy.displayWidth*.08)).setVisible(true);
         // After a win the field stays with the hero alone; the beaten enemy is gone.
         if(encounter?.defeated){enemy.setVisible(false);enemyShadow.setVisible(false);}
+        placeAllies(height,ground,stage);
       }
       paintShades(height);startIdle();prune();
       if(changed&&motion())scene.cameras.main.fadeIn(duration(420),14,26,22);
@@ -219,7 +261,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         const dot=Boolean(event.label||event.poison||event.cost),heavy=event.target==='player'&&!dot&&pendingHeavy;
         // Corpses strike on their own: the hero stays put, a pale claw lands on the enemy.
         const minion=event.spell==='corpse';
-        if(minion&&event.target==='enemy')void fx.attack('corpse',{hit:1});
+        if(minion&&event.target==='enemy'){await corpseStrike(event.corpse);void fx.attack('corpse',{hit:1});}
+        else if(event.spell==='summon'&&event.target==='enemy')await wispVolley();
         else if(!dot&&event.target==='enemy')await heroAttack(event.spell,event);
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
@@ -234,7 +277,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       else if(event.type==='enemyPrepare'){await burst('ward',anchor('enemy').x,anchor('enemy').y,{size:440,tint:0xffd9a0});}
       else if(event.type==='enemyAttack'){pendingHeavy=Boolean(event.heavy);pendingHits=event.hits||1;}
       // A blow taken by a corpse: the enemy lunges, the corpse card shakes (app.js).
-      else if(event.type==='minionHit'){if(!event.hit&&motion()){const x=enemy.x;await tween(enemy,{x:x-34,duration:110,yoyo:true});}}
+      else if(event.type==='minionHit'){if(!event.hit&&motion()){const x=enemy.x;await tween(enemy,{x:x-34,duration:110,yoyo:true});}await corpseHurt(event.name);}
+      else if(event.type==='minionLost'){await corpseHurt(event.name,true);}
       else if(event.type==='dodge'){number('player','회피');if(motion())await tween(hero,{alpha:.5,x:hero.x-30,duration:80,yoyo:true});}
       else if(event.type==='stun'){number('enemy','저지');}
       else if(event.type==='death'&&motion())await tween(hero,{alpha:.25,duration:260});
@@ -244,7 +288,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     // Status words over the target when one lands, and lingering marks while it stays.
     statusPop(list){if(scene&&!story&&list.length)fx.pop(list);},
     statusAura(ids){if(scene&&!story)fx.aura(ids);else fx.reset();},
-    inspect(){return {style:'b-art-stage',art,story,season,reverse,encounter,flash,ambient:{spring:'petals',summer:'light',autumn:'leaves',winter:'snow'}[season],petals:particles,residentArt:scene?scene.textures.getTextureKeys().filter(key=>B_MANIFEST[key]):[],effectTextures:variants.size,actors:!story?{hero:{key:hero.getData('baseKey'),face:anchor('player','face'),hand:anchor('player','hand'),bounds:hero.getBounds()},enemy:{key:enemy.getData('baseKey'),face:anchor('enemy','face'),bounds:enemy.getBounds()}}:null,frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
+    inspect(){return {corpses:[...corpses.keys()],wisps:wisps.length,style:'b-art-stage',art,story,season,reverse,encounter,flash,ambient:{spring:'petals',summer:'light',autumn:'leaves',winter:'snow'}[season],petals:particles,residentArt:scene?scene.textures.getTextureKeys().filter(key=>B_MANIFEST[key]):[],effectTextures:variants.size,actors:!story?{hero:{key:hero.getData('baseKey'),face:anchor('player','face'),hand:anchor('player','hand'),bounds:hero.getBounds()},enemy:{key:enemy.getData('baseKey'),face:anchor('enemy','face'),bounds:enemy.getBounds()}}:null,frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
     destroy(){game.destroy(true);},
   };
 }

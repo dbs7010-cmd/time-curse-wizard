@@ -118,6 +118,8 @@ export function createTalentFx(k){
   function tint(color,ms=120,alpha=.22){if(!motion())return;const r=keep(S().add.rectangle(0,0,k.width,k.height(),color,alpha).setOrigin(0).setDepth(29).setBlendMode(Phaser.BlendModes.ADD));fade(r,ms*2);}
   async function heroStep(distance=60,back=false){
     const h=k.actor('player');if(!motion()||!h?.visible)return;const x=h.x,y=h.y;
+    // A long step (a dash) leaves a fading afterimage where the hero stood.
+    if(distance>=150){const ghost=keep(S().add.image(x,y,h.texture.key).setOrigin(.5,1).setScale(h.scaleX,h.scaleY).setAlpha(.35).setDepth(5).setTint(0xcfe0ff));fade(ghost,260);}
     if(back)await tween(h,{x:x-26,duration:110,ease:'Quad.easeOut'});
     await tween(h,{x:x+distance,y:y-distance*.25,duration:back?80:90,ease:'Quad.easeIn'});
     S().tweens.add({targets:h,x,y,duration:duration(170),ease:'Quad.easeOut'});
@@ -135,8 +137,9 @@ export function createTalentFx(k){
     const sheet=SHEET[style];
     if(!motion()){void burst(sheet,to.x,to.y,{size:360,tint:color});return true;}
     if(MELEE.has(style)){
-      if(style.startsWith('charge'))await heroStep(big?110:85,!later);
-      else if(!later)await heroStep(style.startsWith('bash')?60:70);
+      // 마법기사 runs in to cut, 수호자 charges shoulder first: both cross the field, not a nudge.
+      if(style.startsWith('charge'))await heroStep(big?260:210,!later);
+      else if(!later)await heroStep(style.startsWith('slash')||style==='counter'?230:style.startsWith('bash')?90:70);
       else await wait(40);
     }else if(!later)await heroCast(color);
     switch(style){
