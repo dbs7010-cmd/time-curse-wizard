@@ -1,5 +1,9 @@
 # Claude Code: 시간과 저주와 마법사
 
+## 최신 추가 미술
+
+[클로드용 추가 미술 전달 안내](docs/IMAGE_DELIVERY.md)를 먼저 읽으세요. 최종 보스·누락스킬·물품·장비·문장·FX·엔딩·스토어 그림과 PNG원본을 추가했습니다. 기존 진행 중인 게임 브랜치에서는 안내의 선택 파일 가져오기와 인덱스 갱신을 사용합니다.
+
 이 저장소의 main에 코드·최신 B미술·PNG원본·인계 지침이 있습니다. 별도 ZIP은 필요하지 않습니다.
 
 먼저 AGENTS.md, docs/handoff/00-START-HERE.md와01~07문서, art/b/CLAUDE_HANDOFF.md 및 PRESENTATION_GUIDE.md를 실제로 읽습니다. 최신 사용자 지시는 과거 HISTORICAL 문서보다 우선합니다.

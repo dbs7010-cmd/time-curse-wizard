@@ -1,0 +1,19 @@
+{
+  "status": "DONE",
+  "assetChecks": 333,
+  "browserChecks": 11,
+  "unitTests": 119,
+  "webBuildFiles": 114,
+  "buildId": "566c92262340",
+  "gameplayCodeChanged": false,
+  "nativeDeviceTested": false,
+  "storeApprovalTested": false,
+  "runtimeIndexContractEntries": 45,
+  "assetExportIdempotent": true,
+  "requestedImageFiles": 48,
+  "totalDeliveredImageFiles": 49,
+  "originalGenerationPngFiles": 16,
+  "individualNativeIconPngFiles": 36,
+  "deliveryCatalog": "art/ASSET_ADDITIONS_CATALOG.md",
+  "claudeEntry": "docs/IMAGE_DELIVERY.md"
+}

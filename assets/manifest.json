@@ -800,19 +800,21 @@
       "file": "assets/ui/icon-192.png",
       "category": "interface-and-effects",
       "usedAt": "Game interface, app identity and atmospheric foreground",
-      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
-      "rights": "Project original design; no extracted game UI",
-      "bytes": 73370,
-      "sha256": "401f9752ee5020a335f99a63e0427e0cab18a8e88b3ba0a69d777b60fe758d8e"
+      "origin": "Original project image generated with OpenAI imagegen; proportional PNG export from art/b-source/codex-2026-12-09/16.png",
+      "rights": "Generated project art; OpenAI terms apply; no third-party samples or extracted UI",
+      "sourceSha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "bytes": 72052,
+      "sha256": "8128eb7b328071102fa94997dae7ee69077419ea78ffaa1d55c3d1a91d987b31"
     },
     {
       "file": "assets/ui/icon-512.png",
       "category": "interface-and-effects",
       "usedAt": "Game interface, app identity and atmospheric foreground",
-      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
-      "rights": "Project original design; no extracted game UI",
-      "bytes": 413511,
-      "sha256": "0fdada239cdd7a7e5487e586449896cb37bde7028d8e640fa33f07f7acdf4419"
+      "origin": "Original project image generated with OpenAI imagegen; proportional PNG export from art/b-source/codex-2026-12-09/16.png",
+      "rights": "Generated project art; OpenAI terms apply; no third-party samples or extracted UI",
+      "sourceSha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "bytes": 422292,
+      "sha256": "79f5dc8b435a2506e00325fdf2f91892f87dc5dc463d92fbfef6046f1eb23137"
     },
     {
       "file": "assets/ui/leaf-canopy.svg",
@@ -874,8 +876,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 87503,
-      "sha256": "172a0f55e343b12bbd28bde068bdb40f325d448dd318f71745882af1467b8015"
+      "bytes": 93195,
+      "sha256": "2b9d1721ebfd986c91eed086ceb225ace79dbd21985564dcdbb06ae08ebb0f50"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",
