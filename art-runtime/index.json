@@ -125,6 +125,11 @@
    "file": "bg/scene-winter-event.webp",
    "w": 1200,
    "h": 800
+  },
+  "scene-spring-bridge": {
+   "file": "bg/scene-spring-bridge.webp",
+   "w": 1200,
+   "h": 800
   }
  },
  "heroes": {
@@ -2041,6 +2046,41 @@
    "file": "illus/ending-summer.webp",
    "w": 800,
    "h": 450
+  },
+  "prologue-1": {
+   "file": "illus/prologue-1.webp",
+   "w": 1024,
+   "h": 1536
+  },
+  "prologue-2": {
+   "file": "illus/prologue-2.webp",
+   "w": 1024,
+   "h": 1536
+  },
+  "prologue-3": {
+   "file": "illus/prologue-3.webp",
+   "w": 1024,
+   "h": 1536
+  },
+  "prologue-4": {
+   "file": "illus/prologue-4.webp",
+   "w": 1024,
+   "h": 1536
+  },
+  "roadside-cart": {
+   "file": "illus/roadside-cart.webp",
+   "w": 800,
+   "h": 450
+  },
+  "roadside-shelter": {
+   "file": "illus/roadside-shelter.webp",
+   "w": 800,
+   "h": 450
+  },
+  "roadside-star": {
+   "file": "illus/roadside-star.webp",
+   "w": 800,
+   "h": 450
   }
  },
  "portraits": {
@@ -2401,6 +2441,251 @@
   },
   "sigilFirst": {
    "file": "sigil/sigilFirst.webp",
+   "w": 112,
+   "h": 112
+  },
+  "arcFlash": {
+   "file": "skill/arcFlash.webp",
+   "w": 112,
+   "h": 112
+  },
+  "arcaneBolt": {
+   "file": "skill/arcaneBolt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "arcaneCollapse": {
+   "file": "skill/arcaneCollapse.webp",
+   "w": 112,
+   "h": 112
+  },
+  "arcaneVolley": {
+   "file": "skill/arcaneVolley.webp",
+   "w": 112,
+   "h": 112
+  },
+  "bladeStorm": {
+   "file": "skill/bladeStorm.webp",
+   "w": 112,
+   "h": 112
+  },
+  "blizzard": {
+   "file": "skill/blizzard.webp",
+   "w": 112,
+   "h": 112
+  },
+  "boneArmor": {
+   "file": "skill/boneArmor.webp",
+   "w": 112,
+   "h": 112
+  },
+  "boneCharge": {
+   "file": "skill/boneCharge.webp",
+   "w": 112,
+   "h": 112
+  },
+  "chargeStrike": {
+   "file": "skill/chargeStrike.webp",
+   "w": 112,
+   "h": 112
+  },
+  "chargeVial": {
+   "file": "skill/chargeVial.webp",
+   "w": 112,
+   "h": 112
+  },
+  "chargeWeight": {
+   "file": "skill/chargeWeight.webp",
+   "w": 112,
+   "h": 112
+  },
+  "clash": {
+   "file": "skill/clash.webp",
+   "w": 112,
+   "h": 112
+  },
+  "corpseBlast": {
+   "file": "skill/corpseBlast.webp",
+   "w": 112,
+   "h": 112
+  },
+  "corpseLord": {
+   "file": "skill/corpseLord.webp",
+   "w": 112,
+   "h": 112
+  },
+  "counterCore": {
+   "file": "skill/counterCore.webp",
+   "w": 112,
+   "h": 112
+  },
+  "counterCut": {
+   "file": "skill/counterCut.webp",
+   "w": 112,
+   "h": 112
+  },
+  "counterRush": {
+   "file": "skill/counterRush.webp",
+   "w": 112,
+   "h": 112
+  },
+  "darkBolt": {
+   "file": "skill/darkBolt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "deviceCommand": {
+   "file": "skill/deviceCommand.webp",
+   "w": 112,
+   "h": 112
+  },
+  "edgeGuard": {
+   "file": "skill/edgeGuard.webp",
+   "w": 112,
+   "h": 112
+  },
+  "finishCut": {
+   "file": "skill/finishCut.webp",
+   "w": 112,
+   "h": 112
+  },
+  "frostHeart": {
+   "file": "skill/frostHeart.webp",
+   "w": 112,
+   "h": 112
+  },
+  "fullSalvo": {
+   "file": "skill/fullSalvo.webp",
+   "w": 112,
+   "h": 112
+  },
+  "heavyBlow": {
+   "file": "skill/heavyBlow.webp",
+   "w": 112,
+   "h": 112
+  },
+  "iceCage": {
+   "file": "skill/iceCage.webp",
+   "w": 112,
+   "h": 112
+  },
+  "iceLance": {
+   "file": "skill/iceLance.webp",
+   "w": 112,
+   "h": 112
+  },
+  "iceShatter": {
+   "file": "skill/iceShatter.webp",
+   "w": 112,
+   "h": 112
+  },
+  "linkArt": {
+   "file": "skill/linkArt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "manaWard": {
+   "file": "skill/manaWard.webp",
+   "w": 112,
+   "h": 112
+  },
+  "might": {
+   "file": "skill/might.webp",
+   "w": 112,
+   "h": 112
+  },
+  "rampage": {
+   "file": "skill/rampage.webp",
+   "w": 112,
+   "h": 112
+  },
+  "reagentArt": {
+   "file": "skill/reagentArt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "resonance": {
+   "file": "skill/resonance.webp",
+   "w": 112,
+   "h": 112
+  },
+  "runeBurst": {
+   "file": "skill/runeBurst.webp",
+   "w": 112,
+   "h": 112
+  },
+  "runeSlash": {
+   "file": "skill/runeSlash.webp",
+   "w": 112,
+   "h": 112
+  },
+  "sacrifice": {
+   "file": "skill/sacrifice.webp",
+   "w": 112,
+   "h": 112
+  },
+  "shieldCrash": {
+   "file": "skill/shieldCrash.webp",
+   "w": 112,
+   "h": 112
+  },
+  "spellEdge": {
+   "file": "skill/spellEdge.webp",
+   "w": 112,
+   "h": 112
+  },
+  "steamBurst": {
+   "file": "skill/steamBurst.webp",
+   "w": 112,
+   "h": 112
+  },
+  "thornBash": {
+   "file": "skill/thornBash.webp",
+   "w": 112,
+   "h": 112
+  },
+  "thornBurst": {
+   "file": "skill/thornBurst.webp",
+   "w": 112,
+   "h": 112
+  },
+  "thornGrow": {
+   "file": "skill/thornGrow.webp",
+   "w": 112,
+   "h": 112
+  },
+  "venomBurst": {
+   "file": "skill/venomBurst.webp",
+   "w": 112,
+   "h": 112
+  },
+  "venomDart": {
+   "file": "skill/venomDart.webp",
+   "w": 112,
+   "h": 112
+  },
+  "venomGland": {
+   "file": "skill/venomGland.webp",
+   "w": 112,
+   "h": 112
+  },
+  "warCry": {
+   "file": "skill/warCry.webp",
+   "w": 112,
+   "h": 112
+  },
+  "wispBurst": {
+   "file": "skill/wispBurst.webp",
+   "w": 112,
+   "h": 112
+  },
+  "wispCall": {
+   "file": "skill/wispCall.webp",
+   "w": 112,
+   "h": 112
+  },
+  "wispVolley": {
+   "file": "skill/wispVolley.webp",
    "w": 112,
    "h": 112
   }
