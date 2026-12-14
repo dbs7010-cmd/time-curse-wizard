@@ -21,7 +21,7 @@ export const REWARDS = {
   heart: { title: '최대 체력', icon: 'heart', kind: '성장', text: '최대 체력 +14', effect: { maxHp: 14, heal: 14 } },
   cinder: { title: '남겨진 온기', icon: 'spark', kind: '화상', text: '공격의 화상 피해 +2', effect: { burn: 2 } },
   bark: { title: '숲의 감싸임', icon: 'shield', kind: '방어', text: '받는 타격마다 피해 1 감소', effect: { armor: 1 } },
-  well: { title: '맑은 샘', icon: 'drop', kind: '집중', text: '방어 한도 +2 · 기술 횟수 +2 · 방어 +4', effect: { maxMana: 2, refill: true } },
+  well: { title: '맑은 샘', icon: 'drop', kind: '집중', text: '방어 한도 +2 · 모래 +4 · 방어 +4', effect: { maxMana: 2, refill: true } },
   dew: { title: '재생', icon: 'leaf', kind: '성장', text: '턴이 끝날 때 체력 1 회복', effect: { regen: 1 } },
   potion: { title: '약초 꾸러미', icon: 'potion', kind: '회복약', text: '회복약 +1', effect: { potions: 1 }, shopOnly: true },
 };
@@ -30,17 +30,17 @@ for(const id of ['ember','heart','cinder','bark','well','dew'])REWARDS[id].retir
 for(const [id,sigil] of Object.entries(SIGILS))REWARDS[id]={title:sigil.title,icon:sigil.icon,kind:'문장',text:sigil.text,effect:{},sigil:true,...(sigil.talent?{talent:sigil.talent}:{})};
 
 export const RANDOM_EVENTS = [
-  {title:'비를 피한 오래된 처마',illustration:'roadside-shelter',seasons:{spring:{title:'물레방아 옆 헛간',text:['물레방아 옆 헛간에서 비를 피한다. 선반에 누가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},summer:{title:'수차 아래 그늘',text:['한낮 볕을 피해 수차 아래 그늘에 앉는다. 기둥에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},autumn:{title:'풍차 아래 처마',text:['풍차 처마 밑에서 소나기를 피한다. 방앗간 주인이 팔다 남은 약초 주머니를 내민다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},winter:{title:'눈길의 대피 움막',text:['눈보라를 피해 길가 움막에 들어선다. 화로 옆에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']}},background:'village',vignette:'rest',text:['숲길 옆의 빈 쉼터에서 물방울이 떨어진다. 먼 길을 온 여행자가 작은 약초 주머니를 남겨두었다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
-    {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 기술 횟수 +2 · 방어 +4',effect:{heal:24,refill:true},result:'잠시 앉아 몸을 쉬었다.'},
+  {title:'비를 피한 오래된 처마',illustration:'roadside-shelter',seasons:{spring:{title:'물레방아 옆 헛간',text:['물레방아 옆 헛간에서 비를 피한다. 선반에 누가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},summer:{title:'수차 아래 그늘',text:['한낮 볕을 피해 수차 아래 그늘에 앉는다. 기둥에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},autumn:{title:'풍차 아래 처마',text:['풍차 처마 밑에서 소나기를 피한다. 방앗간 주인이 팔다 남은 약초 주머니를 내민다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},winter:{title:'눈길의 대피 움막',text:['눈보라를 피해 길가 움막에 들어선다. 화로 옆에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']}},background:'village',vignette:'rest',text:['숲길 옆 빈 쉼터에 빗물이 떨어진다. 누군가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
+    {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 모래 +4 · 방어 +4',effect:{heal:24,refill:true},result:'잠시 앉아 몸을 쉬었다.'},
     {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
   ]},
   {title:'나뭇가지에 걸린 작은 별',illustration:'roadside-star',seasons:{spring:{title:'꽃가지에 걸린 별',text:['꽃가지 사이에 버려진 천문 도구가 걸려 희미하게 빛난다. 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.']},summer:{title:'등불 줄에 엉킨 별',text:['축제 등불 줄에 작은 천문 도구가 엉켜 빛난다. 벼랑 끝이라 손을 뻗기 아슬하다.']},autumn:{title:'마른 가지 위의 별',text:['기록실 뒤 마른 나무에 오래된 천문 도구가 걸려 빛난다. 가지가 약해 오르기 위험하다.']},winter:{title:'얼음 속의 별',text:['관측소에서 굴러떨어진 천문 도구가 얼음 사이에 박혀 빛난다. 맨손으로 깨내야 한다.']}},background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
-    {label:'그늘에서 흐름을 살핀다',detail:'은화 +8 · 기술 횟수 +2 · 방어 +4',effect:{coins:8,refill:true},result:'별빛의 흐름을 따라 손끝에 여유가 생겼다.'},
-    {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'작은 상처를 대가로 빛을 머금은 조각을 얻었다.'},
+    {label:'그늘에서 흐름을 살핀다',detail:'은화 +8 · 모래 +4 · 방어 +4',effect:{coins:8,refill:true},result:'유리 조각을 꺼냈다. 손끝이 가벼워진다.'},
+    {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'손을 베었지만 빛나는 조각을 꺼냈다.'},
   ]},
   {title:'바람에 뒤집힌 수레',illustration:'roadside-cart',seasons:{spring:{title:'진흙에 빠진 수레',text:['돌다리 앞 진흙길에 수레바퀴가 빠져 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.']},summer:{title:'비탈에 기운 짐수레',text:['협곡 비탈에서 짐수레가 옆으로 기울어 있다. 굴러간 물통을 쫓던 주인이 나를 본다.']},autumn:{title:'낙엽에 미끄러진 수레',text:['젖은 낙엽에 미끄러진 수레에서 책 꾸러미가 쏟아졌다. 종이를 주워 담던 주인이 나를 본다.']},winter:{title:'눈에 묻힌 썰매',text:['눈 더미에 썰매 한쪽이 묻혀 있다. 언 손으로 짐을 파내던 주인이 나를 본다.']}},background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.'],choices:[
     {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'짐 주인이 여행복을 손질해 주고 음식을 나눠 주었다.'},
-    {label:'다음 숲길을 묻는다',detail:'은화 +14 · 기술 횟수 +2 · 방어 +4',effect:{coins:14,refill:true},result:'길을 안내받고, 떨어진 짐을 찾은 답례를 받았다.'},
+    {label:'다음 숲길을 묻는다',detail:'은화 +14 · 모래 +4 · 방어 +4',effect:{coins:14,refill:true},result:'짐을 함께 주워 주자 주인이 은화를 쥐여 준다.'},
   ]},
 ];
 
@@ -136,7 +136,7 @@ export const CHAPTERS = [{
     ] },
     { type: 'battle', enemy: 'thorn', background: 'forest', location: '숲의 입구', title: '길을 막은 뿌리' },
     { type: 'story', location: '낮은 돌다리', title: '물소리와 꽃잎', background: 'village', portrait: 'former-lover', text: ['맑은 물 위로 흰 꽃잎이 흘러간다. 다리 건너 이끼숲에서는 포자가 반짝이고, 강기슭의 지름길에는 움직이는 가시뿌리가 보인다.', '따뜻한 강둑에서 쉰 뒤 다리를 건널까. 아니면 시린 물을 건너 지름길로 갈까.'], choices: [
-      { label: '쉬었다가 다리를 건넌다', detail: '체력 16 회복 · 기술 횟수 +2 · 방어 +4 · 다음 적: 이끼등불 버섯', effect: { heal: 16, refill: true }, result: '강둑에서 잠깐 쉬고 다리를 건넜다. 이끼 사이로 등불 같은 빛이 흔들린다.' },
+      { label: '쉬었다가 다리를 건넌다', detail: '체력 16 회복 · 모래 +4 · 방어 +4 · 다음 적: 이끼등불 버섯', effect: { heal: 16, refill: true }, result: '강둑에서 잠깐 쉬고 다리를 건넜다. 이끼 사이로 등불 같은 빛이 흔들린다.' },
       { label: '강기슭 지름길로 간다', detail: '체력 6 소모 · 은화 +12 · 방어 한도 +1 · 다음 적: 가시뿌리', effect: { damage: 6, coins: 12, maxMana: 1, refill: true }, nextEnemy: 'thorn', result: '물속 돌을 밟다 미끄러져 무릎을 긁혔다. 대신 마력이 스민 돌과 은화 몇 닢을 건졌다. 강기슭 덤불에서 가시뿌리가 움직인다.' },
     ] },
     { type: 'battle', enemy: 'mushroom', alternates: ['thorn'], background: 'forest', location: '돌다리 너머의 숲', title: '선택한 길의 기척' },
@@ -145,7 +145,7 @@ export const CHAPTERS = [{
       { label: '여행복 안에 이끼를 덧댄다', detail: '최대 체력 +18 · 체력 18 회복', effect: { maxHp: 18, heal: 18 }, result: '마른 이끼를 여행복 안쪽에 덧댔다. 바람이 덜 들어온다.' },
     ] },
     { type: 'story', location: '오래된 나무 그늘', title: '수호자의 숲 앞에서', background: 'forest', vignette: 'rest', text: ['커다란 나무 아래서 마지막으로 짐을 정리한다. 가지 너머로 꽃사슴의 실루엣이 보인다.', '급하게 몰아치기보다, 적이 힘을 모으는 순간과 공격하는 순간을 살피는 것이 좋겠다.'], choices: [
-      { label: '차를 끓여 마시고 쉰다', detail: '체력 38 회복 · 기술 횟수 +2 · 방어 +4', effect: { heal: 38, refill: true }, result: '차 한 잔에 몸이 풀렸다. 이제 수호자에게 간다.' },
+      { label: '차를 끓여 마시고 쉰다', detail: '체력 38 회복 · 모래 +4 · 방어 +4', effect: { heal: 38, refill: true }, result: '차 한 잔에 몸이 풀렸다. 이제 수호자에게 간다.' },
       { label: '지나가던 행상을 부른다', detail: '은화로 물품·회복약을 산다 · 체력 12 회복', effect: { heal: 12 }, reward: 'shop', result: '등짐을 진 행상이 보따리를 풀었다. “은화만 있다면 쓸 만한 게 있지.”' },
     ] },
     { type: 'battle', enemy: 'spring', background: 'forest', location: '꽃뿔의 정원', title: '봄의 수호자' },
@@ -200,7 +200,7 @@ export const STORY_BEATS=[
   stone:['표석에 봄과 같은 문양이 있다. 그 옆에 거리의 주문 간판과 같은 문자가 새겨져 있다.','악마의 말을 옮겨 적은 문자라고 한다. 사람들이 쓰는 주문은 거기서 나왔다.'],
   training:['한낮의 공터. 축제 준비로 협곡 위에 등불 줄이 걸린다. 해가 지기 전에 손을 풀어 둔다.'],
   camp:['협곡 위로 금빛 깃의 수호자가 내려앉는다. 깃 사이로 보랏빛이 비친다. 꽃뿔의 뿔에 있던 것과 같은 색이다.','밤이 되면 축제 불빛이 켜진다. 그 전에 끝내야 한다.']},
- {arrival:['가을의 땅. 언덕마다 풍차가 돌고, 기록실 창에서 종이 냄새가 난다.','사서가 찾는 이름을 묻는다. 스승들의 이름을 댔다.'],
+ {arrival:['가을의 땅. 언덕마다 풍차가 돌고, 기록실 창에서 종이 냄새가 난다.','사서가 누구를 찾느냐고 묻는다. 스승들의 이름을 댄다.'],
   stone:['표석 옆에 기록실의 옛 지도가 걸려 있다. 문양이 있는 자리마다 점이 찍혀 있다. 봄 숲, 여름 협곡, 이 언덕.','점 옆에 스승들의 이름과 아주 오래된 날짜가 적혀 있다. 이 표석은 스승들이 놓은 것이다.'],
   training:['낙엽 깔린 공터에서 노트를 편다. 지나온 표석의 문양을 차례로 따라 그려 본다. 아직 뜻은 모른다.'],
   camp:['기록실 뒤뜰에 낙엽관의 수호자가 있다. 마른 가지로 엮은 관 한가운데 보랏빛 조각이 박혀 있다.','봄, 여름, 가을. 수호자마다 같은 조각이 있다.']},

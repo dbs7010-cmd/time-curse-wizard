@@ -110,7 +110,7 @@ export const SKILLS = {
   refinedMix:passive('정제된 시약','alchemist','폭발 연계','drop','기술 피해와 독 피해가 레벨당 8% 증가한다.',{retired:true}),
   capacitor:passive('충전','alchemist','장치 강화','drop','최대 충전 +1, 집중/방어 때 충전 +1. 레벨마다 최대 충전 증가.',{rarity:'희귀'}),
   mend:active('풀잎의 봉합','common','생존','leaf',0,3,{heal:20,cooldown:3,rarity:'일반',description:'체력 20 회복과 해독. 강화할수록 회복량 증가.'}),
-  wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,quick:true,rarity:'일반',description:'턴을 쓰지 않고 보호막을 얻는다. 사용 횟수와 대기 턴은 적용된다.'}),
+  wardWeave:active('작은 보호문','common','생존','shield',0,3,{shield:17,cooldown:2,quick:true,rarity:'일반',description:'턴을 쓰지 않고 보호막을 얻는다. 모래와 대기 턴은 그대로 든다.'}),
   vitality:passive('체력','common','체력','heart','레벨마다 최대 체력 +15.',{stat:'체력'}),
   ironhide:passive('방어','common','방어','shield','방어 +2. 방어는 보호막·방어 기술을 키운다.',{stat:'방어'}),
   renewal:passive('재생','common','재생','leaf','턴이 끝날 때 레벨마다 체력 1 회복.',{stat:'재생'}),
