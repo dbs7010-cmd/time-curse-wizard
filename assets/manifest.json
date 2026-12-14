@@ -734,19 +734,21 @@
       "file": "assets/ui/icon-192.png",
       "category": "interface-and-effects",
       "usedAt": "Game interface, app identity and atmospheric foreground",
-      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
-      "rights": "Project original design; no extracted game UI",
-      "bytes": 25707,
-      "sha256": "27196f0ab2497fcea728a8f9df4c415a516eec83d9e153afd40d0afe6a355e02"
+      "origin": "Original project image generated with OpenAI imagegen; proportional PNG export from art/b-source/codex-2026-12-09/16.png",
+      "rights": "Generated project art; OpenAI terms apply; no third-party samples or extracted UI",
+      "sourceSha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "bytes": 72052,
+      "sha256": "8128eb7b328071102fa94997dae7ee69077419ea78ffaa1d55c3d1a91d987b31"
     },
     {
       "file": "assets/ui/icon-512.png",
       "category": "interface-and-effects",
       "usedAt": "Game interface, app identity and atmospheric foreground",
-      "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
-      "rights": "Project original design; no extracted game UI",
-      "bytes": 133848,
-      "sha256": "c439a553ac859b893ab94c543d1771a45f00dd89829ce3e47f213ca928e935b2"
+      "origin": "Original project image generated with OpenAI imagegen; proportional PNG export from art/b-source/codex-2026-12-09/16.png",
+      "rights": "Generated project art; OpenAI terms apply; no third-party samples or extracted UI",
+      "sourceSha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "bytes": 422292,
+      "sha256": "79f5dc8b435a2506e00325fdf2f91892f87dc5dc463d92fbfef6046f1eb23137"
     },
     {
       "file": "assets/ui/leaf-canopy.svg",

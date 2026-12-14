@@ -1,0 +1,21 @@
+{
+  "status": "DONE",
+  "passed": 11,
+  "checks": [
+    "All49 asset cards present",
+    "All delivery images decode",
+    "No page errors",
+    "All three FX display six frames",
+    "Light matte control works",
+    "Reduced FX motion works",
+    "No errors after feedback controls",
+    "390 no horizontal overflow",
+    "390 all image cards retained",
+    "430 no horizontal overflow",
+    "430 all image cards retained"
+  ],
+  "errors": [],
+  "physicalPhoneTested": false,
+  "gameplayIntegrationTested": false,
+  "scope": "Actual delivered images and animated FX in asset-review page, desktop/390px/430px."
+}

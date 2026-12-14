@@ -1,0 +1,168 @@
+{
+  "format": 1,
+  "sources": [
+    {
+      "id": "final-boss-unmasked",
+      "file": "art/b-source/codex-2026-12-09/07.png",
+      "sha256": "d6d04ef520cd271dde0aa1b3ad53c1cf6570c7fd97914218fb7c49a79aacc26e",
+      "width": 1316,
+      "height": 1195,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-57a35cc8-877a-448e-ad1a-4ae22f8f8eca.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "ending-last",
+      "file": "art/b-source/codex-2026-12-09/08.png",
+      "sha256": "0b1e2f54e2048daf5f9b809c5d496766e93c0652d8085d03d6e621e3526b0d5c",
+      "width": 1024,
+      "height": 1536,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-944f88e4-cd05-4104-b847-7889f419d9ab.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "ending-archive",
+      "file": "art/b-source/codex-2026-12-09/09.png",
+      "sha256": "b2037ab1da34c7349241d3605009fee55f097602ffebdb5657685c439e2638b6",
+      "width": 1672,
+      "height": 941,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-cd562fd3-1883-4d34-a7fd-d38d8e033c3a.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "ending-snowpath",
+      "file": "art/b-source/codex-2026-12-09/10.png",
+      "sha256": "72630a95b0f70a5685472dac0e1c8a2158024134ef8c401e1af1b589cb7540bd",
+      "width": 1672,
+      "height": 941,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-f264d9cb-1bfd-4b66-aac5-c2c69581cc60.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "ending-summerlights",
+      "file": "art/b-source/codex-2026-12-09/11.png",
+      "sha256": "c2dbada62fc891b67b3b2200c9899e37a97fdb4b1fe217bc51c068985bb97d59",
+      "width": 1672,
+      "height": 941,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-6a048b6d-761e-4255-bafe-1d8c84d579c7.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "fx-toxin",
+      "file": "art/b-source/codex-2026-12-09/12.png",
+      "sha256": "d6070e23079928e1b33d1985f26746f66ade990fc23d52774364f0936636f931",
+      "width": 1536,
+      "height": 1024,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-f96b1df7-7a01-47df-a8dd-1d539895c1fd.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "fx-raise",
+      "file": "art/b-source/codex-2026-12-09/13.png",
+      "sha256": "44d795dfe255a94152cfad3cd9af7cfd56c833e0963e24fc7c3e482a4b8baa5c",
+      "width": 1536,
+      "height": 1024,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-6c7466da-d325-4985-8177-7cd1d23b9f75.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "fx-reagent",
+      "file": "art/b-source/codex-2026-12-09/14.png",
+      "sha256": "14ceba6f7c9289a045dde9343cda3b8a3fadbc1508daaea3504339bebcb9459d",
+      "width": 1536,
+      "height": 1024,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-5b141e9e-cecc-4c64-acf3-e0a8f6816ec5.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "adaptive-foreground",
+      "file": "art/b-source/codex-2026-12-09/15.png",
+      "sha256": "d6f7b97fd725351a0f318130c58b3f44ac5a3a48f49298a6e1cccad07176f563",
+      "width": 1254,
+      "height": 1254,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-b6afd754-2bf8-4b5c-afb4-1a90e654935a.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "app-icon",
+      "file": "art/b-source/codex-2026-12-09/16.png",
+      "sha256": "fb14b3e3f535fcbe625d604d922189b0a856840d031170c4adbb042a282416e4",
+      "width": 1254,
+      "height": 1254,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-53bdc38c-fa1e-47b9-913e-a36fcaefc62e.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "store-feature",
+      "file": "art/b-source/codex-2026-12-09/17.png",
+      "sha256": "50ce4de7a555a8ab1abdf88f086d9aa628d6746a95ff4754deba3cd6b4fc15ac",
+      "width": 1536,
+      "height": 1024,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-e73f2004-9390-4b7c-bef5-634dc5f4d4fb.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "skill-sheet",
+      "file": "art/b-source/codex-2026-12-09/18.png",
+      "sha256": "9f1b7adb1f90d7a9abf5f882aa6fa47923e2012ce5501dd047562d30aabf5543",
+      "width": 1536,
+      "height": 1024,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-2a72c988-6529-411e-ab7a-01b69c0b5dfb.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "final-boss",
+      "file": "art/b-source/codex-2026-12-09/19.png",
+      "sha256": "fe66a06e3580af11ea4ec625ec2b82e7b683ed968781a4d6bdda92f30ef069b3",
+      "width": 1316,
+      "height": 1195,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-76a84738-38f1-4365-9f15-8e163b53e90d.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "reward-items-6",
+      "file": "art/b-source/codex-2026-12-09/20.png",
+      "sha256": "05ddcbc53d00939d341e99ec08d36859b9929e3bed1fce973435491fb2d9d28f",
+      "width": 1536,
+      "height": 1024,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-2feb5da1-3193-40f2-ac3a-d42f28eca60e.png",
+      "unalteredGeneratorOriginal": true,
+      "note": "Top-left ember corrected from a gem-shaped symbol to a living flame."
+    },
+    {
+      "id": "equipment-15",
+      "file": "art/b-source/codex-2026-12-09/21.png",
+      "sha256": "bf7b076f900e516fe4ad6e3174ee2749ce0dca4018fb8e9423a252a701b5b30a",
+      "width": 1254,
+      "height": 1254,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-a55ff77a-d0ec-44c0-92bd-10f1631d1115.png",
+      "unalteredGeneratorOriginal": true
+    },
+    {
+      "id": "sigils-10",
+      "file": "art/b-source/codex-2026-12-09/22.png",
+      "sha256": "148160695cd9c63b869b5ea0fcc0bf8ec62c46bdd216048c18e35ee4ca23af66",
+      "width": 1448,
+      "height": 1086,
+      "tool": "OpenAI image_gen.imagegen",
+      "generatorFile": "exec-3a239be3-331a-4965-92bf-279adad1178c.png",
+      "unalteredGeneratorOriginal": true
+    }
+  ],
+  "sourceOriginals": 16,
+  "legacyWebpNumbersPreserved": true
+}

@@ -1,0 +1,13 @@
+{
+  "status": "DONE",
+  "assetChecks": 333,
+  "browserChecks": 11,
+  "unitTests": 119,
+  "webBuildFiles": 114,
+  "buildId": "566c92262340",
+  "gameplayCodeChanged": false,
+  "nativeDeviceTested": false,
+  "storeApprovalTested": false,
+  "runtimeIndexContractEntries": 45,
+  "assetExportIdempotent": true
+}

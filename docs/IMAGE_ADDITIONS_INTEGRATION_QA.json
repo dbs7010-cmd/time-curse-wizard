@@ -1,0 +1,16 @@
+{
+  "status": "DONE",
+  "targetGameBaseCommit": "08fcaae51da23cb7f9f8323bf1b5ddb064b9d678",
+  "existingBaseEntriesPreserved": true,
+  "runtimeUrlsResolved": 45,
+  "monsterEntries": 90,
+  "skillIconEntries": 87,
+  "mainBranchFullGameIntegration": false,
+  "gameplayCodeModified": false,
+  "remaining": [
+    "Reward equipment/sigil image selector",
+    "New FX episode preload",
+    "Unmask timing in finale"
+  ],
+  "final49PayloadHashesMatchValidationCheckout": true
+}
