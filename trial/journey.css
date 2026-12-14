@@ -945,3 +945,18 @@ body[data-mode="journey"] .sand-chip.low{border-color:#c0584d;color:#ffd0c4}
 body[data-mode="journey"] .sand-glyph{font-size:14px;line-height:1}
 body[data-mode="journey"] .skill-badge.sand-badge{background:#3a2f17;color:#f3e3b8;border-color:#b89a5a}
 body[data-mode="journey"] .skill-badge.sand-badge.blood{background:#5a1f1c;color:#ffd0c4;border-color:#c0584d}
+
+/* v21 (2026-12-15, user: 겨울의 탑처럼 눈에 확 들어오고 심플하게): battle text is one dim line of what
+   happened and the enemy's next move, on the dark floor instead of a parchment box; bigger skill buttons. */
+body[data-mode="journey"][data-scene="battle"] .result-strip{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 4px!important;margin:0 0 6px!important;max-height:none!important}
+body[data-mode="journey"][data-scene="battle"] .result-strip::before,body[data-mode="journey"][data-scene="battle"] .result-strip::after{display:none!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{height:auto!important;min-height:calc(1.4em + 2 * 1.45em + 12px)!important;background:transparent!important;justify-content:flex-start}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:first-child:not(:nth-last-child(-n+2)){color:#a9b4a4!important;font-size:13px!important;font-weight:500!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell{border:1px solid #d8c99a66!important;border-left:4px solid #e0b64f!important;border-top:1px solid #d8c99a66!important;background:#201d14!important;border-radius:10px;padding:8px 10px!important;margin-top:6px!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell{color:#fbf1d2!important;font-size:15px!important;font-weight:650!important;line-height:1.45}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell svg{stroke:#e0b64f!important}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{height:70px!important;max-height:70px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:70px;max-height:70px}
+body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot{height:70px!important;max-height:70px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){position:fixed;left:8px;right:8px;top:calc(50px + var(--frame) - 50px);z-index:6;margin:0!important}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-card{background:rgba(14,22,20,.82)!important}

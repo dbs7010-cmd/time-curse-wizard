@@ -289,7 +289,8 @@ function renderLog(lines){
     // The shown move closes the log as prose: no tier and no number before it acts.
     const shown=state.scene==='battle'&&state.battle.telegraphed?intent(state).tell:null;
     const lines=state.battle.log.slice(-3);if(shown&&lines.at(-1)===shown)lines.pop();
-    for(const text of lines.slice(shown?-2:-3))feed.append(h('p','prose-line',text));
+    // 2026-12-15 (user: 겨울의 탑처럼 심플하게): one line of what happened, then the enemy's next move.
+    for(const text of lines.slice(-1))feed.append(h('p','prose-line',text));
     if(shown){const tell=h('p','prose-tell');tell.append(icon('eye'),h('span','tell',shown));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown);feed.append(tell);}
     return;
   }
