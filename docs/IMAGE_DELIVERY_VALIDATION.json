@@ -9,5 +9,11 @@
   "nativeDeviceTested": false,
   "storeApprovalTested": false,
   "runtimeIndexContractEntries": 45,
-  "assetExportIdempotent": true
+  "assetExportIdempotent": true,
+  "requestedImageFiles": 48,
+  "totalDeliveredImageFiles": 49,
+  "originalGenerationPngFiles": 16,
+  "individualNativeIconPngFiles": 36,
+  "deliveryCatalog": "art/ASSET_ADDITIONS_CATALOG.md",
+  "claudeEntry": "docs/IMAGE_DELIVERY.md"
 }
