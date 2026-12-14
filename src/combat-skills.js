@@ -1,8 +1,8 @@
 import { hasCombo } from './combos.js';
 import { branchOf,hasSigil } from './branches.js';
-import { SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa } from './skills.js';
+import { SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
-import { maxUses,remainingUses } from './resources.js';
+import { maxUses,remainingUses,sandHp,sandShort } from './resources.js';
 import { ENEMIES } from './content.js';
 
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
@@ -104,7 +104,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   // Branches (branches.js) reshape the skill's numbers before it resolves.
   const shieldBranch={runeWard:2,heavyBash:0,thornWall:.7,solidWall:1.4,sapWall:.6,spikes:0,stable:2,redline:0}[branch]??1;
   const healSkill=amount=>{const before=p.hp;heal(Math.round(amount*healMul));if(legend==='ward')gainShield(state,p.hp-before);};
-  if(Number.isFinite(remainingUses(state,id)))state.build.uses[id]=remainingUses(state,id)-1;
+  const sand=sandCost(id);if(sand){if(sandShort(state,id)){const cost=sandHp(state,id);p.hp=Math.max(1,p.hp-cost);lines.push('모래가 없다. 저주가 체력을 '+cost+' 가져간다.');events.push({type:'sandBlood',amount:cost,hp:p.hp});}else state.supplies.sand-=sand;}
   if(data.cooldown)b.cooldowns[id]=branch==='solidWall'?data.cooldown+1:branch==='steady'?data.cooldown-1:data.cooldown;
   events.push({type:'cast',spell:id});
   const healthCost=branch==='noCost'?0:branch==='deepPact'?6:data.healthCost||0;
@@ -340,7 +340,7 @@ export function learnSkill(state,id,replace) {
     delete pool[replace];delete state.build.uses[replace];if(state.build.legend)delete state.build.legend[replace];if(state.build.branch)delete state.build.branch[replace];
   }
   pool[id]=level+1;
-  if(false)state.build.uses[id]=level?Math.min(maxUses(state,id),(state.build.uses[id]??maxUses(state,id,level))+1):maxUses(state,id);
+  if(false)state.build.uses[id]=0;
   // Armor abilities: −1 at Lv1, 3, 5 and 7 (at most −4 each), so stacking both stays bounded (2026-12-10).
   if(id==='ironhide')state.player.armor=Math.min(20,state.player.armor+2);
   if(id==='renewal')state.player.regen=Math.max(state.player.regen,Math.min(8,state.player.regen+1));

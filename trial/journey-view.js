@@ -157,7 +157,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       node.choices.forEach((data,index)=>{if(data.legacy)return;
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
-        choice.append(h('span','choice-label',data.label));
+        choice.append(h('span','choice-label',data.label));if(node.camp&&data.tip)choice.append(h('span','choice-tip',data.tip));
         choices.append(choice);
       });view.append(choices);
     }

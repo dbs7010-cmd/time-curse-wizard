@@ -938,3 +938,10 @@ body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"]) .story
 body[data-mode="journey"] .story-prose-box{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
 body[data-mode="journey"] .story-prose-box .story-prose:first-child{margin-top:0}
 body[data-mode="journey"] .reward-option .reward-art{width:44px;height:44px;border-radius:8px;object-fit:cover;margin:4px auto}
+
+body[data-mode="journey"] .story-choice .choice-tip{display:block;font-size:12px;opacity:.75;margin-top:2px}
+body[data-mode="journey"] .sand-chip{display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:2px 9px;border:1px solid #b89a5a;border-radius:15px;background:#2e2717;color:#f3e3b8;font-size:13px;font-weight:700}
+body[data-mode="journey"] .sand-chip.low{border-color:#c0584d;color:#ffd0c4}
+body[data-mode="journey"] .sand-glyph{font-size:14px;line-height:1}
+body[data-mode="journey"] .skill-badge.sand-badge{background:#3a2f17;color:#f3e3b8;border-color:#b89a5a}
+body[data-mode="journey"] .skill-badge.sand-badge.blood{background:#5a1f1c;color:#ffd0c4;border-color:#c0584d}

@@ -247,10 +247,11 @@ export const FORK_OPTIONS={
   ability:{labels:{town:['물가를 따라 걷는다','언덕 위로 오른다'],spring:['물소리를 따라 걷는다','바람 부는 쪽으로 간다'],summer:['수로를 따라 걷는다','바람 부는 쪽으로 간다'],autumn:['풍차 쪽으로 걷는다','바람 부는 쪽으로 간다'],winter:['얼어붙은 개울을 따라 걷는다','눈보라를 등지고 걷는다']},reward:'item'},
   shard:{labels:{town:['무너진 돌담 쪽으로 간다','반짝이는 것을 줍는다'],spring:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다'],summer:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다'],autumn:['빛이 새는 틈을 살핀다','반짝이는 것을 줍는다'],winter:['얼음 속 빛을 살핀다','반짝이는 것을 줍는다']},reward:'shard'},
   rest:{labels:{town:['처마 밑에 앉아 쉰다','우물물을 마신다'],spring:['나무 그늘에 앉는다','모닥불 곁에 머문다'],summer:['나무 그늘에 앉는다','물을 마시고 숨을 고른다'],autumn:['낙엽 위에 앉아 쉰다','모닥불 곁에 머문다'],winter:['모닥불 곁에 머문다','바람 없는 바위 뒤에서 쉰다']},rest:.4},
+  recharge:{labels:{town:['모래시계를 뒤집는다'],spring:['모래시계를 뒤집는다'],summer:['모래시계를 뒤집는다'],autumn:['모래시계를 뒤집는다'],winter:['모래시계를 뒤집는다']},recharge:true},
   shop:{labels:{town:['장터 쪽으로 간다','등짐 진 사람을 따라간다'],spring:['등짐 진 사람을 따라간다','마차 소리를 따라간다'],summer:['등짐 진 사람을 따라간다','마차 소리를 따라간다'],autumn:['등짐 진 사람을 따라간다','마차 소리를 따라간다'],winter:['썰매 자국을 따라간다','등짐 진 사람을 따라간다']},reward:'shop'},
 };
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
-export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop']];
+export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop'],['rest','recharge']];
 const SPRING_BRIDGE=['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “어디서 본 것 같은데.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.”'];
 const SPRING_HERBALIST=['“탑 쪽 언덕에서 내려오는 사람은 처음 보네. 숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”','약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'];
 STORY_BEATS[0].stone=STORY_BEATS[0].stone.slice(0,1);

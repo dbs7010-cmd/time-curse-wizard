@@ -1,9 +1,9 @@
 import { comboActions } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
+import { SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES } from '../src/content.js';
-import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
+import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
@@ -245,6 +245,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
+  {const sand=state.supplies?.sand??SAND_MAX,chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='모래시계\n기술마다 모래를 써요. 없으면 체력으로 치러요.';chip.setAttribute('aria-label','모래 '+sand+' / '+SAND_MAX);chip.append(h('span','sand-glyph','⧗'),h('span','',sand+'/'+SAND_MAX));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
@@ -346,12 +347,12 @@ function renderActions(){
     const linked=state.talent==='spellblade'&&state.battle.lastKind&&data.base>0&&data.kind!==state.battle.lastKind;
     action.dataset.linked=String(Boolean(linked));
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||data.name;
-    action.setAttribute('aria-label',(legendOf(state,id)?legendName(id,legendOf(state,id)):data.name)+' · '+gradeName(state,id)+' · '+(cd?cd+'턴 대기':Number.isFinite(remaining)?remaining+'회 남음':'무제한'));
+    action.setAttribute('aria-label',(legendOf(state,id)?legendName(id,legendOf(state,id)):data.name)+' · '+gradeName(state,id)+' · '+(cd?cd+'턴 대기':sandCost(id)?'모래 '+sandCost(id):'모래 없이'));
     const emblem=skillArt(id,icon(symbols[data.icon]||'star',true));emblem.classList.add('skill-emblem');
     // In battle a skill is just its icon: uses left as a corner badge, cooldown as a dark veil.
     // The name stays in aria-label/title; holding the button opens the full description.
     action.append(emblem);
-    if(Number.isFinite(remaining))action.append(h('span','skill-badge',remaining+'/'+maxUses(state,id)));
+    const sand=sandCost(id);if(sand){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':''),'⧗'+sand);action.append(badge);}
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;

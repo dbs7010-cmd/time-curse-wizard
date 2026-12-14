@@ -166,6 +166,11 @@ Object.assign(SKILLS,{
 const ROUTES={flurry:'blade',runeEdge:'link',riposte:'counter',bulwark:'wall',returnStrike:'wall',bastion:'thorns',boneWisp:'wisp',detonate:'blast',toxicMist:'venom',emberVial:'venom',deployTurret:'machine',overclock:'machine'};
 for(const [id,route] of Object.entries(ROUTES))if(SKILLS[id])SKILLS[id].route=route;
 if(SKILLS.drainThread)delete SKILLS.drainThread.route;
+// 2026-12-14 (user: 우리식으로): no per-skill counts. Skills draw sand from one season hourglass:
+// a skill costs 1, a finisher that spends the path's state 2, the basic attack nothing. With no sand
+// left, the curse takes the price from the hero's health instead (resources.js).
+const SPEND_KEYS=['stackSpend','arcaneSpend','shatter','ignite','detonate','summonSpend','shieldSpend','toxinBurst','thornDamage'];
+export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTalentStart(id))return 0;return SPEND_KEYS.some(k=>d[k])?2:1;}
 export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
 // Each path has its own basic attack (and defense, see guardOf).
@@ -173,7 +178,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={fire:25,blade:25,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:80,wisp:25,arcane:-30,frost:100,blast:90,venom:40,machine:5};
+export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-40,charge:60,corpse:60,dark:120,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={
@@ -318,7 +323,7 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   if(data.base>0){const damage=Math.round((data.base*hits+state.player.power+(state.player.fireball-1)*3)*(1+(rank-1)*.2)/hits);parts.push('기본 피해 '+damage+(hits>1?' × '+hits:''));}
   if(data.heal||id==='bloom')parts.push('회복 '+(id==='bloom'?25+Math.floor(state.player.power/2)+(rank-1)*5:data.heal+(rank-1)*5+Math.floor(state.player.power/4)));
   if(data.shield||id==='frost'){const shield=id==='frost'?16+(rank-1)*4:data.shield+(rank-1)*3;parts.push('보호막 '+Math.round(shield*(1+.25*passiveLevel(state,'reservoir'))));}
-  parts.push(id===talentOf(state).start?'횟수 무제한':('계절당 '+((SKILL_USES[id]||4)+rank-1)+'회'));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
+  parts.push(id===talentOf(state).start||!sandCost(id)?'모래 없이 사용':('모래 '+sandCost(id)));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
 export function skillPool(state,type) {
   return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);

@@ -15,7 +15,7 @@ export const TALENT_FADE={guardian:18};
 export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
-import { normalizeResources,remainingUses,maxUses,guardCapacity,restock } from './resources.js';
+import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX } from './resources.js';
 
 export const VERSION = 1;
 // Crit and evasion are base stats (percent), shown in battle and in the info window (2026-12-09).
@@ -52,12 +52,12 @@ export function currentNode(state) { const node=chapter(state)?.nodes[state.node
   if(roadside!==undefined){const picked=RANDOM_EVENTS[roadside];return {...node,fork:false,random:true,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})};}
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
-function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1));return {...option,label,fork:key,effect:{heal}};}
+function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(option.recharge)return {...option,label,fork:key,effect:{recharge:true},tip:'모래 가득 채움 · 지금 '+(state.supplies?.sand??SAND_MAX)+'/'+SAND_MAX};if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1));return {...option,label,fork:key,effect:{heal},tip:'체력 '+heal+' 회복'};}
 // Which two options a fork shows: a camp before the guardian always offers a rest; elsewhere a
 // rest shows up only when the hero is hurt, and the pedlar only when there is silver to spend.
 function pickForkPair(state,node){
   const hurt=state.player.hp<state.player.maxHp*.6,rich=state.player.coins>=SHOP_PRICES.gear;
-  const ok=FORK_PAIRS.map((pair,i)=>({pair,i})).filter(({pair})=>(node.camp?pair[0]==='rest':hurt||pair[0]!=='rest')&&(rich||!pair.includes('shop'))&&(state.build.path||state.stage>0||!pair.some(k=>k==='skill'||k==='ability')));
+  const ok=FORK_PAIRS.map((pair,i)=>({pair,i})).filter(({pair})=>(node.camp?pair[1]==='recharge':pair[1]!=='recharge'&&(hurt||pair[0]!=='rest'))&&(rich||!pair.includes('shop'))&&(state.build.path||state.stage>0||!pair.some(k=>k==='skill'||k==='ability')));
   const shops=SEASON_RULES[state.stage]?.shopBias?ok.filter(({pair})=>pair.includes('shop')):[],pool=shops.length&&random(state)<.6?shops:ok;
   return (pool.length?pool:[{i:6}])[Math.floor(random(state)*(pool.length||1))].i;
 }
@@ -200,6 +200,7 @@ function effect(state, values = {}) {
   if (values.damage) p.hp = Math.max(0, p.hp - values.damage);
   if (values.heal) p.hp = clamp(p.hp + values.heal, 0, p.maxHp);
   if (values.refill) {p.mana = p.maxMana;restock(state);}
+  if (values.recharge) restock(state,true);
   if (values.first) state.flags.firstStrike = true;
 }
 
@@ -428,7 +429,7 @@ export function actionAvailability(state, id) {
   if (SPELLS[id]?.type==='combo') return comboReady(state,id)?'':'지금은 쓸 수 없어요.';
   if (!knownSpells(state).includes(id)) return '아직 배우지 않은 마법이에요.';
   if (state.battle.cooldowns[id] > 0) return state.battle.cooldowns[id] + '턴 후 사용 가능';
-  if (remainingUses(state,id)<=0) return '사용 횟수를 모두 썼어요. 쉼터나 다음 계절에서 보충됩니다.';
+  if (sandShort(state,id)&&state.player.hp<=sandHp(state,id)) return '모래도 체력도 모자라요.';
   if(SPELLS[id].healthCost&&state.player.hp<=SPELLS[id].healthCost)return '대가를 치를 체력이 부족해요.';
   if(id==='mend'&&state.player.hp>=state.player.maxHp&&!state.battle.poison)return '체력이 가득해요.';
   if((id==='corpseBlast'||id==='boneArmor')&&!(state.minions||[]).some(m=>m.hp>0))return '일으킨 시체가 없어요.';

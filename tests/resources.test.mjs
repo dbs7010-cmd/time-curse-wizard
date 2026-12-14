@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,step,intent,enemyStats,chapter,normalizeRun,validRun,actionAvailability} from '../src/engine.js';
 import {learnSkill} from '../src/combat-skills.js';
-import {maxUses,restock,guardCapacity} from '../src/resources.js';
+import {maxUses,restock,guardCapacity,SAND_MAX} from '../src/resources.js';
+import {sandCost} from '../src/skills.js';
 
-test('skills have no use count: only the cooldown holds them back',()=>{
-  let s=battle();learnSkill(s,'comet');s.battle.index=1;s.build.uses={comet:0};
-  s=normalizeRun(s);assert.deepEqual(s.build.uses,{});assert.equal(maxUses(s,'comet'),Infinity);
-  s=step(s,{type:'battle',id:'comet'}).state;assert.match(actionAvailability(s,'comet'),/턴/);
-  s.battle.cooldowns.comet=0;assert.doesNotThrow(()=>step(s,{type:'battle',id:'comet'}));
+test('skills draw from the season hourglass; out of sand the curse takes health; the camp refills',()=>{
+  let s=battle();learnSkill(s,'splitSpark');s.battle.index=1;s.battle.hp=s.battle.maxHp=999;s.battle.cooldowns={};
+  assert.equal(sandCost('splitSpark'),1);assert.equal(sandCost('comet'),2);assert.equal(sandCost('fireball'),0);assert.equal(s.supplies.sand,SAND_MAX);
+  s=step(s,{type:'battle',id:'splitSpark'}).state;assert.equal(s.supplies.sand,SAND_MAX-1);
+  s.supplies.sand=0;s.battle.cooldowns={};const hp=s.player.hp;s=step(s,{type:'battle',id:'splitSpark'}).state;assert.equal(s.supplies.sand,0);assert.ok(s.player.hp<hp);
+  s.player.hp=1;s.battle.cooldowns={};assert.match(actionAvailability(s,'splitSpark'),/모래/);
+  restock(s,true);assert.equal(s.supplies.sand,SAND_MAX);
 });
 function battle(){let s=newRun(3014);for(const a of [{type:'choose',index:0}])s=step(s,a).state;s.battle.priority=0;s.battle.telegraphed=true;return s;}
 

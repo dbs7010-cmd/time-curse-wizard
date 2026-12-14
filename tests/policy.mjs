@@ -1,6 +1,8 @@
 import { actionAvailability,currentNode,intent,knownSpells,primarySkill,comboActions,enemyStats } from '../src/engine.js';
 import { shopPrice,startShardOffers } from '../src/engine.js';
 import { EQUIPMENT,equipmentPool } from '../src/builds.js';
+import { sandShort } from '../src/resources.js';
+import { sandCost } from '../src/skills.js';
 import { SKILLS,TALENTS,PATHS,pathAbility,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
 // Own path first: its route skills and its state ability; other paths' state abilities last.
 function pathFit(s,data){if(!data.skill||!s.build?.path)return 0;if(SKILLS[data.skill]?.route===s.build.path||data.skill===pathAbility(s))return 8;return Object.values(PATHS[s.talent]||{}).some(p=>p.ability===data.skill)?-3:0;}
@@ -57,7 +59,7 @@ function skilledScore(s,id,data,path,ban){
 export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
   const opening=startShardOffers(s);if(opening.length){let best=0;opening.forEach((id,i)=>{if(rewardScore(s,id,path,ban)>rewardScore(s,opening[best],path,ban))best=i;});return {type:'startShard',index:best};}
-  if(s.scene==='story'){const choices=currentNode(s).choices;const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
+  if(s.scene==='story'){const choices=currentNode(s).choices;const rc=choices.findIndex(c=>c.fork==='recharge');if(rc>=0){const spent=(s.supplies?.sand??12)<8;return {type:'choose',index:s.player.hp>=s.player.maxHp*.5&&spent?rc:1-rc};}const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
   if(s.scene==='outcome')return {type:'continue'};
   if(s.scene==='chapter'){
     if(s.tomes&&!s.tomes.taken){
@@ -96,7 +98,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
   }
   if(s.scene!=='battle')throw new Error('No policy for '+s.scene);
   if(process.env.BRUTE&&s.scene==='battle'){const r=id=>!actionAvailability(s,id);if(s.player.hp<s.player.maxHp*.35&&r('potion'))return {type:'battle',id:'potion'};const m=intent(s);if(m.heavy&&!s.battle.priority&&r('guard'))return {type:'battle',id:'guard'};return {type:'battle',id:r(primary)?primary:knownSpells(s).find(r)||primary};}
-  const p=s.player,b=s.battle,shown=intent(s),move=b.telegraphed?shown:{...shown,heavy:false,preparing:false,hits:0,damage:0},ready=id=>id!==ban&&!actionAvailability(s,id),act=id=>({type:'battle',id});
+  const p=s.player,b=s.battle,shown=intent(s),move=b.telegraphed?shown:{...shown,heavy:false,preparing:false,hits:0,damage:0},ready=id=>id!==ban&&!actionAvailability(s,id)&&!(sandShort(s,id)&&s.player.hp<s.player.maxHp*.6)&&!(!enemyStats(s).boss&&sandCost(id)&&(s.supplies?.sand??16)-sandCost(id)<(process.env.RESERVE?Number(process.env.RESERVE):5)),act=id=>({type:'battle',id});
   const finishers=knownSpells(s).filter(ready).filter(id=>SKILLS[id].base>0).map(id=>{
     const d=SKILLS[id],hits=d.hits||1,rank=skillLevel(s,id)||1;
     let damage=(d.base*hits+p.power+(p.fireball-1)*3)*(1+.2*(rank-1));
