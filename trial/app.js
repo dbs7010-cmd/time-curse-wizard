@@ -1,7 +1,7 @@
 import { comboActions } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { SKILLS, TALENTS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
+import { SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -28,6 +28,15 @@ const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
 const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;};
 // B skill icons carry their own brass frame; fall back to the line icon when a skill has none.
+// 2026-12-14 user: every reward, shard, item and path card shows a painted icon, never a bare line icon.
+const BATTLE_SHARD_ART={firstWard:'manaWard',frozenHand:'rot',emberHandful:'ember',venomSand:'venomDart',dawnMist:'evasion',headStart:'focus'};
+function rewardArtId(id,data){
+  if(data?.skill)return data.skill;
+  if(id.startsWith('path:'))return PATHS[state?.talent]?.[id.slice(5)]?.start||id;
+  if(id.startsWith('shard:'))return BATTLE_SHARD_ART[id.slice(6)]||id;
+  if(id==='corpse:raise')return 'corpseLord';
+  return id;
+}
 function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
 function icon(name,glyph=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS(svg.namespaceURI,'use');
@@ -228,7 +237,8 @@ function renderStatus(){
   const name=h('div','identity'),states=h('div','status-list');name.append(h('h2','',TALENTS[state.talent].name+(journeyMode?' · Lv.'+state.player.level:'')));
   // 2026-12-11 user ("정보가 곳곳에 너무 많아"): the four numbers live in 정보 only; the battle bar keeps
   // health, states and herbs.
-  if(!state.battle)states.append(status('coin',state.player.coins,'은화 '+state.player.coins+' · 행상에게서 물건을 산다'));
+  // 2026-12-14: the same chips on every screen (silver, then states, then herbs), so the bar never changes shape.
+  states.append(status('coin',state.player.coins,'은화 '+state.player.coins+' · 행상에게서 물건을 산다'));
   for(const st of heroStatuses(state))states.append(status(st.icon,st.n,st.label));
   const b=state.battle;
   if(b?.focused&&focusBoost(state)>0)states.append(status('spark','↑','집중 · 다음 공격 +'+Math.round(focusBoost(state)*100)+'%'));
@@ -241,7 +251,7 @@ function renderStatus(){
     herb.disabled=busy||Boolean(why);herb.title=why||'약초 · 체력 '+potionHeal(state)+' 회복 · 해독';
     herb.setAttribute('aria-label','약초 '+state.player.potions+'개 · 체력 '+potionHeal(state)+' 회복');herb.dataset.skill='potion';
     herb.append(icon('potion'),h('span','','약초 '+state.player.potions));states.append(herb);
-  }
+  }else{const herb=button('','herb-chip',()=>{});herb.disabled=true;herb.setAttribute('aria-label','약초 '+state.player.potions+'개');herb.append(icon('potion'),h('span','','약초 '+state.player.potions));states.append(herb);}
   name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));
   if(journeyMode&&(state.scene==='reward'||startShardOffers(state).length))player.append(slotBar(state,true));
 }
@@ -376,7 +386,7 @@ function renderOpening(panel){
     choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
     // 2026-12-11 user: no effect line under the card; long-press shows it.
     const copy=h('span');copy.append(h('strong','',data.title));choice.dataset.tip=data.skill||id;
-    choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),icon(data.icon),copy);offers.append(choice);
+    choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
   });
   view.append(offers);
   const more=h('div','reward-more');more.dataset.count='1';const used=(state.shardRoll||0)>=1;
@@ -429,7 +439,7 @@ function renderConclusion(panel){
       const tag=data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
-      choice.append(h('small','reward-rarity',tag),skillArt(['active','passive','basic','fusion'].includes(data.type)?data.skill||id:id,icon(data.icon),'reward-art'),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate?.type==='fusion'){
@@ -524,7 +534,9 @@ function announceBuilds(before,after){
 // No journey screen scrolls or drags. If the content under the painting would spill on a short
 // phone, the painting gets lower by exactly that much (never below 110px).
 function fitFrame(){
-  if(!journeyMode)return;const body=document.body;body.style.removeProperty('--frame');if(body.dataset.overlay==='true')return;
+  // 2026-12-14 user ("화면 규격 왔다갔다"): the painting keeps one height on every screen; long text
+  // scrolls inside its own box instead of shrinking the picture.
+  if(!journeyMode)return;document.body.style.removeProperty('--frame');return;
   const spill=Math.max(0,...[...document.querySelectorAll('.commands,#action-panel')].map(box=>box.scrollHeight-box.clientHeight));
   if(spill<=1)return;
   const stage=$('#battle-painting').getBoundingClientRect().height;

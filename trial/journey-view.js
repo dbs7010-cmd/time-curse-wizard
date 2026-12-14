@@ -152,7 +152,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       view.append(deltas);
       const next=button('계속 걷기','primary',()=>dispatch({type:'continue'}));next.dataset.continue='true';next.disabled=isBusy();view.append(next);
     }else{
-      for(const text of node.text)view.append(h('p','story-prose',text));
+      const prose=h('div','story-prose-box');for(const text of node.text)prose.append(h('p','story-prose',text));view.append(prose);
       const choices=h('div','story-choices');
       node.choices.forEach((data,index)=>{if(data.legacy)return;
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
