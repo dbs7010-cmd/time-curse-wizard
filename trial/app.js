@@ -38,7 +38,7 @@ function rewardArtId(id,data){
   return id;
 }
 // 2026-12-15 (user: 방어 이미지가 다 같음): each talent's guard shows its own picture.
-const GUARD_ART={mage:'manaWard',spellblade:'edgeGuard',guardian:'bulwark',necromancer:'boneArmor',alchemist:'evasion'};
+const GUARD_ART={mage:'manaWard',spellblade:'edgeGuard',guardian:'bulwark',necromancer:'denseArmor',alchemist:'evasion'};
 const guardArtId=s=>GUARD_ART[s?.talent]||'guard';
 function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
 function icon(name,glyph=false){
@@ -70,7 +70,7 @@ if(isNative)void (async()=>{signIn.user=await account.current();signIn.checked=t
 let cloudTimer=0;function cloudSave(encoded,revision){if(!signIn.user)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{void cloud.saveRun(encoded,revision).catch(()=>{});},1500);}
 let profile=emptyProfile();
 try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
-const shop=createCommerceView({h,button,icon,dialog,commerce,getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
+const shop=createCommerceView({h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
 sound.desired=journeyMode?'title':'boss';
 let state=journeyMode?(restored?.state||null):createTrial(),menu=journeyMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||restored?.enemyId||'spring',paintingReady=false;
 const renderer=(journeyMode?createPortraitRenderer:createRenderer)($('#render-host'),{motion:()=>!settings.reducedMotion,speed:()=>settings.fast?2:1,journey:journeyMode,initialKeys:journeyMode?portraitEpisode(state?.talent,state?.stage||0):[]});
@@ -117,7 +117,7 @@ if(journeyMode){
   $('#settings-open').before(bagButton);
   // Bottom tabs: shop, what I carry, record, guide, settings. They replace the small header icons.
   const bar=$('#tabbar');
-  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){c.append(slotBar(state));journeyViews.bag(c);}}],['log','기록','clock',()=>$('#history-open').click()],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}}],['log','기록','clock',()=>$('#history-open').click()],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }

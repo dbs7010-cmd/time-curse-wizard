@@ -975,3 +975,49 @@ body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:76
 body[data-mode="journey"][data-scene="battle"] #commands{display:flex!important;flex-direction:column;justify-content:flex-end}
 body[data-mode="journey"][data-scene="battle"] #action-panel{margin-top:0!important}
 body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(100dvh - 318px),585px)!important}
+/* Character window as a game status screen (2026-12-15). */
+body[data-mode="journey"] #details .info-hero{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin:0 0 10px;padding:10px;border:1px solid #c9a95c88;border-radius:14px;background:linear-gradient(135deg,#2b2416,#162220)}
+body[data-mode="journey"] #details .info-face{width:96px;height:118px;object-fit:cover;object-position:50% 10%;border-radius:10px;border:2px solid #d8b96a;box-shadow:0 0 18px #d8b96a44;background:#0f1715}
+body[data-mode="journey"] #details .info-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+body[data-mode="journey"] #details .info-class{font-size:12px;color:#d8c99a;letter-spacing:.04em}
+body[data-mode="journey"] #details .info-level{font-size:24px;line-height:1;color:#fff3d0;font-weight:800}
+body[data-mode="journey"] #details .info-bar{position:relative;height:20px;border-radius:10px;background:#0e1513;border:1px solid #ffffff22;overflow:hidden}
+body[data-mode="journey"] #details .info-bar .info-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4f9a52,#9fd27a)}
+body[data-mode="journey"] #details .info-bar.sand .info-fill{background:linear-gradient(90deg,#a7843b,#f0cf7a)}
+body[data-mode="journey"] #details .info-bar-text{position:relative;display:block;text-align:center;font-size:12px;line-height:20px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+body[data-mode="journey"] #details .info-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+body[data-mode="journey"] #details .info-stat{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:8px 2px!important;border:1px solid #c9a95c55!important;border-radius:10px!important;background:#1d1a12!important}
+body[data-mode="journey"] #details .info-stat svg{width:18px;height:18px;color:#e0b64f}
+body[data-mode="journey"] #details .info-stat .info-value{font-size:16px;color:#fff3d0}
+body[data-mode="journey"] #details .info-stat .info-label{font-size:11px;color:#bfb497}
+/* Shop v2 (2026-12-15): cards with pictures, price on the button. */
+body[data-mode="journey"] #details .shop-wallet{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 0 8px;border-radius:12px;background:linear-gradient(90deg,#123033,#1b2a22);border:1px solid #6fd3c955}
+body[data-mode="journey"] #details .shop-gem{width:28px;height:28px;object-fit:contain}
+body[data-mode="journey"] #details .shop-wallet strong{font-size:22px;color:#e8fffb}
+body[data-mode="journey"] #details .shop-wallet-label{font-size:12px;color:#9fd8d1}
+body[data-mode="journey"] #details .shop-title{margin:10px 0 6px;font-size:13px;font-weight:800;color:#e0b64f;letter-spacing:.06em}
+body[data-mode="journey"] #details .shop-talents{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body[data-mode="journey"] #details .shop-talent{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;border-radius:12px;border:1px solid #c9a95c77;background:#1c1a12}
+body[data-mode="journey"] #details .shop-talent.owned{opacity:.7}
+body[data-mode="journey"] #details .shop-face{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 10%;border-radius:8px}
+body[data-mode="journey"] #details .shop-talent strong{font-size:13px;color:#fff3d0}
+body[data-mode="journey"] #details .shop-owned{font-size:12px;color:#9fd27a;font-weight:700}
+body[data-mode="journey"] #details .shop-buy{width:100%;min-height:34px;border-radius:9px;border:0;background:linear-gradient(#e7c25e,#b88a2c);color:#22190a;font-weight:800;font-size:14px}
+body[data-mode="journey"] #details .shop-buy:disabled{opacity:.55}
+body[data-mode="journey"] #details .shop-gem-buy{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:30px;border-radius:9px;border:1px solid #6fd3c977;background:#10292a;color:#dffcf7;font-weight:700;font-size:13px}
+body[data-mode="journey"] #details .shop-gem-buy img{width:16px;height:16px;object-fit:contain}
+body[data-mode="journey"] #details .shop-gem-buy:disabled{opacity:.45}
+body[data-mode="journey"] #details .shop-banner{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #c9a95c77;background:#211d12}
+body[data-mode="journey"] #details .shop-banner.pass{background:linear-gradient(90deg,#2c2140,#1b2230);border-color:#b99cff77}
+body[data-mode="journey"] #details .shop-banner-copy{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+body[data-mode="journey"] #details .shop-banner-copy strong{font-size:15px;color:#fff3d0}
+body[data-mode="journey"] #details .shop-banner-copy small{font-size:12px;color:#cfc4a6}
+body[data-mode="journey"] #details .shop-banner .shop-buy{width:auto;padding:0 14px}
+body[data-mode="journey"] #details .shop-gems{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body[data-mode="journey"] #details .shop-pack{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:12px;border:1px solid #6fd3c955;background:linear-gradient(#14302f,#101c1b)}
+body[data-mode="journey"] #details .shop-pile{display:flex;justify-content:center;height:34px}
+body[data-mode="journey"] #details .shop-pile img{width:24px;height:34px;object-fit:contain;margin:0 -5px;filter:drop-shadow(0 2px 3px #0008)}
+body[data-mode="journey"] #details .shop-amount{font-size:17px;color:#e8fffb}
+body[data-mode="journey"] #details .shop-bonus{position:absolute;top:-7px;right:-4px;padding:2px 6px;border-radius:8px;background:#d9534f;color:#fff;font-size:11px;font-weight:800}
+body[data-mode="journey"] #details .shop-actions{display:flex;justify-content:center;gap:16px;margin-top:10px}
+body[data-mode="journey"] #details .shop-buy.free{background:linear-gradient(#5fc9b9,#2f8f84);color:#06201d}

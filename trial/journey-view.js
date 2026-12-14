@@ -206,12 +206,18 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     const precision=5*(state.build.passives.precision||0),dodge=4*(state.build.passives.evasion||0);
     // 2026-12-11 user: "어려워 보기도 불편하고" -> name and health, one row of numbers, then short chips.
     // Details live on long-press (data-tip), like the battle skills.
-    const head=h('p','info-name');head.append(h('span','',TALENTS[state.talent].name+' · Lv.'+p.level),h('span','info-hp','체력 '+p.hp+' / '+p.maxHp));
+    // 2026-12-15 (user: 상태창도 주인공 그림이 있고 게임처럼): a hero card, then icon stats.
+    const card=h('div','info-hero');const face=h('img','info-face');face.src=heroArt(state.talent);face.alt='';face.decoding='async';
+    const side=h('div','info-side');
+    side.append(h('span','info-class',TALENTS[state.talent].name),h('strong','info-level','Lv.'+p.level));
+    const bar=h('div','info-bar');const fill=h('span','info-fill');fill.style.width=Math.round(100*p.hp/Math.max(1,p.maxHp))+'%';bar.append(fill,h('span','info-bar-text','체력 '+p.hp+' / '+p.maxHp));
+    const sand=state.supplies?.sand??16;const sbar=h('div','info-bar sand');const sfill=h('span','info-fill');sfill.style.width=Math.round(100*sand/16)+'%';sbar.append(sfill,h('span','info-bar-text','모래 '+sand+' / 16'));
+    side.append(bar,sbar);card.append(face,side);
     const grid=h('div','info-stats');
-    for(const [label,value] of [['공격',attack],['방어',defenseOf(state)],['치명',(p.crit+precision)+'%'],['회피',(p.evade+dodge)+'%'],['은화',p.coins]]){
-      const cell=h('div','info-stat');cell.append(h('span','info-label',label),h('strong','info-value',String(value)));grid.append(cell);
+    for(const [label,value,sym] of [['공격',attack,'sword'],['방어',defenseOf(state),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind'],['은화',p.coins,'coin']]){
+      const cell=h('div','info-stat');cell.append(icon(sym),h('strong','info-value',String(value)),h('span','info-label',label));grid.append(cell);
     }
-    content.append(head,grid);
+    content.prepend(card);content.append(grid);
     const chips=(title,items)=>{if(!items.length)return;const row=h('div','info-chips');for(const [text,cls,tip,tipText] of items){const c=h('span','info-chip'+(cls?' '+cls:''),text);if(tip)c.dataset.tip=tip;if(tipText){c.dataset.tip=c.dataset.tip||'note';c.dataset.tipText=tipText;}row.append(c);}content.append(h('p','info-section',title),row);};
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
     chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,3)+Math.min(state.build.passives[c.b]||0,3);return [on?c.name:c.name+' '+n+'/6',on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv3 · '+c.text];}));
