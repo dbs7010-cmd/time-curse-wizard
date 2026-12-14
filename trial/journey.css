@@ -960,3 +960,18 @@ body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:70
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status .slot-dock .slot{height:70px!important;max-height:70px}
 body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){position:fixed;left:8px;right:8px;top:calc(50px + var(--frame) - 50px);z-index:6;margin:0!important}
 body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-card{background:rgba(14,22,20,.82)!important}
+/* v21b (user picked "겨울의 탑처럼 크게 덜기"): no menu bar during a fight; settings sit in the header. */
+body[data-mode="journey"][data-scene="battle"] #tabbar{display:none!important}
+body[data-mode="journey"][data-scene="battle"] #settings-open{display:inline-flex!important;position:absolute;top:8px;right:8px;z-index:8}
+body[data-mode="journey"][data-scene="battle"] .chapter-heading{position:relative}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{height:84px!important;max-height:84px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:84px;max-height:84px}
+body[data-mode="journey"][data-scene="battle"] .chapter-heading .trial-mark{display:none!important}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{height:92px!important;max-height:92px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:92px;max-height:92px}
+body[data-mode="journey"][data-scene="battle"] #action-panel{padding-bottom:max(16px,env(safe-area-inset-bottom))!important}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{height:76px!important;max-height:76px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:76px;max-height:76px}
+body[data-mode="journey"][data-scene="battle"] #commands{display:flex!important;flex-direction:column;justify-content:flex-end}
+body[data-mode="journey"][data-scene="battle"] #action-panel{margin-top:0!important}
+body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(100dvh - 318px),585px)!important}

@@ -37,6 +37,9 @@ function rewardArtId(id,data){
   if(id==='corpse:raise')return 'corpseLord';
   return id;
 }
+// 2026-12-15 (user: 방어 이미지가 다 같음): each talent's guard shows its own picture.
+const GUARD_ART={mage:'manaWard',spellblade:'edgeGuard',guardian:'bulwark',necromancer:'boneArmor',alchemist:'evasion'};
+const guardArtId=s=>GUARD_ART[s?.talent]||'guard';
 function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
 function icon(name,glyph=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS(svg.namespaceURI,'use');
@@ -365,7 +368,7 @@ function renderActions(){
     const stock=state.supplies.guard,cap=guardCapacity(state),unavailable=actionAvailability(state,id);
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||guardOf(state).name;
     action.setAttribute('aria-label',guardOf(state).name+' · '+stock+'회 남음');
-    const emblem=skillArt(id,icon(guardOf(state).icon,true));emblem.classList.add('skill-emblem');
+    const emblem=skillArt(guardArtId(state),icon(guardOf(state).icon,true));emblem.classList.add('skill-emblem');
     action.append(emblem,h('span','skill-badge',stock+'/'+cap));
     cell.dataset.tip=id;
     cell.append(action);return cell;
@@ -511,7 +514,7 @@ function slotBar(run,docked=false){
   const box=h('div','slot-bar'+(docked?' slot-dock':''));
   const tile=(id,kind)=>{
     const t=h('span','slot'+(id?'':' empty'));if(id)t.dataset.tip=id;
-    if(id){t.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'));
+    if(id){t.append(skillArt(id==='guard'?guardArtId(state):id,icon(SKILLS[id].icon||'spark'),'slot-art'));
       const tag=kind==='passive'?'Lv'+(run.build.passives[id]||1):(()=>{try{return gradeName(run,id);}catch{return '';}})();
       t.dataset.grade=kind==='passive'?'':String((()=>{try{return gradeOf(run,id);}catch{return 1;}})());t.title=SKILLS[id].name+(tag?' · '+tag:'');t.setAttribute('aria-label',SKILLS[id].name+(tag?' '+tag:''));
     }else t.setAttribute('aria-label','빈 칸');

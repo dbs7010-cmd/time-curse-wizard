@@ -117,10 +117,12 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     // Talent styles first (talent-fx.js); skills without one keep the shared sheets below.
     if(await fx.attack(spell,event))return;
     const family=skillFx(spell);const to=anchor('enemy');
-    if(SKILLS[spell]?.kind==='blade'||family==='blade-slash'){await lunge('player',70);void burst('blade-slash',to.x,to.y,{size:420});return;}
+    if(SKILLS[spell]?.kind==='blade'||family==='blade-slash'){await lunge('player',70);void burst('blade-slash',to.x,to.y,{size:460});await fx.impact(to,0xe8f0ff,false);return;}
     if(family==='ward'||family==='heal'){return;}
-    await projectile(spell);
-    void burst(family==='fire-impact'||!family?'fire-impact':family,to.x,to.y,{size:380,tint:family&&family!=='fire-impact'?FAMILY_TINT[family]:null});
+    fx.gather(MAGIC_TINT[spell]||FAMILY_TINT[family]||0xffb066);await projectile(spell);
+    const big=['comet','detonate','sunburst'].includes(spell);
+    void burst(family==='fire-impact'||!family?'fire-impact':family,to.x,to.y,{size:big?560:420,tint:family&&family!=='fire-impact'?FAMILY_TINT[family]:null});
+    await fx.impact(to,MAGIC_TINT[spell]||FAMILY_TINT[family]||0xffb066,big);
   }
 
   async function enemyAttack(event){
@@ -151,8 +153,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const list=(encounter?.minions||[]).slice(0,2);
     list.forEach((m,i)=>{
       const key=enemyKey(m.id,stage,false);if(!key||!scene.textures.exists(key))return;
-      const sprite=keep(scene.add.image(0,0,key).setDepth(i?6.2:6.4).setFlipX(true).setTint(0xb8a4e6).setAlpha(.94));
-      const box={w:250,h:Math.min(height*.3,280)},x=W*(.52-.14*i),base=Math.min(height-20,ground+70+i*30);
+      const sprite=keep(scene.add.image(0,0,key).setDepth(i?5.4:5.6).setFlipX(true).setTint(0xb8a4e6).setAlpha(.94));
+      // 2026-12-15 (user: 네크 얼굴 가림): corpses stand between the hero and the enemy, behind the hero.
+      const box={w:220,h:Math.min(height*.24,230)},x=W*(.5+.13*i),base=Math.min(height-20,ground+30-i*18);
       const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);
       sprite.setOrigin(.5,1).setScale(scale).setData('scale',scale).setPosition(x,base);
       const shadow=keep(scene.add.ellipse(x,base-3,sprite.displayWidth*.7,14,0x05090b,.4).setDepth(sprite.depth-.1));

@@ -116,6 +116,36 @@ export function createTalentFx(k){
   }
   // A soft wash of the style's colour over the stage (a camera flash is too harsh for every cast).
   function tint(color,ms=120,alpha=.22){if(!motion())return;const r=keep(S().add.rectangle(0,0,k.width,k.height(),color,alpha).setOrigin(0).setDepth(29).setBlendMode(Phaser.BlendModes.ADD));fade(r,ms*2);}
+  // 2026-12-15 (user: 이펙트 대규모 업그레이드): every blow lands with sparks, a shockwave, a white
+  // flash on the enemy, a short hit-stop, and for big blows a camera punch and a coloured wash.
+  function sparks(x,y,color,{n=14,dist=170,size=7,ms=360}={}){
+    if(!motion())return;const s=S();
+    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=dist*(.45+Math.random()*.7),len=size*(1.5+Math.random()*2.2);
+      const line=keep(s.add.rectangle(x,y,len,size*.55,Math.random()<.35?0xffffff:color,1).setDepth(25).setRotation(a).setBlendMode(Phaser.BlendModes.ADD));
+      tween(line,{x:x+Math.cos(a)*d,y:y+Math.sin(a)*d+30,scaleX:.2,alpha:0,duration:ms*(.7+Math.random()*.5),ease:'Quad.easeOut'}).then(()=>discard(line));}
+  }
+  function embers(x,y,color,{n=10,spread=160,ms=900}={}){
+    if(!motion())return;const s=S();
+    for(let i=0;i<n;i++){const c=keep(s.add.circle(x+(Math.random()-.5)*spread,y+(Math.random()-.3)*spread*.5,2+Math.random()*3,color,1).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
+      tween(c,{y:c.y-60-Math.random()*90,x:c.x+(Math.random()-.5)*60,alpha:0,duration:ms*(.6+Math.random()*.6),ease:'Sine.easeOut'}).then(()=>discard(c));}
+  }
+  async function impact(to,color,big){
+    const e=k.actor('enemy');
+    if(!motion())return;
+    void ring(to.x,to.y,0xffffff,{from:8,to:big?200:130,width:big?10:6,ms:big?260:200});
+    sparks(to.x,to.y,color,{n:big?26:14,dist:big?260:170,size:big?9:7});
+    embers(to.x,to.y,color,{n:big?16:8});
+    if(e?.visible){e.setTintFill(0xffffff);const s=e.getData('scale')||e.scaleX;e.setScale(s*1.04,s*.96);
+      await wait(big?90:55);e.clearTint();e.setScale(s);}
+    if(big){tint(color,160,.3);shake(.02,220);const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*1.045);S().tweens.add({targets:cam,zoom:z,duration:duration(260),ease:'Quad.easeOut'});}
+    else shake(.006,90);
+  }
+  // Light gathering into the hero's hand before a spell.
+  function gather(color){
+    if(!motion())return;const p=anchor('player','hand'),s=S();
+    for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,d=90+Math.random()*70,c=keep(s.add.circle(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,3+Math.random()*3,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));
+      tween(c,{x:p.x,y:p.y,alpha:.2,duration:200+Math.random()*80,ease:'Quad.easeIn'}).then(()=>discard(c));}
+  }
   async function heroStep(distance=60,back=false){
     const h=k.actor('player');if(!motion()||!h?.visible)return;const x=h.x,y=h.y;
     // A long step (a dash) leaves a fading afterimage where the hero stood.
@@ -125,7 +155,7 @@ export function createTalentFx(k){
     S().tweens.add({targets:h,x,y,duration:duration(170),ease:'Quad.easeOut'});
   }
   async function heroCast(color){
-    const h=k.actor('player'),p=anchor('player','hand');const g=glow(p.x,p.y,26,color,.6,21);fade(g,260,{scale:2.4});
+    const h=k.actor('player'),p=anchor('player','hand');gather(color);const g=glow(p.x,p.y,30,color,.7,21);fade(g,300,{scale:2.8});
     if(motion()&&h?.visible){const s=h.getData('scale');await tween(h,{scaleX:s*1.025,scaleY:s*1.025,duration:80,yoyo:true});}else await wait(80);
   }
 
@@ -176,7 +206,8 @@ export function createTalentFx(k){
       case 'gale':await crescent(to.x,to.y,color,{angle:0,size:170,thick:12,ms:200});break;
       default:await fly('orb',color);
     }
-    void burst(sheet,to.x,to.y,{size:big?440:later?280:360,tint:sheet==='fire-impact'?null:color});
+    void burst(sheet,to.x,to.y,{size:big?520:later?300:400,tint:sheet==='fire-impact'?null:color});
+    await impact(to,color,big);
     return true;
   }
   // A shield-type cast (spellShield) or the talent's guard, drawn on the hero.
@@ -214,5 +245,5 @@ export function createTalentFx(k){
     }});
   }
   function reset(){auras=[];frozenTint=false;}
-  return {attack,guard,pop,aura,reset,styleOf};
+  return {attack,guard,pop,aura,reset,styleOf,impact,gather};
 }
