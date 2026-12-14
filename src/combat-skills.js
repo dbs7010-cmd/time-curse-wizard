@@ -36,7 +36,7 @@ export const TALENT_RULES={
   commandBoost:.1,darkShare:.45,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
                                 // 시체 돌격: each corpse hits for its full blow
-  throneGuard:.06,throneAttack:.15,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
+  throneGuard:.06,throneAttack:.08,throneSpill:.5};  // 시체 군주: corpses take every blow, −6% taken and +20% attack per level; half the surplus healing mends them                            // 독: each tick adds 40% of power
 export function normalizeCombat(b,talent) {
   for(const [key,value] of Object.entries({priority:0,curse:0,summons:0,devices:talent==='alchemist'?1:0,charges:0,deviceBoost:0,casts:0,bladeStreak:0,lastKind:'',focused:false,runeBonus:false,telegraphed:false,calmed:false,fbStack:0,seeds:0,lastSpell:'',eThorns:0,eCharge:0,eLast:'',hex:0,eMinions:0,eDevices:0,eReagent:0,poisonKind:'',toxin:0,weaken:0,evade:0,reagentA:false,reagentB:false}))if(b[key]===undefined)b[key]=value;
   if(b.burnTurns>0&&b.burn>0)b.burnTurns=b.burn;else{b.burn=0;b.burnTurns=0;}

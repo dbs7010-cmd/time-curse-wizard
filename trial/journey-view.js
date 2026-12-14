@@ -1,7 +1,7 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill, TALENT_FADE } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS, SEASON_RULES } from '../src/content.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
 import { combosOf, hasCombo } from '../src/combos.js';
@@ -179,6 +179,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 길':season.book),h('p','season-end',SEASON_ENDS[state.stage]||''));if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)view.append(h('p','season-end','몸이 무거워졌다. 최대 체력 −'+TALENT_FADE.guardian));
+      {const rule=SEASON_RULES[state.stage+1];if(rule&&CHAPTERS[state.stage+1])view.append(h('p','season-rule','다음 땅 · '+rule.name+': '+rule.text));}
       tomes(view,state);
       const pending=state.tomes&&!state.tomes.taken&&state.tomes.offers.length;
       const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);

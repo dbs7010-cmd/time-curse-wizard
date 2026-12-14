@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE } from './content.js';
 import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
@@ -52,13 +52,14 @@ export function currentNode(state) { const node=chapter(state)?.nodes[state.node
   if(roadside!==undefined){const picked=RANDOM_EVENTS[roadside];return {...node,fork:false,random:true,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})};}
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
-function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest);return {...option,label,fork:key,effect:{heal}};}
+function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1));return {...option,label,fork:key,effect:{heal}};}
 // Which two options a fork shows: a camp before the guardian always offers a rest; elsewhere a
 // rest shows up only when the hero is hurt, and the pedlar only when there is silver to spend.
 function pickForkPair(state,node){
   const hurt=state.player.hp<state.player.maxHp*.6,rich=state.player.coins>=SHOP_PRICES.gear;
   const ok=FORK_PAIRS.map((pair,i)=>({pair,i})).filter(({pair})=>(node.camp?pair[0]==='rest':hurt||pair[0]!=='rest')&&(rich||!pair.includes('shop'))&&(state.build.path||state.stage>0||!pair.some(k=>k==='skill'||k==='ability')));
-  return (ok.length?ok:[{i:6}])[Math.floor(random(state)*(ok.length||1))].i;
+  const shops=SEASON_RULES[state.stage]?.shopBias?ok.filter(({pair})=>pair.includes('shop')):[],pool=shops.length&&random(state)<.6?shops:ok;
+  return (pool.length?pool:[{i:6}])[Math.floor(random(state)*(pool.length||1))].i;
 }
 export function knownSpells(state) { return state.build?Object.keys(state.build.actives):['fireball', ...state.player.books.map(book => SEASONS[book].spell)]; }
 export function primarySkill(state) {return talentOf(state).start;}
@@ -147,7 +148,7 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const returned=state.stage>=4&&!base.boss;
   const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
   const climbHp=1+(level.climbHp||0)*state.stage,climb=1+(level.climb||0)*state.stage; // harder levels keep rising season after season
-  return { ...base, name:(returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -166,6 +167,9 @@ export function intent(state) {
   if(move.device&&(b.eDevices||0)<R.deviceCap)cue=' 딸깍, 무언가가 맞물린다.';
   // A wind-up that was not broken: the next blow carries it (a heavy blow to guard against).
   const charged=Boolean(b.charged&&!move.preparing);if(charged){boost*=TELL_RULES.charged;cue=' 모아 둔 힘을 한꺼번에 싣는다.';}
+  // Season rule (SEASON_RULES): the heat makes long fights hurt; an elite foe hits harder.
+  const rule=SEASON_RULES[state.stage];if(rule?.heatTurn&&b.turn>=rule.heatTurn){boost*=rule.heat;cue=cue||' 열기에 숨이 가빠진다.';}
+  if(b.elite)boost*=ELITE.attack;
   const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
   const tier=move.preparing?'준비':move.heavy||burst||charged?'강공':move.multiplier<1?'약공':'중공';
@@ -230,6 +234,9 @@ function startBattle(state,id,events,fromEvent=false){
   for(const key of state.shards||[]){const start=BATTLE_SHARDS[key]?.start;if(!start)continue;const b=state.battle;
     if(start.shield)b.shield+=start.shield;if(start.weaken)b.weaken=Math.max(b.weaken||0,start.weaken);if(start.burn)addBurn(b,start.burn);if(start.toxin)b.toxin=Math.min(20,(b.toxin||0)+start.toxin);if(start.evade)b.evade=Math.max(b.evade||0,start.evade);if(start.priority)b.priority=1;}
   if(state.flags.firstStrike||hasSigil(state,'sigilFirst')){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다.');}
+  // A fiercer foe (ELITE_NODES): more health and a harder hit, more silver when it falls.
+  if(!fromEvent&&!enemy.boss&&currentNode(state)?.elite){const b=state.battle;b.elite=true;b.maxHp=b.hp=Math.round(b.maxHp*ELITE.hp);b.log.push('유난히 사나운 놈이다.');}
+  if(SEASON_RULES[state.stage]?.frostOpen&&!enemy.boss)state.battle.weaken=Math.max(state.battle.weaken||0,1);
   if(enemy.boss)events.push({type:'boss',text:enemy.name});
 }
 
@@ -386,7 +393,7 @@ function win(state, events) {
   const boss = Boolean(enemyStats(state).boss);
   state.player.xp+=boss?14:6;
   while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,LEVEL_UP);events.push({type:'upgrade'});}
-  state.player.coins += boss ? 20 : 7;
+  state.player.coins += Math.round(((boss ? 20 : 7)+(state.battle.elite?ELITE.coins:0))*(SEASON_RULES[state.stage]?.coinMul||1));
   if(hasSigil(state,'sigilHunger')){const before=state.player.hp;effect(state,{heal:8});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   if(!boss&&passiveLevel(state,'recovery')){const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*.02*passiveLevel(state,'recovery'))});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   const node=currentNode(state),ordinal=chapter(state).nodes.slice(0,state.node+1).filter(n=>n.type==='battle').length;
@@ -826,7 +833,7 @@ export function validRun(s) {
     if (s.scene === 'battle') {
       const b = s.battle;
       const node=currentNode(s),finalStep=!CHAPTERS[s.stage+1]&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
-      if (!b || !allowed || b.maxHp !== enemyStats(s,b.enemyId).maxHp || !Number.isInteger(b.hp) || b.hp <= 0 || b.hp > b.maxHp) return false;
+      if (!b || !allowed || b.maxHp !== (b.elite?Math.round(enemyStats(s,b.enemyId).maxHp*ELITE.hp):enemyStats(s,b.enemyId).maxHp) || !Number.isInteger(b.hp) || b.hp <= 0 || b.hp > b.maxHp) return false;
       for (const key of ['index','turn','shield','enemyShield','poison','burn','burnTurns','eThorns','eCharge','hex','eMinions','eDevices','eReagent']) if (!Number.isInteger(b[key]) || b[key] < 0 || b[key] > 100000) return false;
       for(const [key,max] of Object.entries({stack:10,arcane:10,chill:5,frozen:2,priority:1,stanceCounter:100,curse:14,summons:3,devices:3,charges:chargeLimit(s),deviceBoost:5,casts:100000,bladeStreak:3}))if(b[key]!==undefined&&(!Number.isInteger(b[key])||b[key]<0||b[key]>max))return false;
       if(['stanceGuard','stanceSkip','echoRefundUsed','skipNext'].some(key=>b[key]!==undefined&&typeof b[key]!=='boolean'))return false;

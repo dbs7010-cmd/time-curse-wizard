@@ -2,7 +2,7 @@ import { comboActions } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { SKILLS, TALENTS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
@@ -578,7 +578,7 @@ async function act(action){
     if(journeyMode&&action.type==='ascend'){curtain=raiseCurtain('마지막','시간의 탑','꼭대기','tower',2800);await Promise.all([renderer.prepare(portraitEpisode(state.talent,state.stage)),curtain.held]);}
     if(journeyMode&&action.type==='travel'){
       const next=CHAPTERS[state.stage+1];
-      if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,2800);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
+      if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,3200,SEASON_RULES[state.stage+1]);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
       else{curtain=raiseCurtain('여덟 계절의 끝','시간의 탑','탑 앞','tower',2800);await curtain.held;}
     }
     result=step(previous,action);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
@@ -649,9 +649,9 @@ async function startJourney(talent,difficulty){
   finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
 }
-function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600){
+function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600,rule=null){
   const layer=$('#scene-curtain');if(!layer)return Object.assign(()=>{},{held:Promise.resolve()});layer.dataset.tone=tone;
-  layer.querySelector('.curtain-eyebrow').textContent=eyebrow;layer.querySelector('.curtain-title').textContent=title;layer.querySelector('.curtain-place').textContent=place||'';
+  layer.querySelector('.curtain-eyebrow').textContent=eyebrow;layer.querySelector('.curtain-title').textContent=title;layer.querySelector('.curtain-place').textContent=place||'';const ruleLine=layer.querySelector('.curtain-rule');if(ruleLine)ruleLine.textContent=rule?rule.name+' · '+rule.text:'';
   layer.hidden=false;void layer.offsetWidth;layer.classList.add('on');
   // The card is a pause, not a flash: the title finishes fading in at about 1.5s and then stays.
   // Its own clock, so the fast-combat setting never shortens it; a tap after 1.2s moves on.

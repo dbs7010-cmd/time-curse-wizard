@@ -73,7 +73,7 @@ export const ENEMIES = {
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
-  {name:'어려움',hp:1.15,attack:1.3,climb:.12},
+  {name:'어려움',hp:1.12,attack:1.24,climb:.12},
   {name:'악몽',hp:1.18,attack:1.35,climb:.14},
   {name:'종말',hp:1.22,attack:1.5,climb:.165}];
 export const DEFAULT_DIFFICULTY=2;
@@ -265,7 +265,7 @@ for(let stage=0;stage<ROUTE.length;stage++){
       {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣었다.'},
       {label:'여행복을 손봐 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 해진 소매와 단추를 단단히 꿰매 준다.'}]}
     :fork(chapter.title,data.place,beat.arrival,'village');
-  chapter.nodes=[
+  const nodes=[
     first,
     {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
     stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),scene:'scene-spring-bridge',portrait:'former-lover'}:fork('오래된 표석','길가의 표석',beat.stone),
@@ -275,6 +275,8 @@ for(let stage=0;stage<ROUTE.length;stage++){
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
   ];
+  for(const i of ELITE_NODES(stage))nodes[i]={...nodes[i],elite:true,title:'사나운 기척'};
+  chapter.nodes=nodes;
 }
 // Node types of the 12-node layout before flow v3, to move old saves onto the new one.
 export const LEGACY_LAYOUT=['ssbsbsbssssb','sbsbsbssbssb'];
@@ -292,6 +294,22 @@ export const SEASON_ENDS=[
  '마지막 표석에서 손을 뗀다. 언덕 위, 탑의 문이 열려 있다.',
 ];
 // Title card when the road enters the next land (the first spring has its own, in app.js).
+// 2026-12-14 user "반복감": each land has its own rule, and later lands hold fiercer foes (elite).
+// One short line, shown on the land's title card and the season-end screen.
+export const SEASON_RULES=[
+  null,
+  {name:'한낮의 열기',text:'7턴째부터 적의 공격이 세진다',heatTurn:7,heat:1.15},
+  {name:'수확 철',text:'전투 은화 1.5배, 행상이 자주 선다',coinMul:1.5,shopBias:true},
+  {name:'혹한',text:'쉬어도 덜 회복한다. 적의 첫 공격은 얼어 약하다',restMul:.5,frostOpen:true},
+  {name:'얼음 폭풍',text:'쉬어도 덜 회복한다. 사나운 적이 둘',restMul:.5},
+  {name:'시든 들판',text:'전투 은화 1.5배, 사나운 적이 둘',coinMul:1.5,shopBias:true},
+  {name:'가뭄',text:'7턴째부터 적의 공격이 세진다. 사나운 적이 둘',heatTurn:7,heat:1.15},
+  {name:'마지막 봄',text:'사나운 적이 둘'},
+];
+// Which battle nodes hold a fiercer foe: the last fight before the guardian from the second land,
+// and two from the way back.
+export function ELITE_NODES(stage){return stage===0?[]:stage<4?[5]:[3,5];}
+export const ELITE={hp:1.2,attack:1.08,coins:8};
 export const LAND_CARDS=['첫 번째 땅','두 번째 땅','세 번째 땅','네 번째 땅','돌아오는 길','돌아오는 길','돌아오는 길','돌아오는 길'];
 
 // What the hero sees before the enemy acts. The prose is the only clue: no tier label or

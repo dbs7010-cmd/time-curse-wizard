@@ -6,7 +6,7 @@ export const TALENTS = {
   mage:{name:'마법사',icon:'fire',start:'fireball',hp:150,atk:16,def:6,crit:10,evade:5,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
   spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:132,atk:12,def:9,crit:20,evade:8,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
   guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:140,atk:10,def:16,crit:0,evade:0,mana:5,armor:0,tag:'방어의 재능',summary:'체력이 높아 초반에 강하고, 계절이 지날 때마다 최대 체력이 준다',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:135,atk:11,def:8,crit:5,evade:5,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:145,atk:11,def:8,crit:5,evade:5,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
   alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:66,atk:11,def:8,crit:0,evade:15,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
 
@@ -95,7 +95,7 @@ export const SKILLS = {
   graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,route:'corpse',corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
   graveInk:passive('저주','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('흡수','necromancer','생명력 흡수','drop','저주 피해의 레벨당 15%만큼 체력을 회복한다.'),
-  corpseThrone:passive('시체 방패','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +15%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
+  corpseThrone:passive('시체 방패','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +8%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
   wispChorus:passive('망령','necromancer','망령 소환','wind','망령과 시체의 턴당 피해가 레벨당 3 증가한다.'),
   deathPulse:passive('죽음의 맥박','necromancer','저주 축적','skull','저주·망령·시체 피해가 레벨당 10% 증가한다.',{retired:true}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
@@ -173,7 +173,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={fire:25,blade:25,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:100,wisp:0,arcane:-30,frost:100,blast:90,venom:40,machine:5};
+export const PATH_HP={fire:25,blade:25,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:140,wisp:15,arcane:-30,frost:100,blast:90,venom:40,machine:5};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={
@@ -332,7 +332,7 @@ export function passiveBrief(id,level=1){
   linkArt:`검↔마법 교대 피해 +${40+10*(level-1)}%`,counterCore:`막으면 반격 ${6+2*(level-1)}`,corpseLord:`시체 공격 +${10*(level-1)}%`,reagentArt:`두 시약 폭발 +${120+10*(level-1)}%`,
   edgeDrive:`검기 하나당 +${level}`,mirrorEdge:`반격 +${2*level}`,pairedRunes:`룬 하나당 +${level}`,swordSense:`검술 피해 +${10*level}%`,
   denseArmor:`받는 피해 −${Math.ceil(level/2)}`,reservoir:`보호막 +${15*level}%`,thorns:`가시 +${3*level}`,chargeWeight:`기세 하나당 +${level}`,
-  graveInk:`저주 +${level}`,siphonSeal:`저주 흡수 ${15*level}%`,corpseThrone:`시체 공격 +${15*level}%`,wispChorus:`망령 피해 +${2*level}`,
+  graveInk:`저주 +${level}`,siphonSeal:`저주 흡수 ${15*level}%`,corpseThrone:`시체 공격 +${8*level}%`,wispChorus:`망령 피해 +${2*level}`,
   gearTrain:`장치 피해 +${3*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,capacitor:`최대 충전 +${level}`,
   focusLens:`방어 후 첫 공격 +${35*level}%`,deathPulse:`저주·시체 피해 +${10*level}%`,refinedMix:`기술·독 피해 +${8*level}%`,runeLeech:`흡수 ${4*level}%`,recovery:`전투 후 회복 ${2*level}%`,
  };
