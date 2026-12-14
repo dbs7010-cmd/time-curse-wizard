@@ -140,7 +140,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(data.corpseMend){const mend=branch==='fullMend'?.8:data.corpseMend;for(const m of state.minions||[])m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*mend));}
   // 시체 돌격: the raised corpses fight only when the necromancer sends them in.
   if(id==='boneCharge'&&b.hp>0){
-    const boost=basicLink(state,id)*TALENT_RULES.chargeBlow*(state.build.path==='corpse'?1+TALENT_RULES.commandBoost:1)*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1);
+    const boost=basicLink(state,id)*TALENT_RULES.chargeBlow*(state.build.path==='corpse'?1+TALENT_RULES.commandBoost:1)*(branch==='frenzy'?1.3:1)*(b.weaken>0?1+TALENT_RULES.weakChain:1)*(1-.3*(b.tired||0));
     for(const m of (state.minions||[]).filter(m=>m.hp>0)){
       if(b.hp<=0)break;
       const damage=corpseStrike(state,m,{hurtEnemy,lines,boost});

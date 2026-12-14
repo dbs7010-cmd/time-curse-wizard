@@ -68,7 +68,7 @@ export const SKILLS = {
   reservoir:passive('보호막','guardian','보호막 전환','drop','얻는 보호막이 레벨당 15% 증가한다.'),
   thorns:passive('가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 3 반격. 보호막이 전부 막으면 발동하지 않는다.'),
   chargeWeight:passive('기세','guardian','돌격','sword','기세 하나당 피해가 레벨마다 1 늘어난다.'),
-  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +15%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
+  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 연달아 쓰면 시체가 지쳐 약해진다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +15%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
   arcaneBolt:active('비전 화살','mage','비전술','spark',16,0,{rarity:'일반',arcane:1,description:'마력을 쏘고 충전 1을 얻는다.'}),
   arcaneVolley:active('마력 연사','mage','비전술','spark',6,3,{route:'arcane',hits:3,perHit:true,arcane:1,cooldown:1,description:'마력 화살 세 발. 맞힐 때마다 충전 1.'}),
   manaWard:active('마력 방패','mage','비전술','shield',0,3,{route:'arcane',arcaneShield:3,cooldown:2,description:'보호막 4 + 충전 하나당 3. 충전은 그대로 남는다.'}),
@@ -77,7 +77,7 @@ export const SKILLS = {
   iceCage:active('얼음 감옥','mage','서리술','snow',14,3,{route:'frost',chillFeed:4,frozenBoost:.6,cooldown:1,description:'냉기 하나당 피해 +4. 얼어붙은 적에게 피해 +60%.'}),
   iceShatter:active('깨뜨리기','mage','서리술','snow',18,4,{route:'frost',shatter:6,frozenBoost:1.2,cooldown:3,description:'냉기를 모두 써서 하나당 피해 +6. 얼어붙은 적이면 피해 +120%, 얼음이 깨진다.'}),
   iceLance:active('얼음 창','mage','서리술','snow',22,0,{rarity:'일반',chillGain:1,frozenBoost:.6,description:'얼음 창. 냉기 1, 얼어붙은 적에게 피해 +60%.'}),
-  wispCall:active('망령 부르기','necromancer','망령 소환','skull',10,0,{kind:'magic',summon:1,route:'wisp',rarity:'일반',description:'작게 치고 망령을 하나 부른다(최대 3). 망령은 턴마다 공격한다.'}),
+  wispCall:active('망령 부르기','necromancer','망령 소환','skull',10,0,{kind:'magic',summon:1,route:'wisp',rarity:'일반',description:'작게 치고 망령을 하나 부른다(최대 3). 망령은 턴마다 공격한다. 연달아 쓰면 망령이 흐려진다.'}),
   spellEdge:active('마력 검','spellblade','검술·마법 연계','spark',5,0,{kind:'magic',alternate:true,hits:2,rarity:'일반',description:'검술과 마법을 번갈아 쓰는 검. 쓸 때마다 앞 공격과 종류가 바뀌어 연계가 터진다.'}),
   counterCut:active('되받아 베기','spellblade','방어 반격','sword',12,0,{kind:'blade',counter:6,rarity:'일반',description:'베고 기세 1. 이번 턴에 맞을 때마다 6을 되돌려 준다.'}),
   thornBash:active('가시 방패','guardian','가시 반격','leaf',18,0,{kind:'blade',thornGain:3,rarity:'일반',description:'방패로 치고 가시 +3(최대 25), 가시 절반만큼 더 세게 친다. 가시는 맞을 때마다 그만큼 되돌려 준다.'}),
@@ -173,7 +173,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={fire:25,blade:25,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:140,wisp:15,arcane:-30,frost:100,blast:90,venom:40,machine:5};
+export const PATH_HP={fire:25,blade:25,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:80,wisp:25,arcane:-30,frost:100,blast:90,venom:40,machine:5};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={
