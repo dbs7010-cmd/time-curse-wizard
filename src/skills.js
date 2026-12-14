@@ -52,7 +52,7 @@ export const SKILLS = {
   echoRune:passive('충전','mage','비전술','spark','충전 하나당 효과 +1 (붕괴 피해·방패 보호막).'),
   embers:passive('화상','mage','화염술','fire','거는 화상이 레벨마다 +1.'),
   frostHeart:passive('빙결','mage','서리술','snow','얼어붙은 적에게 주는 피해가 레벨마다 +10%.'),
-  arcslash:active('빛결 베기','spellblade','연속 검격','sword',7,2,{hits:2,kind:'blade',rarity:'일반',description:'검 끝의 빛으로 두 번 베어낸다.'}),
+  arcslash:active('빛결 베기','spellblade','연속 검격','sword',5,2,{hits:2,kind:'blade',rarity:'일반',description:'검 끝의 빛으로 두 번 베어낸다.'}),
   runeEdge:active('새김의 검광','spellblade','검술·마법 연계','spark',21,3,{kind:'magic',shield:4,cooldown:1,description:'보호막 4를 얻는 검광. 다음 검술 피해 +25%.'}),
   riposte:active('되돌림의 자세','spellblade','방어 반격','shield',9,3,{kind:'blade',shield:8,counter:7,cooldown:2,description:'약하게 베고 보호막과 이번 행동의 반격을 준비한다.'}),
   flurry:active('바람잎 연격','spellblade','연속 검격','sword',7,3,{hits:3,kind:'blade',cooldown:1,description:'세 번의 빠른 검격을 이어간다.'}),
@@ -79,17 +79,17 @@ export const SKILLS = {
   iceLance:active('얼음 창','mage','서리술','snow',22,0,{rarity:'일반',chillGain:1,frozenBoost:.6,description:'얼음 창. 냉기 1, 얼어붙은 적에게 피해 +60%.'}),
   wispCall:active('망령 부르기','necromancer','망령 소환','skull',10,0,{kind:'magic',summon:1,route:'wisp',rarity:'일반',description:'작게 치고 망령을 하나 부른다(최대 3). 망령은 턴마다 공격한다.'}),
   spellEdge:active('마력 검','spellblade','검술·마법 연계','spark',5,0,{kind:'magic',alternate:true,hits:2,rarity:'일반',description:'검술과 마법을 번갈아 쓰는 검. 쓸 때마다 앞 공격과 종류가 바뀌어 연계가 터진다.'}),
-  counterCut:active('되받아 베기','spellblade','방어 반격','sword',24,0,{kind:'blade',counter:10,rarity:'일반',description:'베고, 이번 턴에 맞을 때마다 10을 되돌려 준다.'}),
+  counterCut:active('되받아 베기','spellblade','방어 반격','sword',12,0,{kind:'blade',counter:6,rarity:'일반',description:'베고 기세 1. 이번 턴에 맞을 때마다 6을 되돌려 준다.'}),
   thornBash:active('가시 방패','guardian','가시 반격','leaf',18,0,{kind:'blade',thornGain:3,rarity:'일반',description:'방패로 치고 가시 +3(최대 25), 가시 절반만큼 더 세게 친다. 가시는 맞을 때마다 그만큼 되돌려 준다.'}),
   chargeStrike:active('돌진','guardian','피해 감소','sword',22,0,{kind:'blade',rarity:'일반',description:'방패를 앞세우고 크게 들이받는다.'}),
-  venomDart:active('독침','alchemist','장치 강화','leaf',12,0,{toxin:4,rarity:'일반',description:'독침을 쏘아 독 4를 남긴다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
+  venomDart:active('독침','alchemist','장치 강화','leaf',12,0,{toxin:2,rarity:'일반',description:'독침을 쏘아 독 2를 남긴다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
   deviceCommand:active('장치 명령','alchemist','자동 장치','gear',6,0,{commandDevices:2.0,rarity:'일반',description:'설치한 장치들이 지금 바로 쏜다(충전을 쓰지 않음, 위력 200%).'}),
-  darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',26,0,{kind:'magic',curse:2,route:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
+  darkBolt:active('흑마법 화살','necromancer','저주 축적','skull',16,0,{kind:'magic',curse:1,route:'dark',rarity:'일반',description:'직접 흑마법을 쏘아 피해를 주고 저주 1을 남긴다. 시체는 공격하지 않고 피해를 대신 받는다.'}),
   boneArmor:active('뼈 갑주','necromancer','망령 소환','shield',0,3,{bound:true,route:'corpse',cooldown:2,description:'시체마다 최대 체력 30%의 보호막. 적의 다음 공격 2번은 시체들이 피해의 절반을 나눠 받고, 시체가 받는 피해 −30%.'}),
   corpseBlast:active('시체 폭발','necromancer','망령 소환','fire',0,3,{bound:true,route:'corpse',cooldown:1,description:'맨 앞 시체를 터뜨린다. 남은 체력 + 시체 공격력 ×2만큼 피해. 시체는 사라지고, 다음 승리에서 새 시체를 일으킨다.'}),
-  wither:active('시드는 매듭','necromancer','저주 축적','skull',13,2,{curse:1,route:'dark',rarity:'일반',description:'피해와 저주를 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
+  wither:active('시드는 매듭','necromancer','저주 축적','skull',24,2,{curse:3,route:'dark',rarity:'일반',description:'피해와 저주 3을 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
   drainThread:active('생명의 실','necromancer','생명력 흡수','drop',16,3,{drain:.3,curseFeed:3,cooldown:1,description:'적의 저주 1마다 피해 +3. 피해의 30%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
-  boneWisp:active('작은 망령','necromancer','망령 소환','skull',3,3,{route:'wisp',summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
+  boneWisp:active('작은 망령','necromancer','망령 소환','skull',8,3,{route:'wisp',summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
   bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,route:'dark',curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
   rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,route:'dark',weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 약화시킨다(다음 공격 2번 피해 −20%).'}),
   graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,route:'corpse',corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
@@ -100,7 +100,7 @@ export const SKILLS = {
   deathPulse:passive('죽음의 맥박','necromancer','저주 축적','skull','저주·망령·시체 피해가 레벨당 10% 증가한다.',{retired:true}),
   sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
-  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:6,evade:4,cooldown:2,description:'적에게 독 6을 남기고, 적의 다음 공격 4번을 50% 확률로 피한다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
+  toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:8,evade:4,cooldown:2,description:'적에게 독 8을 남기고, 적의 다음 공격 4번을 50% 확률로 피한다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'화상 5와 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,toxinBurst:2,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해. 적의 독 1마다 피해 +2, 독은 절반으로 준다.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
@@ -135,13 +135,13 @@ for(const id of ['swordSense','denseArmor','siphonSeal','capacitor'])if(SKILLS[i
 Object.assign(SKILLS,{
   // 마법기사 · 검무(검기: 검격이 맞을 때마다 1)
   bladeStorm:active('칼바람','spellblade','연속 검격','sword',5,3,{route:'blade',kind:'blade',hits:2,stackDamage:2,cooldown:1,description:'두 번 벤다. 검기 하나당 타격마다 피해 +2.'}),
-  finishCut:active('끝베기','spellblade','연속 검격','sword',20,4,{route:'blade',kind:'blade',stackDamage:6,stackSpend:true,cooldown:3,description:'검기를 모두 써서 하나당 피해 +6.'}),
+  finishCut:active('끝베기','spellblade','연속 검격','sword',20,4,{route:'blade',kind:'blade',stackDamage:9,stackSpend:true,cooldown:3,description:'검기를 모두 써서 하나당 피해 +9.'}),
   // 마법기사 · 마검(룬: 검술과 마법을 번갈아 쓸 때마다 1)
   runeSlash:active('룬 베기','spellblade','검술·마법 연계','sword',12,3,{route:'link',kind:'blade',stackDamage:3,cooldown:1,description:'룬 하나당 피해 +3. 검술이라 마법 뒤에 쓰면 룬이 쌓인다.'}),
   runeBurst:active('룬 해방','spellblade','검술·마법 연계','spark',18,4,{route:'link',kind:'magic',stackDamage:7,stackSpend:true,cooldown:3,description:'룬을 모두 써서 하나당 피해 +7.'}),
   // 마법기사 · 반격검(기세: 반격이 맞을 때마다 1)
-  edgeGuard:active('칼막이','spellblade','방어 반격','shield',0,3,{route:'counter',stackShield:4,counter:4,cooldown:2,description:'보호막 4 + 기세 하나당 4. 이번 턴 반격 4.'}),
-  counterRush:active('되갚기','spellblade','방어 반격','sword',20,4,{route:'counter',kind:'blade',stackDamage:16,stackSpend:true,cooldown:2,description:'기세를 모두 써서 하나당 피해 +16.'}),
+  edgeGuard:active('칼막이','spellblade','방어 반격','shield',0,3,{route:'counter',stackShield:5,counter:10,cooldown:2,description:'보호막 4 + 기세 하나당 5. 이번 턴 반격 10.'}),
+  counterRush:active('되갚기','spellblade','방어 반격','sword',20,4,{route:'counter',kind:'blade',stackDamage:30,stackSpend:true,cooldown:2,description:'기세를 모두 써서 하나당 피해 +30.'}),
   // 수호자 · 철벽(보호막)
   shieldCrash:active('방패 붕괴','guardian','보호막 전환','shield',10,4,{route:'wall',shieldSpend:1,cooldown:3,description:'보호막을 모두 써서 그만큼 피해를 더한다.'}),
   // 수호자 · 가시
@@ -152,13 +152,13 @@ Object.assign(SKILLS,{
   heavyBlow:active('내리찍기','guardian','돌격','sword',16,3,{route:'charge',kind:'blade',stackDamage:4,cooldown:1,description:'기세 하나당 피해 +4.'}),
   rampage:active('대돌격','guardian','돌격','sword',28,4,{route:'charge',kind:'blade',stackDamage:9,stackSpend:true,cooldown:3,description:'기세를 모두 써서 하나당 피해 +9.'}),
   // 네크로맨서 · 망령술(망령 수)
-  wispVolley:active('망령 일제공격','necromancer','망령 소환','skull',6,3,{route:'wisp',kind:'magic',summonDamage:7,cooldown:1,description:'망령 하나당 피해 +7.'}),
-  wispBurst:active('망령 폭발','necromancer','망령 소환','skull',10,4,{route:'wisp',kind:'magic',summonDamage:18,summonSpend:true,cooldown:3,description:'망령을 모두 터뜨려 하나당 피해 +18.'}),
+  wispVolley:active('망령 일제공격','necromancer','망령 소환','skull',6,3,{route:'wisp',kind:'magic',summonDamage:14,cooldown:1,description:'망령 하나당 피해 +14.'}),
+  wispBurst:active('망령 폭발','necromancer','망령 소환','skull',10,4,{route:'wisp',kind:'magic',summonDamage:26,summonSpend:true,cooldown:3,description:'망령을 모두 터뜨려 하나당 피해 +26.'}),
   // 연금술사 · 폭발 약제(충전)
   chargeVial:active('압축 약병','alchemist','폭발 연계','fire',12,3,{route:'blast',charge:4,reagent:'ab',cooldown:1,description:'충전 +4, 시약을 묻힌다.'}),
   arcFlash:active('섬광','alchemist','폭발 연계','spark',10,3,{route:'blast',chargeDamage:4,cooldown:1,description:'충전 하나당 피해 +4. 충전은 남는다.'}),
   // 연금술사 · 독 연막(독)
-  venomBurst:active('독 터뜨리기','alchemist','독 연막','leaf',8,4,{route:'venom',toxinBurst:4,cooldown:3,description:'독 하나당 피해 +4. 독은 절반이 된다.'}),
+  venomBurst:active('독 터뜨리기','alchemist','독 연막','leaf',8,4,{route:'venom',toxinBurst:6,cooldown:3,description:'독 하나당 피해 +6. 독은 절반이 된다.'}),
   // 연금술사 · 기계공(장치)
   fullSalvo:active('일제 사격','alchemist','자동 장치','gear',4,4,{route:'machine',commandDevices:3.5,cooldown:3,description:'모든 장치가 한꺼번에 쏜다(위력 350%).'}),
 });
@@ -173,7 +173,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={blade:40,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:100,wisp:0,arcane:-30,frost:100,blast:90,venom:40,machine:20};
+export const PATH_HP={fire:25,blade:25,link:50,counter:145,wall:-25,thorns:-30,charge:50,corpse:60,dark:100,wisp:0,arcane:-30,frost:100,blast:90,venom:40,machine:5};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={

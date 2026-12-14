@@ -170,7 +170,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   // 마력 검 swaps between blade and magic every time, so it always sets off 연계.
   const kind=branch==='flip'?'magic':data.alternate?(b.lastKind==='magic'?'blade':'magic'):data.kind;
   let hits=(data.hits||1)+(id==='arcslash'&&state.build.path==='blade'?TALENT_RULES.bladeHits:0);
-  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter?TALENT_RULES.mirrorCounter*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?attackOf(state):0)+(state.build.path==='counter'&&data.counter?Math.floor(attackOf(state)*.5):0);
+  let skip=false,counter=(id==='counterCut'?(branch==='deepParry'?10:branch==='swiftCut'?4:data.counter):(data.counter||0))+(data.counter&&id!=='counterCut'?TALENT_RULES.mirrorCounter*passiveLevel(state,'mirrorEdge'):0)+(legend==='thorn'?attackOf(state):0)+(state.build.path==='counter'&&data.counter?Math.floor(attackOf(state)*(id==='counterCut'?.25:.5)):0);
   if(branch==='deepStance')counter*=2;
   if(branch==='thornWall'||branch==='spikes')counter+=6;
   if(branch==='rally'||branch==='bleedCut')b.rally=1;
@@ -280,6 +280,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
      if(state.talent==='spellblade'&&path==='blade'&&kind==='blade'&&landed)addStack(state,landed,null);
      if(state.talent==='spellblade'&&path==='link'&&alternated)addStack(state,1+(hasCombo(state,'spellSteel')?1:0),null);
      if(data.stack)addStack(state,data.stack,null);
+     if(id==='counterCut'&&path==='counter')addStack(state,1,null);
      if(id==='chargeStrike'&&path==='charge')addStack(state,1+(hasCombo(state,'chargeMight')?1:0),null);}
     if(branch==='shatter'&&b.enemyShield>0){b.enemyShield=0;b.eThorns=0;lines.push('보호막이 산산이 부서졌다.');}
     if(data.spread&&b.burn>0&&b.burnTurns>0&&b.hp>0){const landed=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.spell===id&&e.amount>0).length;if(landed){addBurn(b,landed);lines.push('화상이 번졌다 (화상 '+b.burn+').');}}

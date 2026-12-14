@@ -45,7 +45,7 @@ test('the alchemist coil lays red then blue reagent, and detonating both bursts'
 });
 test('toxic mist leaves poison that ticks down and grants evasion; rot weakens',()=>{
   let s=battle('alchemist');s.battle.hp=9999;s.battle.maxHp=9999;s.build.actives.toxicMist=1;s.build.uses.toxicMist=5;
-  const r=step(s,{type:'battle',id:'toxicMist'}).state;assert.ok(r.battle.toxin>0&&r.battle.toxin<6);assert.ok(r.battle.evade>=1);
+  const r=step(s,{type:'battle',id:'toxicMist'}).state;assert.ok(r.battle.toxin>0&&r.battle.toxin<8);assert.ok(r.battle.evade>=1);
   let n=battle('necromancer');n.battle.hp=9999;n.battle.maxHp=9999;n.build.actives.rot=1;n.build.uses.rot=4;
   const w=step(n,{type:'battle',id:'rot'}).state;assert.ok(w.battle.weaken>=1);assert.ok(w.battle.curse>=1);
 });
