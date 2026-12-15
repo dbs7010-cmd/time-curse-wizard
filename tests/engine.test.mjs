@@ -93,23 +93,29 @@ test('corrupt saves and inconsistent battle states are rejected',()=>{
   for(const s of cases)assert.equal(validRun(s),false);
 });
 
-test('the full locked eight-season route is winnable with exactly four books and reaches the final threshold',()=>{
+test('one story is the four lands: the winter guardian leads to the ending, with four books',()=>{
   assert.equal(CHAPTERS.length,8);
   let clears=0;
   for(const seed of [3,23,101,2026,60123,1,13,42,999,88231]) {
     let s=newRun(seed),count=0;
-    while(!['threshold','death'].includes(s.scene)&&count++<1800) {
+    while(!['finale','death'].includes(s.scene)&&count++<1800) {
+      assert.notEqual(s.scene,'threshold');
       s=step(s,choosePolicy(s,1)).state;
       if(s.scene!=='death')assert.ok(validRun(s),'invalid seasonal state '+s.stage+' '+s.scene);
     }
     if(s.scene==='death')continue;
     clears++;
-    assert.equal(s.scene,'threshold');
-    assert.deepEqual(s.completed,[0,1,2,3,4,5,6,7]);
+    assert.equal(s.stage,3);assert.deepEqual(s.completed,[0,1,2,3]);
     assert.deepEqual(s.player.books,['spring','summer','autumn','winter']);
     assert.ok(knownSpells(s).length<=5);assert.ok(knownSpells(s).includes(primarySkill(s)));
   }
   assert.ok(clears>0,'the free mage must be able to finish without any ad or purchase');
+});
+
+test('part 2 starts at the returning winter and ends at the tower; a part-1 save cannot reach those lands',()=>{
+  const s=newRun(7,'mage',1,2);assert.equal(s.stage,4);assert.equal(s.part,2);assert.ok(validRun(s));
+  const forged=structuredClone(newRun(7));forged.stage=4;assert.equal(validRun(forged),false);
+  const back=structuredClone(s);back.stage=3;assert.equal(validRun(back),false);
 });
 
 test('a story choice applies once and leads straight on, without reapplying the reward',()=>{

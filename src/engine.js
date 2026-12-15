@@ -26,7 +26,13 @@ export const SETTINGS_KEY = 'tcw.settings.v1';
 const clone = value => structuredClone(value);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY) {
+// 2026-12-15 (user): one story is spring→winter, four guardians, then the ending. Part 2
+// (the road back through the four lands to the tower) opens only after clearing 종말.
+export const PART_ONE_LAST=3;
+export const partOf=s=>s?.part===2?2:1;
+export const lastStage=s=>partOf(s)===2?CHAPTERS.length-1:PART_ONE_LAST;
+export const firstStage=s=>partOf(s)===2?PART_ONE_LAST+1:0;
+export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY, part = 1) {
   if(!DIFFICULTIES[difficulty])throw new Error('존재하지 않는 난이도예요.');
   seed = (seed >>> 0) || 712423;
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
@@ -37,7 +43,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
+  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
 
 function random(state) {
@@ -67,7 +73,7 @@ export function primarySkill(state) {return talentOf(state).start;}
 export function fireDamage(state) { return SPELLS.fireball.base + (state.player.fireball - 1) * 3 + state.player.power; }
 export function normalizeRun(input){
   if(!input||typeof input!=='object')return input;
-  const s=clone(input);s.talent??='mage';if(s.player){s.player.crit??=BASE_CRIT;s.player.evade??=BASE_EVADE;}s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};
+  const s=clone(input);s.talent??='mage';if(s.player){s.player.crit??=BASE_CRIT;s.player.evade??=BASE_EVADE;}s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};if(s.part===undefined&&Number.isInteger(s.stage)&&s.stage>PART_ONE_LAST)s.part=2;
   if(s.contentVersion===undefined){
     // Saves from before the 12-node layout: old node index → its place in that layout.
     const expand=(stage,node)=>stage===0?(node<=4?node:node+4):(node<=3?node:node+5);
@@ -145,11 +151,13 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   if (!base) throw new Error('존재하지 않는 적이에요.');
   const season=ROUTE[state.stage];
   const names={thorn:{spring:'뒤엉킨 가시뿌리',summer:'번지는 가시덩굴',autumn:'낙엽 속 가시뿌리',winter:'서리 감긴 가시뿌리'},mushroom:{spring:'이끼등불 버섯',summer:'초록등불 버섯',autumn:'낙엽등불 버섯',winter:'푸른등불 버섯'}};
-  const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,state.stage-1);
+  // Part 2 starts a fresh hero, so it scales like part 1 again; its foes are the later lands' own.
+  const tier=partOf(state)===2?state.stage-PART_ONE_LAST-1:state.stage;
+  const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,tier-1);
   const returned=state.stage>=4&&!base.boss;
   const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
-  const climbHp=1+(level.climbHp||0)*state.stage,climb=1+(level.climb||0)*state.stage; // harder levels keep rising season after season
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
+  const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -261,7 +269,7 @@ function beginNode(state, events) {
 
 function die(state, events) {
   events.push({ type: 'death', text: '쓰러졌다. 첫 번째 봄으로 돌아간다.' });
-  const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage',state.difficulty||DEFAULT_DIFFICULTY);
+  const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage',state.difficulty||DEFAULT_DIFFICULTY,partOf(state));
   reset.trial=Boolean(state.trial);
   reset.scene = 'death';
   return reset;
@@ -295,7 +303,7 @@ function raiseCorpse(state,events,replace){
   const plain={...state,difficulty:DEFAULT_DIFFICULTY},e=enemyStats(plain,state.reward.corpse),size=Math.min(e.maxHp,Math.round(enemyStats(plain,state.reward.corpse,{paced:false}).maxHp*1.4)),hp=Math.max(1,Math.round(size*TALENT_RULES.corpseHp));
   const offered=1+.5*(state.flags.sacrificed||0);delete state.flags.sacrificed;
   state.minions.push({id:state.reward.corpse,name:e.name,level:1,maxHp:Math.round(hp*offered),hp:Math.round(hp*offered),attack:Math.max(1,Math.round((TALENT_RULES.corpseBase+Math.round(e.attack*TALENT_RULES.corpseAttack))*offered))});
-  state.reward.corpse=null;events.push({type:'raise',text:e.name});
+  state.reward.corpse=null;state.flags.raised=true;events.push({type:'raise',text:e.name});
 }
 // How often an owned skill's next grade turns up (×weight): Lv1→2, Lv2→3. The basic attack also ×basic.
 export const UPGRADE_ODDS={owned:[1.4,.35,0],basic:.5};
@@ -677,7 +685,7 @@ function proceed(state,{encounter,reward,skip},events){
   else{state.node+=1+(skip||0);beginNode(state,events);}
 }
 export function step(previous, action) {
-  if (action.type === 'restart') {const state=newRun(action.seed,action.talent||previous?.talent||'mage',action.difficulty||previous?.difficulty||DEFAULT_DIFFICULTY);state.trial=Boolean(previous?.trial&&state.talent===previous.talent);return {state,events:[{type:'rewind'}]};}
+  if (action.type === 'restart') {const state=newRun(action.seed,action.talent||previous?.talent||'mage',action.difficulty||previous?.difficulty||DEFAULT_DIFFICULTY,action.part||partOf(previous));state.trial=Boolean(previous?.trial&&state.talent===previous.talent);return {state,events:[{type:'rewind'}]};}
   const state = normalizeRun(previous), events = [];
   state.revision++;
   if (action.type === 'choose') {
@@ -783,7 +791,7 @@ export function step(previous, action) {
     if(state.scene!=='reward'||state.reward?.kind!=='shop')throw new Error('지금은 떠날 수 없어요.');
     state.reward=null;events.push({type:'choice'});state.node++;beginNode(state,events);
   } else if (action.type === 'ascend') {
-    if(state.scene!=='threshold')throw new Error('아직 탑에 오를 수 없어요.');
+    if(state.scene!=='threshold'||partOf(state)!==2)throw new Error('아직 탑에 오를 수 없어요.');
     state.player.hp=state.player.maxHp;restock(state,true);
     startBattle(state,'final',events);state.battle.finale=true;
     events.push({type:'chapter'});
@@ -800,7 +808,7 @@ export function step(previous, action) {
   } else if (action.type === 'travel') {
     if (state.scene !== 'chapter') throw new Error('아직 다음 계절로 갈 수 없어요.');
     delete state.tomes;
-    if (!CHAPTERS[state.stage + 1]) state.scene = 'threshold';
+    if (state.stage>=lastStage(state)){ if(partOf(state)===2)state.scene = 'threshold'; else state.scene='finale'; }
     else { state.stage++; state.node = 0; state.lastResult = '';state.player.hp=state.player.maxHp;restock(state,true);beginNode(state, events); }
     events.push({ type: 'chapter' });
   } else throw new Error('알 수 없는 행동이에요.');
@@ -817,7 +825,8 @@ export function validRun(s) {
     if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
     if(s.reward?.offers?.includes('corpse:raise')&&!s.reward.corpse)return false;
     if(s.balanceVersion!==undefined&&s.balanceVersion!==5)return false;
-    if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
+    if(s.part!==undefined&&s.part!==2)return false;
+    if (!Number.isInteger(s.stage) || s.stage < firstStage(s) || s.stage > lastStage(s) || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;
     if (!['story','outcome','battle','reward','chapter','threshold','finale'].includes(s.scene) || !Number.isInteger(s.rng) || s.rng <= 0 || s.rng > 0xffffffff || !Number.isSafeInteger(s.revision) || s.revision < 0) return false;
     if(s.talent!==undefined&&!TALENTS[s.talent])return false;
@@ -851,7 +860,7 @@ export function validRun(s) {
     }else if(s.outcome!=null)return false;
     if (s.scene === 'battle') {
       const b = s.battle;
-      const node=currentNode(s),finalStep=!CHAPTERS[s.stage+1]&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
+      const node=currentNode(s),finalStep=partOf(s)===2&&s.stage===lastStage(s)&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
       if (!b || !allowed || b.maxHp !== (b.elite?Math.round(enemyStats(s,b.enemyId).maxHp*ELITE.hp):enemyStats(s,b.enemyId).maxHp) || !Number.isInteger(b.hp) || b.hp <= 0 || b.hp > b.maxHp) return false;
       for (const key of ['index','turn','shield','enemyShield','poison','burn','burnTurns','eThorns','eCharge','hex','eMinions','eDevices','eReagent']) if (!Number.isInteger(b[key]) || b[key] < 0 || b[key] > 100000) return false;
       for(const [key,max] of Object.entries({stack:10,arcane:10,chill:5,frozen:2,priority:1,stanceCounter:100,curse:14,summons:3,devices:3,charges:chargeLimit(s),deviceBoost:5,casts:100000,bladeStreak:3}))if(b[key]!==undefined&&(!Number.isInteger(b[key])||b[key]<0||b[key]>max))return false;
@@ -863,7 +872,8 @@ export function validRun(s) {
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
-    if (s.scene==='finale' && CHAPTERS[s.stage+1]) return false;
+    if (s.scene==='finale' && s.stage!==lastStage(s)) return false;
+    if (s.scene==='threshold' && (partOf(s)!==2||s.stage!==lastStage(s))) return false;
     return true;
   } catch (_) { return false; }
 }

@@ -69,14 +69,15 @@ export const ENEMIES = {
 // Extra growth begins after summer, when the twelve-step route has supplied more loot.
 // Five difficulty levels. Only enemies change; the hero never gets permanent growth.
 // climb: extra enemy attack per season stage, so harder levels keep rising to the end.
-// Free-player survival targets (8 segments, no gems): 어려움 30–40%, 종말 under 10%.
+// Free-player survival targets (one story = four lands, no gems): 어려움 15–20%, 종말 under 5%.
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
   // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
-  {name:'어려움',hp:1.16,attack:1.33,climb:.13},
-  {name:'악몽',hp:1.2,attack:1.42,climb:.14},
-  {name:'종말',hp:1.24,attack:1.47,climb:.15}];
+  // 2026-12-15 one story = four lands, so the step is steeper per land (bot: ~17% / ~8% / ~4%).
+  {name:'어려움',hp:1.25,attack:1.55,climb:.16},
+  {name:'악몽',hp:1.28,attack:1.64,climb:.17},
+  {name:'종말',hp:1.36,attack:1.8,climb:.18}];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
@@ -194,22 +195,22 @@ const seasonalStories = {
 // The lover, the curse's motive and the accident at 13 are left for the ending.
 export const STORY_BEATS=[
  {arrival:['탑 앞 언덕을 내려와 물레방앗간 마을에 들어선다. 열세 살 때 스승들과 지나간 마을인데, 아는 얼굴은 하나도 없다.','숲 어귀에 가시뿌리가 나와 길을 막는다고 한다. 약초사에게 숲 사정을 묻고 갈까, 바로 숲으로 들어갈까.'],
-  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다. 노트에는 그림만 있고 설명은 없다.','손끝에 새기면 능력 하나가 몸에 남는다. 대신 손끝이 상한다.'],
+  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트 첫 장에 그려진 것과 같다. 그림 아래 한 줄만 적혀 있다. “조각은 넷. 계절마다 하나.”','손끝에 새기면 능력 하나가 몸에 남는다. 대신 손끝이 상한다.'],
   training:['꽃잎이 깔린 공터다. 수호자에게 가기 전에 손을 풀어 둔다.'],
-  camp:['큰 나무 너머에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다. 탑 꼭대기에서 본 것과 같은 색이다.','소매에 묶은 리본이 바람에 흔들린다.']},
+  camp:['큰 나무 너머에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다. 열세 살 봄, 탑 꼭대기에서 나를 붙잡던 빛과 같은 색이다.','손끝의 문양이 조각 쪽으로 저릿하게 당긴다.']},
  {arrival:['여름의 땅. 협곡을 따라 수차가 줄지어 돌고, 사람들은 물을 긷는 데도 주문을 쓴다.','어디서 왔느냐고 묻는 사람은 없다. 소매의 리본은 벌써 볕에 색이 조금 바랬다.'],
   stone:['표석에 봄과 같은 문양이 있다. 그 옆에 거리의 주문 간판과 같은 문자가 새겨져 있다.','악마의 말을 옮겨 적은 문자라고 한다. 사람들이 쓰는 주문은 거기서 나왔다.'],
   training:['한낮의 공터. 축제 준비로 협곡 위에 등불 줄이 걸린다. 해가 지기 전에 손을 풀어 둔다.'],
-  camp:['협곡 위로 금빛 깃의 수호자가 내려앉는다. 깃 사이로 보랏빛이 비친다. 꽃뿔의 뿔에 있던 것과 같은 색이다.','밤이 되면 축제 불빛이 켜진다. 그 전에 끝내야 한다.']},
+  camp:['협곡 위로 금빛 깃의 수호자가 내려앉는다. 깃 사이로 보랏빛이 비친다. 꽃뿔의 뿔에 있던 것과 같은 색이다.','꽃뿔의 조각이 깨진 날 밤, 몸이 한결 가벼웠다. 두 번째 조각이다.']},
  {arrival:['가을의 땅. 언덕마다 풍차가 돌고, 기록실 창에서 종이 냄새가 난다.','사서가 누구를 찾느냐고 묻는다. 스승들의 이름을 댄다.'],
   stone:['표석 옆에 기록실의 옛 지도가 걸려 있다. 문양이 있는 자리마다 점이 찍혀 있다. 봄 숲, 여름 협곡, 이 언덕.','점 옆에 스승들의 이름과 아주 오래된 날짜가 적혀 있다. 이 표석은 스승들이 놓은 것이다.'],
   training:['낙엽 깔린 공터에서 노트를 편다. 지나온 표석의 문양을 차례로 따라 그려 본다. 아직 뜻은 모른다.'],
-  camp:['기록실 뒤뜰에 낙엽관의 수호자가 있다. 마른 가지로 엮은 관 한가운데 보랏빛 조각이 박혀 있다.','봄, 여름, 가을. 수호자마다 같은 조각이 있다.']},
+  camp:['기록실 뒤뜰에 낙엽관의 수호자가 있다. 마른 가지로 엮은 관 한가운데 보랏빛 조각이 박혀 있다.','봄, 여름, 가을. 조각이 하나 깨질 때마다 손끝의 문양이 식었다. 남은 것은 겨울 하나다.']},
  {arrival:['겨울의 땅. 눈 덮인 산길 끝에 관측소가 있다. 바람도 소리도 없다.','열세 살 봄, 탑 꼭대기의 공기가 이랬다. 아무것도 움직이지 않았다.'],
   stone:['관측소에 옛 연구자의 일지가 있다. 악마의 몸에서 떼어 낸 조각 넷을 수호자에게 박아 책을 지키게 했다고 적혀 있다.','조각이 수호자를 묶고, 수호자가 책을 지키고, 책이 악마를 탑에 묶는다.'],
   training:['눈밭에서 손을 푼다. 숨소리만 들린다. 소매의 리본만 눈 위에서 붉다.'],
-  camp:['서리날개의 수호자가 관측소 지붕에 앉아 있다. 날개 속에 네 번째 조각이 비친다.','이 책을 가져가면 무엇이 풀리는지는 아직 모른다.']},
- {arrival:['네 번째 책 마지막 장에 한 줄이 있다. “지나온 계절을 되짚어 탑으로 돌아오라.” 스승의 노트와 같은 글씨다.','스승들은 이 길을 먼저 다녀갔다. 같은 눈길인데 빙하가 훨씬 두꺼워졌다.'],
+  camp:['서리날개의 수호자가 관측소 지붕에 앉아 있다. 날개 속에 네 번째 조각이 비친다.','일지 마지막 장이 찢겨 있다. 남은 첫 줄만 읽힌다. “넷이 모두 깨지면 저주는”']},
+ {arrival:['몇 해가 지났다. 탑 꼭대기의 보랏빛 불이 커졌다는 소문이 마을까지 내려온다. 네 번째 책 마지막 장에 새 줄이 떠올라 있다. “지나온 계절을 되짚어 탑으로 돌아오라.”','스승의 노트와 같은 글씨다. 같은 눈길인데 빙하가 훨씬 두꺼워졌다.'],
   stone:['빙하 속에 다른 일지가 얼어 있다. 악마 쪽에서 적은 기록이다. 마법은 원래 그들의 것이었고, 인간이 빼앗았다고 한다.','이해는 된다. 그래도 내 시간을 가져간 것은 그쪽이다.'],
   training:['빙하 아래서 손을 푼다. 가방 안의 책 네 권이 무겁다.'],
   camp:['서리날개가 다시 길을 막는다. 날개 속 조각이 커져 날개 끝까지 금이 가 있다.','책을 가져간 뒤로 조각이 자랐다.']},
@@ -401,6 +402,15 @@ for(const [id,enemy] of Object.entries(ENEMIES)){
 // Epilogue (user-approved 2026-12-08: candidates A+B mixed, with the demon's last words).
 // Rules from docs/story/STORY_CORE.md: no numbers of years, the girl has no name,
 // and the lifted curse is shown, never stated.
+// 2026-12-15 (user): one story ends with the winter guardian. First person, plain facts.
+// Each line has its scene (app.js PART_ONE_SCENES). The tower's light is part 2's thread.
+export const ENDING_ONE={lines:[
+  '서리날개가 쓰러진다. 날개 속 네 번째 조각이 깨지고, 보랏빛 가루가 눈 위에 흩어진다.',
+  '가방 속 책 네 권이 한꺼번에 펼쳐진다. 찢긴 일지의 다음 줄이 마지막 장마다 적혀 있다. “넷이 모두 깨지면 저주는 탑 밖으로 나오지 못한다.”',
+  '손끝에 새긴 문양이 하나씩 식는다. 열세 살 봄부터 몸에 걸려 있던 무게가 빠져나간다.',
+  '관측소 창으로 멀리 탑이 보인다. 꼭대기에 보랏빛 불 하나가 남아 있다. 그곳의 시간은 아직 멈춰 있다.',
+  '눈길을 내려와 봄으로 향한다. 돌다리에 가면 그녀에게 할 말이 있다.'],
+  labels:['서리날개의 지붕','네 권의 책','눈 덮인 관측소','관측소의 창','봄으로 가는 길']};
 export const ENDING={
   lastWords:'빼앗은 것은 너희였지.',
   lines:[

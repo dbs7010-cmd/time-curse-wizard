@@ -1051,3 +1051,8 @@ body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line{color:#e9e3
 .guide-tip{bottom:auto!important;top:calc(env(safe-area-inset-top) + 64px)}
 /* 2026-12-15: raised corpses read as the hero's own (ghost green), not as more enemies. */
 body[data-mode="journey"] .corpse-card img{filter:sepia(1) hue-rotate(110deg) saturate(1.7) brightness(1.05)}
+/* 2026-12-15 second story (opens after clearing 종말): a two-chip pick on the difficulty screen. */
+.part-pick{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.part-chip{flex:1;max-width:180px;padding:9px 8px;border-radius:999px;border:1px solid #efe4c844;background:#0a1210aa;color:#efe4c8;font-size:13px}
+.part-chip[aria-checked="true"]{background:#d8b36a;color:#1a140b;border-color:#d8b36a;font-weight:700}
+.ending-unlock{text-align:center;color:#d8b36a;font-size:13px;margin:6px 0}

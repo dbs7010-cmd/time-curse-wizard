@@ -1,8 +1,8 @@
-import { comboActions } from '../src/engine.js';
+import { comboActions, partOf } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
@@ -167,8 +167,9 @@ function syncPainting(){
   let finaleKey=null;
   if(!menu&&state.scene==='finale'){
     const page=journeyViews.endingPage();
-    finaleKey=page===0?battleBackgroundKey('final',stageIndex):page===1?null:page===2?illustrationKey('ending-bridge'):illustrationKey('reunion')||illustrationKey('ending-bridge');
-    if(page===1&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
+    const partOne=partOf(state)!==2;
+    finaleKey=partOne?[battleBackgroundKey('winter',3),backgroundKey(3,'event'),illustrationKey('ending-snow')||backgroundKey(3,'boss'),illustrationKey('title-backdrop')||backgroundKey(3,'event'),illustrationKey('ending-bridge')][Math.min(page,4)]:page===0?battleBackgroundKey('final',stageIndex):page===1?null:page===2?illustrationKey('ending-bridge'):illustrationKey('reunion')||illustrationKey('ending-bridge');
+    if(!partOne&&page===1&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
       glimpsed=true;glimpsing=true;const names=['ending-snow','ending-archive','ending-summer'].map(n=>illustrationKey(n)),hold=settings.reducedMotion?900:1800;
       names.forEach((k,i)=>setTimeout(()=>{if(state?.scene==='finale'&&journeyViews.endingPage()===1)renderer.show(k,{story:true,season:'winter'});},i*hold));
       setTimeout(()=>{glimpsing=false;},names.length*hold);
@@ -179,7 +180,7 @@ function syncPainting(){
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
   else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle?.finale&&state.battle.hp<=state.battle.maxHp*.35),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
-  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?'첫 번째 봄':state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리':state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
+  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'봄으로 가는 길':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
 function health(target,hp,max){
@@ -631,9 +632,10 @@ async function act(action){
     // Entering a new land (or the tower) is a short title card, as at the first spring, while its art loads.
     if(journeyMode&&action.type==='ascend'){curtain=raiseCurtain('마지막','시간의 탑','꼭대기','tower',2800);await Promise.all([renderer.prepare(portraitEpisode(state.talent,state.stage)),curtain.held]);}
     if(journeyMode&&action.type==='travel'){
-      const next=CHAPTERS[state.stage+1];
-      if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,3200,SEASON_RULES[state.stage+1]);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
-      else{curtain=raiseCurtain('여덟 계절의 끝','시간의 탑','탑 앞','tower',2800);await curtain.held;}
+      const last=state.stage>=(partOf(state)===2?CHAPTERS.length-1:3),next=!last&&CHAPTERS[state.stage+1];
+      if(last&&partOf(state)!==2){curtain=raiseCurtain('네 계절의 끝','에필로그','눈 덮인 관측소','winter',2600);await curtain.held;}
+      else if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,3200,SEASON_RULES[state.stage+1]);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
+      else{curtain=raiseCurtain('되짚는 길의 끝','시간의 탑','탑 앞','tower',2800);await curtain.held;}
     }
     result=step(previous,action);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
@@ -692,14 +694,14 @@ async function restart(){
   finally{busy=false;render();}
   $('#game').scrollIntoView({behavior:settings.reducedMotion?'instant':'smooth',block:'start'});
 }
-async function startJourney(talent,difficulty){
+async function startJourney(talent,difficulty,part=1){
   if(busy)return;
   busy=true;notice='';render();
   // The prologue's last page fades to a short title card for the first land; the village
   // scene appears behind it, so the story never cuts straight from the prologue to play.
-  let made=null;try{made=createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents);}catch{}
-  const omen=OMENS[made?.omen];const curtain=raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location,'spring',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null);
-  try{const next=made||createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents);await Promise.all([renderer.prepare(portraitEpisode(talent,0)),curtain.held]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
+  let made=null;try{made=createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);}catch{}
+  const omen=OMENS[made?.omen];const curtain=part===2?raiseCurtain('두 번째 이야기','되짚는 겨울',CHAPTERS[4].location,'winter',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null):raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location,'spring',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null);
+  try{const next=made||createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);await Promise.all([renderer.prepare(portraitEpisode(talent,next.stage)),curtain.held]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
