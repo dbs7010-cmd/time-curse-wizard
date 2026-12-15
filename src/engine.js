@@ -1,5 +1,5 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE } from './content.js';
-import { SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
+import { guardChoices,GUARD_STANCES,SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
 // A gathered blow lands ×charged unless two blows break it; a shell halves the basic attack.
@@ -296,14 +296,15 @@ function raiseCorpse(state,events,replace){
 }
 // How often an owned skill's next grade turns up (×weight): Lv1→2, Lv2→3. The basic attack also ×basic.
 export const UPGRADE_ODDS={owned:[1.4,.35,0],basic:.5};
+export const GUARD_OFFER_ODDS=.22;
 // Pedlar prices in silver (a fight pays 7, a guardian 20).
 export const SHOP_PRICES={gear:32,stat:20,potion:10};
 export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[id]||rewardSkill(id)?SHOP_PRICES.gear:SHOP_PRICES.stat;}
 // When every skill and ability is already at its top, plain growth cards fill the empty places.
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
-  const out=[...new Set(list.filter(Boolean))];for(const id of ['ember','heart','dew'])if(out.length<(kind==='skill'?2:3)&&!out.includes(id))out.push(id);
-  return out.slice(0,kind==='skill'?2:3);
+  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&!out.some(id=>id.startsWith('guardForm:'))?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
+  return out.slice(0,size);
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
@@ -329,7 +330,11 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(skillOffers(state,'runeEdge')),pick(blades)];
     // 2026-12-10: skill rewards hold skills only; abilities come from items and time shards.
     const pool=active,first=pick(active.length?active:stats),other=pool.filter(id=>id!==first);
-    return [first,pick(other.length?other:stats.filter(id=>id!==first))];
+    const second=pick(other.length?other:stats.filter(id=>id!==first));
+    const guards=guardChoices(state).map(k=>'guardForm:'+k).filter(id=>!exclude.includes(id));
+    // A defence swap joins as a third card now and then, once a path is chosen.
+    if(guards.length&&state.stage>0&&random(state)<GUARD_OFFER_ODDS)return [first,second,guards[Math.floor(random(state)*guards.length)]];
+    return [first,second];
   }
   // Story rewards: a training ground upgrades a skill the hero already owns, a carved stone
   // teaches a passive, a pedlar sells gear for silver. All three feed the build.
@@ -489,6 +494,8 @@ function battleAction(state, id, events) {
     if(hasCombo(state,'thornHide'))b.heroThorns=Math.min(TALENT_RULES.thornCap,(b.heroThorns||0)+3);
     if(hasCombo(state,'venomCloud'))b.toxin=Math.min(state.build.path==='venom'?TALENT_RULES.venomCap:20,(b.toxin||0)+3);
     if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
+    if(state.build.guard==='riposte')counter+=Math.round(attackOf(state)*.5);
+    if(state.build.guard==='poise')b.poised=.4;
     if(gk==='smoke')b.evade=Math.max(b.evade||0,TALENT_RULES.smokeTurns);
     if(legendOf(state,'guard')==='thorn')counter+=attackOf(state);
     counter+=passiveLevel(state,'mirrorEdge')*TALENT_RULES.mirrorCounter;
@@ -744,6 +751,7 @@ export function step(previous, action) {
       const id=state.reward.offers[action.index];
       if(id===CORPSE_OFFER){raiseCorpse(state,events,Number.isInteger(action.replace)?action.replace:weakestCorpse(state));}
       else if(id?.startsWith('shard:'))applyShard(state,id,events);
+      else if(id?.startsWith('guardForm:')){if(!rewardInfo(state,id))throw new Error('지금은 그 방어로 바꿀 수 없어요.');state.build.guard=id.slice(10);events.push({type:'upgrade'});}
       else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금은 길을 고를 수 없어요.');choosePath(state,id.slice(5));if(state.reward.corpse)raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
       else{
       const reward=rewardInfo(state,id);if(!reward)throw new Error('존재하지 않는 보상이에요.');
@@ -817,6 +825,7 @@ export function validRun(s) {
       for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||isTalentStart(id))))return false;
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;
       if(s.build.legend!==undefined&&(!s.build.legend||typeof s.build.legend!=='object'||Object.entries(s.build.legend).some(([id,key])=>(id==='guard'?(s.build.basics?.guard||1):s.build.actives[id])!==EPIC||!legendOptions(id)?.some(o=>o.key===key))))return false;
+      if(s.build.guard!==undefined&&!GUARD_STANCES[s.build.guard])return false;
       if(s.build.branch!==undefined&&(!s.build.branch||typeof s.build.branch!=='object'||Object.entries(s.build.branch).some(([id,key])=>!BRANCHES[id]?.[key])))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
@@ -846,7 +855,7 @@ export function validRun(s) {
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;
       if(b.turnLog!==undefined&&(!Array.isArray(b.turnLog)||b.turnLog.length>2||b.turnLog.some(line=>!line||!['hero','enemy'].includes(line.side)||typeof line.icon!=='string'||typeof line.text!=='string'||line.text.length>70)))return false;
     } else if (s.battle !== null) return false;
-    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
+    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;

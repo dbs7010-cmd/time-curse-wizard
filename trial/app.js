@@ -1,7 +1,7 @@
 import { comboActions } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
+import { stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -31,16 +31,20 @@ const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.class
 // 2026-12-14 user: every reward, shard, item and path card shows a painted icon, never a bare line icon.
 const BATTLE_SHARD_ART={firstWard:'manaWard',frozenHand:'rot',emberHandful:'ember',venomSand:'venomDart',dawnMist:'evasion',headStart:'focus'};
 function rewardArtId(id,data){
+  if(data?.skill==='guard')return guardArtId(state);
   if(data?.skill)return data.skill;
   if(id.startsWith('path:'))return PATHS[state?.talent]?.[id.slice(5)]?.start||id;
   if(id.startsWith('shard:'))return BATTLE_SHARD_ART[id.slice(6)]||id;
   if(id==='corpse:raise')return 'corpseLord';
+  if(id.startsWith('guardForm:'))return STANCE_ART[id.slice(10)]||id;
   return id;
 }
 // 2026-12-15 (user: 방어 이미지가 다 같음): each talent's guard shows its own picture.
 const SAND_ART=new URL('../art-runtime/ui/hourglass.webp',import.meta.url).href;
-const GUARD_ART={mage:'manaWard',spellblade:'edgeGuard',guardian:'bulwark',necromancer:'denseArmor',alchemist:'evasion'};
-const guardArtId=s=>GUARD_ART[s?.talent]||'guard';
+// Each defence has its own picture (borrowed skill icons until guard-<kind>.webp arrive).
+const GUARD_ART={flameWard:'embers',veil:'manaWard',frostArmor:'frostHeart',sidestep:'evasion',runeWard:'pairedRunes',parry:'edgeGuard',hold:'bulwark',thornArmor:'thorns',brace:'chargeWeight',boneWall:'denseArmor',curseWard:'graveInk',wispGuard:'wispChorus',smoke:'evasion',smokeVeil:'venomGland',flaskShield:'reagentArt',deviceWall:'gearTrain'};
+const guardArtId=(s,kind=guardOf(s).kind)=>GUARD_ART[kind]||'guard';
+const STANCE_ART={firm:'bulwark',riposte:'mirrorEdge',poise:'focusLens'};
 function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
 function icon(name,glyph=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS(svg.namespaceURI,'use');
@@ -305,7 +309,7 @@ function renderLog(lines){
 function skillTip(id){
   const data=SKILLS[id];if(!data)return '';
   if(data.type==='passive'){const level=state.build.passives[id]||1;return 'Lv'+level+' · '+passiveBrief(id,level);}
-  if(id==='guard')return guardOf(state).text;
+  if(id==='guard')return guardOf(state).text+(stanceOf(state)?'\n'+stanceOf(state).name+': '+stanceOf(state).text:'');
   const parts=skillSummary(state,id).split(' · ').filter((part,i,all)=>all.indexOf(part)===i&&!/계절당|횟수|무제한|즉시/.test(part)&&part!==data.description);
   // 2026-12-11: the number shown is the one the fight uses (skill × 공격/12, level step, basic link).
   const level=skillLevel(state,id)||1,start=id===talentOf(state).start,hits=data.hits||1;
@@ -442,7 +446,7 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       choice.append(h('small','reward-rarity',tag),skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);

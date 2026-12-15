@@ -30,6 +30,20 @@ export const TALENT_GUARDS={
   alchemist:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
 };
 export const guardOf=state=>PATHS[state?.talent]?.[state?.build?.path]?.guard||TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
+// 2026-12-15 (user: 방어도 선택지가 있어야 빌드폭이 넓어지지): the path's defence stays (each path is
+// tuned around it), and on top the hero picks one stance from a reward card ('guardForm:<key>').
+// One stance at a time; a later card swaps it. One line, one number.
+export const GUARD_STANCES={
+  firm:{key:'firm',name:'굳히기',icon:'shield',text:'방어할 때 받는 피해 −8% 더.'},
+  riposte:{key:'riposte',name:'되받기',icon:'sword',text:'방어할 때 맞으면 공격력 50%로 되친다.'},
+  poise:{key:'poise',name:'노리기',icon:'spark',text:'방어한 뒤 첫 공격 +40%.'},
+};
+export const stanceOf=state=>GUARD_STANCES[state?.build?.guard]||null;
+// Stances this hero could take now (after the path is chosen; not the one in use).
+export function guardChoices(state){
+  if(!state?.build?.path)return [];
+  return Object.keys(GUARD_STANCES).filter(k=>k!==state.build.guard);
+}
 // Korean particle by the last syllable: josa('가시뿌리','이','가') → '가'.
 export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
@@ -222,7 +236,7 @@ export const PATHS={
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
-export const guardFactor=state=>legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1];
+export const guardFactor=state=>Math.max(.05,(legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1])-(state?.build?.guard==='firm'?.08:0));
 // Grades: picking the same skill again raises it 일반 → 고급 → 희귀 → 에픽 (Lv.1-4).
 // An epic skill can be fused into one of two legendary forms (grade 5).
 // 2026-12-10 (user): a skill has Lv1–3. Legendary stays as a rare last step: one per run, never the
@@ -290,6 +304,7 @@ export function rewardInfo(state,id) {
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   // Necromancer: raising the fallen enemy is one of the two reward cards.
   if(id.startsWith('path:')){const path=PATHS[state.talent]?.[id.slice(5)];if(state.build.path||!path)return null;const hp=PATH_HP[id.slice(5)]||0;return {type:'path',kind:'길 고르기',rarity:'희귀',icon:path.icon,title:path.name,text:path.text+(hp?` 최대 체력 ${hp>0?'+':'−'}${Math.abs(hp)}.`:'')+(state.talent==='necromancer'?' 이번에 쓰러뜨린 적도 시체로 일으킨다.':'')};}
+  if(id.startsWith('guardForm:')){const key=id.slice(10);if(!guardChoices(state).includes(key))return null;const g=GUARD_STANCES[key];return {type:'guardForm',kind:'방어 자세',rarity:'고급',icon:g.icon,guard:key,title:g.name,text:g.text,brief:g.text};}
   if(id==='corpse:raise'){if(state.talent!=='necromancer'||!state.reward?.corpse)return null;const full=(state.minions||[]).length>=corpseLimit(state);return {type:'corpse',kind:'시체',rarity:'일반',icon:'skull',title:'시체 일으키기',text:full?'가장 약한 시체를 보내고 새로 일으킨다':'쓰러뜨린 적을 시체로 일으킨다 · '+((state.minions||[]).length+1)+'/2'};}
   if(id.startsWith('shard:')){
     const ability=shardAbility(id);

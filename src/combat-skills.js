@@ -244,6 +244,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     // 맞받을 자세 and 흘려 베기 store power for the next blow.
     if(b.braced){boost+=b.braced;b.braced=0;}
     if(b.stepBonus&&kind==='blade'){boost+=b.stepBonus;b.stepBonus=0;}
+    if(b.poised){boost+=b.poised;b.poised=0;}
     if(branch==='noCost')boost-=.25;
     if(branch==='arc')boost+=.5;
     if(branch==='boneSpear')boost+=.6*(state.minions||[]).filter(m=>m.hp>0).length;

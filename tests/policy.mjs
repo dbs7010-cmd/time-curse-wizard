@@ -16,6 +16,7 @@ export function rewardScore(s,id,path,ban=''){
   if(data.type==='fusion')return 20;
   if(data.type==='shard')return data.skill?(data.skill===data.core?7:6)+pathFit(s,data):5;
   let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
+  if(data.type==='guardForm')return process.env.GUARDPICK&&!s.build.guard?20:1;
   if(data.talent===s.talent)score+=1;
   if(data.path===path)score+=8;
   score+=pathFit(s,data);

@@ -25,7 +25,7 @@ test('the first choice leads straight into the first fight, with no result scree
 
 test('a fork shows two of skill, ability, shard, rest and pedlar, and each leads on at once',()=>{
   let s=fork(1,2,pairOf('skill','ability'));assert.deepEqual(currentNode(s).choices.map(c=>c.fork).sort(),['ability','skill']);
-  const skill=step(s,{type:'choose',index:pick(s,'skill')}).state;assert.equal(skill.scene,'reward');assert.equal(skill.reward.kind,'skill');assert.equal(skill.reward.offers.length,2);assert.ok(validRun(skill));
+  const skill=step(s,{type:'choose',index:pick(s,'skill')}).state;assert.equal(skill.scene,'reward');assert.equal(skill.reward.kind,'skill');assert.equal(skill.reward.offers.filter(id=>!id.startsWith('guardForm:')).length,2);assert.ok(validRun(skill));
   const item=step(s,{type:'choose',index:pick(s,'ability')}).state;assert.equal(item.reward.kind,'item');assert.equal(item.reward.offers.length,3);assert.ok(validRun(item));
   const taken=step(item,{type:'take',index:0}).state;assert.equal(taken.scene,'battle');assert.equal(taken.node,3);
   s=fork(1,4,pairOf('shard','rest'));s.player.hp=50;
