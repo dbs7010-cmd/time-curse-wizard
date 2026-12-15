@@ -48,7 +48,7 @@ test('one free refresh per reward; gem refreshes are unlimited after the first s
   let r=go(s,{type:'reroll',paid:true}).state;assert.equal(r.reward.rerolls,0);
   assert.throws(()=>go(r,{type:'reroll',paid:true}),/무료 새로고침은 한 번/);
   for(let i=0;i<5;i++)r=go(r,{type:'reroll',gems:true}).state;
-  assert.equal(r.scene,'reward');assert.equal(r.reward.offers.length,s.reward.offers.length);
+  assert.equal(r.scene,'reward');const plain=o=>o.filter(id=>!id.startsWith('guardForm:')).length;assert.equal(plain(r.reward.offers),plain(s.reward.offers));
 });
 
 test('a gem refresh always shows an upgrade of an owned skill when one exists',async()=>{

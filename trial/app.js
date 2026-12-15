@@ -1,3 +1,4 @@
+import { COMBOS, hasCombo as comboOn, comboOnTake } from '../src/combos.js';
 import { comboActions, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
@@ -5,6 +6,7 @@ import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rew
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
+import { styleOf } from './talent-fx.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
@@ -470,6 +472,7 @@ function renderConclusion(panel){
       // 2026-12-11 user (comment): no line under any card; long-press shows it.
       choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
       // A card that opens a follow-up, or one that a past pick opened, wears a small link mark.
+      {const c=data.skill&&comboOnTake(state,data.skill);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark','조합 · '+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+c.name+': '+c.text;}}
       if(data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
@@ -620,7 +623,26 @@ function maybeGuide(){
   for(const ms of [120,260,420,700])setTimeout(()=>{if(coach?.id===step.id)placeCoach();},ms);
 }
 window.addEventListener('resize',()=>placeCoach());
+// 2026-12-15 (user: "조합이 될 때 이펙트 모션이 좋으면"): a short gold burst with the combo's name when one
+// switches on. It sits over the screen without taking taps and leaves in 1.8s, so it never blocks play.
+let combosSeen=null;
+function comboCheck(){
+  if(!state||menu){combosSeen=null;return;}
+  const on=Object.keys(COMBOS).filter(id=>comboOn(state,id));
+  if(combosSeen&&combosSeen.run===state.seed){for(const id of on)if(!combosSeen.ids.includes(id))comboBurst(COMBOS[id]);}
+  combosSeen={run:state.seed,ids:on};
+}
+function comboBurst(c){
+  const el=h('div','combo-burst');el.append(h('div','combo-ring'),h('div','combo-eyebrow','조합'),h('div','combo-name',c.name),h('div','combo-text',c.text));
+  document.body.append(el);void sound.effect('sfx-combo');setTimeout(()=>el.remove(),settings.reducedMotion?1200:1900);
+}
+// 2026-12-15 (user: 검 소리·시체 공격 소리 등 감각에 맞게): each skill family has its own hit sound.
+const FAMILY_SOUND={fire:'sfx-fire',meteor:'sfx-fire',arcane:'sfx-arcane',arcaneBig:'sfx-arcane',ice:'sfx-ice',blizzard:'sfx-ice',iceCage:'sfx-ice',shatter:'sfx-shatter',
+  slash:'blade-hit',slashBig:'blade-hit',counter:'blade-hit',gale:'blade-hit',rune:'sfx-rune',runeBig:'sfx-rune',bash:'sfx-bash',bashBig:'sfx-bash',charge:'sfx-charge',chargeBig:'sfx-charge',
+  thorn:'sfx-thorn',thornBig:'sfx-thorn',dark:'sfx-dark',bone:'sfx-bone',boneBig:'sfx-bone',wisp:'sfx-wisp',wispBig:'sfx-wisp',zap:'sfx-zap',zapBig:'sfx-zap',venom:'sfx-venom',mist:'sfx-venom',mistBig:'sfx-venom',vial:'sfx-blast',blast:'sfx-blast'};
+const familySound=spell=>FAMILY_SOUND[styleOf(spell)]||(spell==='burn'?'sfx-fire':spell==='toxin'?'sfx-venom':null);
 function render(){
+  comboCheck();
   document.body.dataset.scene=menu?'menu':startShardOffers(state).length?'reward':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
@@ -721,7 +743,7 @@ async function act(action){
       renderLog([{icon:SKILLS[action.id]?.icon||actionIcons[action.id],text:action.id==='guard'?guardOf(state).name:SKILLS[action.id]?.name||actionNames[action.id]}]);
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
-      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit'):event.type==='cast'&&SKILLS[event.spell]?.kind==='blade'?'blade-cast':event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'&&SKILLS[event.spell]?.kind==='blade'?'blade-cast':event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));

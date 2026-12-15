@@ -34,7 +34,7 @@ for(const [talent,passive,active,kind] of scenarios)test(talent+' / '+SKILLS[pas
   base.player.mana=base.player.maxMana=10;base.player.maxHp=Math.max(base.player.maxHp,90);base.player.hp=Math.min(base.player.maxHp,Math.max(base.player.hp,65));
   if(kind==='arcane')base.battle.arcane=6;if(['blade','link','charge'].includes(kind)){base.build.path=kind;base.battle.stack=5;}if(kind==='wisp')base.battle.summons=3;if(kind==='venom')base.battle.toxin=6;if(kind==='frozen'){base.battle.frozen=2;base.battle.chill=3;}if(kind==='alternate')base.battle.lastKind='magic';if(kind==='heal')base.battle.curse=8;if(kind==='charge'||active==='detonate')base.battle.charges=2;
   base.battle.hp=base.battle.maxHp=999;if(kind==='shield'){base.player.maxHp=base.player.hp=200;}if(kind==='damage')base.battle.shield=0;
-  const enhanced=structuredClone(base);learnSkill(enhanced,passive);learnSkill(enhanced,passive);
+  const enhanced=structuredClone(base);enhanced.flags={...enhanced.flags,lines:Object.fromEntries('fire arcane frost blade link counter wall thorns charge corpse dark wisp blast venom machine'.split(' ').map(k=>[k,true]))};learnSkill(enhanced,passive);learnSkill(enhanced,passive);
   const ordinary=step(base,{type:'battle',id:active}),synergy=step(enhanced,{type:'battle',id:active});
   if(['damage','arcane','frozen','alternate','blade','link','charge','wisp'].includes(kind))assert.ok(damage(synergy)>damage(ordinary));
   else if(kind==='burn')assert.ok(synergy.state.battle.burn>ordinary.state.battle.burn);

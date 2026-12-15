@@ -5,7 +5,7 @@ import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART
 import { sandMax } from '../src/resources.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
-import { combosOf, hasCombo } from '../src/combos.js';
+import { combosOf, hasCombo, COMBO_LEVEL } from '../src/combos.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
@@ -251,7 +251,7 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
     {const o=OMENS[state.omen];if(o)chips('징조',[[o.name,'on','',o.name+'\n좋은 점: '+o.good+'\n나쁜 점: '+o.bad]]);}
     {const g=guardOf(state),st=stanceOf(state);chips('방어',[[g.name,'core','',g.name+'\n'+g.text],...(st?[[st.name,'on','',st.name+'\n'+st.text]]:[])]);}
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
-    chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,3)+Math.min(state.build.passives[c.b]||0,3);return [on?c.name:c.name+' '+n+'/6',on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv3 · '+c.text];}));
+    chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,COMBO_LEVEL)+Math.min(state.build.passives[c.b]||0,COMBO_LEVEL);return [on?c.name:c.name+' '+n+'/'+(2*COMBO_LEVEL),on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv'+COMBO_LEVEL+' · '+c.text];}));
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
     chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','',BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text]));
   }

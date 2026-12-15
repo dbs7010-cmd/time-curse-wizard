@@ -48,6 +48,6 @@ test('a fallen hero can rise twice a run, then the run ends for good; giving up 
   }
   assert.ok(rose<=2);
   if(s.scene==='death')assert.equal(rose,2);
-  let t=newRun(9,'mage',5);for(let i=0;i<4000&&!t.battle?.fallen&&t.scene!=='death';i++)t=step(t,choosePolicy(t,0)).state;
+  let t=newRun(9,'mage',5);for(let i=0;i<4000&&!t.battle?.fallen&&!['death','finale'].includes(t.scene);i++)t=step(t,choosePolicy(t,0)).state;
   if(t.battle?.fallen){assert.throws(()=>step(t,{type:'battle',id:'fireball'}));assert.equal(step(t,{type:'giveUp'}).state.scene,'death');}
 });

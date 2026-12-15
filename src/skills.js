@@ -41,13 +41,19 @@ export const GUARD_STANCES={
 export const stanceOf=state=>GUARD_STANCES[state?.build?.guard]||null;
 // Stances this hero could take now (after the path is chosen; not the one in use).
 export function guardChoices(state){
-  if(!state?.build?.path)return [];
+  if(!state?.build?.path&&!linesOf(state).length)return [];
   return Object.keys(GUARD_STANCES).filter(k=>k!==state.build.guard);
 }
 // Korean particle by the last syllable: josa('가시뿌리','이','가') → '가'.
 export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
-export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id)||Object.values(PATHS).some(paths=>Object.values(paths).some(p=>p.start===id));
+export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
+// 2026-12-15 (user: "길을 따로 잡지 않고 각자 조합하면서 시너지"): no path pick. A line is 'entered' by holding its
+// opening skill or its ability; deeper skills of a line appear once it is entered, and lines mix freely.
+let pathStarts=null;
+export const PATH_STARTS={has:id=>(pathStarts??=new Set(Object.values(PATHS).flatMap(paths=>Object.values(paths).map(p=>p.start)))).has(id)};
+export function hasLine(state,k){const p=PATHS[state?.talent]?.[k];if(!p)return false;const home=TALENTS[state.talent]?.start===p.start;return state.build?.path===k||(!home&&Boolean(state.build?.actives?.[p.start]))||Boolean(state.build?.passives?.[p.ability]);}
+export const linesOf=state=>Object.keys(PATHS[state?.talent]||{}).filter(k=>hasLine(state,k));
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:3,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
@@ -188,8 +194,8 @@ export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTale
 export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
 // Each path has its own basic attack (and defense, see guardOf).
-export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,start=PATHS[state.talent]?.[state.build?.path]?.start; return start&&start!==t.start?{...t,start}:t; }
-export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
+export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
+export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
 export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-40,charge:60,corpse:110,dark:90,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
@@ -364,9 +370,9 @@ export const UNLOCKS={
 const owns=(state,id)=>id==='raised'?Boolean(state.flags?.raised||state.minions?.length):Boolean(state.build?.actives?.[id]||state.build?.passives?.[id]||state.build?.basics?.[id]||talentOf(state)?.start===id);
 export const isUnlocked=(state,id)=>!UNLOCKS[id]||owns(state,id)||UNLOCKS[id].some(k=>owns(state,k));
 // What picking this card would open next (shown on long-press).
-export const opensFrom=(state,id)=>Object.entries(UNLOCKS).filter(([k,need])=>need.includes(id)&&!isUnlocked(state,k)&&SKILLS[k]&&(SKILLS[k].talent===state.talent)&&(!SKILLS[k].route||SKILLS[k].route===state.build?.path)).map(([k])=>k);
+export const opensFrom=(state,id)=>Object.entries(UNLOCKS).filter(([k,need])=>need.includes(id)&&!isUnlocked(state,k)&&SKILLS[k]&&(SKILLS[k].talent===state.talent)&&(!SKILLS[k].route||hasLine(state,SKILLS[k].route)||SKILLS[k].route===state.build?.path)).map(([k])=>k);
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(PATH_STARTS.has(id)||((!data.necroPath||hasLine(state,data.necroPath))&&(!data.route||hasLine(state,data.route))))&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

@@ -142,7 +142,7 @@ test('a free redraw is saved, changes all offered rewards and cannot be refreshe
 
 
 test('multi-hit feedback contains separate damage events and their sum matches actual health loss',()=>{
-  const s=reachBattle(91);s.player.evade=0;s.battle.enemyId='spring';s.node=7;s.battle.maxHp=s.battle.hp=142;s.battle.index=2;
+  const s=reachBattle(91);s.build={actives:{fireball:1},passives:{resonance:1},uses:{}};s.player.evade=0;s.battle.enemyId='spring';s.node=7;s.battle.maxHp=s.battle.hp=142;s.battle.index=2;
   const result=step(s,{type:'battle',id:'guard'}),hits=result.events.filter(e=>e.type==='hit'&&e.target==='player'&&!e.poison);
   assert.equal(hits.length,3);assert.ok(hits.every(e=>e.guarded));
   assert.equal(hits.reduce((total,e)=>total+e.amount,0),s.player.hp-result.state.player.hp);

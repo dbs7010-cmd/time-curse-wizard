@@ -12,14 +12,11 @@ function reach(state, predicate, path=2){
   assert.ok(predicate(state),'legal decisions must reach the requested checkpoint');return state;
 }
 
-test('the first knight victory offers a real choice of basic attack: blade, spell-blade or counter',()=>{
+test('the first knight victory offers ordinary cards, never a path card',()=>{
   for(let seed=1;seed<=30;seed++){
     const s=reach(newRun(seed,'spellblade'),s=>s.scene==='reward');
-    assert.equal(s.node,1);assert.deepEqual(s.reward.offers,['path:blade','path:link','path:counter']);
+    assert.equal(s.node,1);assert.ok(!s.reward.offers.some(id=>id.startsWith('path:')));
     assert.deepEqual(knownSpells(s),['arcslash']);
-    assert.deepEqual(knownSpells(step(s,{type:'take',index:0}).state),['arcslash']);
-    assert.deepEqual(knownSpells(step(s,{type:'take',index:1}).state),['spellEdge']);
-    assert.deepEqual(knownSpells(step(s,{type:'take',index:2}).state),['counterCut']);
   }
 });
 
