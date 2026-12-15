@@ -297,7 +297,7 @@ function renderCorpses(){
     // One short line: health and attack. The next move and trait are in the card's tooltip.
     body.append(h('span','corpse-line',m.hp+'/'+m.maxHp+(m.shield?' +'+m.shield:'')+(dark?' · 탱킹':' · ⚔'+blow)));
     card.append(body);
-    const label=m.name+' 시체 Lv.'+m.level+' · 체력 '+m.hp+'/'+m.maxHp+(m.shield?' · 보호막 '+m.shield:'')+(dark?' · 흑마법 길에서는 공격하지 않고 피해를 대신 받는다':' · 공격 '+blow+' · 명령하면 '+next.name+(next.multiplier!==1?' (공격의 '+Math.round(next.multiplier*100)+'%'+((next.hits||1)>1?' ×'+next.hits:'')+')':''))+(trait?' · '+trait.name+': '+trait.text:'')+(i===0?' · 맨 앞에서 먼저 맞는다':'');
+    const label=m.name+' 시체 Lv.'+m.level+' · 체력 '+m.hp+'/'+m.maxHp+(m.shield?' · 보호막 '+m.shield:'')+(dark?' · 어둠의 주술사 길에서는 공격하지 않고 피해를 대신 받는다':' · 공격 '+blow+' · 명령하면 '+next.name+(next.multiplier!==1?' (공격의 '+Math.round(next.multiplier*100)+'%'+((next.hits||1)>1?' ×'+next.hits:'')+')':''))+(trait?' · '+trait.name+': '+trait.text:'')+(i===0?' · 맨 앞에서 먼저 맞는다':'');
     card.setAttribute('aria-label',label);card.addEventListener('click',event=>{event.stopPropagation();showStatusTip(card,label);});
     host.append(card);
   });
