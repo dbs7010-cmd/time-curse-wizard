@@ -1,6 +1,5 @@
 import { BESTIARY, SEASON_ROSTERS } from './bestiary.js';
 import { applySchool } from './schools.js';
-import { SIGILS } from './branches.js';
 export { SEASON_ROSTERS };
 export const SEASONS = {
   spring: { name: '봄', subtitle: '꽃이 기억하지 못하는 길', mark: '❀', color: '#bed5a6', book: '싹을 틔우는 마법서', spell: 'bloom' },
@@ -27,7 +26,6 @@ export const REWARDS = {
 };
 // Plain stat items are retired from every pool (old saves keep them); sigils take their place.
 for(const id of ['ember','heart','cinder','bark','well','dew'])REWARDS[id].retired=true;
-for(const [id,sigil] of Object.entries(SIGILS))REWARDS[id]={title:sigil.title,icon:sigil.icon,kind:'문장',text:sigil.text,effect:{},sigil:true,...(sigil.talent?{talent:sigil.talent}:{})};
 
 export const RANDOM_EVENTS = [
   {title:'비를 피한 오래된 처마',illustration:'roadside-shelter',seasons:{spring:{title:'물레방아 옆 헛간',text:['물레방아 옆 헛간에서 비를 피한다. 선반에 누가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},summer:{title:'수차 아래 그늘',text:['한낮 볕을 피해 수차 아래 그늘에 앉는다. 기둥에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},autumn:{title:'풍차 아래 처마',text:['풍차 처마 밑에서 소나기를 피한다. 방앗간 주인이 팔다 남은 약초 주머니를 내민다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},winter:{title:'눈길의 대피 움막',text:['눈보라를 피해 길가 움막에 들어선다. 화로 옆에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']}},background:'village',vignette:'rest',text:['숲길 옆 빈 쉼터에 빗물이 떨어진다. 누군가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[

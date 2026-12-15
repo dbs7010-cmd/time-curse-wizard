@@ -139,7 +139,7 @@ const handlers={
   async spendGems(uid,body){return changeProfile(uid,(p,tx,now)=>{const r=spend(p,body,now);return {spent:true,profile:r.profile};});},
   // The ad finished on the phone; wait briefly for AdMob's own callback before handing out a proof.
   async adReward(uid,{placement}){
-    if(!['daily-gems','reward-redraw'].includes(placement))throw new Fail('bad-placement');
+    if(!['daily-gems','reward-redraw','revive'].includes(placement))throw new Fail('bad-placement');
     for(let i=0;i<8;i++){
       const hit=await db.collection('adViews').where('uid','==',uid).where('placement','==',placement).where('used','==',false).limit(1).get();
       if(!hit.empty){const doc=hit.docs[0],proof=randomUUID();await doc.ref.update({used:true,proof,proofUsed:placement!=='daily-gems'});return {verified:true,proof};}

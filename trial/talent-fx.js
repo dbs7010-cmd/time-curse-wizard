@@ -252,7 +252,7 @@ export function createTalentFx(k){
       // The renderer is Canvas (no tint), so a colour silhouette of the enemy is drawn once per
       // sprite and colour, then laid on top with additive blending and a slow pulse.
       ground=keep(S().add.image(e.x,e.y,silhouette(e.texture.key,color)).setOrigin(e.originX,e.originY).setDisplaySize(e.displayWidth,e.displayHeight).setFlipX(e.flipX).setBlendMode(Phaser.BlendModes.ADD).setDepth((e.depth||6)+.05).setAlpha(.2));
-      pulse=S().tweens.addCounter({from:0,to:1,duration:main==='burn'?520:900,yoyo:true,repeat:-1,onUpdate:tw=>{const v=tw.getValue(),en=k.actor('enemy');if(!en?.visible||!ground){if(ground)ground.setAlpha(0);return;}const want=silhouette(en.texture.key,color);if(ground.texture.key!==want)ground.setTexture(want);ground.setPosition(en.x,en.y).setDisplaySize(en.displayWidth,en.displayHeight).setFlipX(en.flipX).setAlpha((main==='frozen'?.34:.22)+.3*v);}});
+      pulse=S().tweens.addCounter({from:0,to:1,duration:main==='burn'?520:900,yoyo:true,repeat:-1,onUpdate:tw=>{const v=tw.getValue(),en=k.actor('enemy');if(!en?.visible||!ground){if(ground)ground.setAlpha(0);return;}const want=silhouette(en.texture.key,color);if(ground.texture.key!==want)ground.setTexture(want);ground.setPosition(en.x,en.y).setDisplaySize(en.displayWidth,en.displayHeight).setFlipX(en.flipX).setAlpha((main==='frozen'?.28:.16)+.22*v);}});
     }
     if(!timer&&S())timer=S().time.addEvent({delay:170,loop:true,callback:()=>{
       const en=k.actor('enemy');if(!auras.length||!motion()||!en?.visible)return;

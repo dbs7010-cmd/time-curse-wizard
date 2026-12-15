@@ -38,3 +38,16 @@ test('real runs pass the ranking check at every save; forged jumps, skipped land
   assert.equal(rankCheck({...forged,completed:[0,3]},tr,10*60_000).reason,'order');
   assert.equal(rankCheck(forged,tr,10*60_000,['spellblade']).reason,'talent');
 });
+
+import { revivesLeft, reviveHp } from '../src/engine.js';
+test('a fallen hero can rise twice a run, then the run ends for good; giving up ends it at once',()=>{
+  let s=newRun(7,'mage',5),rose=0;
+  for(let i=0;i<4000&&s.scene!=='death'&&s.scene!=='finale';i++){
+    if(s.battle?.fallen){assert.equal(s.player.hp,0);if(revivesLeft(s)>0){s=step(s,{type:'revive'}).state;rose++;assert.equal(s.player.hp,Math.max(1,Math.ceil(s.player.maxHp*reviveHp(s))));continue;}}
+    s=step(s,choosePolicy(s,0,{revive:true})).state;
+  }
+  assert.ok(rose<=2);
+  if(s.scene==='death')assert.equal(rose,2);
+  let t=newRun(9,'mage',5);for(let i=0;i<4000&&!t.battle?.fallen&&t.scene!=='death';i++)t=step(t,choosePolicy(t,0)).state;
+  if(t.battle?.fallen){assert.throws(()=>step(t,{type:'battle',id:'fireball'}));assert.equal(step(t,{type:'giveUp'}).state.scene,'death');}
+});

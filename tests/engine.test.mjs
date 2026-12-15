@@ -49,7 +49,7 @@ test('death erases books, growth, money, inventory, flags and progress; restart 
   let s=reachBattle(101);
   Object.assign(s.player,{maxHp:180,hp:180,power:38,coins:91,potions:9,fireball:4,books:['spring','summer','autumn','winter']});
   s.inventory=['herbal-gift'];s.flags={'herbal-gift':true};s.perks=['ember','cinder'];
-  s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
+  s.revives=2;s.player.hp=1;s.player.armor=0;s.player.regen=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
   s=step(s,{type:'battle',id:'fireball'}).state;
   assert.equal(s.scene,'death');const expected=newRun(1);assert.deepEqual(s.player,expected.player);
   for(const key of ['inventory','perks','completed'])assert.deepEqual(s[key],[]);

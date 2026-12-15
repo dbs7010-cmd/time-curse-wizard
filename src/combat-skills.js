@@ -1,6 +1,6 @@
 import { OMEN_RULES } from './content.js';
 import { hasCombo } from './combos.js';
-import { branchOf,hasSigil } from './branches.js';
+import { branchOf } from './branches.js';
 import { SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses,sandHp,sandShort } from './resources.js';
@@ -261,20 +261,16 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     // 얼음 창: a weakened enemy takes more.
     if(data.frostBite&&b.weaken>0)boost+=data.frostBite;
     // Sigils: rules that make a moment worth acting in.
-    if(hasSigil(state,'sigilForesight')&&b.telegraphed)boost+=.25;
-    if(hasSigil(state,'sigilCalm')&&b.calmed){boost+=.6;b.calmed=false;lines.push('고요히 받아 낸 힘을 실었다.');}
-    if(hasSigil(state,'sigilEmber')&&b.burnTurns>0)boost+=.2;
     if(branch==='gather')boost+=.35;
     if(branch==='stoke'){b.fbStack=b.lastSpell==='fireball'?Math.min(3,b.fbStack+1):0;boost+=.3*b.fbStack;}
     if(branch==='seed'){b.seeds++;if(b.seeds>=4){boost+=2;b.seeds=0;lines.push('심어 둔 불씨가 한꺼번에 터진다.');}}
     if(branch==='shatter'&&b.enemyShield>0){boost+=.8;}
-    const scatter=hasSigil(state,'sigilScatter')&&hits>=2?2:0;
     if(resonance){boost+=TALENT_RULES.resonanceBoost+TALENT_RULES.resonanceLevel*(coreLevel(state)-1)+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
       const critical=random()<(p.crit??12)/100+.05*passiveLevel(state,'precision');
       const finish=branch==='finisher'&&i===hits-1?2:1;
-      const amount=Math.max(1,Math.round((base/hits*boost*finish+scatter+Math.floor(random()*5)-2)*(critical?1.5:1)));
+      const amount=Math.max(1,Math.round((base/hits*boost*finish+Math.floor(random()*5)-2)*(critical?1.5:1)));
       totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||finisher});
       if(critical&&b.hp>0&&hasCombo(state,'emberCrit')){addBurn(b,3);lines.push('불티가 튄다 (화상 '+b.burn+').');}
       if(critical&&b.hp>0){if(hasCombo(state,'keenEdge')&&state.build.path==='blade')addStack(state,1,null);if(hasCombo(state,'inkRot'))b.curse=Math.min(14,b.curse+2);if(hasCombo(state,'saltSpark'))b.charges=Math.min(chargeLimit(state),b.charges+1);}

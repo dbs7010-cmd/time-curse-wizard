@@ -11,9 +11,9 @@ test('gem packs, pass and talents grant what the catalog says',()=>{
 });
 test('pass pays daily gems once per Korean day, never after it ends',()=>{
   let p=grant(emptyProfile(),productById('tcw.travel30'),now);const g=p.gems;
-  p=payDaily(p,now);assert.equal(p.gems,g+50);p=payDaily(p,now+3600000);assert.equal(p.gems,g+50);
-  p=payDaily(p,now+DAY_MS);assert.equal(p.gems,g+100);
-  assert.equal(payDaily(p,now+31*DAY_MS).gems,g+100);
+  p=payDaily(p,now);assert.equal(p.gems,g+30);p=payDaily(p,now+3600000);assert.equal(p.gems,g+30);
+  p=payDaily(p,now+DAY_MS);assert.equal(p.gems,g+60);
+  assert.equal(payDaily(p,now+31*DAY_MS).gems,g+60);
 });
 test('gem unlock, refresh spending and ad gems keep their limits',()=>{
   assert.throws(()=>unlockWithGems(emptyProfile(),'guardian'),/not-enough-gems/);
@@ -22,6 +22,8 @@ test('gem unlock, refresh spending and ad gems keep their limits',()=>{
   assert.throws(()=>spend(rich,{purpose:'reward-redraw',amount:1},now),/invalid-spend/);
   assert.equal(spend(rich,{purpose:'reward-redraw',amount:20},now).profile.gems,680);
   const passed=grant(rich,productById('tcw.travel30'),now);assert.equal(spend(passed,{purpose:'reward-redraw',amount:20},now).spent,0);
+  assert.equal(spend(rich,{purpose:'revive',amount:50},now).profile.gems,650);assert.equal(spend(rich,{purpose:'revive',amount:100},now).profile.gems,600);
+  assert.throws(()=>spend(rich,{purpose:'revive',amount:5},now),/invalid-spend/);assert.equal(spend(passed,{purpose:'revive',amount:100},now).spent,0);
   let p=emptyProfile();for(let i=0;i<AD_GEMS_PER_DAY;i++)p=adGems(p,now);assert.throws(()=>adGems(p,now),/daily-limit/);assert.ok(adGems(p,now+DAY_MS));
 });
 test('public profile hides server fields; journey payload is checked',()=>{

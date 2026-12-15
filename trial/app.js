@@ -1,4 +1,4 @@
-import { comboActions, partOf, phaseAt } from '../src/engine.js';
+import { comboActions, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
@@ -368,6 +368,7 @@ function renderActions(){
   if(journeyMode&&['story','outcome'].includes(state.scene)){journeyViews.story(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['death','chapter','threshold','finale'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
+  if(state.battle?.fallen){renderFallen(panel);if(notice)panel.append(h('p','notice',notice));return;}
   const skills=h('div','skill-grid');skills.setAttribute('aria-label','기술');
   const holdInfo=(action,show)=>{
     let hold=0,held=false;
@@ -507,7 +508,7 @@ function renderConclusion(panel){
     if(shop){const leave=button('행상과 헤어진다','primary shop-leave',()=>{void sound.effect('tap');act({type:'leave'});});leave.id='leave-shop';leave.disabled=busy;view.append(leave);}
     else if(!storyReward&&!state.reward.offers.some(id=>id.startsWith('path:')))view.append(more);
   }else if(state.scene==='death'){
-    view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 장비, 선택의 흔적이 사라졌다.'));
+    view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 능력, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);
   }else{
     view.append(h('span','eyebrow','봄의 마법서 획득'),h('h2','','숲이 길을 열었다'),h('p','','수호자 전투 시험을 마쳤습니다.'));
@@ -654,7 +655,33 @@ function statusGains(before,after){
   if(before?.battle&&after?.battle){diff(enemyStatuses(before),enemyStatuses(after),'enemy',['burn','toxin','curse','chill','frozen','weaken','reagent']);diff(heroStatuses(before),heroStatuses(after),'hero',['charge','stack','thorns','evade']);}
   return gains;
 }
-const effectNames={cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
+const effectNames={fallen:'death-sfx',revive:'heal',cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
+// 2026-12-15 (user): a fallen hero rises with an ad or gems, twice a run; the pass needs neither.
+function renderFallen(panel){
+  const left=revivesLeft(state),used=REVIVE.max-left,cost=GEM_COSTS.revive[Math.min(used,GEM_COSTS.revive.length-1)],pass=refreshIncluded(profile);
+  const box=h('section','fallen');box.append(h('strong','fallen-title','쓰러졌다'),h('p','fallen-sub',left?'다시 일어설 수 있다 · 남은 기회 '+left+' / '+REVIVE.max:'더는 일어설 수 없다.'));
+  const row=h('div','fallen-actions');
+  if(left){
+    if(pass){const b=button('다시 일어서기 · 여행권','primary',()=>reviveWith('pass'));b.id='revive-pass';row.append(b);}
+    else{
+      const ad=button('','primary',()=>reviveWith('ad'));ad.id='revive-ad';ad.append(icon('eye'),h('span','','광고 보고 일어서기'));
+      const gem=button('','secondary-button',()=>reviveWith('gems',cost));gem.id='revive-gems';const g=h('img','gem-mini');g.src='../art-runtime/ui/gem.webp';g.alt='';gem.append(g,h('span','','보석 '+cost+'개로 일어서기'));
+      row.append(ad,gem);
+    }
+  }
+  const quit=button(left?'여정을 내려놓기':'첫 번째 봄으로','text-button',()=>act({type:'giveUp'}));quit.id='give-up';row.append(quit);
+  for(const b of row.querySelectorAll('button'))b.disabled=busy;
+  box.append(row);panel.append(box);
+}
+async function reviveWith(how,cost=0){
+  if(busy||!state.battle?.fallen)return;
+  busy=true;notice='';render();
+  const result=how==='pass'?{status:'earned'}:how==='ad'?await commerce.adRevive():await commerce.gemRevive(cost);
+  busy=false;
+  if(result.status==='spent'&&result.profile){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
+  if(result.status==='earned'||result.status==='spent'){await act({type:'revive'});return;}
+  notice=result.message||'일어서지 못했어요.';render();
+}
 async function requestReroll(){
   if(busy||state.scene!=='reward')return;
   if((state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0){await act({type:'reroll',paid:state.stage>0});return;}

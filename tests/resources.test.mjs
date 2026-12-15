@@ -57,7 +57,7 @@ test('passing a reward is a max-health growth choice that cannot be claimed twic
 
 
 test('death resets uses, focus, guard, stance and learned skills with the whole journey',()=>{
-  let s=battle();learnSkill(s,'comet');s.build.uses.comet=0;s.supplies={guard:0,focus:1};s.player.hp=1;s.player.armor=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
+  let s=battle();learnSkill(s,'comet');s.build.uses.comet=0;s.supplies={guard:0,focus:1};s.revives=2;s.player.hp=1;s.player.armor=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
   s=step(s,{type:'battle',id:'fireball'}).state;const clean=newRun(1);
   assert.equal(s.scene,'death');assert.deepEqual(s.build,clean.build);assert.deepEqual(s.supplies,clean.supplies);assert.equal(s.battle,null);
 });

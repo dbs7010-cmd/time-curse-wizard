@@ -1164,3 +1164,14 @@ body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-plain=
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint{white-space:normal!important}
 body[data-mode="journey"] .difficulty-mark[data-locked="true"]{opacity:.45;display:inline-flex;align-items:center;gap:2px}
 body[data-mode="journey"] .difficulty-mark[data-locked="true"] svg{width:11px;height:11px}
+/* 2026-12-15 부활 창: 전투 아래 칸 자리에. */
+body[data-mode="journey"] .fallen{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px;border:1px solid #7a3b34;border-radius:14px;background:linear-gradient(180deg,#2a1414,#160d0d);text-align:center}
+body[data-mode="journey"] .fallen-title{font-size:20px;color:#f1c8b8;letter-spacing:.04em}
+body[data-mode="journey"] .fallen-sub{margin:0;font-size:12.5px;color:#d8b9ad}
+body[data-mode="journey"] .fallen-actions{display:flex;flex-direction:column;gap:8px;width:100%}
+body[data-mode="journey"] .fallen-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+body[data-mode="journey"] .fallen-actions .gem-mini{width:20px;height:20px;object-fit:contain}
+body[data-mode="journey"] .fallen-actions svg{width:20px!important;height:20px!important;flex:0 0 auto}
+body[data-mode="journey"] .fallen{padding:10px 12px;gap:6px}
+body[data-mode="journey"] .fallen-actions{gap:6px}
+body[data-mode="journey"] .fallen-actions button{min-height:40px}
