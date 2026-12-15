@@ -6,7 +6,7 @@ import { EQUIPMENT } from '../src/builds.js';
 import { SKILLS } from '../src/skills.js';
 
 // A fork whose pair is fixed: FORK_PAIRS index → the two options shown.
-const fork=(stage,node,pair,talent='mage')=>{const s=newRun(5150,talent);s.stage=stage;s.node=node;s.scene='story';s.build.path='fire';s.build.actives={fireball:1};if(stage>0)s.player.books=['spring'];s.events[stage+':'+node]=pair;return s;};
+const fork=(stage,node,pair,talent='mage')=>{const s=newRun(5150,talent);delete s.omen;s.stage=stage;s.node=node;s.scene='story';s.build.path='fire';s.build.actives={fireball:1};if(stage>0)s.player.books=['spring'];s.events[stage+':'+node]=pair;return s;};
 const pick=(s,key)=>currentNode(s).choices.findIndex(c=>c.fork===key);
 const pairOf=(a,b)=>FORK_PAIRS.findIndex(p=>p.includes(a)&&p.includes(b));
 

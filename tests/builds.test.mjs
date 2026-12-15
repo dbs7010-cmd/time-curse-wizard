@@ -9,7 +9,7 @@ import {rewardInfo,skillPool,TALENTS} from '../src/skills.js';
 // the lengthened pace itself is covered by the balance and journey tests.
 Object.assign(FIGHT_PACE,{hp:1,attack:1,firstHp:1,firstAttack:1});
 
-function fight(talent='mage',boss=true){let s=newRun(3014,talent);for(const a of [{type:'choose',index:0}])s=step(s,a).state;if(boss){s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;}s.battle.index=0;s.battle.telegraphed=true;return s;}
+function fight(talent='mage',boss=true){let s=newRun(3014,talent);delete s.omen;for(const a of [{type:'choose',index:0}])s=step(s,a).state;if(boss){s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;}s.battle.index=0;s.battle.telegraphed=true;return s;}
 function assembled(id){const synergy=SYNERGIES.find(s=>s.id===id),s=fight(synergy.talent);for(const [skill,level] of synergy.requires)for(let i=0;i<level;i++)learnSkill(s,skill);assert.ok(hasSynergy(s,id));return s;}
 const act=(s,id)=>step(s,{type:'battle',id});
 const hits=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy');

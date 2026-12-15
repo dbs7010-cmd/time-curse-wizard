@@ -25,3 +25,14 @@ test('노리기 boosts the first attack after guarding',()=>{
   s=step(s,{type:'battle',id:'guard'}).state;assert.equal(s.battle.poised,.4);
   const hp=s.battle.hp;s=step(s,{type:'battle',id:'fireball'}).state;assert.ok(s.battle.hp<hp);assert.equal(s.battle.poised,0);
 });
+
+test('every run draws one omen with a good and a bad side, and the omen changes the rules',async()=>{
+  const {OMENS,OMEN_KEYS}=await import('../src/content.js');const {sandMax}=await import('../src/resources.js');const {intent}=await import('../src/engine.js');
+  const seen=new Set();for(let seed=1;seed<200;seed++)seen.add(newRun(seed).omen);
+  assert.deepEqual([...seen].sort(),[...OMEN_KEYS].sort());
+  for(const o of Object.values(OMENS)){assert.ok(o.good&&o.bad);}
+  const s=newRun(3014);s.omen='drySand';assert.equal(sandMax(s),12);
+  let a=newRun(3014);delete a.omen;a=step(a,{type:'choose',index:0}).state;a.battle.index=0;const b=structuredClone(a);b.omen='redMoon';
+  assert.ok(intent(b).damage>=intent(a).damage);assert.ok(intent(b).damage>0);
+  const saved=newRun(3014);saved.omen='nope';assert.equal(validRun(saved),false);
+});

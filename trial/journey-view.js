@@ -1,7 +1,8 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill, TALENT_FADE } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS, SEASON_RULES } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
+import { sandMax } from '../src/resources.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
 import { combosOf, hasCombo } from '../src/combos.js';
@@ -216,7 +217,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     const side=h('div','info-side');
     side.append(h('span','info-class',TALENTS[state.talent].name),h('strong','info-level','Lv.'+p.level));
     const bar=h('div','info-bar');const fill=h('span','info-fill');fill.style.width=Math.round(100*p.hp/Math.max(1,p.maxHp))+'%';bar.append(fill,h('span','info-bar-text','체력 '+p.hp+' / '+p.maxHp));
-    const sand=state.supplies?.sand??16;const sbar=h('div','info-bar sand');const sfill=h('span','info-fill');sfill.style.width=Math.round(100*sand/16)+'%';sbar.append(sfill,h('span','info-bar-text','모래 '+sand+' / 16'));
+    const sand=state.supplies?.sand??sandMax(state);const sbar=h('div','info-bar sand');const sfill=h('span','info-fill');sfill.style.width=Math.round(100*sand/sandMax(state))+'%';sbar.append(sfill,h('span','info-bar-text','모래 '+sand+' / '+sandMax(state)));
     side.append(bar,sbar);card.append(face,side);
     const grid=h('div','info-stats');
     for(const [label,value,sym] of [['공격',attack,'sword'],['방어',defenseOf(state),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind'],['은화',p.coins,'coin']]){
@@ -224,6 +225,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }
     content.prepend(card);content.append(grid);
     const chips=(title,items)=>{if(!items.length)return;const row=h('div','info-chips');for(const [text,cls,tip,tipText] of items){const c=h('span','info-chip'+(cls?' '+cls:''),text);if(tip)c.dataset.tip=tip;if(tipText){c.dataset.tip=c.dataset.tip||'note';c.dataset.tipText=tipText;}row.append(c);}content.append(h('p','info-section',title),row);};
+    {const o=OMENS[state.omen];if(o)chips('징조',[[o.name,'on','',o.name+'\n좋은 점: '+o.good+'\n나쁜 점: '+o.bad]]);}
     {const g=guardOf(state),st=stanceOf(state);chips('방어',[[g.name,'core','',g.name+'\n'+g.text],...(st?[[st.name,'on','',st.name+'\n'+st.text]]:[])]);}
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
     chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,3)+Math.min(state.build.passives[c.b]||0,3);return [on?c.name:c.name+' '+n+'/6',on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv3 · '+c.text];}));

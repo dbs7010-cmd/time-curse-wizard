@@ -411,3 +411,14 @@ export const ENDING={
     '그는 대답 대신 소매의 리본을 풀어 그녀 손에 쥐여 준다. 이번에는 길을 떠나지 않고, 다리를 건넌다.'
   ]
 };
+
+// 2026-12-15 (user: 겜이 너무 단조로워): every run draws one omen, a good side and a bad side together,
+// so no two runs play the same. Shown on the first season card and in the info window.
+export const OMENS={
+  redMoon:{name:'붉은 달',good:'보상 카드 한 장 더',bad:'적 공격 +15%'},
+  drySand:{name:'마른 모래',good:'기술 피해 +20%',bad:'모래 12칸'},
+  goldWind:{name:'금빛 바람',good:'은화 2배',bad:'적 체력 +12%'},
+  backflow:{name:'되감긴 물시계',good:'전투를 시작할 때 체력 8% 회복',bad:'쉬어도 절반만 회복'},
+};
+export const OMEN_KEYS=Object.keys(OMENS);
+export const OMEN_RULES={redMoonAttack:1.15,drySand:12,drySandBoost:.2,goldCoins:2,goldHp:1.12,backflowHeal:.08,backflowRest:.5};

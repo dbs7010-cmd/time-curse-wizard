@@ -15,7 +15,8 @@ export const TALENT_FADE={guardian:18};
 export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
-import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX } from './resources.js';
+import { OMENS,OMEN_KEYS,OMEN_RULES } from './content.js';
+import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
 export const VERSION = 1;
 // Crit and evasion are base stats (percent), shown in battle and in the info window (2026-12-09).
@@ -32,7 +33,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   const base=TALENTS[talent];
   const state = {
     version: VERSION, rulesVersion:2, contentVersion:3, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
-    scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
+    omen: OMEN_KEYS[Math.floor(seed/7)%OMEN_KEYS.length], scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
@@ -52,7 +53,7 @@ export function currentNode(state) { const node=chapter(state)?.nodes[state.node
   if(roadside!==undefined){const picked=RANDOM_EVENTS[roadside];return {...node,fork:false,random:true,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})};}
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
-function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(option.recharge)return {...option,label,fork:key,effect:{recharge:true},tip:'모래 가득 채움 · 지금 '+(state.supplies?.sand??SAND_MAX)+'/'+SAND_MAX};if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1));return {...option,label,fork:key,effect:{heal},tip:'체력 '+heal+' 회복'};}
+function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(option.recharge)return {...option,label,fork:key,effect:{recharge:true},tip:'모래 가득 채움 · 지금 '+(state.supplies?.sand??sandMax(state))+'/'+sandMax(state)};if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1)*(state.omen==='backflow'?OMEN_RULES.backflowRest:1));return {...option,label,fork:key,effect:{heal},tip:'체력 '+heal+' 회복'};}
 // Which two options a fork shows: a camp before the guardian always offers a rest; elsewhere a
 // rest shows up only when the hero is hurt, and the pedlar only when there is silver to spend.
 function pickForkPair(state,node){
@@ -148,7 +149,7 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const returned=state.stage>=4&&!base.boss;
   const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
   const climbHp=1+(level.climbHp||0)*state.stage,climb=1+(level.climb||0)*state.stage; // harder levels keep rising season after season
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -170,6 +171,7 @@ export function intent(state) {
   // Season rule (SEASON_RULES): the heat makes long fights hurt; an elite foe hits harder.
   const rule=SEASON_RULES[state.stage];if(rule?.heatTurn&&b.turn>=rule.heatTurn){boost*=rule.heat;cue=cue||' 열기에 숨이 가빠진다.';}
   if(b.elite)boost*=ELITE.attack;
+  if(state.omen==='redMoon')boost*=OMEN_RULES.redMoonAttack;
   const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
   const tier=move.preparing?'준비':move.heavy||burst||charged?'강공':move.multiplier<1?'약공':'중공';
@@ -227,6 +229,7 @@ function startBattle(state,id,events,fromEvent=false){
   state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},telegraphed:true,log:[...(state.lastResult&&!fromEvent?[state.lastResult]:[]),(id===ROUTE[state.stage]&&BOSS_INTROS[state.stage])||(!fromEvent&&currentNode(state)?.intro)||enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
   // 2026-12-11 user: the scene before a fight must lead into it, so its result line comes first.
   state.lastResult='';
+  if(state.omen==='backflow'&&state.player.hp<state.player.maxHp){const before=state.player.hp;state.player.hp=Math.min(state.player.maxHp,state.player.hp+Math.ceil(state.player.maxHp*OMEN_RULES.backflowHeal));state.battle.log.push('물시계가 거꾸로 흐른다. 체력 '+(state.player.hp-before)+' 회복.');}
   normalizeCombat(state.battle,state.talent);
   // 화상 ability: each level also lets the burn pile 3 higher.
   state.battle.burnCap=BURN_CAP+3*passiveLevel(state,'embers');
@@ -303,7 +306,7 @@ export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[
 // When every skill and ability is already at its top, plain growth cards fill the empty places.
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
-  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&!out.some(id=>id.startsWith('guardForm:'))?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
+  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&!out.some(id=>id.startsWith('guardForm:'))&&state.omen!=='redMoon'?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
   return out.slice(0,size);
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
@@ -399,7 +402,7 @@ function win(state, events) {
   const boss = Boolean(enemyStats(state).boss);
   state.player.xp+=boss?14:6;
   while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,LEVEL_UP);events.push({type:'upgrade'});}
-  state.player.coins += Math.round(((boss ? 20 : 7)+(state.battle.elite?ELITE.coins:0))*(SEASON_RULES[state.stage]?.coinMul||1));
+  state.player.coins += Math.round(((boss ? 20 : 7)+(state.battle.elite?ELITE.coins:0))*(SEASON_RULES[state.stage]?.coinMul||1)*(state.omen==='goldWind'?OMEN_RULES.goldCoins:1));
   if(hasSigil(state,'sigilHunger')){const before=state.player.hp;effect(state,{heal:8});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   if(!boss&&passiveLevel(state,'recovery')){const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*.02*passiveLevel(state,'recovery'))});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   const node=currentNode(state),ordinal=chapter(state).nodes.slice(0,state.node+1).filter(n=>n.type==='battle').length;
@@ -826,6 +829,7 @@ export function validRun(s) {
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;
       if(s.build.legend!==undefined&&(!s.build.legend||typeof s.build.legend!=='object'||Object.entries(s.build.legend).some(([id,key])=>(id==='guard'?(s.build.basics?.guard||1):s.build.actives[id])!==EPIC||!legendOptions(id)?.some(o=>o.key===key))))return false;
       if(s.build.guard!==undefined&&!GUARD_STANCES[s.build.guard])return false;
+      if(s.omen!==undefined&&!OMENS[s.omen])return false;
       if(s.build.branch!==undefined&&(!s.build.branch||typeof s.build.branch!=='object'||Object.entries(s.build.branch).some(([id,key])=>!BRANCHES[id]?.[key])))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
@@ -855,7 +859,7 @@ export function validRun(s) {
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;
       if(b.turnLog!==undefined&&(!Array.isArray(b.turnLog)||b.turnLog.length>2||b.turnLog.some(line=>!line||!['hero','enemy'].includes(line.side)||typeof line.icon!=='string'||typeof line.text!=='string'||line.text.length>70)))return false;
     } else if (s.battle !== null) return false;
-    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
+    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;

@@ -1,3 +1,4 @@
+import { OMEN_RULES } from './content.js';
 import { hasCombo } from './combos.js';
 import { branchOf,hasSigil } from './branches.js';
 import { SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost } from './skills.js';
@@ -239,6 +240,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(id==='arcslash'&&state.build.path==='blade')boost+=TALENT_RULES.bladeBoost+TALENT_RULES.bladeCore*coreLevel(state);
     if(id==='sparkcoil'&&state.build.path==='blast')boost+=TALENT_RULES.blastCoil;
     if(kind==='blade')boost+=.1*passiveLevel(state,'swordSense');
+    if(state.omen==='drySand'&&id!==talentOf(state).start)boost+=OMEN_RULES.drySandBoost;
     boost+=.08*passiveLevel(state,'refinedMix');
     if(branch==='swiftCut')boost+=.4;
     // 맞받을 자세 and 흘려 베기 store power for the next blow.
