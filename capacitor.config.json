@@ -1,0 +1,11 @@
+{
+  "appId": "com.timecursewizard.game",
+  "appName": "시간과 저주와 마법사",
+  "webDir": "native-www",
+  "backgroundColor": "#101714",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "FirebaseAuthentication": { "skipNativeAuth": false, "providers": ["google.com", "apple.com"] }
+  }
+}

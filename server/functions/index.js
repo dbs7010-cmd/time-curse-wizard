@@ -1,0 +1,164 @@
+// Cloud Functions for 시간과 저주와 마법사: account rights, cloud journey, purchase checks, ad rewards.
+// Clients never write Firestore directly (firestore.rules denies everything); every change goes
+// through these handlers after the Firebase ID token is checked.
+import { onRequest } from 'firebase-functions/v2/https';
+import { defineSecret, defineString } from 'firebase-functions/params';
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { createPublicKey, createVerify, randomUUID } from 'node:crypto';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { google } from 'googleapis';
+import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
+import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload } from './rules.js';
+import { claimClear } from './achievements.js';
+
+initializeApp();
+const db=getFirestore(),auth=getAuth();
+const REGION='asia-northeast3';
+// Settings (firebase functions:config / .env) and secrets (Secret Manager). See docs/STORE_RELEASE.md.
+const ANDROID_PACKAGE=defineString('ANDROID_PACKAGE',{default:'com.timecursewizard.game'});
+const IOS_BUNDLE=defineString('IOS_BUNDLE',{default:'com.timecursewizard.game'});
+const IOS_APP_ID=defineString('IOS_APP_ID',{default:''});
+const APPLE_ENV=defineString('APPLE_ENV',{default:'Sandbox'});
+const PLAY_SERVICE_ACCOUNT=defineSecret('PLAY_SERVICE_ACCOUNT');   // JSON key of a service account linked in Play Console
+const APPLE_KEY_ID=defineSecret('APPLE_KEY_ID');
+const APPLE_ISSUER_ID=defineSecret('APPLE_ISSUER_ID');
+const APPLE_PRIVATE_KEY=defineSecret('APPLE_PRIVATE_KEY');         // In-App Purchase key (.p8 contents)
+
+const users=uid=>db.collection('users').doc(uid);
+const runs=uid=>db.collection('runs').doc(uid);
+class Fail extends Error{constructor(code,status=400){super(code);this.status=status;}}
+
+// Read-modify-write of one player's rights in a transaction; daily pass gems are paid on the way.
+async function changeProfile(uid,change){
+  return db.runTransaction(async tx=>{
+    const ref=users(uid),snap=await tx.get(ref),now=Date.now();
+    let p=payDaily(snap.exists?snap.data():emptyProfile(),now);
+    const out=await change(p,tx,now);if(out?.profile)p=out.profile;
+    tx.set(ref,{...p,updatedAt:now});
+    return {...out,profile:publicProfile(p)};
+  });
+}
+
+// ---- Store receipts ----
+async function verifyGoogle(productId,receipt){
+  const key=JSON.parse(PLAY_SERVICE_ACCOUNT.value());
+  const client=new google.auth.GoogleAuth({credentials:key,scopes:['https://www.googleapis.com/auth/androidpublisher']});
+  const api=google.androidpublisher({version:'v3',auth:client});
+  const token=receipt?.purchaseToken;if(typeof token!=='string'||token.length<10)throw new Fail('bad-receipt');
+  const {data}=await api.purchases.products.get({packageName:ANDROID_PACKAGE.value(),productId,token});
+  if(data.purchaseState!==0)throw new Fail('not-purchased');
+  return {key:'g:'+token,test:data.purchaseType===0};
+}
+let appleVerifier=null;
+function appleCerts(){const dir=new URL('./certs/',import.meta.url);if(!existsSync(dir))throw new Fail('apple-root-certs-missing',500);return readdirSync(dir).filter(f=>f.endsWith('.cer')).map(f=>readFileSync(new URL(f,dir)));}
+async function verifyApple(productId,receipt){
+  const id=receipt?.transactionId;if(typeof id!=='string'||!/^\d+$/.test(id))throw new Fail('bad-receipt');
+  const env=APPLE_ENV.value()==='Production'?Environment.PRODUCTION:Environment.SANDBOX;
+  const client=new AppStoreServerAPIClient(APPLE_PRIVATE_KEY.value(),APPLE_KEY_ID.value(),APPLE_ISSUER_ID.value(),IOS_BUNDLE.value(),env);
+  const info=await client.getTransactionInfo(id);
+  appleVerifier??=new SignedDataVerifier(appleCerts(),true,env,IOS_BUNDLE.value(),env===Environment.PRODUCTION?Number(IOS_APP_ID.value()):undefined);
+  const tx=await appleVerifier.verifyAndDecodeTransaction(info.signedTransactionInfo);
+  if(tx.productId!==productId||tx.bundleId!==IOS_BUNDLE.value()||tx.revocationDate)throw new Fail('not-purchased');
+  return {key:'a:'+tx.originalTransactionId+':'+tx.transactionId,talentKey:'a:'+tx.originalTransactionId};
+}
+
+// ---- AdMob server-side verification (rewarded ads) ----
+let adKeys=null,adKeysAt=0;
+async function admobKeys(){
+  if(adKeys&&Date.now()-adKeysAt<3600000)return adKeys;
+  const res=await fetch('https://www.gstatic.com/admob/reward/verifier-keys.json');const json=await res.json();
+  adKeys=new Map(json.keys.map(k=>[String(k.keyId),createPublicKey(k.pem)]));adKeysAt=Date.now();return adKeys;
+}
+async function verifyAdmob(url){
+  const q=url.slice(url.indexOf('?')+1),at=q.indexOf('&signature=');if(at<0)return null;
+  const message=q.slice(0,at),params=new URLSearchParams(q),sig=params.get('signature'),keyId=params.get('key_id');
+  const key=(await admobKeys()).get(String(keyId));if(!key||!sig)return null;
+  const ok=createVerify('SHA256').update(message).verify(key,Buffer.from(sig.replace(/-/g,'+').replace(/_/g,'/'),'base64'));
+  return ok?params:null;
+}
+
+const handlers={
+  async profile(uid){return changeProfile(uid,()=>({}));},
+  async loadRun(uid){const s=await runs(uid).get();return s.exists?{run:s.data().run,savedAt:s.data().savedAt}:{run:null};},
+  // Newer saves only; once a run has died, a late save of that same run can't bring it back.
+  async saveRun(uid,{run,savedAt}){
+    if(!validRunPayload(run)||!Number.isSafeInteger(savedAt))throw new Fail('bad-run');
+    const parsed=JSON.parse(run),runId=parsed.state.id;
+    return db.runTransaction(async tx=>{
+      const ref=runs(uid),snap=await tx.get(ref),old=snap.exists?snap.data():null;
+      if(old&&old.savedAt>=savedAt)return {saved:false,reason:'stale'};
+      if(old&&old.deadRun===runId&&!parsed.death)return {saved:false,reason:'dead'};
+      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null)});
+      return {saved:true};
+    });
+  },
+  // An ending reached: the cloud save must be that run at its ending. Each run counts once;
+  // achievements pay their gems once, so the most anyone can get is the sum of the list.
+  async claimClear(uid,{runId}){
+    const saved=await runs(uid).get();if(!saved.exists)throw new Fail('no-run');
+    let state;try{state=JSON.parse(saved.data().run).state;}catch{throw new Fail('bad-run');}
+    if(!runId||state?.id!==runId||state.scene!=='finale')throw new Fail('not-finished');
+    return changeProfile(uid,p=>{
+      const done=Array.isArray(p.clearedRuns)?p.clearedRuns:[];if(done.includes(runId))return {already:true,fresh:[],gems:0,achievements:p.achievements||[]};
+      const r=claimClear(p.achievements,p.clears,state.talent,state.difficulty);
+      return {fresh:r.fresh,gems:r.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
+    });
+  },
+  async deleteAccount(uid){await runs(uid).delete();await users(uid).delete();await auth.deleteUser(uid);return {deleted:true};},
+  async verifyPurchase(uid,{productId,receipt,platform}){
+    const product=productById(productId);if(!product)throw new Fail('unknown-product');
+    const checked=platform==='ios'?await verifyApple(productId,receipt):await verifyGoogle(productId,receipt);
+    return changeProfile(uid,async(p,tx,now)=>{
+      // One receipt grants once. A talent receipt may be "restored" by its owner again (no double grant).
+      const ref=db.collection('receipts').doc(checked.key.replace(/\//g,'_').slice(0,1400)),seen=await tx.get(ref);
+      if(seen.exists){if(seen.data().uid!==uid)throw new Fail('receipt-used',409);return {verified:true,already:true};}
+      tx.set(ref,{uid,productId,at:now,platform});
+      return {verified:true,profile:grant(p,product,now)};
+    });
+  },
+  async restore(uid){return changeProfile(uid,()=>({}));},
+  async unlockTalent(uid,{talent}){return changeProfile(uid,p=>({profile:unlockWithGems(p,talent)}));},
+  async spendGems(uid,body){return changeProfile(uid,(p,tx,now)=>{const r=spend(p,body,now);return {spent:true,profile:r.profile};});},
+  // The ad finished on the phone; wait briefly for AdMob's own callback before handing out a proof.
+  async adReward(uid,{placement}){
+    if(!['daily-gems','reward-redraw'].includes(placement))throw new Fail('bad-placement');
+    for(let i=0;i<8;i++){
+      const hit=await db.collection('adViews').where('uid','==',uid).where('placement','==',placement).where('used','==',false).limit(1).get();
+      if(!hit.empty){const doc=hit.docs[0],proof=randomUUID();await doc.ref.update({used:true,proof,proofUsed:placement!=='daily-gems'});return {verified:true,proof};}
+      await new Promise(r=>setTimeout(r,1000));
+    }
+    return {verified:false};
+  },
+  async claimAdReward(uid,{proof}){
+    const hit=await db.collection('adViews').where('uid','==',uid).where('proof','==',String(proof)).where('proofUsed','==',false).limit(1).get();
+    if(hit.empty)throw new Fail('bad-proof');
+    return changeProfile(uid,async(p,tx,now)=>{tx.update(hit.docs[0].ref,{proofUsed:true});return {profile:adGems(p,now)};});
+  },
+};
+
+export const api=onRequest({region:REGION,secrets:[PLAY_SERVICE_ACCOUNT,APPLE_KEY_ID,APPLE_ISSUER_ID,APPLE_PRIVATE_KEY],cors:false,maxInstances:20},async(req,res)=>{
+  try{
+    if(req.method!=='POST')throw new Fail('method',405);
+    const name=req.path.replace(/^\/+/,'').split('/')[0],handler=Object.hasOwn(handlers,name)&&handlers[name];if(!handler)throw new Fail('not-found',404);
+    const token=(req.get('authorization')||'').replace(/^Bearer /,'');if(!token)throw new Fail('not-signed-in',401);
+    const {uid}=await auth.verifyIdToken(token);
+    res.json(await handler(uid,req.body||{}));
+  }catch(error){
+    const status=error.status||(/not-enough-gems|invalid|daily-limit/.test(error.message)?400:500);
+    if(status>=500)console.error(error);
+    res.status(status).json({error:status>=500?'server':error.message});
+  }
+});
+
+// AdMob calls this URL after a rewarded ad (set it as the SSV callback in the AdMob console).
+export const admobSsv=onRequest({region:REGION,maxInstances:20},async(req,res)=>{
+  try{
+    const params=await verifyAdmob(req.originalUrl||req.url);if(!params){res.status(400).send('bad');return;}
+    const uid=params.get('user_id'),placement=params.get('custom_data'),tx=params.get('transaction_id');
+    if(!uid||!tx){res.status(200).send('ignored');return;}
+    await db.collection('adViews').doc(tx.slice(0,200)).create({uid,placement,used:false,at:FieldValue.serverTimestamp()}).catch(()=>{});
+    res.status(200).send('ok');
+  }catch(error){console.error(error);res.status(500).send('error');}
+});

@@ -1,8 +1,12 @@
+import { GEM_COSTS } from './catalog.js';
 export const PROFILE_KEY='tcw.account-rights.v1';
 export const FREE_TALENTS=['mage','spellblade'];
 export function emptyProfile(){return {version:1,gems:0,unlockedTalents:[...FREE_TALENTS],removeAds:false,monthlyPass:null};}
 export function normalizeProfile(value){return {...value,unlockedTalents:[...new Set([...FREE_TALENTS,...value.unlockedTalents])]};}
 export function refreshWithoutAd(profile,now=Date.now()){return profile.removeAds||Boolean(profile.monthlyPass?.expiresAt>now);}
+// Journey refresh (as in the reference's structure): free in the first act, gems afterwards.
+// An active monthly pass covers the refresh. Its exact terms are not decided yet.
+export function refreshIncluded(profile,now=Date.now()){return Boolean(profile.monthlyPass?.expiresAt>now);}
 export function validProfile(value){return Boolean(value&&value.version===1&&Number.isSafeInteger(value.gems)&&value.gems>=0&&Array.isArray(value.unlockedTalents)&&value.unlockedTalents.includes('mage')&&value.unlockedTalents.every(id=>['mage','spellblade','guardian','necromancer','alchemist'].includes(id))&&typeof value.removeAds==='boolean'&&(value.monthlyPass==null||(Number.isSafeInteger(value.monthlyPass.expiresAt)&&value.monthlyPass.expiresAt>=0)));}
 export class CommerceServices {
   constructor({ads=null,store=null,ledger=null}={}){this.ads=ads;this.store=store;this.ledger=ledger;}
@@ -30,6 +34,18 @@ export class CommerceServices {
     if(!this.ads)return {status:'unavailable',message:'광고를 불러올 수 없어요. 현재 선물은 그대로 선택할 수 있습니다.'};
     try{const result=await this.ads.showRewarded({placement:'reward-redraw'});return result?.completed===true&&result?.verified===true?{status:'earned',proof:result.proof}:{status:'cancelled',message:'시청이 완료되지 않아 보상은 바뀌지 않았습니다.'};}
     catch(_){return {status:'failed',message:'광고 연결에 실패했어요. 현재 선물로 계속할 수 있습니다.'};}
+  }
+  // Gem refresh: the server ledger decides the cost and deducts it. Without a ledger nothing is spent.
+  async gemRefresh(){
+    if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 새로고침을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
+    try{const result=await this.ledger.spendGems({purpose:'reward-redraw',amount:GEM_COSTS.refresh});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
+    catch(_){return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
+  }
+  // Gems for achievements at an ending: only the server ledger grants them.
+  async claimClear(runId){
+    if(!this.ledger?.claimClear)return {status:'unavailable'};
+    try{const r=await this.ledger.claimClear({runId});if(!validProfile(r?.profile))throw new Error('bad');return {status:'granted',gems:r.gems||0,fresh:r.fresh||[],profile:normalizeProfile(r.profile)};}
+    catch(_){return {status:'failed'};}
   }
   async restore(){
     if(!this.store)return {status:'unavailable',message:'구매 복원 서비스가 아직 연결되지 않았습니다. 실제 결제는 진행되지 않습니다.'};

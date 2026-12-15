@@ -1,0 +1,59 @@
+// Pure account rules, kept apart from Firebase so they can be tested without it.
+// The catalog is copied from src/catalog.js before each deploy (firebase.json predeploy).
+import { PRODUCTS, TALENT_PRODUCTS, GEM_COSTS, DAILY_GEMS } from './catalog.js';
+
+export const PAID_TALENTS=['guardian','necromancer','alchemist'];
+export const FREE_TALENTS=['mage','spellblade'];
+export const AD_GEMS_PER_DAY=10; // claims per day for the "광고 보고 보석" button (server cap)
+export const DAY_MS=86400000;
+
+// Korean calendar day, so daily rewards reset at midnight in Korea.
+export function koreaDay(now){return Math.floor((now+9*3600000)/DAY_MS);}
+
+export function emptyProfile(){return {version:1,gems:0,unlockedTalents:[...FREE_TALENTS],removeAds:false,monthlyPass:null};}
+export function publicProfile(doc){
+  const p={...emptyProfile(),...(doc||{})};
+  return {version:1,gems:p.gems,unlockedTalents:[...new Set([...FREE_TALENTS,...p.unlockedTalents])],removeAds:Boolean(p.removeAds),monthlyPass:p.monthlyPass?{expiresAt:p.monthlyPass.expiresAt}:null};
+}
+export function productById(id){return [...PRODUCTS,...TALENT_PRODUCTS].find(p=>p.id===id)||null;}
+
+// What a verified purchase gives. Talents never stack; a pass extends from its current end.
+export function grant(profile,product,now){
+  const p={...emptyProfile(),...profile,unlockedTalents:[...(profile?.unlockedTalents||FREE_TALENTS)]};
+  if(product.kind==='gems')p.gems+=product.gems+product.bonus;
+  else if(product.kind==='pass'){const from=Math.max(now,p.monthlyPass?.expiresAt||0);p.monthlyPass={expiresAt:from+product.days*DAY_MS,lastDaily:p.monthlyPass?.lastDaily??null};p.gems+=product.gems;}
+  else if(product.kind==='talents')for(const t of product.talents){if(!p.unlockedTalents.includes(t))p.unlockedTalents.push(t);}
+  else if(product.kind==='talent'){if(!p.unlockedTalents.includes(product.talent))p.unlockedTalents.push(product.talent);}
+  else throw new Error('unknown-product');
+  return p;
+}
+// An active pass pays its daily gems once per Korean day, on the first visit of that day.
+export function payDaily(profile,now){
+  const pass=profile.monthlyPass;if(!pass||pass.expiresAt<=now)return profile;
+  const today=koreaDay(now);if(pass.lastDaily===today)return profile;
+  const product=PRODUCTS.find(p=>p.kind==='pass');
+  return {...profile,gems:profile.gems+(product?.dailyGems||0),monthlyPass:{...pass,lastDaily:today}};
+}
+export function unlockWithGems(profile,talent){
+  if(!PAID_TALENTS.includes(talent))throw new Error('invalid-talent');
+  if(profile.unlockedTalents.includes(talent))return profile;
+  if(profile.gems<GEM_COSTS.talent)throw new Error('not-enough-gems');
+  return {...profile,gems:profile.gems-GEM_COSTS.talent,unlockedTalents:[...profile.unlockedTalents,talent]};
+}
+// Only the reward refresh spends gems, at the catalog price; an active pass makes it free.
+export function spend(profile,{purpose,amount},now){
+  if(purpose!=='reward-redraw'||amount!==GEM_COSTS.refresh)throw new Error('invalid-spend');
+  if(profile.monthlyPass?.expiresAt>now)return {profile,spent:0};
+  if(profile.gems<amount)throw new Error('not-enough-gems');
+  return {profile:{...profile,gems:profile.gems-amount},spent:amount};
+}
+export function adGems(profile,now){
+  const today=koreaDay(now),ads=profile.adDay===today?profile.adCount||0:0;
+  if(ads>=AD_GEMS_PER_DAY)throw new Error('daily-limit');
+  return {...profile,gems:profile.gems+DAILY_GEMS.amount,adDay:today,adCount:ads+1};
+}
+// A saved journey is the game's own JSON (trial/journey.js encodeSpringSave), capped in size.
+export function validRunPayload(run){
+  if(typeof run!=='string'||run.length>300000)return false;
+  try{const v=JSON.parse(run);return v?.format===1&&typeof v.death==='boolean'&&v.state&&typeof v.state==='object';}catch{return false;}
+}

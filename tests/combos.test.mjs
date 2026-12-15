@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newRun, step, comboReady, comboActions, validRun } from '../src/engine.js';
+import { COMBOS, combosOf } from '../src/combos.js';
+
+function fight(talent, seed = 5) { let s = newRun(seed, talent); s = step(s, { type: 'choose', index: 0 }).state; assert.equal(s.scene, 'battle'); return s; }
+
+test('two combos per talent, each pairing two abilities', () => {
+  for (const talent of ['mage', 'spellblade', 'guardian', 'necromancer', 'alchemist']) assert.equal(combosOf(talent).length, 2);
+  assert.equal(Object.keys(COMBOS).length, 10);
+});
+
+test('증기 폭발 shows only on a frozen, burning enemy and sets every burn off at once', () => {
+  const s = fight('mage'); s.battle.burn = 6; s.battle.burnTurns = 6; s.battle.frozen = 1;
+  assert.ok(!comboReady(s, 'steamBurst'));
+  s.build.passives.embers = 3; s.build.passives.frostHeart = 3;
+  assert.deepEqual(comboActions(s), ['steamBurst']);
+  s.battle.hp = s.battle.maxHp = 999;
+  const r = step(s, { type: 'battle', id: 'steamBurst' });
+  assert.ok(r.events.some(e => e.type === 'hit' && e.spell === 'steamBurst' && e.amount > 20));
+  assert.equal(r.state.battle.burn, 0); assert.equal(r.state.battle.frozen, 0);
+});
+
+test('제물 gives up a corpse without spending the turn', () => {
+  const s = fight('necromancer'); s.build.passives.corpseThrone = 3; s.build.passives.corpseLord = 3;
+  assert.ok(!comboReady(s, 'sacrifice'));
+  s.minions = [{ id: 'thorn', name: '가시뿌리', level: 1, maxHp: 30, hp: 30, attack: 5 }]; s.player.hp = 20;
+  assert.ok(comboReady(s, 'sacrifice'));
+  const r = step(s, { type: 'battle', id: 'sacrifice' });
+  assert.equal(r.state.minions.length, 0); assert.ok(r.state.player.hp > 20); assert.equal(r.state.battle.turn, s.battle.turn);
+});
