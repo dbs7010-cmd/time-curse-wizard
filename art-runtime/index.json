@@ -135,6 +135,26 @@
    "file": "bg/scene-water-clock.webp",
    "w": 720,
    "h": 900
+  },
+  "scene-spring-trail": {
+   "file": "bg/scene-spring-trail.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-summer-trail": {
+   "file": "bg/scene-summer-trail.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-autumn-trail": {
+   "file": "bg/scene-autumn-trail.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-winter-trail": {
+   "file": "bg/scene-winter-trail.webp",
+   "w": 720,
+   "h": 900
   }
  },
  "heroes": {
@@ -974,6 +994,42 @@
    "kind": "final-boss",
    "returned": false,
    "season": null
+  },
+  "guardian-spring-rage": {
+   "file": "monster/guardian-spring-rage.webp",
+   "w": 900,
+   "h": 842,
+   "name": "봄 수호자 격노",
+   "season": "spring",
+   "kind": "rage",
+   "returned": false
+  },
+  "guardian-summer-rage": {
+   "file": "monster/guardian-summer-rage.webp",
+   "w": 900,
+   "h": 768,
+   "name": "여름 수호자 격노",
+   "season": "summer",
+   "kind": "rage",
+   "returned": false
+  },
+  "guardian-autumn-rage": {
+   "file": "monster/guardian-autumn-rage.webp",
+   "w": 900,
+   "h": 822,
+   "name": "가을 수호자 격노",
+   "season": "autumn",
+   "kind": "rage",
+   "returned": false
+  },
+  "guardian-winter-rage": {
+   "file": "monster/guardian-winter-rage.webp",
+   "w": 900,
+   "h": 822,
+   "name": "겨울 수호자 격노",
+   "season": "winter",
+   "kind": "rage",
+   "returned": false
   }
  },
  "fx": {

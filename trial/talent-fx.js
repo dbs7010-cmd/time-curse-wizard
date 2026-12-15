@@ -233,17 +233,35 @@ export function createTalentFx(k){
   }
   // Lingering marks: embers, bubbles, smoke, frost on the enemy while a status stays on it.
   let auras=[],timer=null,frozenTint=false;
+  // 2026-12-15 (user: 상태이상 걸리면 몬스터가 걸린 티가 나게): the enemy's body pulses in the
+  // colour of its strongest status, a glow sits under its feet, and motes rise more often.
+  const AURA_ORDER=['frozen','burn','toxin','curse','chill','weaken','reagent'];
+  let pulse=null,ground=null,pulseColor=null;
+  function stopPulse(){pulse?.remove?.();pulse=null;if(ground){discard(ground);ground=null;}pulseColor=null;}
+  function silhouette(key,color){
+    const id='sil:'+key+':'+color.toString(16),tx=S().textures;if(tx.exists(id))return id;
+    const src=tx.get(key).getSourceImage(),c=tx.createCanvas(id,src.width,src.height),ctx=c.getContext();
+    ctx.drawImage(src,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,src.width,src.height);c.refresh();return id;
+  }
   function aura(list){
     auras=list.filter(id=>AURA[id]);const e=k.actor('enemy');
-    const frozen=list.includes('frozen');if(e?.visible&&frozen!==frozenTint){frozenTint=frozen;frozen?e.setTint(0xa8dcff):e.clearTint();}
-    if(!timer&&S())timer=S().time.addEvent({delay:320,loop:true,callback:()=>{
+    frozenTint=list.includes('frozen');
+    const main=AURA_ORDER.find(id=>auras.includes(id)),color=main?AURA[main]:null;
+    if(!color||!e?.visible||!S())stopPulse();
+    else if(color!==pulseColor){stopPulse();pulseColor=color;
+      // The renderer is Canvas (no tint), so a colour silhouette of the enemy is drawn once per
+      // sprite and colour, then laid on top with additive blending and a slow pulse.
+      ground=keep(S().add.image(e.x,e.y,silhouette(e.texture.key,color)).setOrigin(e.originX,e.originY).setDisplaySize(e.displayWidth,e.displayHeight).setFlipX(e.flipX).setBlendMode(Phaser.BlendModes.ADD).setDepth((e.depth||6)+.05).setAlpha(.2));
+      pulse=S().tweens.addCounter({from:0,to:1,duration:main==='burn'?520:900,yoyo:true,repeat:-1,onUpdate:tw=>{const v=tw.getValue(),en=k.actor('enemy');if(!en?.visible||!ground){if(ground)ground.setAlpha(0);return;}const want=silhouette(en.texture.key,color);if(ground.texture.key!==want)ground.setTexture(want);ground.setPosition(en.x,en.y).setDisplaySize(en.displayWidth,en.displayHeight).setFlipX(en.flipX).setAlpha((main==='frozen'?.34:.22)+.3*v);}});
+    }
+    if(!timer&&S())timer=S().time.addEvent({delay:170,loop:true,callback:()=>{
       const en=k.actor('enemy');if(!auras.length||!motion()||!en?.visible)return;
       const id=auras[Math.floor(Math.random()*auras.length)],color=AURA[id],left=en.x-en.displayWidth*.3,w=en.displayWidth*.6,top=en.y-en.displayHeight*.75;
       const x=left+Math.random()*w,y=top+Math.random()*en.displayHeight*.6;
-      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,3,8,color,.9).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?9:5,color,id==='curse'||id==='weaken'?.4:.85).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
+      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,5,12,color,.95).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?13:8,color,id==='curse'||id==='weaken'?.5:.9).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
       tween(mote,{y:y-(id==='chill'||id==='frozen'?-30:70),x:x+(Math.random()-.5)*30,alpha:0,scale:id==='curse'?2.2:1,duration:1100}).then(()=>discard(mote));
     }});
   }
-  function reset(){auras=[];frozenTint=false;}
+  function reset(){auras=[];frozenTint=false;stopPulse();}
   return {attack,guard,pop,aura,reset,styleOf,impact,gather};
 }

@@ -297,7 +297,7 @@ for(let stage=0;stage<ROUTE.length;stage++){
     fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자'),
     // 2026-12-15 (user: 계절 호흡을 길게, 수호자는 중간보스답게): the guardian's trail, with its
     // rule in plain words, then one more fight before the camp.
-    fork('수호자의 흔적',stage===0?'꽃뿔이 지나간 길':data.bossPlace+' 아래',[BOSS_TRAILS[stage],'“'+BOSS_RULES[season].rule+'”']),
+    {...fork('수호자의 흔적',stage===0?'꽃뿔이 지나간 길':data.bossPlace+' 아래',[BOSS_TRAILS[stage],'“'+BOSS_RULES[season].rule+'”']),scene:'scene-'+season+'-trail'},
     fight('mushroom',stage===0?'정원으로 가는 길':deep+' 끝','수호자 곁의 기척'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),

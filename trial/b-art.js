@@ -43,6 +43,8 @@ export function enemyKey(id, stage = 0, boss = false, unmasked = false) {
   // The tower's demon drops its mask in its last phase (art delivered 2026-12-14).
   if (id === 'final') return unmasked && INDEX.monsters['final-boss-unmasked'] ? 'b:monster:final-boss-unmasked' : INDEX.monsters['final-boss'] ? 'b:monster:final-boss' : null;
   const art = chapterArt(stage);
+  // 2026-12-15 Codex: each guardian has a rage form for its second phase (unmasked = enraged).
+  if (boss && unmasked && INDEX.monsters['guardian-' + (ROUTE[stage] || 'spring') + '-rage']) return 'b:monster:guardian-' + (ROUTE[stage] || 'spring') + '-rage';
   if (boss) return 'b:monster:' + art.boss;
   const season = ROUTE[stage] || 'spring', suffix = art.returned ? '-returned' : '';
   const candidates = [season + '-' + id + suffix, ...Object.keys(INDEX.monsters).filter(alias => alias.endsWith('-' + id + suffix)), season + '-' + id, ...Object.keys(INDEX.monsters).filter(alias => alias.endsWith('-' + id))];
@@ -75,6 +77,8 @@ export function episodeKeys(talent, stage = 0, enemies = []) {
   for (const kind of ['combat', 'event', 'boss']) keys.add(backgroundKey(stage, kind));
   keys.add(heroKey(talent));
   keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true));
+  keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true, true));
+  if (INDEX.backgrounds['scene-' + (ROUTE[stage] || 'spring') + '-trail']) keys.add('b:bg:scene-' + (ROUTE[stage] || 'spring') + '-trail');
   for (const id of enemies) keys.add(enemyKey(id, stage, enemyIsBoss(id)));
   // The last chapter also readies the tower, so climbing it needs no wait.
   if (stage >= INDEX.chapters.length - 1) { keys.add(battleBackgroundKey('final')); keys.add(enemyKey('final')); keys.add(enemyKey('final', 0, true, true)); keys.add(illustrationKey('reunion')); for (const name of ['ending-bridge', 'ending-snow', 'ending-archive', 'ending-summer']) keys.add(illustrationKey(name)); }

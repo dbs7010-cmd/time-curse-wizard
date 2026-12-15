@@ -1145,3 +1145,16 @@ body[data-mode="journey"] .chapter-heading .game-name,body[data-mode="journey"] 
 body[data-mode="journey"] .trial-mark .mark-text{white-space:nowrap}
 body[data-mode="journey"] .trial-mark{flex:0 0 auto}
 @media (max-width:380px){body[data-mode="journey"] .trial-mark .mark-bar{width:40px}body[data-mode="journey"] .boss-open{padding:5px 5px;font-size:10.5px}}
+/* v23c (user: 상태이상 걸리면 몬스터가 걸린 티가 나게): coloured status chips with the name. */
+body[data-mode="journey"] .enemy-status .status-item[data-st]{--st:#ccc;border:1px solid var(--st)!important;background:color-mix(in srgb,var(--st) 22%,#0c1110)!important;color:#fff!important;box-shadow:0 0 8px color-mix(in srgb,var(--st) 55%,transparent);animation:st-glow 1.4s ease-in-out infinite}
+body[data-mode="journey"] .enemy-status .status-item[data-st] svg{color:var(--st)!important}
+body[data-mode="journey"] .enemy-status .status-item .st-name{font-size:10.5px;margin-left:2px;opacity:.9}
+body[data-mode="journey"] .enemy-status .status-item[data-st="burn"]{--st:#ff8a3d}
+body[data-mode="journey"] .enemy-status .status-item[data-st="toxin"]{--st:#8ee04f}
+body[data-mode="journey"] .enemy-status .status-item[data-st="curse"]{--st:#a46bff}
+body[data-mode="journey"] .enemy-status .status-item[data-st="weaken"]{--st:#a8a8b8}
+body[data-mode="journey"] .enemy-status .status-item[data-st="reagent"]{--st:#ff6a8a}
+body[data-mode="journey"] .enemy-status .status-item[data-st="thorns"]{--st:#b8e08a}
+body[data-mode="journey"] .enemy-status .status-item[data-st="frozen"],body[data-mode="journey"] .enemy-status .status-item[data-st="chill"]{--st:#9fdcff}
+@keyframes st-glow{50%{box-shadow:0 0 14px color-mix(in srgb,var(--st) 80%,transparent)}}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"] .enemy-status .status-item[data-st]{animation:none}}

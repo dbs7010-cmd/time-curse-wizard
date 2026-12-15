@@ -191,7 +191,7 @@ function syncPainting(){
   }
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
-  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle?.finale&&state.battle.hp<=state.battle.maxHp*.35),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
+  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle&&enemyStats(state,id).boss&&state.battle.hp<=state.battle.maxHp*(state.battle.finale?.35:.5)),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'봄으로 가는 길':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
@@ -234,7 +234,7 @@ function renderStatus(){
   enemyStates.append(status('sword',data.attack,'공격 '+data.attack+' · 적의 기본 공격력. 기술에 따라 더 세거나 약하다.','stat'));
   if(state.battle)enemyStates.append(status('shield',state.battle.enemyShield||0,'보호막 '+(state.battle.enemyShield||0)+' · 피해를 먼저 막는다.','stat'));
   // Every status from the shared dictionary (src/statuses.js): same names on both sides.
-  for(const st of enemyStatuses(state))enemyStates.append(status(st.icon,st.n,st.label));
+  for(const st of enemyStatuses(state)){const c=status(st.icon,st.n,st.label);c.dataset.st=st.id;c.append(h('span','st-name',st.name));enemyStates.append(c);}
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','격노 · 공격 패턴이 바뀌고 더 세진다'));
   // The enemy's own units.
   {const b=state.battle;if(b){
@@ -609,6 +609,8 @@ function maybeGuide(){
   const onDown=e=>{const hit=e.target.closest?.(selector);if(step.tap&&!hit)return;guideSeen.add(step.id);try{localStorage.setItem(GUIDE_KEY,JSON.stringify([...guideSeen]));}catch{}setTimeout(()=>{if(coach?.id===step.id)closeCoach(false);},0);};
   document.addEventListener('pointerdown',onDown,true);document.body.append(layer);
   coach={id:step.id,selector,layer,ring,bubble,onDown};requestAnimationFrame(placeCoach);
+  // Windows slide in: follow the target while it settles so the ring sits on it.
+  for(const ms of [120,260,420,700])setTimeout(()=>{if(coach?.id===step.id)placeCoach();},ms);
 }
 window.addEventListener('resize',()=>placeCoach());
 function render(){
