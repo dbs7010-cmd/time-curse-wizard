@@ -250,7 +250,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         // higher ground line. The diagonal keeps a clear gap between them on a narrow phone.
         const heroH=Math.min(height*.5,500),heroW=Math.min(W*.5,heroH*1.1);
         fitActor(hero,heroArt,{x:-10,y:height-heroH,w:heroW,h:heroH});
-        const ground=Math.round(height*(boss?.74:.68)),enemyH=Math.min(height*(boss?.66:.54),boss?600:460),enemyW=boss?560:470;
+        const ground=Math.round(height*(boss?.74:.68)),enemyH=Math.min(height*(boss?.74:.54),boss?680:460),enemyW=boss?620:470;
         fitActor(enemy,enemyArt,{x:W-enemyW-6,y:ground-enemyH,w:enemyW,h:enemyH});
         enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.7,Math.max(16,enemy.displayWidth*.08)).setVisible(true);
         // After a win the field stays with the hero alone; the beaten enemy is gone.

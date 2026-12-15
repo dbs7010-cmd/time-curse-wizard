@@ -15,7 +15,7 @@ export const TALENT_FADE={guardian:18};
 export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
-import { OMENS,OMEN_KEYS,OMEN_RULES } from './content.js';
+import { OMENS,OMEN_KEYS,OMEN_RULES,CAMP_HEAL } from './content.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
 export const VERSION = 1;
@@ -38,7 +38,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:3, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     omen: OMEN_KEYS[Math.floor(seed/7)%OMEN_KEYS.length], scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
@@ -95,6 +95,13 @@ export function normalizeRun(input){
     s.events={};s.contentVersion=3; // random event nodes are gone; forks draw their pair when reached
 
   }
+  if(s.contentVersion===3){
+    // Flow v4: the camp and the guardian moved from nodes 6 and 7 to 8 and 9.
+    if(Number.isInteger(s.node)&&s.node>=6)s.node+=2;
+    if(s.events&&typeof s.events==='object'){const moved={};for(const [k,v] of Object.entries(s.events)){const m=/^(\d+):(\d+)(e?)$/.exec(k);moved[m&&Number(m[2])>=6?m[1]+':'+(Number(m[2])+2)+m[3]:k]=v;}s.events=moved;}
+    if(s.flags&&s.node>=8)for(let st=0;st<=s.stage;st++)s.flags['camp:'+st+':8']=true;
+    s.contentVersion=4;
+  }
   if(s.player){s.player.level??=1;s.player.xp??=0;}
   if(!s.build&&s.player)s.build={actives:Object.fromEntries(['fireball',...(s.player.books||[]).map(book=>SEASONS[book]?.spell).filter(Boolean)].map(id=>[id,1])),passives:{}};
   if(s.build){
@@ -146,6 +153,9 @@ function balanceV3MaxHp(state){
   const growth=base.boss?{hp:50,hpCurve:12}:{hp:20,hpCurve:4};
   return Math.round((LEGACY_HP[id]??base.hp)+state.stage*growth.hp+late*late*growth.hpCurve);
 }
+// Guardians change habits at half health (mid-bosses, 2026-12-15); the demon at 35%.
+export const GUARDIAN_BOOST={hp:1.3,attack:1.1};
+export const phaseAt=id=>id==='final'?.35:.5;
 export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const base = ENEMIES[id];
   if (!base) throw new Error('존재하지 않는 적이에요.');
@@ -155,14 +165,16 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const tier=partOf(state)===2?state.stage-PART_ONE_LAST-1:state.stage;
   const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,tier-1);
   const returned=state.stage>=4&&!base.boss;
+  // Guardians are the land's mid-boss (2026-12-15): sturdier and heavier than the road's foes.
+  const midBoss=base.boss&&id!=='final'?GUARDIAN_BOOST:{hp:1,attack:1};
   const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
   const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }
 export function intent(state) {
   if (!state.battle) return null;
   const enemy = enemyStats(state), b = state.battle;
-  const enraged = enemy.boss && b.hp <= b.maxHp * 0.35;
+  const enraged = enemy.boss && b.hp <= b.maxHp * phaseAt(b.enemyId);
   const pattern=enraged&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
   const move=pattern[b.index%pattern.length];
   const pressure=enemy.boss?Math.min(6,Math.max(0,Math.floor((b.turn-12)/4)+1)):0; // every turn is one enemy action
@@ -191,7 +203,7 @@ export function intent(state) {
 // no two heavy blows or two wind-ups in a row, and a wind-up always leads into a heavy blow.
 function nextMoveIndex(state,previous){
   const enemy=enemyStats(state),b=state.battle;
-  const pattern=enemy.boss&&b.hp<=b.maxHp*0.35&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
+  const pattern=enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId)&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
   const indices=pattern.map((_,i)=>i);
   const heavy=indices.filter(i=>pattern[i].heavy);
   if(previous?.preparing&&heavy.length)return heavy[Math.floor(random(state)*heavy.length)];
@@ -257,6 +269,8 @@ function beginNode(state, events) {
   if(raw?.random&&state.events[key]===undefined)state.events[key]=Math.floor(random(state)*RANDOM_EVENTS.length);
   if(raw?.maybeEvent&&state.events[key]===undefined&&state.events[key+'e']===undefined&&random(state)<ROADSIDE_CHANCE)state.events[key+'e']=Math.floor(random(state)*RANDOM_EVENTS.length);
   if(raw?.fork&&state.events[key]===undefined&&state.events[key+'e']===undefined)state.events[key]=pickForkPair(state,raw);
+  // The camp before a guardian always mends first; the fork then offers more rest or the hourglass.
+  if(raw?.camp&&!state.flags['camp:'+key]){state.flags['camp:'+key]=true;const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*CAMP_HEAL*(state.omen==='backflow'?OMEN_RULES.backflowRest:1))});const got=state.player.hp-before;if(got>0){state.lastResult='숨을 돌린다. 체력 +'+got+'.';events.push({type:'heal',amount:got});}}
   const node = currentNode(state);
   if (!node) throw new Error('다음 장면을 찾지 못했어요.');
   if (node.type === 'battle') {
@@ -819,7 +833,7 @@ export function step(previous, action) {
 export function validRun(s) {
   try {
     if (!s || s.version !== VERSION || typeof s.id !== 'string' || !/^journey-[0-9a-f]+$/.test(s.id)) return false;
-    if(s.contentVersion!==undefined&&s.contentVersion!==3)return false;
+    if(s.contentVersion!==undefined&&s.contentVersion!==4)return false;
     if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
     if(s.minions!==undefined&&(s.talent!=='necromancer'||!Array.isArray(s.minions)||s.minions.length>corpseLimit(s)||s.minions.some(m=>!m||!ENEMIES[m.id]||ENEMIES[m.id].boss||typeof m.name!=='string'||![m.level,m.hp,m.maxHp,m.attack].every(Number.isInteger)||m.level<1||m.level>TALENT_RULES.corpseLevelMax||m.maxHp<1||m.maxHp>999||m.hp<1||m.hp>m.maxHp||m.attack<1||m.attack>300)))return false;
     if(s.build?.path!==undefined&&!PATHS[s.talent]?.[s.build.path])return false;

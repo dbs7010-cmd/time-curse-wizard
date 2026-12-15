@@ -74,10 +74,10 @@ export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
   // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
-  // 2026-12-15 one story = four lands, so the step is steeper per land (bot: ~17% / ~8% / ~4%).
-  {name:'어려움',hp:1.25,attack:1.55,climb:.16},
-  {name:'악몽',hp:1.28,attack:1.64,climb:.17},
-  {name:'종말',hp:1.36,attack:1.8,climb:.18}];
+  // 2026-12-15 one story = four lands, so the step is steeper per land; ten nodes a land and mid-boss guardians (bot: ~16% / ~10% / ~4%).
+  {name:'어려움',hp:1.25,attack:1.63,climb:.16},
+  {name:'악몽',hp:1.28,attack:1.7,climb:.17},
+  {name:'종말',hp:1.36,attack:1.86,climb:.18}];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
@@ -124,6 +124,26 @@ ENEMIES.winter.phaseTwo=[
  {name:'쌍서리 깃',multiplier:.7,hits:2},
 ];
 
+// 2026-12-15 (user: 보스 패턴 규칙을 알려 줘야): each guardian's habit in one line, shown on
+// its trail, on the title card before the fight, and on its health bar. The final demon too.
+export const BOSS_RULES={
+  spring:{rule:'꽃잎을 두르면 가시가 돋는다. 그때 때리면 되찔린다.',short:'꽃잎 = 가시'},
+  summer:{rule:'날개를 펼쳐 빛을 모으면 큰 섬광이 온다. 막거나 끊어라.',short:'빛 모으기 = 큰 섬광'},
+  autumn:{rule:'낙엽을 모으면 망령이 함께 덤빈다. 연타로 흩어라.',short:'낙엽 = 망령'},
+  winter:{rule:'반쯤 다치면 서리를 두르고, 막을 뚫는 날개를 친다.',short:'반쯤 다치면 막 뚫기'},
+  final:{rule:'가면이 갈라지면 시간이 거꾸로 돈다. 생명을 빨아들인다.',short:'가면 = 흡수'},
+};
+// The guardian's trail (flow v4 node 6), one line per land.
+export const BOSS_TRAILS=[
+ '부러진 나뭇가지마다 분홍 꽃잎이 박혀 있다. 꽃잎 끝이 가시처럼 단단하다.',
+ '협곡 벽에 그을린 자국이 길게 나 있다. 빛이 한 점에 모였다 터진 자리다.',
+ '낙엽 더미 아래서 작은 뼈들이 달그락거린다. 수호자가 깨운 것들이다.',
+ '눈 위에 날개 자국이 찍혀 있다. 끝으로 갈수록 얼음이 송곳처럼 서 있다.',
+ '빙하에 날개 자국이 더 깊게 패어 있다. 금이 간 자리마다 보랏빛이 샌다.',
+ '낙엽 아래 뼈가 전보다 많다. 관 모양으로 쌓여 있다.',
+ '협곡 벽의 그을음이 절반은 보랏빛이다.',
+ '꽃잎이 길 전체를 덮었다. 밟을 때마다 가시가 발을 찌른다.',
+];
 export const CHAPTERS = [{
   season: 'spring', title: '다시, 처음의 봄', location: '물레방앗간 마을', reverse: false,
   intro: '열세 살 봄, 시간의 탑에서 저주를 받았다. 스물세 살이 되어 탑 아래 마을에서 다시 길을 나선다.',
@@ -275,6 +295,10 @@ for(let stage=0;stage<ROUTE.length;stage++){
     fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
     stage===0?fork('오래된 표석','숲속의 표석',beat.stone):{...fork(data.training,'길가의 작은 공터',beat.training),maybeEvent:true},
     fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자'),
+    // 2026-12-15 (user: 계절 호흡을 길게, 수호자는 중간보스답게): the guardian's trail, with its
+    // rule in plain words, then one more fight before the camp.
+    fork('수호자의 흔적',stage===0?'꽃뿔이 지나간 길':data.bossPlace+' 아래',[BOSS_TRAILS[stage],'“'+BOSS_RULES[season].rule+'”']),
+    fight('mushroom',stage===0?'정원으로 가는 길':deep+' 끝','수호자 곁의 기척'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
   ];
@@ -282,6 +306,8 @@ for(let stage=0;stage<ROUTE.length;stage++){
   chapter.nodes=nodes;
 }
 // Node types of the 12-node layout before flow v3, to move old saves onto the new one.
+// Flow v4 (2026-12-15): 10 nodes a season. Old nodes 6 (camp) and 7 (guardian) move to 8 and 9.
+export const CAMP_HEAL=.3; // the camp before every guardian always mends this share of max HP first
 export const LEGACY_LAYOUT=['ssbsbsbssssb','sbsbsbssbssb'];
 
 // One line when a season's guardian falls, before the road moves on (story-arc threads:
@@ -311,7 +337,7 @@ export const SEASON_RULES=[
 ];
 // Which battle nodes hold a fiercer foe: the last fight before the guardian from the second land,
 // and two from the way back.
-export function ELITE_NODES(stage){return stage===0?[]:stage<4?[5]:[3,5];}
+export function ELITE_NODES(stage){return stage===0?[]:stage<4?[7]:[5,7];}
 export const ELITE={hp:1.2,attack:1.08,coins:8};
 export const LAND_CARDS=['첫 번째 땅','두 번째 땅','세 번째 땅','네 번째 땅','돌아오는 길','돌아오는 길','돌아오는 길','돌아오는 길'];
 

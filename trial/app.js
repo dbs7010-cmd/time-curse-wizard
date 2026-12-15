@@ -1,8 +1,8 @@
-import { comboActions, partOf } from '../src/engine.js';
+import { comboActions, partOf, phaseAt } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
@@ -214,7 +214,12 @@ function renderStatus(){
   if(menu||!state)return;
   if(!enemy.hidden){
   const data=enemyStats(state,state.battle?.enemyId||lastEnemyId);
-  const title=h('div','identity');title.append(h('h2','',data.name),h('span','turn-count',state.battle?'T'+state.battle.turn:'전투 종료'));
+  const title=h('div','identity'),bossId=data.boss?(state.battle?.enemyId||lastEnemyId):null,rule=bossId&&BOSS_RULES[bossId];
+  enemy.classList.toggle('boss',Boolean(bossId));
+  // A guardian wears its title and its habit on the bar (user 2026-12-15: 보스답게, 규칙을 알려 줘야).
+  if(bossId)title.append(h('span','boss-tag',bossId==='final'?'마지막 적':'수호자'));
+  title.append(h('h2','',data.name));
+  if(rule){const chip=button('','boss-rule',()=>{const c=dialog(data.name);c.append(h('p','skill-tip',rule.rule),h('p','skill-link','체력이 '+Math.round(phaseAt(bossId)*100)+'% 아래로 내려가면 격노해 패턴이 바뀐다.'));});chip.append(icon('eye'),h('span','',rule.short));title.append(chip);}
   const enemyStates=h('div','status-list');
   enemyStates.append(status('sword',data.attack,'공격 '+data.attack+' · 적의 기본 공격력. 기술에 따라 더 세거나 약하다.','stat'));
   if(state.battle)enemyStates.append(status('shield',state.battle.enemyShield||0,'보호막 '+(state.battle.enemyShield||0)+' · 피해를 먼저 막는다.','stat'));
@@ -227,7 +232,7 @@ function renderStatus(){
     if(b.eDevices)enemyStates.append(status('gear',b.eDevices,'장치 '+b.eDevices+' · 적이 공격한 뒤 불꽃을 뱉는다. 연타로 하나씩 부순다.'));
   }}
   if(enemyStates.childElementCount)title.append(enemyStates);
-  enemy.append(title,health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp));
+  {const bar=health('enemy',state.battle?.hp??lastEnemyHp,data.maxHp);if(bossId){const tick=h('i','phase-tick');tick.style.left=(phaseAt(bossId)*100)+'%';bar.querySelector('.bar')?.append(tick);}enemy.append(title,bar);}
   if(state.scene==='battle'&&!journeyMode&&state.battle.telegraphed){
     // Before the enemy acts only its prose tell is shown: no light/medium/heavy label and no
     // damage number, in either the visible text or the accessible name. Numbers appear after.
@@ -658,7 +663,10 @@ async function act(action){
       else if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,3200,SEASON_RULES[state.stage+1]);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
       else{curtain=raiseCurtain('되짚는 길의 끝','시간의 탑','탑 앞','tower',2800);await curtain.held;}
     }
-    result=step(previous,action);if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death')lastScore=recordScore(previous);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
+    result=step(previous,action);
+    // A guardian's entrance: a title card with its name and habit before the fight shows.
+    if(journeyMode&&result.state.scene==='battle'&&previous.scene!=='battle'&&!result.state.battle?.finale){const foe=enemyStats(result.state);if(foe.boss){const r=BOSS_RULES[result.state.battle.enemyId];curtain=raiseCurtain('수호자',foe.name,currentNode(result.state).location,chapter(result.state).season,3000,r?{name:'규칙',text:r.rule}:null);await curtain.held;}}
+    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death')lastScore=recordScore(previous);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){

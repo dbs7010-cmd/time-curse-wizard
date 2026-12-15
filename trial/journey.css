@@ -1085,3 +1085,10 @@ body[data-mode="journey"] .reward-option{position:relative}
 .rank-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-score{color:#f2d27a}
 .rank-empty,.rank-mine{font-size:12.5px;color:#c9bfa6;margin:4px 0}
+/* 2026-12-15 guardians read as mid-bosses: a title tag, their habit as a chip, a rage mark on the bar. */
+body[data-mode="journey"] #enemy-status.boss .identity h2{color:#f6d98a;text-shadow:0 0 10px #c9772b88,0 1px 2px #000}
+.boss-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#7a1f1f;color:#ffe2c4;font-size:10.5px;font-weight:800;letter-spacing:.05em;vertical-align:middle}
+.boss-rule{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid #f2d27a88;background:#1a140bcc;color:#f2d27a;font-size:11px;pointer-events:auto}
+.boss-rule svg{width:12px;height:12px}
+body[data-mode="journey"] #enemy-status.boss .bar{position:relative;height:10px;box-shadow:0 0 0 1px #f2d27a66,0 0 12px #c9772b55}
+.phase-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe2c4;box-shadow:0 0 4px #ff9a4a;pointer-events:none}

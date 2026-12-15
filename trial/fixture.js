@@ -7,7 +7,8 @@ import {newRun,step} from '../src/engine.js';
 // and again when every action became one enemy move (2026-12-09),
 // and again when story training stopped opening a pick screen,
 // and again for flow v3 (forks between fights, no result screen, 2026-12-10),
-// and again when the basic attack lost its grades (skill-only rewards are declined for health).
+// and again when the basic attack lost its grades (skill-only rewards are declined for health),
+// and again for flow v4 (ten nodes a season, the guardian's trail and a mending camp, 2026-12-15).
 export const TRIAL_SEED=10;
-export const APPROACH=[{"type":"choose","index":0},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"take","index":0},{"type":"choose","index":0},{"type":"take","index":0},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"take","index":0},{"type":"choose","index":0},{"type":"take","index":0},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"restReward"},{"type":"choose","index":0}];
+export const APPROACH=[{"type":"choose","index":0},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"take","index":0},{"type":"choose","index":0},{"type":"take","index":0},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"take","index":0},{"type":"choose","index":0},{"type":"take","index":0},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"restReward"},{"type":"choose","index":0},{"type":"restReward"},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"battle","id":"fireball"},{"type":"take","index":0},{"type":"choose","index":0}];
 export function createTrial(){return APPROACH.reduce((s,a)=>step(s,a).state,newRun(TRIAL_SEED,'mage'));}
