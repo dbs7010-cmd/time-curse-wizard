@@ -77,7 +77,12 @@ export const DIFFICULTIES=[null,
   // 2026-12-15 one story = four lands, so the step is steeper per land; ten nodes a land and mid-boss guardians (bot: ~16% / ~10% / ~4%).
   {name:'어려움',hp:1.25,attack:1.63,climb:.16},
   {name:'악몽',hp:1.28,attack:1.7,climb:.17},
-  {name:'종말',hp:1.36,attack:1.86,climb:.18}];
+  // The second story's lands are harsher on their own, so its two levels use their own scale.
+  {name:'종말',hp:1.36,attack:1.86,climb:.18,two:{hp:1.26,attack:1.6,climb:.15}},
+  // 2026-12-15 (user): the second story offers only 종말 and 극악; 극악 opens after its 종말.
+  {name:'극악',hp:1.45,attack:2.0,climb:.2,partTwo:true,two:{hp:1.34,attack:1.76,climb:.17}}];
+// Highest difficulty of the first story, and the two of the second.
+export const PART_ONE_TOP=5,PART_TWO_LEVELS=[5,6];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.

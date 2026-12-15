@@ -167,7 +167,7 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const returned=state.stage>=4&&!base.boss;
   // Guardians are the land's mid-boss (2026-12-15): sturdier and heavier than the road's foes.
   const midBoss=base.boss&&id!=='final'?GUARDIAN_BOOST:{hp:1,attack:1};
-  const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
+  const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY],level=partOf(state)===2&&picked.two?{...picked,...picked.two}:picked;
   const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
   return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }

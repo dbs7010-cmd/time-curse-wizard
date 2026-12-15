@@ -319,7 +319,10 @@ function renderLog(lines){
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
     if(shown){const move=intent(state),tag=move.preparing?['끊기','2번 이상 때리면 끊겨요','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술이 껍질을 뚫어요','pierce']:move.heavy?['막기','방어하면 크게 줄어요','guard']:move.hits>=3?['연타','막아도 절반만 줄어요','flurry']:['기회','지금 공격하세요','open'];
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
-      tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);feed.append(tell);}
+      // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
+      if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
+      else{tell.dataset.plain='true';tell.append(h('span','tell',shown));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown);}
+      feed.append(tell);}
     return;
   }
   delete feed.dataset.prose;
@@ -603,6 +606,9 @@ function placeCoach(){
 function maybeGuide(){
   if(menu||!state||busy){closeCoach(false);return;}
   if(coach){placeCoach();return;}
+  // 2026-12-15 (user): the tutorial belongs to the first run on this device only, never a restart.
+  let first='';try{first=localStorage.getItem(GUIDE_KEY+'.run')||'';if(!first&&state.id){first=String(state.id);localStorage.setItem(GUIDE_KEY+'.run',first);}}catch{}
+  if(first&&String(state.id)!==first)return;
   const step=GUIDE.find(g=>!guideSeen.has(g.id)&&g.when(state));if(!step)return;
   const selector=step.target(state);if(!document.querySelector(selector))return;
   const layer=h('div','coach'),ring=h('div','coach-ring'),bubble=h('div','coach-bubble',step.text);layer.append(ring,bubble);bubble.setAttribute('role','status');
@@ -744,7 +750,7 @@ async function startJourney(talent,difficulty,part=1){
   // The prologue's last page fades to a short title card for the first land; the village
   // scene appears behind it, so the story never cuts straight from the prologue to play.
   let made=null;try{made=createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);}catch{}
-  const omen=OMENS[made?.omen];const curtain=part===2?raiseCurtain('두 번째 이야기','되짚는 겨울',CHAPTERS[4].location,'winter',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null):raiseCurtain('첫 번째 땅','봄',CHAPTERS[0].location,'spring',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null);
+  const omen=OMENS[made?.omen];const curtain=part===2?raiseCurtain('제2장','되짚는 겨울',CHAPTERS[4].location,'winter',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null):raiseCurtain('제1장 · 첫 번째 땅','봄',CHAPTERS[0].location,'spring',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null);
   try{const next=made||createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);await Promise.all([renderer.prepare(portraitEpisode(talent,next.stage)),curtain.held]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();curtain();}

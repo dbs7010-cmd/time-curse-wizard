@@ -3,7 +3,7 @@
 // Ordinary foes, guardians (later lands worth more), the ending, and achievements earned by it;
 // the total is multiplied by the difficulty.
 export const SCORE={kill:10,guardian:100,ending:1000,partTwo:1000,demon:1000,achievement:200};
-export const DIFFICULTY_MULT=[0,.6,1,1.6,2.2,3];
+export const DIFFICULTY_MULT=[0,.6,1,1.6,2.2,3,4];
 export function scoreParts(state,{achievements=0}={}){
   const s=state||{},completed=Array.isArray(s.completed)?s.completed.filter(Number.isInteger):[];
   const kills=Math.max(0,Math.min(200,Number.isInteger(s.flags?.kills)?s.flags.kills:0));
@@ -29,7 +29,7 @@ export function trackRun(track,state,now){
 }
 export function rankCheck(state,track,now,owned=null){
   const s=state||{},two=s.part===2,first=two?4:0,last=two?7:3,stage=s.stage,ended=s.scene==='finale';
-  if(!Number.isInteger(s.difficulty)||s.difficulty<1||s.difficulty>5)return {ok:false,reason:'difficulty'};
+  if(!Number.isInteger(s.difficulty)||s.difficulty<1||s.difficulty>(two?6:5))return {ok:false,reason:'difficulty'};
   if(!Number.isInteger(stage)||stage<first||stage>last)return {ok:false,reason:'stage'};
   if(ended&&stage!==last)return {ok:false,reason:'ending'};
   if(owned&&!owned.includes(s.talent))return {ok:false,reason:'talent'};

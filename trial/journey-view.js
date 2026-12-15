@@ -1,7 +1,7 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill, TALENT_FADE, partOf, lastStage } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, ENDING_ONE, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART_TWO_LEVELS, ENDING, ENDING_ONE, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
 import { sandMax } from '../src/resources.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
@@ -15,7 +15,15 @@ import { recordScore } from './scores.js';
 // Endings reached on this device, per talent and difficulty (no effect on the next run).
 const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1',PART_TWO_KEY='tcw.clears2.v1';
 // Part 2 (the road back to the tower) opens once any talent has cleared 종말 (the last level).
-export function partTwoOpen(){try{const all=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}'),top=DIFFICULTIES.length-1;return Object.entries(all).some(([k,v])=>Number(k.split(':')[1])===top&&(v?.count||0)>0);}catch{return false;}}
+export function partTwoOpen(){return clearedAt(PART_ONE_TOP,1);}
+// Any talent's ending at this difficulty, in this story.
+function clearedAt(level,story=1){try{const all=JSON.parse(localStorage.getItem(story===2?PART_TWO_KEY:CLEAR_KEY)||'{}');return Object.entries(all).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);}catch{return false;}}
+// 2026-12-15 (user): 쉬움~어려움 are open from the start; 악몽 and 종말 open one by one, each after
+// the level below it is cleared. The second story has only 종말 and 극악; 극악 after its 종말.
+export function levelsFor(story){
+  if(story===2)return PART_TWO_LEVELS.map((n,i)=>({n,open:i===0||clearedAt(PART_TWO_LEVELS[i-1],2)}));
+  return Array.from({length:PART_ONE_TOP},(_,i)=>i+1).map(n=>({n,open:n<=3||clearedAt(n-1,1)}));
+}
 function recordPartTwo(state){
   try{const all=JSON.parse(localStorage.getItem(PART_TWO_KEY)||'{}'),key=state.talent+':'+state.difficulty,entry=all[key]||{count:0,last:''};
     if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(PART_TWO_KEY,JSON.stringify(all));}
@@ -120,7 +128,7 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
     }else if(step==='prologue'){
       // The story so far, a few lines at a time, typed out. Tap the text to finish a line.
       const pages=PROLOGUE(talent),last=page>=pages.length-1;
-      view.append(h('span','eyebrow','프롤로그 · '+(page+1)+' / '+pages.length));
+      view.append(h('span','eyebrow','제1장 · 프롤로그 · '+(page+1)+' / '+pages.length));
       const text=h('p','prologue-text'),full=h('span','sr-only',pages[page]);text.setAttribute('aria-hidden','true');
       const writer=typewriter(text,pages[page],{instant:reduced(),tick});
       // A tap that lands right after the page appears (a double tap on the button before it) is ignored.
@@ -133,21 +141,23 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
       const back=button(page?'이전':'뒤로','text-button',()=>{if(page){page-=1;}else step='difficulty';rerender();});
       view.append(body,go,back);
     }else{
-      level??=state?.difficulty||DEFAULT_DIFFICULTY;
-      view.append(h('span','eyebrow',TALENTS[talent].name),h('h2','','난이도'));
+      if(!partTwoOpen())part=1;
+      const levels=levelsFor(part),openLevels=levels.filter(l=>l.open).map(l=>l.n);
+      level??=state?.difficulty||DEFAULT_DIFFICULTY;if(!openLevels.includes(level))level=part===2?openLevels[openLevels.length-1]:Math.min(Math.max(...openLevels),Math.max(openLevels[0],level));
+      view.append(h('span','eyebrow',TALENTS[talent].name+' · '+(part===2?'제2장':'제1장')),h('h2','','난이도'));
       // A slider, not a list: drag or tap a label. The page is not rebuilt while dragging.
       const box=h('div','difficulty-slider');box.dataset.level=String(level);
       const name=h('strong','difficulty-name',DIFFICULTIES[level].name);
-      const range=h('input');range.type='range';range.min='1';range.max=String(DIFFICULTIES.length-1);range.step='1';range.value=String(level);range.id='difficulty';range.setAttribute('aria-label','난이도');range.setAttribute('aria-valuetext',DIFFICULTIES[level].name);range.disabled=isBusy();
+      const range=h('input');range.type='range';range.min=String(levels[0].n);range.max=String(levels[levels.length-1].n);range.step='1';range.value=String(level);range.id='difficulty';range.setAttribute('aria-label','난이도');range.setAttribute('aria-valuetext',DIFFICULTIES[level].name);range.disabled=isBusy();
       const marks=h('div','difficulty-marks');
-      const set=n=>{level=n;range.value=String(n);box.dataset.level=String(n);name.textContent=DIFFICULTIES[n].name;range.setAttribute('aria-valuetext',DIFFICULTIES[n].name);for(const m of marks.children)m.setAttribute('aria-current',String(Number(m.dataset.level)===n));};
+      const set=n=>{if(!openLevels.includes(n)){n=Math.max(...openLevels.filter(v=>v<=n),openLevels[0]);}level=n;range.value=String(n);box.dataset.level=String(n);name.textContent=DIFFICULTIES[n].name;range.setAttribute('aria-valuetext',DIFFICULTIES[n].name);for(const m of marks.children)m.setAttribute('aria-current',String(Number(m.dataset.level)===n));};
       range.oninput=()=>set(Number(range.value));
-      for(let n=1;n<DIFFICULTIES.length;n++){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
+      for(const {n,open} of levels){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);if(!open){mark.dataset.locked='true';mark.title='앞 난이도를 깨면 열려요';mark.append(icon('lock'));}mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
       box.append(name,range,marks);view.append(box);
       // After clearing 종말, a second story opens: the road back through the four lands to the tower.
       if(partTwoOpen()){const parts=h('div','part-pick');parts.setAttribute('role','radiogroup');parts.setAttribute('aria-label','이야기');
-        for(const [n,label] of [[1,'첫 이야기 · 네 계절'],[2,'두 번째 이야기 · 탑으로']]){const b=button(label,'part-chip',()=>{part=n;rerender();});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(part===n));b.dataset.part=String(n);parts.append(b);}
-        view.append(parts);}else part=1;
+        for(const [n,label] of [[1,'제1장 · 네 계절'],[2,'제2장 · 탑으로']]){const b=button(label,'part-chip',()=>{part=n;level=null;rerender();});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(part===n));b.dataset.part=String(n);parts.append(b);}
+        view.append(parts);}
       const go=button('여정 시작','primary',()=>{if(part===2){start(talent,level,2);return;}step='prologue';page=0;rerender();});go.id='start-journey';go.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='talent';rerender();});
       view.append(go,back);
@@ -199,13 +209,13 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
       const {count,fresh}=recordClear(state);const sc=recordScore(state,{achievements:fresh.length});
-      view.append(h('p','ending-record',(partOf(state)===2?'두 번째 이야기 · ':'')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      view.append(h('p','ending-record',(partOf(state)===2?'제2장 · ':'제1장 끝 · ')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
       {const row=h('div','run-score-box');row.append(h('strong','run-score','점수 '+sc.total.toLocaleString('ko-KR')),h('small','run-score-parts','적 '+sc.kills+' · 수호자 '+sc.guardians+' · 엔딩 '+sc.ending+(sc.achievements?' · 업적 '+sc.achievements:'')+' · 난이도 ×'+sc.mult));view.append(row);}
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
       if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
         const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);
         if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받았어요.':'이미 받은 보상이에요.'):r?.status==='unavailable'?'보석은 앱에서 로그인하면 받아요.':'보석을 받지 못했어요. 나중에 다시 엔딩을 보면 함께 받아요.';});}
-      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';if(partOf(state)!==2&&state.difficulty===DIFFICULTIES.length-1)view.append(h('p','ending-unlock','두 번째 이야기가 열렸어요. 난이도 화면에서 고를 수 있어요.'));home.disabled=isBusy();view.append(home);panel.append(view);return;
+      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장이 열렸어요. 난이도 화면에서 고를 수 있어요.':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도가 열렸어요.':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도가 열렸어요.':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 길':season.book),h('p','season-end',SEASON_ENDS[state.stage]||''));if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)view.append(h('p','season-end','몸이 무거워졌다. 최대 체력 −'+TALENT_FADE.guardian));
