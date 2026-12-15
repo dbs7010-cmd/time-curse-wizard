@@ -104,7 +104,7 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
       const fresh=button(isBusy()?'숲을 준비하는 중…':'새로운 여정',state?'secondary-button':'primary',()=>{step='talent';rerender();});fresh.id='new-journey';fresh.disabled=isBusy();view.append(fresh);
     }else if(step==='talent'){
       const data=TALENTS[talent],free=isFree(talent);
-      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),h('p','talent-stats','공격 '+data.atk+' · 방어 '+data.def+' · 치명 '+data.crit+'% · 회피 '+data.evade+'%'));
+      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),(()=>{const row=h('p','talent-stats');for(const [k,l,v] of [['sword','공격',data.atk],['shield','방어',data.def],['spark','치명',data.crit+'%'],['wind','회피',data.evade+'%']]){const c=h('span','tstat');c.dataset.stat=k;c.append(h('i','tdot'),h('b','',String(v)),h('small','',l));row.append(c);}return row;})());
       const row=h('div','talent-cards');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','재능');
       for(const id of TALENT_ORDER){
         const pick=button('','talent-card',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));
@@ -234,7 +234,7 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
     side.append(bar,sbar);card.append(face,side);
     const grid=h('div','info-stats');
     for(const [label,value,sym] of [['공격',attack,'sword'],['방어',defenseOf(state),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind'],['은화',p.coins,'coin']]){
-      const cell=h('div','info-stat');cell.append(icon(sym),h('strong','info-value',String(value)),h('span','info-label',label));grid.append(cell);
+      const cell=h('div','info-stat');cell.dataset.stat=sym;cell.append(icon(sym),h('strong','info-value',String(value)),h('span','info-label',label));grid.append(cell);
     }
     content.prepend(card);content.append(grid);
     const chips=(title,items)=>{if(!items.length)return;const row=h('div','info-chips');for(const [text,cls,tip,tipText] of items){const c=h('span','info-chip'+(cls?' '+cls:''),text);if(tip)c.dataset.tip=tip;if(tipText){c.dataset.tip=c.dataset.tip||'note';c.dataset.tipText=tipText;}row.append(c);}content.append(h('p','info-section',title),row);};

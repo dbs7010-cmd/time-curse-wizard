@@ -378,7 +378,7 @@ function renderActions(){
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
-    cell.append(action);return cell;
+    cell.append(action,h('span','skill-name',legendOf(state,id)?legendName(id,legendOf(state,id)):data.name));return cell;
   };
   const guardTile=id=>{
     const cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
@@ -389,7 +389,7 @@ function renderActions(){
     const emblem=skillArt(guardArtId(state),icon(guardOf(state).icon,true));emblem.classList.add('skill-emblem');
     action.append(emblem,h('span','skill-badge',stock+'/'+cap));
     cell.dataset.tip=id;
-    cell.append(action);return cell;
+    cell.append(action,h('span','skill-name',guardOf(state).name));return cell;
   };
   // Five slots: basic attack, guard, then three free slots (empty ones stay visible).
   const start=talentOf(state).start,free=knownSpells(state).filter(id=>id!==start);

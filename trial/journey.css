@@ -1092,3 +1092,33 @@ body[data-mode="journey"] #enemy-status.boss .identity h2{color:#f6d98a;text-sha
 .boss-rule svg{width:12px;height:12px}
 body[data-mode="journey"] #enemy-status.boss .bar{position:relative;height:10px;box-shadow:0 0 0 1px #f2d27a66,0 0 12px #c9772b55}
 .phase-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe2c4;box-shadow:0 0 4px #ff9a4a;pointer-events:none}
+/* v23 (2026-12-15 user: "스탯 색으로 희귀도 스킬이름 밑에", 겨울의 탑 참고 배치만): */
+/* 1) stats are colour-coded: attack orange, defence yellow, crit red, evade green, coins silver. */
+body[data-mode="journey"] .info-stat[data-stat="sword"]{--stat:#f08a3c}
+body[data-mode="journey"] .info-stat[data-stat="shield"]{--stat:#f2c94c}
+body[data-mode="journey"] .info-stat[data-stat="spark"]{--stat:#e5534b}
+body[data-mode="journey"] .info-stat[data-stat="wind"]{--stat:#5fcf7a}
+body[data-mode="journey"] .info-stat[data-stat="coin"]{--stat:#cfd6dc}
+body[data-mode="journey"] .info-stat{border-color:color-mix(in srgb,var(--stat,#888) 45%,transparent)!important;background:color-mix(in srgb,var(--stat,#888) 10%,#101816)!important}
+body[data-mode="journey"] .info-stat svg{color:var(--stat)!important;fill:currentColor;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--stat) 55%,transparent))}
+body[data-mode="journey"] .info-stat .info-value{color:var(--stat)!important;font-size:17px!important;font-weight:800}
+body[data-mode="journey"] .talent-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+body[data-mode="journey"] .tstat{display:inline-flex;align-items:baseline;gap:3px}
+body[data-mode="journey"] .tstat[data-stat="sword"]{--stat:#f08a3c}
+body[data-mode="journey"] .tstat[data-stat="shield"]{--stat:#f2c94c}
+body[data-mode="journey"] .tstat[data-stat="spark"]{--stat:#e5534b}
+body[data-mode="journey"] .tstat[data-stat="wind"]{--stat:#5fcf7a}
+body[data-mode="journey"] .tstat .tdot{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--stat);align-self:center;box-shadow:0 0 6px var(--stat)}
+body[data-mode="journey"] .tstat b{color:var(--stat);font-size:15px}
+body[data-mode="journey"] .tstat small{opacity:.75;font-size:11px}
+/* 2) reward rarity: whole frame in the rarity colour plus a gem on top. */
+body[data-mode="journey"] .reward-option[data-rarity]{--rar:#8f9a93;position:relative;border:2px solid var(--rar)!important;box-shadow:0 0 0 1px #0008 inset,0 0 10px color-mix(in srgb,var(--rar) 40%,transparent)!important;overflow:visible!important}
+body[data-mode="journey"] .reward-option[data-rarity="고급"]{--rar:#4fa3e0}
+body[data-mode="journey"] .reward-option[data-rarity="희귀"]{--rar:#b36ae2}
+body[data-mode="journey"] .reward-option[data-rarity="레전더리"]{--rar:#f0b232}
+body[data-mode="journey"] .reward-option[data-rarity]::before{content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fff8 0,var(--rar) 45%,color-mix(in srgb,var(--rar) 60%,#000) 100%);border:1px solid #0009;z-index:3;pointer-events:none}
+/* 3) battle slots: name under the icon, count on the icon. */
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{display:flex;flex-direction:column;align-items:stretch}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell .skill{height:calc(100% - 15px)!important;max-height:none!important;flex:1 1 auto}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{display:block;height:15px;line-height:15px;font-size:10.5px;text-align:center;color:#e8dcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;pointer-events:none}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .empty-slot{padding-bottom:15px;background-clip:content-box}
