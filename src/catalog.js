@@ -2,7 +2,7 @@
 // They are a plan, not a store listing: checkout shows the live store price only, and nothing
 // here charges anyone. Prices sit on common Korean store price points.
 export const PRODUCTS=[
-  {id:'tcw.travel30',name:'계절 여행권',kind:'pass',days:30,gems:300,dailyGems:30,recommendedKRW:5900,description:'30일 동안 보상 새로고침 무료 · 바로 보석 300개 · 매일 보석 30개'},
+  {id:'tcw.travel30',name:'계절 여행권',kind:'pass',days:30,gems:300,dailyGems:50,recommendedKRW:9900,description:'30일 동안 보상 새로고침 무료 · 바로 보석 300개 · 매일 보석 50개'},
   {id:'tcw.gems210',name:'작은 보석 주머니',kind:'gems',gems:200,bonus:0,recommendedKRW:1900},
   {id:'tcw.gems550',name:'푸른 보석 주머니',kind:'gems',gems:500,bonus:50,recommendedKRW:4900},
   {id:'tcw.gems2200',name:'숲빛 보석 상자',kind:'gems',gems:1000,bonus:200,recommendedKRW:9900},

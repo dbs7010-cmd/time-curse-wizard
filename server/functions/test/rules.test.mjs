@@ -11,9 +11,9 @@ test('gem packs, pass and talents grant what the catalog says',()=>{
 });
 test('pass pays daily gems once per Korean day, never after it ends',()=>{
   let p=grant(emptyProfile(),productById('tcw.travel30'),now);const g=p.gems;
-  p=payDaily(p,now);assert.equal(p.gems,g+30);p=payDaily(p,now+3600000);assert.equal(p.gems,g+30);
-  p=payDaily(p,now+DAY_MS);assert.equal(p.gems,g+60);
-  assert.equal(payDaily(p,now+31*DAY_MS).gems,g+60);
+  p=payDaily(p,now);assert.equal(p.gems,g+50);p=payDaily(p,now+3600000);assert.equal(p.gems,g+50);
+  p=payDaily(p,now+DAY_MS);assert.equal(p.gems,g+100);
+  assert.equal(payDaily(p,now+31*DAY_MS).gems,g+100);
 });
 test('gem unlock, refresh spending and ad gems keep their limits',()=>{
   assert.throws(()=>unlockWithGems(emptyProfile(),'guardian'),/not-enough-gems/);
