@@ -36,15 +36,13 @@ function rewardArtId(id,data){
   if(id.startsWith('path:'))return PATHS[state?.talent]?.[id.slice(5)]?.start||id;
   if(id.startsWith('shard:'))return BATTLE_SHARD_ART[id.slice(6)]||id;
   if(id==='corpse:raise')return 'corpseLord';
-  if(id.startsWith('guardForm:'))return STANCE_ART[id.slice(10)]||id;
+  if(id.startsWith('guardForm:'))return 'stance-'+id.slice(10);
   return id;
 }
 // 2026-12-15 (user: 방어 이미지가 다 같음): each talent's guard shows its own picture.
 const SAND_ART=new URL('../art-runtime/ui/hourglass.webp',import.meta.url).href;
-// Each defence has its own picture (borrowed skill icons until guard-<kind>.webp arrive).
-const GUARD_ART={flameWard:'embers',veil:'manaWard',frostArmor:'frostHeart',sidestep:'evasion',runeWard:'pairedRunes',parry:'edgeGuard',hold:'bulwark',thornArmor:'thorns',brace:'chargeWeight',boneWall:'denseArmor',curseWard:'graveInk',wispGuard:'wispChorus',smoke:'evasion',smokeVeil:'venomGland',flaskShield:'reagentArt',deviceWall:'gearTrain'};
-const guardArtId=(s,kind=guardOf(s).kind)=>GUARD_ART[kind]||'guard';
-const STANCE_ART={firm:'bulwark',riposte:'mirrorEdge',poise:'focusLens'};
+// Each path's defence and each stance has its own picture (art-runtime/skill/guard-*, stance-*).
+const guardArtId=(s,kind=guardOf(s).kind)=>skillIconUrl('guard-'+kind)?'guard-'+kind:'guard-default';
 function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
 function icon(name,glyph=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS(svg.namespaceURI,'use');
@@ -153,7 +151,7 @@ function syncPainting(){
   // Story steps with a vignette (camp, cache, study, workshop) show that close-up instead of the
   // courtyard; title and death have their own paintings. Battles always keep the field.
   const node=!menu&&state&&!combat&&(['story','outcome'].includes(state.scene)||storyReward)?currentNode(state):null;
-  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='chapter'?backgroundKey(stageIndex,'boss'):state.scene==='finale'?illustrationKey('ending-bridge')||illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):(node?.scene&&B_MANIFEST['b:bg:'+node.scene]?'b:bg:'+node.scene:null)||illustrationKey(node?.illustration)||vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
+  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='chapter'?backgroundKey(stageIndex,'boss'):state.scene==='finale'?illustrationKey('ending-bridge')||illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):(node?.camp||node?.vignette==='rest'?'b:bg:scene-water-clock':null)||(node?.scene&&B_MANIFEST['b:bg:'+node.scene]?'b:bg:'+node.scene:null)||illustrationKey(node?.illustration)||vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.classList.toggle('portrait-battle',combat);stage.dataset.art=key;
   const image=stage.querySelector('.painting');
   if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}

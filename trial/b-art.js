@@ -71,6 +71,7 @@ export function episodeKeys(talent, stage = 0, enemies = []) {
   if (!talent) return [...keys].filter(Boolean);
   for (const name of ['death-backdrop', 'vignette-rest', 'vignette-cache', 'vignette-study', 'vignette-workshop', 'roadside-shelter', 'roadside-star', 'roadside-cart']) keys.add(illustrationKey(name));
   if (stage === 0 && INDEX.backgrounds['scene-spring-bridge']) keys.add('b:bg:scene-spring-bridge');
+  if (INDEX.backgrounds['scene-water-clock']) keys.add('b:bg:scene-water-clock');
   for (const kind of ['combat', 'event', 'boss']) keys.add(backgroundKey(stage, kind));
   keys.add(heroKey(talent));
   keys.add(enemyKey(ROUTE[stage] || 'spring', stage, true));

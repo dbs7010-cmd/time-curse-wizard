@@ -130,6 +130,11 @@
    "file": "bg/scene-spring-bridge.webp",
    "w": 1200,
    "h": 800
+  },
+  "scene-water-clock": {
+   "file": "bg/scene-water-clock.webp",
+   "w": 720,
+   "h": 900
   }
  },
  "heroes": {
@@ -2688,6 +2693,60 @@
    "file": "skill/wispVolley.webp",
    "w": 112,
    "h": 112
+  },
+  "guard-boneWall": {
+   "file": "skill/guard-boneWall.webp"
+  },
+  "guard-brace": {
+   "file": "skill/guard-brace.webp"
+  },
+  "guard-default": {
+   "file": "skill/guard-default.webp"
+  },
+  "guard-deviceWall": {
+   "file": "skill/guard-deviceWall.webp"
+  },
+  "guard-flameWard": {
+   "file": "skill/guard-flameWard.webp"
+  },
+  "guard-frostArmor": {
+   "file": "skill/guard-frostArmor.webp"
+  },
+  "guard-hold": {
+   "file": "skill/guard-hold.webp"
+  },
+  "guard-parry": {
+   "file": "skill/guard-parry.webp"
+  },
+  "guard-runeWard": {
+   "file": "skill/guard-runeWard.webp"
+  },
+  "guard-sidestep": {
+   "file": "skill/guard-sidestep.webp"
+  },
+  "guard-smoke": {
+   "file": "skill/guard-smoke.webp"
+  },
+  "guard-smokeVeil": {
+   "file": "skill/guard-smokeVeil.webp"
+  },
+  "guard-thornArmor": {
+   "file": "skill/guard-thornArmor.webp"
+  },
+  "guard-veil": {
+   "file": "skill/guard-veil.webp"
+  },
+  "guard-wispGuard": {
+   "file": "skill/guard-wispGuard.webp"
+  },
+  "stance-firm": {
+   "file": "skill/stance-firm.webp"
+  },
+  "stance-poise": {
+   "file": "skill/stance-poise.webp"
+  },
+  "stance-riposte": {
+   "file": "skill/stance-riposte.webp"
   }
  },
  "skillFx": {
