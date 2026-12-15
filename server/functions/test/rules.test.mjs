@@ -6,7 +6,7 @@ test('gem packs, pass and talents grant what the catalog says',()=>{
   let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,550);
   p=grant(p,productById('tcw.travel30'),now);assert.equal(p.gems,850);assert.equal(p.monthlyPass.expiresAt,now+30*DAY_MS);
   p=grant(p,productById('tcw.travel30'),now);assert.equal(p.monthlyPass.expiresAt,now+60*DAY_MS);
-  p=grant(p,productById('tcw.talent.necromancer'),now);p=grant(p,productById('tcw.talents3'),now);
+  for(const t of ['necromancer','guardian','alchemist'])p=grant(p,productById('tcw.talent.'+t),now);
   assert.deepEqual(p.unlockedTalents.sort(),['alchemist','guardian','mage','necromancer','spellblade']);
 });
 test('pass pays daily gems once per Korean day, never after it ends',()=>{

@@ -1027,3 +1027,5 @@ body[data-mode="journey"] img.sand-glyph{width:16px;height:16px;object-fit:conta
 body[data-mode="journey"] #details .shop-pile.art{height:52px}
 body[data-mode="journey"] #details .shop-pile.art img.shop-pack-art{width:52px;height:52px;margin:0;object-fit:contain}
 body[data-mode="journey"] #details .shop-banner-art{width:46px;height:46px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+/* 2026-12-15: a locked talent opens in its own small window. */
+body[data-mode="journey"] #details .shop-talent.solo{max-width:220px;margin:8px auto 0}

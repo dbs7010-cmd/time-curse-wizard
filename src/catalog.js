@@ -8,7 +8,6 @@ export const PRODUCTS=[
   {id:'tcw.gems2200',name:'숲빛 보석 상자',kind:'gems',gems:1000,bonus:200,recommendedKRW:9900},
   {id:'tcw.gems4600',name:'황동 보석 궤짝',kind:'gems',gems:2500,bonus:600,recommendedKRW:24000},
   {id:'tcw.gems12000',name:'별빛 보석 금고',kind:'gems',gems:5000,bonus:1500,recommendedKRW:49000},
-  {id:'tcw.talents3',name:'세 재능 묶음',kind:'talents',talents:['guardian','necromancer','alchemist'],recommendedKRW:9900,description:'수호자·네크로맨서·연금술사를 한 번에'},
 ];
 // Gem prices inside the game (recommended). A refresh costs gems from the second season on;
 // the first season is free and an active 계절 여행권 makes every refresh free.

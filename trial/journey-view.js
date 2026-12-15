@@ -99,7 +99,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         if(!isFree(id)){const lock=icon('lock');lock.classList.add('talent-lock');pick.append(lock);}
         row.append(pick);
       }
-      const next=button(free?'다음':'상점에서 열기','primary',()=>{if(free){step='difficulty';rerender();}else openShop();});next.id='talent-next';next.disabled=isBusy();
+      const next=button(free?'다음':'열기','primary',()=>{if(free){step='difficulty';rerender();}else openShop(talent);});next.id='talent-next';next.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='title';rerender();});
       view.append(row,next,back);
     }else if(step==='prologue'){
