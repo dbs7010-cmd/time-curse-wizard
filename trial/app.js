@@ -2,7 +2,7 @@ import { comboActions, partOf, phaseAt } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
@@ -109,6 +109,16 @@ function showPrologue(step,page=0){
 function showHero(id,locked=false){const img=$('#talent-hero');if(!img)return;img.hidden=!id;img.classList.toggle('locked',Boolean(id)&&locked);if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}
 
 function button(label,cls,run){const node=h('button',cls,label);node.type='button';node.onclick=run;return node;}
+function showBossInfo(){
+  if(!state||state.scene==='menu')return;
+  const finale=state.scene==='threshold'||Boolean(state.battle?.finale),id=finale?'final':chapter(state).season,data=ENEMIES[id],rule=BOSS_RULES[id];if(!data)return;
+  const content=dialog('보스 정보'),card=h('div','boss-info');
+  const pic=h('img','boss-info-art');pic.src=B_MANIFEST[enemyKey(id,state.stage,true)]||'';pic.alt='';pic.decoding='async';
+  const body=h('div','boss-info-body');body.append(h('strong','boss-info-name',data.name),h('span','boss-info-where',finale?'시간의 탑 꼭대기':'이 땅의 마지막 칸'));
+  if(rule)body.append(h('p','boss-info-rule',rule.rule));
+  body.append(h('p','boss-info-phase',finale?'체력 35% 아래로 가면이 벗겨진다.':'체력 절반 아래로 격노한다.'));
+  card.append(pic,body);content.append(card);
+}
 function dialog(title){$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
 $('#dialog-close').onclick=()=>$('#details').close();
 $('#details').onclick=event=>{if(event.target===$('#details')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}};
@@ -607,7 +617,10 @@ function render(){
   if(bagButton){bagButton.hidden=menu||!state;bagButton.disabled=busy;}
   const tabbar=$('#tabbar');if(tabbar){tabbar.hidden=menu||!state;for(const tab of tabbar.querySelectorAll('.tab'))tab.disabled=busy;}
   $('.result-strip').hidden=menu||(journeyMode&&state.scene!=='battle');
-  if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));$('.trial-mark').textContent=menu?'':tower?'마지막':state.scene==='threshold'?'8 / 8':Math.min(state.node+1,chapter(state).nodes.length)+' / '+chapter(state).nodes.length;$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+  if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));{const mark=$('.trial-mark'),total=menu?0:chapter(state).nodes.length,at=menu?0:Math.min(state.node+1,total),label=menu?'':tower?'마지막':state.scene==='threshold'?'탑 앞':at+' / '+total;
+    // v23 (user: 상단 진행 막대·보스 정보): a bar of the land's steps plus the text.
+    mark.replaceChildren();if(label){const bar=h('span','mark-bar'),fill=h('span','mark-fill');fill.style.width=(tower||state.scene==='threshold'?100:Math.round(100*at/Math.max(1,total)))+'%';bar.append(fill);mark.append(bar,h('span','mark-text',label));}
+    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();
@@ -770,6 +783,7 @@ $('#history-open').onclick=()=>{
     if(r?.mine)shared.append(h('p','rank-mine','내 순위 '+r.mine.rank+'위 · '+Number(r.mine.best).toLocaleString('ko-KR')+'점'));
   }).catch(()=>{wait.textContent='랭킹을 불러오지 못했어요.';});}
 };
+{const b=$('#boss-open');if(b)b.onclick=()=>showBossInfo();}
 $('#settings-open').onclick=()=>{
   const content=dialog('설정'),list=h('div','settings-list');content.append(list);
   const row=(text,run)=>{const b=button('','setting-button',()=>run(b));b.textContent=typeof text==='function'?text():text;b.dataset.label=b.textContent;list.append(b);return b;};
