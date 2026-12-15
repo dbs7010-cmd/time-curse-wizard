@@ -64,7 +64,7 @@ export const EQUIPMENT=Object.fromEntries([
  {...equipment('runeLeech','common','흡수','붉은 돌 반지','drop',{power:1}),retired:true},
  {...equipment('recovery','common','생존','낡은 물병','leaf',{maxHp:6,heal:6}),retired:true},
 ].map(item=>[item.id,item]));
-export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>!item.retired&&!RETIRED_ABILITIES.includes(item.passive)&&(item.talent===state.talent||item.talent==='common')&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
+export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>!item.retired&&(item.passive!=='corpseThrone'||state.build.passives.corpseThrone||state.flags?.raised||state.minions?.length)&&!RETIRED_ABILITIES.includes(item.passive)&&(item.talent===state.talent||item.talent==='common')&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
 
 // ---- Build readout: what the player is assembling, shown on reward cards and in the bag. ----
 // A build is a pair (an active skill and a passive, each at level 2). These helpers only read.

@@ -192,7 +192,7 @@ export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,
 export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-40,charge:60,corpse:110,dark:120,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
+export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-40,charge:60,corpse:110,dark:90,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={
@@ -340,9 +340,33 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   if(data.shield||id==='frost'){const shield=id==='frost'?16+(rank-1)*4:data.shield+(rank-1)*3;parts.push('보호막 '+Math.round(shield*(1+.25*passiveLevel(state,'reservoir'))));}
   parts.push(id===talentOf(state).start||!sandCost(id)?'모래 없이 사용':('모래 '+sandCost(id)));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
+// 2026-12-15 (user: "특정 선택의 연관성 알고리즘을 촘촘히"): a payoff only turns up after the pick
+// that feeds it. Each entry lists what opens it: any owned skill/ability, or 'raised' (a corpse
+// raised this run). Path starts are always owned, and a path's own ability stays open (except
+// 시체 방패, which waits for a raised corpse, user 2026-12-15).
+export const UNLOCKS={
+  comet:['ashBrand','splitSpark'],
+  arcaneCollapse:['arcaneVolley','manaWard'],
+  iceShatter:['blizzard','iceCage'],
+  finishCut:['flurry','bladeStorm'],
+  runeBurst:['runeEdge','runeSlash'],
+  counterRush:['riposte','edgeGuard'],
+  shieldCrash:['bulwark','returnStrike'],
+  thornBurst:['bastion','thornGrow'],
+  rampage:['warCry','heavyBlow'],
+  corpseThrone:['raised'],corpseBlast:['raised'],boneArmor:['raised'],graveCall:['raised'],
+  wither:['darkBolt','rot'],bloodPact:['wither','rot'],drainThread:['wither','rot','bloodPact'],
+  wispBurst:['boneWisp','wispVolley'],
+  detonate:['chargeVial','arcFlash'],
+  venomBurst:['toxicMist','emberVial'],
+  fullSalvo:['deployTurret','overclock'],
+};
+const owns=(state,id)=>id==='raised'?Boolean(state.flags?.raised||state.minions?.length):Boolean(state.build?.actives?.[id]||state.build?.passives?.[id]||state.build?.basics?.[id]||talentOf(state)?.start===id);
+export const isUnlocked=(state,id)=>!UNLOCKS[id]||owns(state,id)||UNLOCKS[id].some(k=>owns(state,k));
+// What picking this card would open next (shown on long-press).
+export const opensFrom=(state,id)=>Object.entries(UNLOCKS).filter(([k,need])=>need.includes(id)&&!isUnlocked(state,k)&&SKILLS[k]&&(SKILLS[k].talent===state.talent)&&(!SKILLS[k].route||SKILLS[k].route===state.build?.path)).map(([k])=>k);
 export function skillPool(state,type) {
-  // 2026-12-15 (user): 시체 방패 is offered only after a corpse has been raised this run.
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(id!=='corpseThrone'||state.flags?.raised||state.minions?.length||state.build?.passives?.corpseThrone)&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

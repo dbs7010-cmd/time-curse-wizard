@@ -1,7 +1,7 @@
 import { comboActions, partOf } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
+import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -332,6 +332,9 @@ function showSkill(id){
   const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):id==='guard'?guardOf(state).name:SKILLS[id].name);
   // Long press: the name, then one short line (user 2026-12-10: no wall of text).
   content.append(h('p','skill-tip',skillTip(id)));
+  // Linked picks: what this opens, and what opened it.
+  const opens=opensFrom(state,id).map(k=>SKILLS[k].name);if(opens.length)content.append(h('p','skill-link','고르면 열림 · '+opens.join(', ')));
+  const from=(UNLOCKS[id]||[]).filter(k=>k!=='raised'&&SKILLS[k]).map(k=>SKILLS[k].name);if(UNLOCKS[id])content.append(h('p','skill-link from',(UNLOCKS[id].includes('raised')?'시체를 일으키면':from.join('·')+'에서')+' 이어지는 기술'));
   if(legend)content.append(h('p','legend-note','레전더리 · '+legendOptions(id).find(o=>o.key===legend).text));
 }
 let panelScene='';
@@ -445,6 +448,8 @@ function renderConclusion(panel){
       const copy=h('span');copy.append(h('strong','',title));// 2026-12-11 user: ability/shard cards show only the name; the effect is on long-press.
       // 2026-12-11 user (comment): no line under any card; long-press shows it.
       choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
+      // A card that opens a follow-up, or one that a past pick opened, wears a small link mark.
+      if(data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.

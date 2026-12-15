@@ -1056,3 +1056,9 @@ body[data-mode="journey"] .corpse-card img{filter:sepia(1) hue-rotate(110deg) sa
 .part-chip{flex:1;max-width:180px;padding:9px 8px;border-radius:999px;border:1px solid #efe4c844;background:#0a1210aa;color:#efe4c8;font-size:13px}
 .part-chip[aria-checked="true"]{background:#d8b36a;color:#1a140b;border-color:#d8b36a;font-weight:700}
 .ending-unlock{text-align:center;color:#d8b36a;font-size:13px;margin:6px 0}
+/* 2026-12-15 linked picks: a small mark on cards that open, or follow from, another pick. */
+.link-mark{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;background:#d8b36a;color:#1a140b;pointer-events:none}
+.link-mark.from{background:#7fc7a3;color:#0c1a14}
+.skill-link{margin:6px 0 0;font-size:13px;color:#d8b36a}
+.skill-link.from{color:#7fc7a3}
+body[data-mode="journey"] .reward-option{position:relative}
