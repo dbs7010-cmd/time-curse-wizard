@@ -1,6 +1,22 @@
 # 클로드에게 전달 — 추가 미술 완료본
 
-**최신 수정 요청 V2: 길별 방어15＋공용 자세3, 상점7, 모래시계1, 모닥불을 뺀 쉼터1 — 총27개를 준비했습니다.** [방어·상점·모래시계·쉼터 전달 안내](#dec15delivery)를 먼저 읽으세요. 이전 납품48개와 PWA 파생본1개도 그대로 보존했습니다.
+## 2026-12-15 두 번째 전달분 — 계절 수호자 8장
+
+격노 그림은 기존 `art/b/monsters/monster-boss-<계절>.webp`와 같은 크기의 투명 PNG입니다. 수호자의 흔적은 인물이 없는 720×900 세로 배경입니다. [생성 원본 PNG 8장](../art/b-source/codex-2026-12-15b/)은 같은 파일명으로 보관했습니다.
+
+| 수호자 | 격노 그림 | 격노 크기 | 흔적 배경 |
+|---|---|---|---|
+| 꽃뿔 | [guardian-spring-rage.png](../art/b/monsters/guardian-spring-rage.png) | 1296×1213 | [scene-spring-trail.png](../art/b/backgrounds/scene-spring-trail.png) · 부러진 가지의 분홍 가시 |
+| 햇살깃 | [guardian-summer-rage.png](../art/b/monsters/guardian-summer-rage.png) | 1358×1159 | [scene-summer-trail.png](../art/b/backgrounds/scene-summer-trail.png) · 한 점에서 뻗은 협곡의 그을음 |
+| 낙엽관 | [guardian-autumn-rage.png](../art/b/monsters/guardian-autumn-rage.png) | 1312×1199 | [scene-autumn-trail.png](../art/b/backgrounds/scene-autumn-trail.png) · 낙엽 속 작은 뼈 |
+| 서리날개 | [guardian-winter-rage.png](../art/b/monsters/guardian-winter-rage.png) | 1312×1199 | [scene-winter-trail.png](../art/b/backgrounds/scene-winter-trail.png) · 설원의 날개 자국과 얼음 송곳 |
+
+후속 작업으로 체력 50% 미만에서 격노 그림으로 전환하고, ‘수호자의 흔적’ 칸에 계절별 배경을 연결해 주세요. 런타임 변환과 미리 불러오기, 휴대폰 플레이 검증은 아직 진행하지 않았습니다.
+
+## 2026-12-15 첫 번째 전달분과 이전 기록
+
+
+**첫 번째 전달분 V2: 길별 방어15＋공용 자세3, 상점7, 모래시계1, 모닥불을 뺀 쉼터1 — 총27개를 준비했습니다.** [방어·상점·모래시계·쉼터 전달 안내](#dec15delivery)를 먼저 읽으세요. 이전 납품48개와 PWA 파생본1개도 그대로 보존했습니다.
 
 **이전 배치 납품 기록입니다.** 요청 이미지48개와 동일 그림의 PWA192px 파생본1개를 납품했습니다. 기존17개에, 최신 IMAGE_REQUESTS에 추가된 물품6·장비15·문장10개를 포함한 수입니다.
 
