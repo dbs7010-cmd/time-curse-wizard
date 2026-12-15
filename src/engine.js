@@ -10,7 +10,7 @@ import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_R
 import { hasCombo,COMBOS } from './combos.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
 // Guardian: a big body early that wears down through the middle seasons (max HP lost after seasons 2~5).
-export const TALENT_FADE={guardian:18};
+export const TALENT_FADE={guardian:40};
 // Chance that a season's second roadside fork is a small event instead (2026-12-13: less repetition).
 export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};

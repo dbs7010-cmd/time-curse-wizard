@@ -444,7 +444,7 @@ function renderConclusion(panel){
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
       const foe=enemyStats(state,state.reward.corpse),minions=state.minions||[],raise=h('div','corpse-raise');
-      const note=h('p','corpse-note');note.append(icon('skull'),h('strong','','시체 '+minions.length+' / 2'));
+      const note=h('p','corpse-note');note.append(icon('skull'),h('strong','','시체 '+minions.length+' / '+corpseLimit(state)));
       raise.append(note,h('p','corpse-copy',foe.name+'의 몸이 아직 식지 않았다.'));
       if(minions.length<corpseLimit(state)){const b=button('시체로 일으키기','primary corpse-button',()=>act({type:'raise'}));b.id='raise-corpse';b.disabled=busy;raise.append(b);}
       else minions.forEach((m,i)=>{const b=button(m.name+' 보내고 일으키기 (Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+')','text-button corpse-button',()=>act({type:'raise',replace:i}));b.disabled=busy;raise.append(b);});
