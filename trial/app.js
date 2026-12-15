@@ -1,4 +1,4 @@
-import { COMBOS, hasCombo as comboOn, comboOnTake } from '../src/combos.js';
+import { COMBOS, hasCombo as comboOn, comboOnTake, slotCombos } from '../src/combos.js';
 import { comboActions, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
@@ -394,7 +394,8 @@ function renderActions(){
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
-    cell.append(action,h('span','skill-name',legendOf(state,id)?legendName(id,legendOf(state,id)):data.name));return cell;
+    let shownName=legendOf(state,id)?legendName(id,legendOf(state,id)):data.name;if(id===TALENTS[state.talent].start)shownName=comboTile(cell,action,'basic',shownName);
+    cell.append(action,h('span','skill-name'+(action.classList.contains('combo-on')?' combo-name-on':''),shownName));return cell;
   };
   const guardTile=id=>{
     const cell=h('div','skill-cell'),action=button('','skill',()=>act({type:'battle',id}));
@@ -405,7 +406,8 @@ function renderActions(){
     const emblem=skillArt(guardArtId(state),icon(guardOf(state).icon,true));emblem.classList.add('skill-emblem');
     action.append(emblem,h('span','skill-badge',stock+'/'+cap));
     cell.dataset.tip=id;
-    cell.append(action,h('span','skill-name',guardOf(state).name));return cell;
+    const shownName=comboTile(cell,action,'guard',guardOf(state).name);
+    cell.append(action,h('span','skill-name'+(action.classList.contains('combo-on')?' combo-name-on':''),shownName));return cell;
   };
   // Five slots: basic attack, guard, then three free slots (empty ones stay visible).
   const start=talentOf(state).start,free=knownSpells(state).filter(id=>id!==start);
@@ -472,7 +474,7 @@ function renderConclusion(panel){
       // 2026-12-11 user (comment): no line under any card; long-press shows it.
       choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
       // A card that opens a follow-up, or one that a past pick opened, wears a small link mark.
-      {const c=data.skill&&comboOnTake(state,data.skill);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark','조합 · '+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+c.name+': '+c.text;}}
+      {const c=data.skill&&comboOnTake(state,data.skill);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+c.name+': '+c.text;}}
       if(data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
@@ -626,6 +628,14 @@ window.addEventListener('resize',()=>placeCoach());
 // 2026-12-15 (user: "조합이 될 때 이펙트 모션이 좋으면"): a short gold burst with the combo's name when one
 // switches on. It sits over the screen without taking taps and leaves in 1.8s, so it never blocks play.
 let combosSeen=null;
+// A combo renames the button it changes (gold), and holding it says what changed.
+function comboTile(cell,action,slot,baseName){
+  const list=slotCombos(state,slot);if(!list.length)return baseName;
+  action.classList.add('combo-on');action.append(h('span','combo-ribbon',list.length>1?'조합 '+list.length:'조합'));
+  cell.dataset.tip='combo:'+slot;cell.dataset.tipText=baseName+' → '+list.map(c=>c.name).join(' · ')+'\n'+list.map(c=>c.name+': '+c.text).join('\n');
+  return list.at(-1).name;
+}
+const slotName=slot=>slot==='guard'?guardOf(state).name:slot==='basic'?SKILLS[TALENTS[state.talent].start]?.name:'새 버튼';
 function comboCheck(){
   if(!state||menu){combosSeen=null;return;}
   const on=Object.keys(COMBOS).filter(id=>comboOn(state,id));
@@ -633,10 +643,12 @@ function comboCheck(){
   combosSeen={run:state.seed,ids:on};
 }
 function comboBurst(c){
-  const el=h('div','combo-burst');el.append(h('div','combo-ring'),h('div','combo-eyebrow','조합'),h('div','combo-name',c.name),h('div','combo-text',c.text));
+  const el=h('div','combo-burst');const from=slotName(c.slot);el.append(h('div','combo-ring'),h('div','combo-eyebrow',c.slot==='action'?'조합 · 새 버튼':'조합 · '+from+' →'),h('div','combo-name',c.name),h('div','combo-text',c.text));
   document.body.append(el);void sound.effect('sfx-combo');setTimeout(()=>el.remove(),settings.reducedMotion?1200:1900);
 }
 // 2026-12-15 (user: 검 소리·시체 공격 소리 등 감각에 맞게): each skill family has its own hit sound.
+// 2026-12-16 (user: 네크면 네크답게, 뿅뿅거리지 않게): each talent winds up with its own foley.
+const CAST_SOUND={mage:'cast-mage',guardian:'cast-guard',necromancer:'cast-necro',alchemist:'cast-alch'};
 const FAMILY_SOUND={fire:'sfx-fire',meteor:'sfx-fire',arcane:'sfx-arcane',arcaneBig:'sfx-arcane',ice:'sfx-ice',blizzard:'sfx-ice',iceCage:'sfx-ice',shatter:'sfx-shatter',
   slash:'blade-hit',slashBig:'blade-hit',counter:'blade-hit',gale:'blade-hit',rune:'sfx-rune',runeBig:'sfx-rune',bash:'sfx-bash',bashBig:'sfx-bash',charge:'sfx-charge',chargeBig:'sfx-charge',
   thorn:'sfx-thorn',thornBig:'sfx-thorn',dark:'sfx-dark',bone:'sfx-bone',boneBig:'sfx-bone',wisp:'sfx-wisp',wispBig:'sfx-wisp',zap:'sfx-zap',zapBig:'sfx-zap',venom:'sfx-venom',mist:'sfx-venom',mistBig:'sfx-venom',vial:'sfx-blast',blast:'sfx-blast'};
@@ -743,7 +755,7 @@ async function act(action){
       renderLog([{icon:SKILLS[action.id]?.icon||actionIcons[action.id],text:action.id==='guard'?guardOf(state).name:SKILLS[action.id]?.name||actionNames[action.id]}]);
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
-      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'&&SKILLS[event.spell]?.kind==='blade'?'blade-cast':event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
