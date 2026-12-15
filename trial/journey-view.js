@@ -1,5 +1,5 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
-import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, talentOf, passiveBrief } from '../src/skills.js';
+import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill, TALENT_FADE } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS, SEASON_RULES } from '../src/content.js';
 import { springStory } from './journey.js';
@@ -219,6 +219,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     }
     content.prepend(card);content.append(grid);
     const chips=(title,items)=>{if(!items.length)return;const row=h('div','info-chips');for(const [text,cls,tip,tipText] of items){const c=h('span','info-chip'+(cls?' '+cls:''),text);if(tip)c.dataset.tip=tip;if(tipText){c.dataset.tip=c.dataset.tip||'note';c.dataset.tipText=tipText;}row.append(c);}content.append(h('p','info-section',title),row);};
+    {const g=guardOf(state),st=stanceOf(state);chips('방어',[[g.name,'core','',g.name+'\n'+g.text],...(st?[[st.name,'on','',st.name+'\n'+st.text]]:[])]);}
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
     chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,3)+Math.min(state.build.passives[c.b]||0,3);return [on?c.name:c.name+' '+n+'/6',on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv3 · '+c.text];}));
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
