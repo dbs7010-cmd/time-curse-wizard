@@ -38,6 +38,7 @@ function rewardArtId(id,data){
   return id;
 }
 // 2026-12-15 (user: 방어 이미지가 다 같음): each talent's guard shows its own picture.
+const SAND_ART=new URL('../art-runtime/ui/hourglass.webp',import.meta.url).href;
 const GUARD_ART={mage:'manaWard',spellblade:'edgeGuard',guardian:'bulwark',necromancer:'denseArmor',alchemist:'evasion'};
 const guardArtId=s=>GUARD_ART[s?.talent]||'guard';
 function skillArt(id,fallback,cls){const src=skillIconUrl(id);if(!src)return fallback;const img=document.createElement('img');img.src=src;img.alt='';img.className='skill-art '+(cls||'');img.setAttribute('aria-hidden','true');img.decoding='async';return img;}
@@ -248,7 +249,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
-  {const sand=state.supplies?.sand??SAND_MAX,chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='모래시계\n기술마다 모래를 써요. 없으면 체력으로 치러요.';chip.setAttribute('aria-label','모래 '+sand+' / '+SAND_MAX);chip.append(h('span','sand-glyph','⧗'),h('span','',sand+'/'+SAND_MAX));states.append(chip);}
+  {const sand=state.supplies?.sand??SAND_MAX,chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='모래시계\n기술마다 모래를 써요. 없으면 체력으로 치러요.';chip.setAttribute('aria-label','모래 '+sand+' / '+SAND_MAX);const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','',sand+'/'+SAND_MAX));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
