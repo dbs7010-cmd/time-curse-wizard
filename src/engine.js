@@ -394,7 +394,8 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
   if(kind==='item'){
     // Three item cards (skills: two); when the items run out, skills fill the gap.
     // The first card raises one of the talent's own abilities when one is left (they are the stronger ones).
-    const own=pathAbility(state),path=stats.filter(id=>own&&EQUIPMENT[id]?.passive===own),mine=path.length?path:stats.filter(id=>EQUIPMENT[id]?.talent===state.talent);
+    // No path pick (2026-12-15): items for any ability the hero already grows come first, so a mixed build is fed.
+    const path=stats.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=path.length?path:stats.filter(id=>EQUIPMENT[id]?.talent===state.talent);
     const selected=mine.length?[pick(mine)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}return selected;
   }
   if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
