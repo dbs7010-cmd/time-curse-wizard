@@ -15,3 +15,26 @@ test('ordinary wins count toward the score as the run goes',()=>{
   for(let n=0;n<200&&!(s.flags.kills>=2);n++)s=step(s,choosePolicy(s,1)).state;
   assert.ok(s.flags.kills>=2);assert.ok(runScore(s)>0);
 });
+
+import { trackRun, rankCheck, RANK_RULES } from '../src/score.js';
+test('real runs pass the ranking check at every save; forged jumps, skipped lands and rushed runs do not',()=>{
+  let passed=0,ended=false;
+  for(const [seed,talent] of [[5,'mage'],[9,'guardian'],[21,'necromancer']]){
+    let s=newRun(seed,talent,1),track=null,t=0;
+    for(let n=0;n<3000&&s.scene!=='finale'&&!s.dead;n++){
+      s=step(s,choosePolicy(s,1)).state;t+=RANK_RULES.msPerLand;track=trackRun(track,s,t);
+      if(s.dead||s.scene==='dead')break;
+      const r=rankCheck(s,track,t);assert.ok(r.ok,talent+' stage '+s.stage+' node '+s.node+' '+r.reason);passed++;
+    }
+    if(s.scene==='finale')ended=true;
+  }
+  assert.ok(passed>50);
+  const s=newRun(3,'mage',3);const forged={...s,stage:3,scene:'finale',completed:[0,1,2,3],flags:{...s.flags,kills:20}};
+  assert.equal(rankCheck(forged,trackRun(null,forged,0),10*60_000).reason,'skipped');
+  let tr=null;for(let st=0;st<=3;st++)tr=trackRun(tr,{...forged,stage:st},st*1000);
+  assert.equal(rankCheck(forged,tr,5000).reason,'fast');
+  assert.ok(rankCheck(forged,tr,10*60_000).ok);
+  assert.equal(rankCheck({...forged,flags:{kills:99}},tr,10*60_000).reason,'kills');
+  assert.equal(rankCheck({...forged,completed:[0,3]},tr,10*60_000).reason,'order');
+  assert.equal(rankCheck(forged,tr,10*60_000,['spellblade']).reason,'talent');
+});

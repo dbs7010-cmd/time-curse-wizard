@@ -12,7 +12,7 @@ import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
 import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload } from './rules.js';
 import { claimClear } from './achievements.js';
-import { runScore } from './score.js';
+import { runScore, trackRun, rankCheck } from './score.js';
 
 initializeApp();
 const db=getFirestore(),auth=getAuth();
@@ -91,9 +91,15 @@ const handlers={
       const ref=runs(uid),snap=await tx.get(ref),old=snap.exists?snap.data():null;
       if(old&&old.savedAt>=savedAt)return {saved:false,reason:'stale'};
       if(old&&old.deadRun===runId&&!parsed.death)return {saved:false,reason:'dead'};
-      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null)});
-      // Ranking: each player's best run score, read from the run as saved (src/score.js).
-      if(!parsed.death){const score=runScore(parsed.state,{achievements:0}),sref=db.collection('scores').doc(uid),best=await tx.get(sref);
+      // The trail of this run's saves (server time, not the device's) for the ranking check.
+      const now=Date.now(),track=trackRun(old?.track,parsed.state,now);
+      // Ranking: each player's best run score, read from the run as saved (src/score.js), only
+      // when rankCheck finds the run plausible. Reads happen before any write in a transaction.
+      const prof=!parsed.death?await tx.get(users(uid)):null,owned=prof?publicProfile(prof.exists?prof.data():emptyProfile()).unlockedTalents:null;
+      const check=parsed.death?{ok:false,reason:'dead'}:rankCheck(parsed.state,track,now,owned);
+      const sref=db.collection('scores').doc(uid),best=check.ok?await tx.get(sref):null;
+      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null),track,rank:check.ok?'ok':check.reason});
+      if(check.ok){const score=runScore(parsed.state,{achievements:0});
         if(score>0&&(!best.exists||score>(best.data().best||0)))tx.set(sref,{best:score,talent:String(parsed.state.talent||''),difficulty:Number(parsed.state.difficulty)||0,part:parsed.state.part===2?2:1,name:'여행자 '+uid.slice(-4).toUpperCase(),updatedAt:Date.now()});}
       return {saved:true};
     });
