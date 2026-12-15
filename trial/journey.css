@@ -1208,3 +1208,10 @@ body[data-mode="journey"] .skill.combo-on{border-color:#e6c35c!important;box-sha
 body[data-mode="journey"] .skill .combo-ribbon{position:absolute;top:2px;left:2px;padding:1px 5px;border-radius:6px;background:#e6c35c;color:#1b140a;font-size:10px;font-weight:800;line-height:1.3;z-index:3}
 body[data-mode="journey"] .skill-name.combo-name-on{color:#f1d27a!important;font-weight:750}
 body[data-mode="journey"] .identity h2{white-space:nowrap!important;font-size:clamp(13px,3.9vw,17px)!important}
+/* v25 (2026-12-16, user: 능력치는 능력치처럼 보이게): abilities are round stat medals, skills square paintings. */
+body[data-mode="journey"] .ability-medal{position:relative;display:grid;place-items:center;width:46px!important;height:46px!important;margin:4px auto;border-radius:50%!important;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--tone) 38%,#141b18),#0e1311 72%);border:2px solid var(--tone);box-shadow:0 0 0 2px #0b0f0d,0 0 10px color-mix(in srgb,var(--tone) 45%,transparent);flex:none}
+body[data-mode="journey"] .ability-medal svg{width:22px;height:22px;stroke:var(--tone);color:var(--tone);margin-top:-8px}
+body[data-mode="journey"] .ability-medal .ability-word{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:800;line-height:1;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+body[data-mode="journey"] .reward-option[data-ability="true"]{border-style:solid}
+body[data-mode="journey"] .reward-option[data-ability="true"] .reward-rarity{color:var(--tone,#d8cfa8)}

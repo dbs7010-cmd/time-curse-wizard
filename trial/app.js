@@ -33,6 +33,18 @@ const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.class
 // B skill icons carry their own brass frame; fall back to the line icon when a skill has none.
 // 2026-12-14 user: every reward, shard, item and path card shows a painted icon, never a bare line icon.
 const BATTLE_SHARD_ART={firstWard:'manaWard',frozenHand:'rot',emberHandful:'ember',venomSand:'venomDart',dawnMist:'evasion',headStart:'focus'};
+// 2026-12-16 (user: "스킬이랑 능력치 그림이 비슷해서 헷갈려, 능력치는 능력치처럼 보이게"): an ability is a
+// round stat medal in its stat's colour with a plain symbol and its effect word, never a painting.
+// Skills keep their square paintings. Colours match the stat row (공격 주황, 방어 노랑, 치명 빨강, 회피 초록).
+const ABILITY_TONE={might:'#f0913a',ironhide:'#e6c35c',precision:'#e25555',evasion:'#6cc070',vitality:'#e8708e',renewal:'#4fc3a1',
+  embers:'#f07a3a',blastSalt:'#f07a3a',frostHeart:'#6cc6ef',venomGland:'#8fd14f',thorns:'#8fd14f',graveInk:'#a77be8',wispChorus:'#a9d8f0',
+  corpseLord:'#c9d6b4',corpseThrone:'#c9d6b4',resonance:'#8f9cf0',echoRune:'#8f9cf0',pairedRunes:'#8f9cf0',edgeDrive:'#d9e2ec',linkArt:'#d9e2ec',
+  mirrorEdge:'#e6c35c',counterCore:'#e6c35c',reservoir:'#7fb6e6',chargeWeight:'#f0b04a',gearTrain:'#c4a46a',reagentArt:'#8fd14f'};
+const isAbility=id=>SKILLS[id]?.type==='passive';
+function abilityEmblem(id,cls){
+  const medal=h('span','ability-medal '+(cls||''));medal.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');
+  medal.append(icon(SKILLS[id]?.icon||'spark'),h('span','ability-word',SKILLS[id]?.name||''));return medal;
+}
 function rewardArtId(id,data){
   if(data?.skill==='guard')return guardArtId(state);
   if(data?.skill)return data.skill;
@@ -483,7 +495,8 @@ function renderConclusion(panel){
       const tag=data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):['equipment','passive'].includes(data.type)?data.kind:grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
-      choice.append(h('small','reward-rarity',tag),skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+      if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
+      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate?.type==='fusion'){

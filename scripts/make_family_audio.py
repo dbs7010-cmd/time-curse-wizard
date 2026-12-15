@@ -218,6 +218,39 @@ def foe_mage():
     return lp(noise(.55), 1600)*np.sin(np.pi*np.clip(t/.5, 0, 1))**2+hp(grains(.55, 14, 2500, 6500, (.003, .007), (.05, .45)), 1500)*.6+thump(.55, 100, 45, .06, .5)
 
 
+# ---- interface cues (2026-12-16, user: "띠리링 이런 것도 별로"): no melodies, no chimes ------
+def ui_reward():
+    # A pouch set down: a soft thud and a few coins settling.
+    t = t_of(.5)
+    coins = grains(.5, 7, 2600, 5200, (.01, .03), (.04, .28), (.2, .5))
+    return thump(.5, 110, 50, .06, .7)+lp(noise(.5), 900)*env(t, .002, .03)*.6+coins
+
+
+def ui_upgrade():
+    # Something settles into place: a dust rush, then a low weighty knock.
+    t = t_of(.7)
+    rush = bp(noise(.7), 600, 2600)*np.clip(t/.18, 0, 1)**2*np.exp(-np.maximum(0, t-.18)/.04)
+    knock = np.zeros_like(t); place(knock, thump(.5, 120, 50, .08, 1.2)+lp(noise(.5), 1200)*env(t_of(.5), .001, .02), .18)
+    return room(rush*.8+knock, .35, .25, 2500)
+
+
+def ui_heal():
+    # A slow warm breath in and out.
+    t = t_of(.9)
+    return room(lp(noise(.9), 900)*np.sin(np.pi*np.clip(t/.85, 0, 1))**2*1.1, .5, .3, 2000)
+
+
+def ui_guard():
+    # A blow caught on a guard: a muffled knock, no ringing.
+    t = t_of(.4)
+    return thump(.4, 130, 55, .06, 1.1)+bp(noise(.4), 400, 1800)*env(t, .001, .035)
+
+
+def ui_focus():
+    t = t_of(.6)
+    return bp(noise(.6), 500, 2000)*np.sin(np.pi*np.clip(t/.55, 0, 1))**2*.9
+
+
 def write(name, data, level=.75):
     data = data-np.mean(data)
     peak = np.max(np.abs(data)) or 1
@@ -238,4 +271,9 @@ if __name__ == '__main__':
     for name, make in CASTS.items():
         write('cast-'+name, make(), .55)
     write('foe-mage', foe_mage(), .7)
+    write('reward', ui_reward(), .55)
+    write('upgrade', ui_upgrade(), .6)
+    write('heal', ui_heal(), .45)
+    write('guard', ui_guard(), .6)
+    write('focus', ui_focus(), .45)
     print('wrote', len(FAMILIES)+len(CASTS))
