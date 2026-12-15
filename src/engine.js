@@ -396,7 +396,11 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // The first card raises one of the talent's own abilities when one is left (they are the stronger ones).
     // No path pick (2026-12-15): items for any ability the hero already grows come first, so a mixed build is fed.
     const path=stats.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=path.length?path:stats.filter(id=>EQUIPMENT[id]?.talent===state.talent);
-    const selected=mine.length?[pick(mine)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}return selected;
+    // 2026-12-16 (point check: 수호자 got '장비 반격' first five times): the item taken last time is not the lead
+    // card again when another fits, and the three cards come in a shuffled order.
+    const last=state.inventory?.at(-1),fresh=mine.filter(id=>id!==last),lead=fresh.length?fresh:mine;
+    const selected=lead.length?[pick(lead)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}
+    const order=[];while(selected.length)order.push(selected.splice(selected.indexOf(pick(selected)),1)[0]);return order;
   }
   if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
     return [pick(skillOffers(state,'runeEdge')),pick(blades),pick([...passive,...stats])];
