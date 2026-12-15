@@ -43,8 +43,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const p=anchor(target),columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*80:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
-    const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'78px':blocked?'46px':'64px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
-    const minor=label&&typeof amount!=='string'?keep(scene.add.text(p.x+offset,p.y+4,label,{fontFamily:'Pretendard, sans-serif',fontSize:'26px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
+    const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'98px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
+    const minor=label&&typeof amount!=='string'?keep(scene.add.text(p.x+offset,p.y+4,label,{fontFamily:'Pretendard, sans-serif',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
     if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(110),ease:'Back.easeOut'});}
     scene.tweens.add({targets:minor?[text,minor]:[text],...(motion()?{y:'-=46'}:{}),alpha:0,duration:motion()?380/speed():160,delay:motion()?300/speed():380,onComplete:()=>{discard(text);if(minor)discard(minor);}});
   }
@@ -150,15 +150,18 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
   // toward the foe; wisps hover over the hero's shoulder. They step in when they strike.
   function placeAllies(height,ground,stage){
     corpses=new Map();wisps=[];
-    const list=(encounter?.minions||[]).slice(0,2);
+    // 2026-12-15 (user: 시체도 이상하고): enemy pictures standing in for corpses read as more enemies.
+    // Corpses now live only on their cards under the painting (name, health, attack); none on the field.
+    const list=[];
     list.forEach((m,i)=>{
       const key=enemyKey(m.id,stage,false);if(!key||!scene.textures.exists(key))return;
-      const sprite=keep(scene.add.image(0,0,key).setDepth(i?5.4:5.6).setFlipX(true).setTint(0xb8a4e6).setAlpha(.94));
-      // 2026-12-15 (user: 네크 얼굴 가림): corpses stand between the hero and the enemy, behind the hero.
-      const box={w:220,h:Math.min(height*.24,230)},x=W*(.5+.13*i),base=Math.min(height-20,ground+30-i*18);
+      const sprite=keep(scene.add.image(0,0,key).setDepth(i?5.4:5.6).setFlipX(true).setTint(0x8fe8cf).setAlpha(.9));
+      // 2026-12-15 (user: 시체도 이상하고): raised corpses read as the hero's own: ghost-green, smaller,
+      // on the hero's side of the field (not at the enemy's feet), each over a green grave glow.
+      const box={w:180,h:Math.min(height*.2,190)},x=W*(.4+.12*i),base=Math.min(height-20,ground-6-i*26);
       const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);
       sprite.setOrigin(.5,1).setScale(scale).setData('scale',scale).setPosition(x,base);
-      const shadow=keep(scene.add.ellipse(x,base-3,sprite.displayWidth*.7,14,0x05090b,.4).setDepth(sprite.depth-.1));
+      const shadow=keep(scene.add.ellipse(x,base-3,sprite.displayWidth*.8,18,0x3fd8a8,.35).setDepth(sprite.depth-.1));
       corpses.set(m.name,{sprite,shadow});
       if(motion())idle.push(scene.tweens.add({targets:sprite,y:base-5,duration:1300+i*200,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
     });

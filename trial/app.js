@@ -251,7 +251,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
-  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='모래시계\n기술마다 모래를 써요. 없으면 체력으로 치러요.';chip.setAttribute('aria-label','모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','',sand+'/'+sandMax(state)));states.append(chip);}
+  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='기술 모래\n기술을 쓸 때마다 모래가 줄어요(⧗ 숫자만큼). 기본 공격·방어는 공짜.\n다 떨어지면 체력으로 대신 내요. 계절이 바뀌거나 쉼터에서 다시 차요.';chip.setAttribute('aria-label','기술 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word','기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
@@ -297,7 +297,11 @@ function renderLog(lines){
     const lines=state.battle.log.slice(-3);if(shown&&lines.at(-1)===shown)lines.pop();
     // 2026-12-15 (user: 겨울의 탑처럼 심플하게): one line of what happened, then the enemy's next move.
     for(const text of lines.slice(-1))feed.append(h('p','prose-line',text));
-    if(shown){const tell=h('p','prose-tell');tell.append(icon('eye'),h('span','tell',shown));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown);feed.append(tell);}
+    // 2026-12-15 (user: 텍스트에 힌트가 너무 약해): the enemy's move opens with a short tag that says
+    // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
+    if(shown){const move=intent(state),tag=move.preparing?['끊기','2번 이상 때리면 끊겨요','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술이 껍질을 뚫어요','pierce']:move.heavy?['막기','방어하면 크게 줄어요','guard']:move.hits>=3?['연타','막아도 절반만 줄어요','flurry']:['기회','지금 공격하세요','open'];
+      const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
+      tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);feed.append(tell);}
     return;
   }
   delete feed.dataset.prose;
@@ -359,7 +363,7 @@ function renderActions(){
     // In battle a skill is just its icon: uses left as a corner badge, cooldown as a dark veil.
     // The name stays in aria-label/title; holding the button opens the full description.
     action.append(emblem);
-    const sand=sandCost(id);if(sand){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':''),'⧗'+sand);action.append(badge);}
+    const sand=sandCost(id);if(sand){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':''));const mini=h('img','sand-mini');mini.src=SAND_ART;mini.alt='';badge.append(mini,h('span','',sandShort(state,id)?'체력':String(sand)));action.append(badge);}
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
@@ -554,8 +558,8 @@ function fitFrame(){
 // Each tip shows once per device (localStorage), sits over the bottom panel, and closes on a tap.
 const GUIDE_KEY='tcw.guide.v1';
 const GUIDE={
-  battle:'적 머리 위 말풍선이 다음 행동이에요. 보고 막을지 칠지 고르세요.',
-  sand:'기술은 모래를 써요. 모래가 다 떨어지면 체력으로 대신 내요.',
+  battle:'아래 금색 상자가 적의 다음 행동이에요. 왼쪽 글자(막기·끊기·연타·뚫기·기회)대로 대응하세요.',
+  sand:'기술 칸의 모래시계 숫자만큼 "기술 모래"가 줄어요. 다 떨어지면 체력으로 대신 내요.',
   guard:'방어는 이번 공격을 크게 줄여요. 묵직한 공격 예고가 보이면 방어하세요.',
   reward:'카드를 꾹 누르면 설명이 나와요.',
   fork:'고른 길에 따라 다음에 나오는 것이 달라져요.',
