@@ -2,7 +2,7 @@ import { comboActions, partOf } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
@@ -10,6 +10,7 @@ import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { isNative, platform, account, cloud, nativeServices } from '../src/native.js';
+import { recordScore, localScores } from './scores.js';
 import { enemyStatuses, heroStatuses } from '../src/statuses.js';
 import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
@@ -89,7 +90,8 @@ async function claimEndingGems(runId){
   if(r.status==='granted'){profile=r.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
   return r;
 }
-const journeyViews=createJourneyViews({h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
+let lastScore=null; // the run score shown on the death screen
+const journeyViews=createJourneyViews({lastScore:()=>lastScore,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
 // The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
 function showPrologue(step,page=0){
   document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';
@@ -560,26 +562,40 @@ function fitFrame(){
   const stage=$('#battle-painting').getBoundingClientRect().height;
   body.style.setProperty('--frame',Math.max(110,Math.floor(stage-spill-2))+'px');
 }
-// 2026-12-15 (user: 겜 첫 시작한 사람은 가이드): one short tip the first time each thing appears.
-// Each tip shows once per device (localStorage), sits over the bottom panel, and closes on a tap.
-const GUIDE_KEY='tcw.guide.v1';
-const GUIDE={
-  battle:'아래 금색 상자가 적의 다음 행동이에요. 왼쪽 글자(막기·끊기·연타·뚫기·기회)대로 대응하세요.',
-  sand:'기술 칸의 모래시계 숫자만큼 "기술 모래"가 줄어요. 다 떨어지면 체력으로 대신 내요.',
-  guard:'방어는 이번 공격을 크게 줄여요. 묵직한 공격 예고가 보이면 방어하세요.',
-  reward:'카드를 꾹 누르면 설명이 나와요.',
-  fork:'고른 길에 따라 다음에 나오는 것이 달라져요.',
-};
+// 2026-12-15 (user: 튜토리얼은 클릭에 따른 상호작용으로 핵심만 딱 하고 사라지게): a coach mark
+// lights the real button with a dim around it and a one-line bubble. 'tap' steps end when that
+// button is pressed (the press still does its job); the others end on any tap. Once per device.
+const GUIDE_KEY='tcw.coach.v1';
+const GUIDE=[
+  {id:'attack',when:s=>s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'기본 공격을 눌러 보세요',tap:true},
+  {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적이 다음에 할 행동이에요. 왼쪽 글자대로 대응하세요'},
+  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'묵직한 공격이 와요. 방어를 눌러 보세요',tap:true},
+  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술은 모래를 써요. 다 쓰면 체력으로 내요'},
+  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나를 고르세요. 꾹 누르면 설명이 나와요',tap:true},
+  {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길을 고르세요. 무엇이 나올지는 고른 뒤에 알아요',tap:true},
+];
 const guideSeen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(GUIDE_KEY)||'[]'));}catch{return new Set();}})();
-let guideOpen=null;
-function maybeGuide(){
-  if(menu||!state||busy||guideOpen?.isConnected)return;
-  const order=state.scene==='battle'?['battle','sand','guard']:state.scene==='reward'||startShardOffers(state).length?['reward']:state.scene==='story'&&currentNode(state)?.choices?.length?['fork']:[];
-  const id=order.find(k=>!guideSeen.has(k));if(!id)return;
-  const tip=h('div','guide-tip');tip.setAttribute('role','status');tip.append(h('span','',GUIDE[id]),h('small','','눌러서 닫기'));
-  tip.addEventListener('click',()=>{guideSeen.add(id);try{localStorage.setItem(GUIDE_KEY,JSON.stringify([...guideSeen]));}catch{}tip.remove();guideOpen=null;maybeGuide();});
-  document.body.append(tip);guideOpen=tip;
+let coach=null;
+function closeCoach(mark){if(!coach)return;if(mark){guideSeen.add(coach.id);try{localStorage.setItem(GUIDE_KEY,JSON.stringify([...guideSeen]));}catch{}}document.removeEventListener('pointerdown',coach.onDown,true);coach.layer.remove();coach=null;}
+function placeCoach(){
+  if(!coach)return;const el=document.querySelector(coach.selector);if(!el||!el.getClientRects().length){closeCoach(false);return;}
+  const r=el.getBoundingClientRect(),pad=6,{ring,bubble}=coach;
+  Object.assign(ring.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  const below=r.top<window.innerHeight*.45;bubble.dataset.side=below?'below':'above';
+  bubble.style.left=Math.max(12,Math.min(window.innerWidth-12-bubble.offsetWidth,r.left+r.width/2-bubble.offsetWidth/2))+'px';
+  bubble.style.top=(below?r.bottom+pad+12:r.top-pad-12-bubble.offsetHeight)+'px';
 }
+function maybeGuide(){
+  if(menu||!state||busy){closeCoach(false);return;}
+  if(coach){placeCoach();return;}
+  const step=GUIDE.find(g=>!guideSeen.has(g.id)&&g.when(state));if(!step)return;
+  const selector=step.target(state);if(!document.querySelector(selector))return;
+  const layer=h('div','coach'),ring=h('div','coach-ring'),bubble=h('div','coach-bubble',step.text);layer.append(ring,bubble);bubble.setAttribute('role','status');
+  const onDown=e=>{const hit=e.target.closest?.(selector);if(step.tap&&!hit)return;guideSeen.add(step.id);try{localStorage.setItem(GUIDE_KEY,JSON.stringify([...guideSeen]));}catch{}setTimeout(()=>{if(coach?.id===step.id)closeCoach(false);},0);};
+  document.addEventListener('pointerdown',onDown,true);document.body.append(layer);
+  coach={id:step.id,selector,layer,ring,bubble,onDown};requestAnimationFrame(placeCoach);
+}
+window.addEventListener('resize',()=>placeCoach());
 function render(){
   document.body.dataset.scene=menu?'menu':startShardOffers(state).length?'reward':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
@@ -642,7 +658,7 @@ async function act(action){
       else if(next){curtain=raiseCurtain(LAND_CARDS[state.stage+1]||'',(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name,next.location,next.season,3200,SEASON_RULES[state.stage+1]);await Promise.all([state.stage<MAX_PLAYABLE_STAGE?renderer.prepare(portraitEpisode(state.talent,state.stage+1)):null,curtain.held]);}
       else{curtain=raiseCurtain('되짚는 길의 끝','시간의 탑','탑 앞','tower',2800);await curtain.held;}
     }
-    result=step(previous,action);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
+    result=step(previous,action);if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death')lastScore=recordScore(previous);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){
@@ -732,6 +748,19 @@ $('#history-open').onclick=()=>{
   const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
   for(const a of ACHIEVEMENTS){const chip=h('span','achievement-chip'+(held.includes(a.id)?' on':''),a.name);chip.dataset.tip=a.name;chip.dataset.tipText='보석 '+a.gems;box.append(chip);}
   content.append(box);
+  // Ranking: this device's best runs, and the shared ranking when signed in to the app.
+  const rank=h('div','rank-list');rank.append(h('p','achievement-head','랭킹'));content.append(rank);
+  const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'')+(e.part===2?' · 2부':'');
+  const mine=localScores().slice(0,5);const local=h('div','rank-group');local.append(h('p','rank-sub','내 최고 기록'));
+  if(!mine.length)local.append(h('p','rank-empty','아직 기록이 없어요.'));
+  mine.forEach((e,i)=>{const row=h('p','rank-row');row.append(h('span','rank-no',String(i+1)),h('span','rank-name',label(e)+(e.ended?' · 엔딩':'')),h('strong','rank-score',e.score.toLocaleString('ko-KR')));local.append(row);});
+  rank.append(local);
+  const shared=h('div','rank-group');shared.append(h('p','rank-sub','전체 랭킹'));rank.append(shared);
+  if(!cloud.leaderboard||!signIn.user)shared.append(h('p','rank-empty','앱에서 로그인하면 전체 랭킹에 올라가요.'));
+  else{const wait=h('p','rank-empty','불러오는 중…');shared.append(wait);cloud.leaderboard().then(r=>{wait.remove();
+    for(const [i,e] of (r?.top||[]).entries()){const row=h('p','rank-row'+(e.me?' me':''));row.append(h('span','rank-no',String(i+1)),h('span','rank-name',e.name+' · '+label(e)),h('strong','rank-score',Number(e.best).toLocaleString('ko-KR')));shared.append(row);}
+    if(r?.mine)shared.append(h('p','rank-mine','내 순위 '+r.mine.rank+'위 · '+Number(r.mine.best).toLocaleString('ko-KR')+'점'));
+  }).catch(()=>{wait.textContent='랭킹을 불러오지 못했어요.';});}
 };
 $('#settings-open').onclick=()=>{
   const content=dialog('설정'),list=h('div','settings-list');content.append(list);

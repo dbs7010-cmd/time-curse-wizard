@@ -1062,3 +1062,26 @@ body[data-mode="journey"] .corpse-card img{filter:sepia(1) hue-rotate(110deg) sa
 .skill-link{margin:6px 0 0;font-size:13px;color:#d8b36a}
 .skill-link.from{color:#7fc7a3}
 body[data-mode="journey"] .reward-option{position:relative}
+/* 2026-12-15 coach marks: the real button lit through a dim, one short bubble, gone on tap. */
+.coach{position:fixed;inset:0;z-index:70;pointer-events:none}
+.coach-ring{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px #0008;outline:2px solid #f2d27a;animation:coach-pulse 1.4s ease-in-out infinite;transition:all .18s ease-out}
+@keyframes coach-pulse{0%,100%{outline-offset:0}50%{outline-offset:5px}}
+.coach-bubble{position:fixed;max-width:min(300px,calc(100vw - 24px));padding:9px 13px;border-radius:12px;background:#f6e7b8;color:#2a2112;font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 6px 20px #0008;animation:coach-in .25s ease-out}
+.coach-bubble[data-side="below"]::before,.coach-bubble[data-side="above"]::after{content:'';position:absolute;left:50%;margin-left:-7px;border:7px solid transparent}
+.coach-bubble[data-side="below"]::before{top:-14px;border-bottom-color:#f6e7b8}
+.coach-bubble[data-side="above"]::after{bottom:-14px;border-top-color:#f6e7b8}
+@keyframes coach-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.coach-ring,.coach-bubble{animation:none}}
+/* 2026-12-15 run score and ranking */
+.run-score-box{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0}
+.run-score{font-size:20px;color:#f2d27a;text-align:center;margin:4px 0}
+.run-score-parts{font-size:11.5px;color:#c9bfa6}
+.rank-list{margin-top:14px}
+.rank-group{margin:6px 0 10px}
+.rank-sub{font-size:12px;color:#c9bfa6;margin:4px 0}
+.rank-row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:6px 10px;border-radius:10px;background:#0a1210aa;font-size:13px}
+.rank-row.me{outline:1px solid #f2d27a}
+.rank-no{width:18px;color:#f2d27a;font-weight:700}
+.rank-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-score{color:#f2d27a}
+.rank-empty,.rank-mine{font-size:12.5px;color:#c9bfa6;margin:4px 0}

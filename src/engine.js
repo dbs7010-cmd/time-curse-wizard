@@ -408,6 +408,7 @@ function win(state, events) {
     events.push({type:'victory',text:ENDING.lastWords});return;
   }
   const boss = Boolean(enemyStats(state).boss);
+  if(!boss)state.flags.kills=(Number.isInteger(state.flags.kills)?state.flags.kills:0)+1; // for the run score (src/score.js)
   state.player.xp+=boss?14:6;
   while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,LEVEL_UP);events.push({type:'upgrade'});}
   state.player.coins += Math.round(((boss ? 20 : 7)+(state.battle.elite?ELITE.coins:0))*(SEASON_RULES[state.stage]?.coinMul||1)*(state.omen==='goldWind'?OMEN_RULES.goldCoins:1));

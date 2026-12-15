@@ -10,6 +10,7 @@ import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
 import { earned, achievement, ACHIEVEMENTS } from '../src/achievements.js';
+import { recordScore } from './scores.js';
 
 // Endings reached on this device, per talent and difficulty (no effect on the next run).
 const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1',PART_TWO_KEY='tcw.clears2.v1';
@@ -32,7 +33,7 @@ function recordClear(state){
     return {count:entry.count,fresh};}catch{return {count:1,fresh:[]};}
 }
 export function heldAchievements(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||'[]');}catch{return [];}}
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -126,9 +127,8 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
       const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;page+=1;rerender();};
       const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);pageTap={body,advance:()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}}};
-      // No skip-all: the story is read to its last page before the journey starts. A tap while a
-      // line is typing only finishes that line.
-      const go=button(last?'길을 나선다':'다음','primary',()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
+      // 2026-12-15 (user): a tap anywhere turns the page; the button skips the rest and sets out.
+      const go=button(last?'길을 나선다':'건너뛰기','primary',()=>{if(!ready())return;start(talent,level);});
       go.id='begin-journey';go.disabled=isBusy();
       const back=button(page?'이전':'뒤로','text-button',()=>{if(page){page-=1;}else step='difficulty';rerender();});
       view.append(body,go,back);
@@ -183,7 +183,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   }
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
-    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title',partOf(state)===2?'다시, 되짚는 겨울':'다시, 첫 번째 봄'));}
+    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title',partOf(state)===2?'다시, 되짚는 겨울':'다시, 첫 번째 봄'));{const sc=lastScore();if(sc?.total)view.append(h('p','run-score','이번 여정 점수 '+sc.total.toLocaleString('ko-KR')));}}
     else if(state.scene==='threshold'){
       view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
@@ -198,8 +198,9 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);pageTap={body,advance};
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
-      const {count,fresh}=recordClear(state);
+      const {count,fresh}=recordClear(state);const sc=recordScore(state,{achievements:fresh.length});
       view.append(h('p','ending-record',(partOf(state)===2?'두 번째 이야기 · ':'')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      {const row=h('div','run-score-box');row.append(h('strong','run-score','점수 '+sc.total.toLocaleString('ko-KR')),h('small','run-score-parts','적 '+sc.kills+' · 수호자 '+sc.guardians+' · 엔딩 '+sc.ending+(sc.achievements?' · 업적 '+sc.achievements:'')+' · 난이도 ×'+sc.mult));view.append(row);}
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
       if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
         const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);

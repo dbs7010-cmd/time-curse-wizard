@@ -33,6 +33,7 @@ export const cloud={
   profile:()=>api('profile'),
   loadRun:()=>api('loadRun'),
   saveRun:(run,savedAt)=>api('saveRun',{run,savedAt}),
+  leaderboard:()=>api('leaderboard'),
   deleteAccount:()=>api('deleteAccount'),
 };
 
