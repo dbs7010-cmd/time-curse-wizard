@@ -32,16 +32,17 @@ try:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.goto(f'http://127.0.0.1:{server.server_port}/art-preview/december-15.html')
         p.wait_for_function("document.body.dataset.ready==='true'", timeout=60000)
-        check('All 14 unique delivery images decoded', p.evaluate('new Set([...document.images].map(i=>i.src)).size===14 && [...document.images].every(i=>i.complete&&i.naturalWidth>0)'))
-        check('Five defense cards present', p.locator('#guards .asset').count() == 5)
+        check('All 27 unique delivery images decoded', p.evaluate('new Set([...document.images].map(i=>i.src)).size===27 && [...document.images].every(i=>i.complete&&i.naturalWidth>0)'))
+        check('15 defense cards present', p.locator('#guards .asset').count() == 15)
+        check('Three common stance cards present', p.locator('#stances .asset').count() == 3)
         check('Seven shop illustrations present', p.locator('#shop .asset').count() == 7)
         check('Hourglass displayed at native 16 and 20 CSS pixels', p.evaluate("[...document.querySelectorAll('.chip img')].map(i=>i.getBoundingClientRect().width).join(',')==='16,20'"))
         check('Two tiny hourglass raster inspections', p.evaluate("[...document.querySelectorAll('canvas')].map(c=>c.width).join(',')==='16,20'"))
-        for section in ['guards', 'shop', 'hourglass', 'camp']:
+        for section in ['guards', 'stances', 'shop', 'hourglass', 'camp']:
             p.locator('#' + section).screenshot(path=str(O / (section + '.jpg')), type='jpeg', quality=94)
         p.locator('#matte').click()
         check('Light matte toggle responds', p.locator('#matte').get_attribute('aria-pressed') == 'true')
-        for section in ['guards', 'shop', 'hourglass']:
+        for section in ['guards', 'stances', 'shop', 'hourglass']:
             p.locator('#' + section).screenshot(path=str(O / (section + '-light.jpg')), type='jpeg', quality=94)
         p.locator('#matte').click()
         for width in [390, 430]:
@@ -52,6 +53,7 @@ try:
         p.set_viewport_size({'width': 1280, 'height': 1000})
         p.screenshot(path=str(O / 'overview.jpg'), full_page=True, type='jpeg', quality=86)
         check('No JavaScript errors', not errors)
+        check('Current rest is the water-clock image', p.locator('#camp img').get_attribute('src').endswith('/scene-water-clock.webp'))
         browser.close()
 finally:
     server.shutdown()

@@ -1,9 +1,10 @@
 {
   "status": "DONE",
-  "passed": 11,
+  "passed": 13,
   "checks": [
-    "All 14 unique delivery images decoded",
-    "Five defense cards present",
+    "All 27 unique delivery images decoded",
+    "15 defense cards present",
+    "Three common stance cards present",
     "Seven shop illustrations present",
     "Hourglass displayed at native 16 and 20 CSS pixels",
     "Two tiny hourglass raster inspections",
@@ -12,7 +13,8 @@
     "390px images fit their card bounds",
     "430px no horizontal overflow",
     "430px images fit their card bounds",
-    "No JavaScript errors"
+    "No JavaScript errors",
+    "Current rest is the water-clock image"
   ],
   "errors": [],
   "scope": "Chromium art viewer on desktop and 390/430px viewports; dark/light mattes, 16/20px hourglass.",

@@ -19,7 +19,7 @@ for (const asset of assets) {
   const file = document.createElement('code'); file.textContent = `${asset.id}.webp · ${asset.w}×${asset.h}`;
   const desc = document.createElement('p'); desc.className = 'desc'; desc.textContent = asset.descriptionKo;
   caption.append(name, file, desc); card.append(matte, caption);
-  document.querySelector(asset.role === 'guard' ? '#guards' : asset.role === 'shop' ? '#shop' : '#camp').append(card);
+  document.querySelector(asset.role === 'guard' ? '#guards' : asset.role === 'stance' ? '#stances' : asset.role === 'shop' ? '#shop' : '#camp').append(card);
 }
 const hourglass = assets.find(a => a.role === 'hourglass');
 for (const size of [16, 20]) {

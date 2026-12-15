@@ -19,11 +19,17 @@ def check(name, result):
     checks.append(name)
 
 
-expected = {'guard-mage', 'guard-spellblade', 'guard-guardian', 'guard-necromancer',
-            'guard-alchemist', *(f'shop-gems-{n}' for n in range(1, 6)),
-            'shop-pass', 'shop-bundle', 'ui-hourglass', 'scene-camp-fire'}
-check('Exactly the 14 requested basenames', {a['id'] for a in M['assets']} == expected)
-check('Five original generation PNGs', len(S['sources']) == 5)
+expected = {'guard-flameWard', 'guard-veil', 'guard-frostArmor', 'guard-sidestep', 'guard-runeWard',
+            'guard-parry', 'guard-hold', 'guard-thornArmor', 'guard-brace', 'guard-boneWall',
+            'guard-wispGuard', 'guard-smoke', 'guard-smokeVeil', 'guard-deviceWall', 'guard-default',
+            'stance-firm', 'stance-riposte', 'stance-poise', *(f'shop-gems-{n}' for n in range(1, 6)),
+            'shop-pass', 'shop-bundle', 'ui-hourglass', 'scene-water-clock'}
+check('Exactly the 27 current basenames', {a['id'] for a in M['assets']} == expected)
+check('Nine generation PNGs including four new sources', len(S['sources']) == 9 and S['newGenerationPngs'] == 4)
+check('15 path defense cards and three common stance cards',
+      sum(a['role'] == 'guard' for a in M['assets']) == 15 and sum(a['role'] == 'stance' for a in M['assets']) == 3)
+check('Old camp original is marked rejected provenance only',
+      next(s for s in S['sources'] if s['id'] == 'camp')['historicalRejected'] is True)
 for s in S['sources']:
     p = R / s['file']
     check(s['id'] + ': original PNG hash', sha(p) == s['sha256'])
@@ -39,6 +45,11 @@ for e in M['assets']:
         check(e['id'] + ': visible non-placeholder content', int((a[:, :, 3] > 128).sum()) > im.width * im.height * .2)
     else:
         check(e['id'] + ': opaque scene', int(a[:, :, 3].min()) == 255)
+    if e['role'] in ('guard', 'stance'):
+        check(e['id'] + ': 512px runtime icon with identical bytes', im.size == (512, 512) and
+              e['runtimeFile'] == 'art-runtime/skill/' + e['id'] + '.webp' and sha(R / e['runtimeFile']) == e['sha256'])
+    for alias in e.get('compatibilityAliases', []):
+        check(alias + ': alias uses current water-clock image', sha(R / alias) == e['sha256'])
     check(e['id'] + ': source hash', sha(R / e['source']) == e['sourceSha256'])
     check(e['id'] + ': native extracted PNG hash', sha(R / e['nativeFramePng']) == e['nativeFrameSha256'])
     x, y, w, h = e['extractRegion']; cx, cy, cw, ch = e['atlasCell']
@@ -48,10 +59,18 @@ for e in M['assets']:
     check(e['id'] + ': original alpha and visible pixels preserved',
           np.array_equal(source[:, :, 3], frame[:, :, 3]) and
           np.array_equal(source[:, :, :3][source[:, :, 3] > 8], frame[:, :, :3][source[:, :, 3] > 8]))
-check('14 different image hashes', len({e['sha256'] for e in M['assets']}) == 14)
+check('27 different active image hashes', len({e['sha256'] for e in M['assets']}) == 27)
+legacy = {a['id']: a for a in json.loads((R / 'art/b-source/codex-2026-12-15/delivery-v1.json').read_text())['assets']}
+for e in M['assets']:
+    if e['role'] in ('shop', 'hourglass'):
+        check(e['id'] + ': previously delivered art is unchanged', e['sha256'] == legacy[e['id']]['sha256'])
+scene = next(a for a in M['assets'] if a['role'] == 'scene')
+check('Rejected campfire no longer used at legacy scene path', sha(R / 'art/b/scene-camp-fire.webp') != legacy['scene-camp-fire']['sha256'])
+check('Replacement scene has exact portrait dimensions', (scene['w'], scene['h']) == (1440, 1800))
 check('All deliverables under GitHub blob limit', all((R / e['file']).stat().st_size < 100_000_000 for e in M['assets']))
 report = {'status': 'DONE', 'passed': len(checks), 'checks': checks,
-          'deliveredWebps': 14, 'unalteredGenerationPngs': 5, 'nativeExtractPngs': 14,
+          'activeImages': 27, 'runtimeIcons': 18, 'newGenerationPngs': 4, 'newOrRenamedNativeExtractPngs': 19,
+          'visualReviewByCodex': 'Water-clock rest contains no fire/camp props or characters; defense/stance shapes are distinct.',
           'gameplayIntegrationTested': False, 'physicalPhoneTested': False,
           'scope': 'Art file integrity only. Actual browser rendering is recorded separately.'}
 (R / 'docs/ART_2026_12_15_QA.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

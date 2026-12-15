@@ -1,6 +1,6 @@
 # 최신 추가분
 
-**추가 배치 2026-12-15**: [방어·상점·UI·쉼터14개 사전](IMAGE_DELIVERY_2026-12-15.json)과 [Claude 전달 안내](../../docs/IMAGE_DELIVERY.md#dec15delivery). 아래 기존106개 목록은 유지합니다.
+**추가 배치 2026-12-15 V2**: [길별 방어15·자세3·상점7·UI1·물시계 쉼터1 사전](IMAGE_DELIVERY_2026-12-15.json)과 [Claude 전달 안내](../../docs/IMAGE_DELIVERY.md#dec15delivery). 아래 기존106개 목록은 유지합니다.
 
 최종 보스·누락 아이콘·스토어·엔딩 추가분은 [추가 납품 카탈로그](../ASSET_ADDITIONS_CATALOG.md)와 [출처·해시 사전](../IMAGE_ADDITIONS.json)을 우선 확인하세요. 기존 B안 기본 에셋은 아래 기록을 보존합니다.
 
@@ -431,7 +431,7 @@
 | 시간 회귀 일러스트<br>`entry:death-backdrop` | 깨진 모래시계와 사라지는 시간의 여운 | death | 전투 배경으로 재활용하지 않는다. UI 글자는 별도. |
 | 타이틀 일러스트<br>`entry:title-backdrop` | 시간과 계절의 여정을 암시하는 판타지 풍경 | title | 전투 배경으로 재활용하지 않는다. UI 글자는 별도. |
 | 재회 일러스트<br>`entry:reunion-illustration` | 청년과 과거 연인의 재회를 암시하는 장면. 저주 해제·최종 대사·새 정체를 확정하지 않는다 | ending | 전투 배경으로 재활용하지 않는다. UI 글자는 별도. |
-| 발견한 보급 상자<br>`entry:vignette-cache` | 돌 위에 열린 철테 상자와 보상 주머니·작은 결정 | reward | 불투명한 전투 사이 삽화. 이벤트 상단의 이미지 창 안에 사용하며 전투 캐릭터 위에 투명 소품처럼 덮지 않는다. 계절 공통 근접 정물이다. |
+| 발견한 보급 상자<br>`entry:vignette-cache` | 돌 위에 열린 철테 상자와 보상 주머니·작은 결정 | reward | 불투명한 전투 사이 삽화. 이벤트 상단의 이미지 창 안에 사용하며 전투 캐릭터 위에 투명 소품처럼 덮지 않는다. 과거 정물이며 최신 사용자 지시에 따라 쉼터 사용 제외. 대신 scene-water-clock.webp를 사용한다. |
 | 잠깐의 야영<br>`entry:vignette-rest` | 낮은 불씨, 돌 화덕, 담요와 찻잔의 휴식 정물 | rest | 불투명한 전투 사이 삽화. 이벤트 상단의 이미지 창 안에 사용하며 전투 캐릭터 위에 투명 소품처럼 덮지 않는다. 계절 공통 근접 정물이다. |
 | 마법서를 펼친 자리<br>`entry:vignette-study` | 펼친 책, 황동 모래시계·측정 도구와 빛나는 구슬 | upgrade | 불투명한 전투 사이 삽화. 이벤트 상단의 이미지 창 안에 사용하며 전투 캐릭터 위에 투명 소품처럼 덮지 않는다. 계절 공통 근접 정물이다. |
 | 길 위의 보급 작업대<br>`entry:vignette-workshop` | 약병·약초·작은 저울·도구와 가죽 짐의 보급 정물 | merchant | 불투명한 전투 사이 삽화. 이벤트 상단의 이미지 창 안에 사용하며 전투 캐릭터 위에 투명 소품처럼 덮지 않는다. 계절 공통 근접 정물이다. |
@@ -441,14 +441,14 @@
 | 그림 / 키 | 무엇을 그렸나 | 사용 위치 | 주의 |
 |---|---|---|---|
 | 소품 아틀라스 · event-props<br>`entry:event-props` | 여러 그림을 한 파일에 담은 묶음. 통째로 게임에 표시하지 말고 아래 frameId와 실제 좌표로 개별 그림을 가져온다. | asset-loading | 동일 간격 격자로 재분할하지 않는다. 각 atlas.json의 frames 사용. |
-| 모닥불<br>`frame:event-props/campfire` | 돌 고리 안의 작은 불과 말린 담요의 투명 단독 소품. | rest, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 돌 제단<br>`frame:event-props/altar` | 황동 별 장식과 그릇이 놓인 낮은 돌 제단의 투명 단독 소품. | study, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 닫힌 상자<br>`frame:event-props/chest-closed` | 철테와 자물쇠가 있는 나무 상자의 투명 단독 소품. | cache, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 열린 상자<br>`frame:event-props/chest-open` | 뚜껑이 열린 같은 나무 상자와 따뜻한 안쪽 빛의 투명 단독 소품. | cache, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 상인의 짐<br>`frame:event-props/merchant-pack` | 담요와 작은 약병을 단 가죽 배낭의 투명 단독 소품. | merchant, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 봉인된 연구 편지<br>`frame:event-props/research-letter` | 붉은 밀랍 봉인과 끈이 있는 접힌 편지의 투명 단독 소품. | story, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 강화 구슬<br>`frame:event-props/upgrade-orb` | 황동 받침 위의 다면 푸른 구슬의 투명 단독 소품. | upgrade, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
-| 보상 주머니<br>`frame:event-props/reward-pouch` | 황동 동전 몇 개가 보이는 열린 가죽 주머니의 투명 단독 소품. | reward, story-choice | 해당 계절 이벤트 배경 위에 작게 배치하거나 보상 창에 사용. full-scene vignette와 같은 장면에 중복으로 쌓지 않는다. |
+| 모닥불 (쉼터 사용 제외)<br>`frame:event-props/campfire` | 돌 고리 안의 작은 불과 말린 담요의 투명 단독 소품. | rest, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 돌 제단<br>`frame:event-props/altar` | 황동 별 장식과 그릇이 놓인 낮은 돌 제단의 투명 단독 소품. | study, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 닫힌 상자<br>`frame:event-props/chest-closed` | 철테와 자물쇠가 있는 나무 상자의 투명 단독 소품. | cache, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 열린 상자<br>`frame:event-props/chest-open` | 뚜껑이 열린 같은 나무 상자와 따뜻한 안쪽 빛의 투명 단독 소품. | cache, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 상인의 짐<br>`frame:event-props/merchant-pack` | 담요와 작은 약병을 단 가죽 배낭의 투명 단독 소품. | merchant, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 봉인된 연구 편지<br>`frame:event-props/research-letter` | 붉은 밀랍 봉인과 끈이 있는 접힌 편지의 투명 단독 소품. | story, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 강화 구슬<br>`frame:event-props/upgrade-orb` | 황동 받침 위의 다면 푸른 구슬의 투명 단독 소품. | upgrade, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
+| 보상 주머니<br>`frame:event-props/reward-pouch` | 황동 동전 몇 개가 보이는 열린 가죽 주머니의 투명 단독 소품. | reward, story-choice | 보존된 과거 소품. 최신 사용자 지시에 따라 쉼터에 사용하지 않는다. 새 쉼터는 scene-water-clock.webp. |
 
 ## items
 

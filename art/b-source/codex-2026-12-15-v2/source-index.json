@@ -1,0 +1,112 @@
+{
+  "batchId": "codex-2026-12-15-v2",
+  "sources": [
+    {
+      "id": "guards",
+      "file": "art/b-source/codex-2026-12-15/guards.png",
+      "w": 1536,
+      "h": 1024,
+      "sha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "bytes": 2222575,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-a2ffc68b-5c1d-4f94-9565-a4c32beb7085.png",
+      "promptRecord": "art/b-source/codex-2026-12-15/generation-record.json",
+      "historicalRejected": false
+    },
+    {
+      "id": "shop-gems-a",
+      "file": "art/b-source/codex-2026-12-15/shop-gems-a.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "cab7487ea57139721e036b159452c3f0b585876c4f8a6d416ed8127754dee089",
+      "bytes": 1816962,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-9edcdaf5-2c3e-4b7a-ae9e-62d80910d2f7.png",
+      "promptRecord": "art/b-source/codex-2026-12-15/generation-record.json",
+      "historicalRejected": false
+    },
+    {
+      "id": "shop-special",
+      "file": "art/b-source/codex-2026-12-15/shop-special.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "a44b02758eee426576d927037dc9e8167d22d2aac62cca664d1453bd3484df7f",
+      "bytes": 1713664,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-24181b6c-aef0-4563-a6f9-b6bb1d6109d2.png",
+      "promptRecord": "art/b-source/codex-2026-12-15/generation-record.json",
+      "historicalRejected": false
+    },
+    {
+      "id": "hourglass",
+      "file": "art/b-source/codex-2026-12-15/hourglass.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "20aee330d66ffcd7f79f4c45676cb1b478331905934e51a591488af5d7a67354",
+      "bytes": 912926,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-643a04ae-d2fb-4185-a022-77d2a811f69a.png",
+      "promptRecord": "art/b-source/codex-2026-12-15/generation-record.json",
+      "historicalRejected": false
+    },
+    {
+      "id": "camp",
+      "file": "art/b-source/codex-2026-12-15/camp.png",
+      "w": 1122,
+      "h": 1402,
+      "sha256": "03d81ec7992cfb1673cf87d5819f94f897ecfb443e2c4b8b68e6c69c3f634959",
+      "bytes": 2504272,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-b2a77ab4-f782-4c87-bee6-a47f7c9454ee.png",
+      "promptRecord": "art/b-source/codex-2026-12-15/generation-record.json",
+      "historicalRejected": true
+    },
+    {
+      "id": "path-guards-a",
+      "file": "art/b-source/codex-2026-12-15-v2/path-guards-a.png",
+      "w": 1536,
+      "h": 1024,
+      "sha256": "f0130d99726cf0b7783f314df1e81cad9c93c1591bbc8e4e9c7eace580d77619",
+      "bytes": 2650827,
+      "origin": "OpenAI image_gen.imagegen; selected output PNG copied unchanged",
+      "originalOutputBasename": "exec-48fe3817-c537-41ed-85f8-20db0e3e4896.png",
+      "promptRecord": "art/b-source/codex-2026-12-15-v2/generation-record.json"
+    },
+    {
+      "id": "path-guards-b",
+      "file": "art/b-source/codex-2026-12-15-v2/path-guards-b.png",
+      "w": 1536,
+      "h": 1024,
+      "sha256": "8c6c659165b2dbf978e88e680608b3c574ba7bf3871021ea401d2d4c7d6ec4c1",
+      "bytes": 2068482,
+      "origin": "OpenAI image_gen.imagegen; selected output PNG copied unchanged",
+      "originalOutputBasename": "exec-e6f5d87f-027f-452f-8173-03706c7c0d7f.png",
+      "promptRecord": "art/b-source/codex-2026-12-15-v2/generation-record.json"
+    },
+    {
+      "id": "stances",
+      "file": "art/b-source/codex-2026-12-15-v2/stances.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "653959af2c9e14be2a7179fdbe00698f81a05415b6e1ed47a51f40732adafe26",
+      "bytes": 1850094,
+      "origin": "OpenAI image_gen.imagegen; selected output PNG copied unchanged",
+      "originalOutputBasename": "exec-0a11bd8f-bdd4-49a1-b058-052e1c66dd27.png",
+      "promptRecord": "art/b-source/codex-2026-12-15-v2/generation-record.json"
+    },
+    {
+      "id": "water-clock-rest",
+      "file": "art/b-source/codex-2026-12-15-v2/water-clock-rest.png",
+      "w": 1122,
+      "h": 1402,
+      "sha256": "ba907ef7b54da87b8c3bed79bdbc555aa22589584cedf6ee3740026345688a22",
+      "bytes": 3178226,
+      "origin": "OpenAI image_gen.imagegen; selected output PNG copied unchanged",
+      "originalOutputBasename": "exec-c24ff0c3-453e-4939-9b09-750de087f48b.png",
+      "promptRecord": "art/b-source/codex-2026-12-15-v2/generation-record.json"
+    }
+  ],
+  "newGenerationPngs": 4,
+  "rights": "New generated B game art; no Winter Tower original asset included.",
+  "historicalNote": "The original camp.png is retained as provenance only, marked historicalRejected; do not load it. Current rest scene is water-clock-rest.png."
+}

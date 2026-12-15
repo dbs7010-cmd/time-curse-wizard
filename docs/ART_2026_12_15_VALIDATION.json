@@ -1,0 +1,21 @@
+{
+  "status": "DONE",
+  "activeImages": 27,
+  "newGenerationPngs": 4,
+  "newImagesThisRevision": 15,
+  "reusedImages": 12,
+  "runtimeIcons": 18,
+  "assetChecks": 295,
+  "browserChecks": 13,
+  "syntaxCheck": "passed",
+  "unitTests": 119,
+  "unitFailures": 0,
+  "webBuildFiles": 114,
+  "webBuildVersion": "566c92262340",
+  "gameSourceChanged": false,
+  "handoffLinksResolve": true,
+  "restScene": "scene-water-clock.webp",
+  "legacyRestAliasUpdated": true,
+  "physicalPhoneTested": false,
+  "gameplayIntegrationTested": false
+}
