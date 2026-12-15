@@ -68,6 +68,11 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     if(values.refill){const item=h('span','choice-effect');item.append(icon('clock'),h('span','','기술·방어 보충'));list.append(item);}
     return list;
   }
+  // 2026-12-15 (user: 프롤로그 화면 터치로 다음): a tap anywhere on the screen (the painting too)
+  // turns the page of the prologue and the epilogue; buttons and open windows keep their own taps.
+  let pageTap=null;
+  document.addEventListener('click',event=>{const tap=pageTap;if(!tap||!tap.body.isConnected){pageTap=null;return;}
+    if(event.target.closest('button,a,input,dialog,[role="dialog"],#tabbar,.modal'))return;tap.advance();});
   // Start flow, one page each: title → character (portrait) → difficulty → the first spring.
   let step='title',talent='mage',page=0;
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>unlocked().includes(id);
@@ -111,7 +116,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       // A tap that lands right after the page appears (a double tap on the button before it) is ignored.
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
       const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;page+=1;rerender();};
-      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);
+      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);pageTap={body,advance:()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}}};
       // No skip-all: the story is read to its last page before the journey starts. A tap while a
       // line is typing only finishes that line.
       const go=button(last?'길을 나선다':'다음','primary',()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
@@ -177,7 +182,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const writer=typewriter(text,lines[endPage],{instant:reduced(),tick});
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
       const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;endPage+=1;repaint();};
-      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);
+      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);pageTap={body,advance};
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
       const {count,fresh}=recordClear(state);

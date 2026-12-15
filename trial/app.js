@@ -550,6 +550,26 @@ function fitFrame(){
   const stage=$('#battle-painting').getBoundingClientRect().height;
   body.style.setProperty('--frame',Math.max(110,Math.floor(stage-spill-2))+'px');
 }
+// 2026-12-15 (user: 겜 첫 시작한 사람은 가이드): one short tip the first time each thing appears.
+// Each tip shows once per device (localStorage), sits over the bottom panel, and closes on a tap.
+const GUIDE_KEY='tcw.guide.v1';
+const GUIDE={
+  battle:'적 머리 위 말풍선이 다음 행동이에요. 보고 막을지 칠지 고르세요.',
+  sand:'기술은 모래를 써요. 모래가 다 떨어지면 체력으로 대신 내요.',
+  guard:'방어는 이번 공격을 크게 줄여요. 묵직한 공격 예고가 보이면 방어하세요.',
+  reward:'카드를 꾹 누르면 설명이 나와요.',
+  fork:'고른 길에 따라 다음에 나오는 것이 달라져요.',
+};
+const guideSeen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(GUIDE_KEY)||'[]'));}catch{return new Set();}})();
+let guideOpen=null;
+function maybeGuide(){
+  if(menu||!state||busy||guideOpen?.isConnected)return;
+  const order=state.scene==='battle'?['battle','sand','guard']:state.scene==='reward'||startShardOffers(state).length?['reward']:state.scene==='story'&&currentNode(state)?.choices?.length?['fork']:[];
+  const id=order.find(k=>!guideSeen.has(k));if(!id)return;
+  const tip=h('div','guide-tip');tip.setAttribute('role','status');tip.append(h('span','',GUIDE[id]),h('small','','눌러서 닫기'));
+  tip.addEventListener('click',()=>{guideSeen.add(id);try{localStorage.setItem(GUIDE_KEY,JSON.stringify([...guideSeen]));}catch{}tip.remove();guideOpen=null;maybeGuide();});
+  document.body.append(tip);guideOpen=tip;
+}
 function render(){
   document.body.dataset.scene=menu?'menu':startShardOffers(state).length?'reward':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
   $('#settings-open').disabled=busy;$('#history-open').disabled=busy;
@@ -560,6 +580,7 @@ function render(){
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();
+  if(journeyMode)maybeGuide();
   if(journeyMode&&paintingReady)renderer.statusAura?.(!menu&&state?.scene==='battle'?enemyStatuses(state).map(st=>st.id):[]);
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);

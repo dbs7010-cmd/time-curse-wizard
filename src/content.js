@@ -73,9 +73,10 @@ export const ENEMIES = {
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
-  {name:'어려움',hp:1.12,attack:1.24,climb:.12},
-  {name:'악몽',hp:1.18,attack:1.35,climb:.14},
-  {name:'종말',hp:1.22,attack:1.5,climb:.165}];
+  // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
+  {name:'어려움',hp:1.16,attack:1.33,climb:.13},
+  {name:'악몽',hp:1.2,attack:1.42,climb:.14},
+  {name:'종말',hp:1.24,attack:1.47,climb:.15}];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.

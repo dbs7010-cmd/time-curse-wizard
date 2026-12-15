@@ -1029,3 +1029,7 @@ body[data-mode="journey"] #details .shop-pile.art img.shop-pack-art{width:52px;h
 body[data-mode="journey"] #details .shop-banner-art{width:46px;height:46px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
 /* 2026-12-15: a locked talent opens in its own small window. */
 body[data-mode="journey"] #details .shop-talent.solo{max-width:220px;margin:8px auto 0}
+/* 2026-12-15 first-run guide: one short tip at a time, over the bottom panel. */
+.guide-tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 180px);transform:translateX(-50%);z-index:60;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#f6e7b8;color:#2a2112;border:2px solid #c9a95c;box-shadow:0 8px 24px #000a;font-size:14.5px;line-height:1.45;cursor:pointer;animation:guide-in .25s ease-out}
+.guide-tip small{font-size:11.5px;color:#6b5a35;text-align:right}
+@keyframes guide-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
