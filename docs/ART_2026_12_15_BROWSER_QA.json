@@ -1,0 +1,21 @@
+{
+  "status": "DONE",
+  "passed": 11,
+  "checks": [
+    "All 14 unique delivery images decoded",
+    "Five defense cards present",
+    "Seven shop illustrations present",
+    "Hourglass displayed at native 16 and 20 CSS pixels",
+    "Two tiny hourglass raster inspections",
+    "Light matte toggle responds",
+    "390px no horizontal overflow",
+    "390px images fit their card bounds",
+    "430px no horizontal overflow",
+    "430px images fit their card bounds",
+    "No JavaScript errors"
+  ],
+  "errors": [],
+  "scope": "Chromium art viewer on desktop and 390/430px viewports; dark/light mattes, 16/20px hourglass.",
+  "physicalPhoneTested": false,
+  "gameplayIntegrationTested": false
+}

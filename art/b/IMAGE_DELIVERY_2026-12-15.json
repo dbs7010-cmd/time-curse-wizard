@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "batchId": "codex-2026-12-15",
+  "sourceIndex": "art/b-source/codex-2026-12-15/source-index.json",
+  "request": "docs/art-requests/codex-art-2026-12-15.md",
+  "style": "Approved B: clean ink, matte three-value cel shading, aged brass frames for guard cards only",
+  "scope": "14 delivered art files. Claude integrates UI and verifies actual gameplay on its game branch.",
+  "assets": [
+    {
+      "id": "guard-mage",
+      "nameKo": "마력 장막",
+      "file": "art/b/guard-mage.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "guard",
+      "descriptionKo": "펼친 마법서 앞을 반투명 청록 육각 장막이 가린다.",
+      "integrationKo": "GUARD_ART.mage",
+      "source": "art/b-source/codex-2026-12-15/guards.png",
+      "sourceSha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "atlasCell": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "extractRegion": [
+        29,
+        11,
+        479,
+        479
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/guard-mage.png",
+      "nativeFrameSha256": "292407904a08ed1d9583c242a96bbc139a625e4b72cdf7fe119d0aa6a80526fa",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "d8ec8bd5a49bfb8d3c0509ac28ca44669e5469f9629e84fd3814f130585c1edb",
+      "bytes": 260342
+    },
+    {
+      "id": "guard-spellblade",
+      "nameKo": "받아치기",
+      "file": "art/b/guard-spellblade.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "guard",
+      "descriptionKo": "비스듬히 세운 검에서 공격이 튕기며 푸른 불꽃이 튄다.",
+      "integrationKo": "GUARD_ART.spellblade",
+      "source": "art/b-source/codex-2026-12-15/guards.png",
+      "sourceSha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "atlasCell": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "extractRegion": [
+        529,
+        11,
+        478,
+        479
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/guard-spellblade.png",
+      "nativeFrameSha256": "ba8b05ee72b7125895c6d448f88fdb7f57af6d8191fa2fa86e846bd38b974f41",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "714a66c2d50e37ea84259d350be50504558afe378ebd7fc24563c1bfd32108c9",
+      "bytes": 227486
+    },
+    {
+      "id": "guard-guardian",
+      "nameKo": "버티기",
+      "file": "art/b/guard-guardian.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "guard",
+      "descriptionKo": "커다란 방패를 땅에 박아 버티며 돌바닥에 균열이 생긴다.",
+      "integrationKo": "GUARD_ART.guardian",
+      "source": "art/b-source/codex-2026-12-15/guards.png",
+      "sourceSha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "atlasCell": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "extractRegion": [
+        1029,
+        11,
+        478,
+        479
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/guard-guardian.png",
+      "nativeFrameSha256": "2ab53b8b71630ff07b68440abd32e83a2d411c8323d453ec2e917bea3b84de8e",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "5b016c9aaafa1c34837b4d63740ca109bd8a9cfff23e7049469841427c0eda92",
+      "bytes": 256002
+    },
+    {
+      "id": "guard-necromancer",
+      "nameKo": "뼈 방벽",
+      "file": "art/b/guard-necromancer.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "guard",
+      "descriptionKo": "바닥에서 솟은 갈비뼈가 아치형 벽을 이루고 보랏빛 기운이 감돈다.",
+      "integrationKo": "GUARD_ART.necromancer",
+      "source": "art/b-source/codex-2026-12-15/guards.png",
+      "sourceSha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "atlasCell": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "extractRegion": [
+        29,
+        514,
+        479,
+        481
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/guard-necromancer.png",
+      "nativeFrameSha256": "673281c1f292cdf4d4b3ad1553c11567c72ed60e1a9e03b70dcb2e0db793f1b7",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "81b9267a64c5bba4e9988a5b8fa3ff68e821de9fedb7afb67736c929f1b36805",
+      "bytes": 279788
+    },
+    {
+      "id": "guard-alchemist",
+      "nameKo": "연막",
+      "file": "art/b/guard-alchemist.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "guard",
+      "descriptionKo": "깨진 약병에서 회색과 연두색 연기가 따로 피어오른다.",
+      "integrationKo": "GUARD_ART.alchemist",
+      "source": "art/b-source/codex-2026-12-15/guards.png",
+      "sourceSha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "atlasCell": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "extractRegion": [
+        529,
+        514,
+        477,
+        481
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/guard-alchemist.png",
+      "nativeFrameSha256": "42d5964f93c4cd9173d2fcc387d2f83f4fbdcfdf352b3e387f2e97a79da23f16",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "05197fb43517cbf99f17a22188105a40955ee1c03f0c7e37bc30071773ac76d0",
+      "bytes": 239310
+    },
+    {
+      "id": "shop-gems-1",
+      "nameKo": "작은 보석 주머니",
+      "file": "art/b/shop-gems-1.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "갈색 가죽 주머니에 청록 보석 몇 알이 담겨 있다.",
+      "integrationKo": "commerce-view.js: 보석 상품 1",
+      "source": "art/b-source/codex-2026-12-15/shop-gems-a.png",
+      "sourceSha256": "cab7487ea57139721e036b159452c3f0b585876c4f8a6d416ed8127754dee089",
+      "atlasCell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "extractRegion": [
+        106,
+        127,
+        418,
+        433
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-gems-1.png",
+      "nativeFrameSha256": "95f9881c8d189ae4d816d50ccc1cd31072b7d3f7eb718a8cc718ce578dc32945",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "bb169e11ad5925d56005300f62c5296f5af6f58c64f1fc43f8ebb7ac36cac5e3",
+      "bytes": 243062
+    },
+    {
+      "id": "shop-gems-2",
+      "nameKo": "푸른 보석 주머니",
+      "file": "art/b/shop-gems-2.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "황동 고리가 달린 더 큰 남색 주머니에서 파란 보석이 넘친다.",
+      "integrationKo": "commerce-view.js: 보석 상품 2",
+      "source": "art/b-source/codex-2026-12-15/shop-gems-a.png",
+      "sourceSha256": "cab7487ea57139721e036b159452c3f0b585876c4f8a6d416ed8127754dee089",
+      "atlasCell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "extractRegion": [
+        685,
+        45,
+        507,
+        540
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-gems-2.png",
+      "nativeFrameSha256": "48f4114f00a437342c30a5b9fff22348c4de7e511f232a865b1628f9b970be6a",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "c3467d6d03af6cad14d45a31e51b9e0a6940e028bd5c0f48a5e24a6741715cd9",
+      "bytes": 253166
+    },
+    {
+      "id": "shop-gems-3",
+      "nameKo": "숲빛 보석 상자",
+      "file": "art/b/shop-gems-3.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "열린 나무 상자와 뚜껑, 내부의 숲빛 초록 보석.",
+      "integrationKo": "commerce-view.js: 보석 상품 3",
+      "source": "art/b-source/codex-2026-12-15/shop-gems-a.png",
+      "sourceSha256": "cab7487ea57139721e036b159452c3f0b585876c4f8a6d416ed8127754dee089",
+      "atlasCell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "extractRegion": [
+        58,
+        690,
+        504,
+        526
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-gems-3.png",
+      "nativeFrameSha256": "8ba8d785d661b815558b789bc7a184a26030592184bfa0840a75bf81a6fd3563",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "64138febd5938eaa0e5af11cdfcc6906ee73e9cb0a1a6108480de5c023fb54a7",
+      "bytes": 237062
+    },
+    {
+      "id": "shop-gems-4",
+      "nameKo": "황동 보석 궤짝",
+      "file": "art/b/shop-gems-4.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "곡면 뚜껑과 두꺼운 황동 장식의 궤짝에 푸른 보석이 가득하다.",
+      "integrationKo": "commerce-view.js: 보석 상품 4",
+      "source": "art/b-source/codex-2026-12-15/shop-gems-a.png",
+      "sourceSha256": "cab7487ea57139721e036b159452c3f0b585876c4f8a6d416ed8127754dee089",
+      "atlasCell": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "extractRegion": [
+        645,
+        669,
+        565,
+        550
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-gems-4.png",
+      "nativeFrameSha256": "2d0892de3721f2e1375846df8c5f9d51cef28ec60b5509d46d8c9bb33b4428c7",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "361f9d429d1bcf888664f63babf7a6c23e2b261a915f964ae05275d70bcdbea8",
+      "bytes": 286226
+    },
+    {
+      "id": "shop-gems-5",
+      "nameKo": "별빛 보석 금고",
+      "file": "art/b/shop-gems-5.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "별 문양 황동 장식의 남색 금고. 살짝 열린 문으로 보석과 별빛이 보인다.",
+      "integrationKo": "commerce-view.js: 보석 상품 5",
+      "source": "art/b-source/codex-2026-12-15/shop-special.png",
+      "sourceSha256": "a44b02758eee426576d927037dc9e8167d22d2aac62cca664d1453bd3484df7f",
+      "atlasCell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "extractRegion": [
+        98,
+        44,
+        461,
+        524
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-gems-5.png",
+      "nativeFrameSha256": "2926778b44fa279b494e1dd7fc939c57652392fcb12c5a4566e3cc3ab9814090",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "53c2133afb0053d2a4cac1e870f9a460d7a2298c25d0f53f7dc7c37f1bbc2abe",
+      "bytes": 272732
+    },
+    {
+      "id": "shop-pass",
+      "nameKo": "계절 여행권",
+      "file": "art/b/shop-pass.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "잎·태양·단풍·눈꽃 네 문양이 있는 양피지 허가증과 작은 모래시계.",
+      "integrationKo": "commerce-view.js: 여행권 그림. 혜택/가격을 뜻하지 않음",
+      "source": "art/b-source/codex-2026-12-15/shop-special.png",
+      "sourceSha256": "a44b02758eee426576d927037dc9e8167d22d2aac62cca664d1453bd3484df7f",
+      "atlasCell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "extractRegion": [
+        660,
+        21,
+        556,
+        573
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-pass.png",
+      "nativeFrameSha256": "a9981becfd5ca9d5127a0d8aa9f07b91c53cf3ffef9b6747c07659dcba2ea0d3",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "c539c0399b27db87d0020347acfcf01a0548c6741424169db061423dce36de43",
+      "bytes": 281226
+    },
+    {
+      "id": "shop-bundle",
+      "nameKo": "세 재능 묶음",
+      "file": "art/b/shop-bundle.webp",
+      "w": 512,
+      "h": 512,
+      "transparent": true,
+      "role": "shop",
+      "descriptionKo": "수호자의 방패, 해골 잠금장치가 있는 흑마법 책, 연금술 약병을 한 묶음으로 배치.",
+      "integrationKo": "commerce-view.js: 유료 3재능 묶음. 무료 마법사/마법기사는 포함하지 않음",
+      "source": "art/b-source/codex-2026-12-15/shop-special.png",
+      "sourceSha256": "a44b02758eee426576d927037dc9e8167d22d2aac62cca664d1453bd3484df7f",
+      "atlasCell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "extractRegion": [
+        23,
+        689,
+        587,
+        513
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/shop-bundle.png",
+      "nativeFrameSha256": "aee98b181c75269bdaca273c9738b39679dc161cfd07e0a1d9823b62f55f0d77",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "d033e3c0740f73c8cfaf51a172fb82127747593045e2ebd5a2c519ec964bd162",
+      "bytes": 244324
+    },
+    {
+      "id": "ui-hourglass",
+      "nameKo": "모래시계 상태 아이콘",
+      "file": "art/b/ui-hourglass.webp",
+      "w": 128,
+      "h": 128,
+      "transparent": true,
+      "role": "hourglass",
+      "descriptionKo": "굵은 금색 틀과 잘록한 유리, 위아래에 나뉜 모래. 상단 모래가 약 절반 남은 상태.",
+      "integrationKo": "Claude: art-runtime/ui/hourglass.webp로 복사",
+      "source": "art/b-source/codex-2026-12-15/hourglass.png",
+      "sourceSha256": "20aee330d66ffcd7f79f4c45676cb1b478331905934e51a591488af5d7a67354",
+      "atlasCell": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "extractRegion": [
+        282,
+        127,
+        688,
+        1001
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/ui-hourglass.png",
+      "nativeFrameSha256": "4bff20223c84e9c2480cc992c4ff8df5fec9c1c0825f88f65dd17ded84eed42e",
+      "export": "Proportional Lanczos resize, centered transparent padding, lossless WebP",
+      "sha256": "d721474e0ed20e0f5f54b78ce7a642c430fbdbb782ab0f0ef1a8f087470bd5ac",
+      "bytes": 12684
+    },
+    {
+      "id": "scene-camp-fire",
+      "nameKo": "수호자를 만나기 전 쉼터",
+      "file": "art/b/scene-camp-fire.webp",
+      "w": 1440,
+      "h": 1800,
+      "transparent": false,
+      "role": "camp",
+      "descriptionKo": "계절색을 약하게 한 낡은 돌 아치 아래 쉼터. 인물 없이 모닥불, 담요, 컵과 돌 위의 작은 모래시계.",
+      "integrationKo": "공통 쉼터 장면. 상단은 대화 여백; 모래시계가 잘리지 않도록 contain 또는 안전영역 확인",
+      "source": "art/b-source/codex-2026-12-15/camp.png",
+      "sourceSha256": "03d81ec7992cfb1673cf87d5819f94f897ecfb443e2c4b8b68e6c69c3f634959",
+      "atlasCell": [
+        0,
+        0,
+        1122,
+        1402
+      ],
+      "extractRegion": [
+        0,
+        0,
+        1122,
+        1402
+      ],
+      "nativeFramePng": "art/b-source/codex-2026-12-15/frames/scene-camp-fire.png",
+      "nativeFrameSha256": "fc4f5ad329e84ac07749a9abf62c958cb39e9a1d68fab7c99a0127422f4e58c5",
+      "export": "Proportional resize then centered 4:5 crop (less than one native pixel at sides), lossless WebP",
+      "sha256": "8e328469a9463335a9f8c85853f42ffb3c5d46504f055001693087bbc9f0b532",
+      "bytes": 2774730
+    }
+  ]
+}

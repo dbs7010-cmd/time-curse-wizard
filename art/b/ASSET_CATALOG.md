@@ -1,5 +1,7 @@
 # 최신 추가분
 
+**추가 배치 2026-12-15**: [방어·상점·UI·쉼터14개 사전](IMAGE_DELIVERY_2026-12-15.json)과 [Claude 전달 안내](../../docs/IMAGE_DELIVERY.md#dec15delivery). 아래 기존106개 목록은 유지합니다.
+
 최종 보스·누락 아이콘·스토어·엔딩 추가분은 [추가 납품 카탈로그](../ASSET_ADDITIONS_CATALOG.md)와 [출처·해시 사전](../IMAGE_ADDITIONS.json)을 우선 확인하세요. 기존 B안 기본 에셋은 아래 기록을 보존합니다.
 
 # 그림별 설명과 사용 위치

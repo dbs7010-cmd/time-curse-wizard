@@ -1,0 +1,60 @@
+{
+  "batchId": "codex-2026-12-15",
+  "jobs": [
+    {
+      "id": "guards",
+      "args": {
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "/workspace/tcw-art-2026-12-15/art/b/skills/skills-01.webp"
+        ],
+        "prompt": "Match the provided approved B artwork precisely: confident clean dark ink contours, three-value cel shaded matte detailed cartoon fantasy illustration, restrained hand-painted texture, readable silhouette and purposeful geometry. Warm upper-left brass highlights, cool slate shadows, no photorealistic rendering, no plastic 3D, no watercolor wash, no fuzzy painterly edges. These are original game assets, never copy existing object artwork. No text, letters, prices, logos, counts or watermarks. Alpha transparency, no checkerboard drawn into pixels, no scene rectangle or drop shadow outside the asset. Create ONE production atlas 1536x1024 pixels, exact regular THREE columns by TWO rows, 512x512 cells. Five distinct square defensive skill cards and the sixth cell completely empty alpha. Each card centered in its cell, same identical size and frame geometry, complete thin aged brass beveled clipped-corner square rim with tiny corner rivets, inset flat dark charcoal field like the reference, transparent only outside the frame. Leave 24 pixel clear space between cards so they never touch. Contents row-major: (1) MAGE VEIL: an OPEN warm ivory-paged spellbook in lower middle, a large translucent TEAL HEXAGON shield/hexagonal honeycomb veil standing in FRONT of the open pages; no pentagram. (2) SPELLBLADE PARRY: ONE steel sword raised diagonally lower left to upper right, a short pale incoming strike bouncing off the blade at upper third with sharp BLUE sparks. Not a shield icon. (3) GUARDIAN BRACE: broad imposing iron kite SHIELD with brass edge, its pointed foot forcefully PLANTED INTO cracked stone ground, a few short radial ground cracks, no human. (4) NECROMANCER BONE WALL: a WALL of multiple upward curved ivory RIB BONES rising from cracked ground in a protective arch, subtle violet spectral vapor behind ribs, not a skull portrait. (5) ALCHEMIST SMOKE: a visibly BROKEN small glass reagent vial tilted low, two separate drifting plumes of GREY and pale LIME smoke curling upwards, concise smoke silhouette, not poison skull. (6) blank fully transparent. All five illustrations large and legible at48px while detailed at512. Maintain controlled negative space inside rims, no decorative rune writing. Card objects must be new and visually different from the provided skill atlas."
+      },
+      "path": "/workspace/generated_images/exec-a2ffc68b-5c1d-4f94-9565-a4c32beb7085.png"
+    },
+    {
+      "id": "shop-gems-a",
+      "args": {
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "/workspace/tcw-art-2026-12-15/art/b/items/items-01.webp"
+        ],
+        "prompt": "Match the provided approved B artwork precisely: confident clean dark ink contours, three-value cel shaded matte detailed cartoon fantasy illustration, restrained hand-painted texture, readable silhouette and purposeful geometry. Warm upper-left brass highlights, cool slate shadows, no photorealistic rendering, no plastic 3D, no watercolor wash, no fuzzy painterly edges. These are original game assets, never copy existing object artwork. No text, letters, prices, logos, counts or watermarks. Alpha transparency, no checkerboard drawn into pixels, no scene rectangle or drop shadow outside the asset. Create ONE square production sprite atlas 1536x1536, exact TWO columns by TWO rows, four equal768x768 cells. Four isolated shop product illustrations. Use the provided image as OBJECT illustration style reference only; DO NOT include any square frames/cards or charcoal background panels. Each product complete, centered with at least60px transparent margin in its cell, natural consistent three-quarter view, restrained warm brass lighting. All products should have comparable total silhouette size in their cells, distinctly progressively richer construction not just repeated gem count. Row-major: (1) SMALL worn brown LEATHER drawstring pouch open, exactly a few chunky TEAL aquamarine gems peeking out and two beside it, modest starter tier; (2) LARGER navy-blue leather drawstring gem pouch with brass cord rings, richly overflowing brilliant DEEP BLUE faceted gems, several close to mouth, not a wooden container; (3) an OPEN rustic WOODEN jewel BOX, open hinged wooden lid clearly visible, muted iron fittings, many FOREST-GREEN emerald gems inside, grounded original fantasy design; (4) rich broad dark walnut TREASURE COFFER, curved lid open and thick aged BRASS corner straps/clasp/scroll ornament, plentiful cyan and blue gems inside, solid elegant construction. No floor oval, no coins, no light beams across cells, no numbers, no readable markings."
+      },
+      "path": "/workspace/generated_images/exec-9edcdaf5-2c3e-4b7a-ae9e-62d80910d2f7.png"
+    },
+    {
+      "id": "shop-special",
+      "args": {
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "/workspace/tcw-art-2026-12-15/art/b/items/items-01.webp"
+        ],
+        "prompt": "Match the provided approved B artwork precisely: confident clean dark ink contours, three-value cel shaded matte detailed cartoon fantasy illustration, restrained hand-painted texture, readable silhouette and purposeful geometry. Warm upper-left brass highlights, cool slate shadows, no photorealistic rendering, no plastic 3D, no watercolor wash, no fuzzy painterly edges. These are original game assets, never copy existing object artwork. No text, letters, prices, logos, counts or watermarks. Alpha transparency, no checkerboard drawn into pixels, no scene rectangle or drop shadow outside the asset. Create ONE square production atlas 1536x1536, exact TWO columns by TWO rows, four equal768x768 cells. Top-left, top-right, bottom-left contain three isolated shop illustrations, bottom-right COMPLETELY EMPTY alpha. Use supplied atlas only for matte ink / cel-shaded object style and aged brass palette; NO square border frames and NO charcoal card rectangles. Each illustration occupies about620px, clear 60px transparent gutters, complete visible silhouette, consistent three-quarter view. (TOP LEFT) STARLIGHT GEM SAFE: a magical solid cubic midnight-indigo iron SAFE, not a chest or pouch, thick brass structural edges and big subtle four-point STAR emblem on its partly opened DOOR; silver-blue gems and restrained white-blue STARLIGHT leaking from the narrow door opening; an original functional lock and hinge, NOT a present. (TOP RIGHT) SEASON TRAVEL PERMIT: one parchment travel pass with curled corners laid diagonally, four LARGE simple pictorial medallion motifs arranged around a central wax seal: a fresh leaf, a sun, an autumn maple leaf, a snowflake, and a small clearly shaped BRASS HOURGLASS resting across the lower corner. Absolutely NO writing, letters or numbers. Parchment not a blank scroll: all four seasonal pictographs visibly readable. (BOTTOM LEFT) THREE TALENTS BUNDLE: ONE coherent still-life group of exactly three principal objects resting together: a large sturdy steel-and-brass SHIELD at rear left, a closed dark violet SPELLBOOK with an ivory SKULL clasp at rear right, and a small bright green glass REAGENT VIAL in front middle. No sword, staff, mage hat, extra character portrait, or character. Keep each object individually distinct but the arrangement compact. (BOTTOM RIGHT) empty fully transparent. No floor background, no price ribbons, no decorative UI."
+      },
+      "path": "/workspace/generated_images/exec-24181b6c-aef0-4563-a6f9-b6bb1d6109d2.png"
+    },
+    {
+      "id": "hourglass",
+      "args": {
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "/workspace/tcw-art-2026-12-15/art/b/items/items-01.webp"
+        ],
+        "prompt": "Create ONE isolated tiny-UI hourglass symbol on TRUE transparent background, square512x512 source. Match the provided approved B fantasy item atlas ink contours, matte brass palette and three-value cel shading, but simplify drastically for a status chip that must read at16px. ONE upright symmetric GOLD/AGED BRASS hourglass with broad sturdy top and bottom bars, two simple thick vertical brass support posts, and a clear pinched glass waist. Cream-gold sand with about HALF the total sand still in the top chamber and the rest piled in bottom chamber, one thin falling sand stream. Only large confident shapes and about3tones per material, dark clean contour, warm upper-left light. Fill center80% canvas so it can be downsized to128x128 and16x16. NO square icon card border, NO charcoal background, NO pendant loop, NO jewelry chain, NO sparkles, NO writing, NO runes, NO clock hands, NO other objects. Transparent empty margins, no floor shadow."
+      },
+      "path": "/workspace/generated_images/exec-643a04ae-d2fb-4185-a022-77d2a811f69a.png"
+    },
+    {
+      "id": "camp",
+      "args": {
+        "transparent_background": false,
+        "referenced_image_paths": [
+          "/workspace/tcw-art-2026-12-15/art/b/illustrations/vignette-rest.webp"
+        ],
+        "prompt": "Create a NEW original full-bleed vertical4:5 fantasy story illustration, final use1440x1800 portrait. Match provided approved B camp illustration style precisely: clean confident ink contours, three-value cel-shaded matte detailed cartoon fantasy, subtle hand-painted stone/wood texture, controlled warm firelight against cool slate shadows, not realistic3D and not soft watercolor. This is a quiet SEASON-NEUTRAL traveler rest stop just before meeting a guardian; ABSOLUTELY NO characters, people, faces, armor, silhouettes or creatures. Compose a modest sheltered clearing beneath a weathered stone arch partly covered with neutral dark ivy, a few distant conifer/trunk silhouettes and a narrow winding stone path beyond. Upper THIRD calm and moderately dark, reserved uncluttered negative space for dialogue overlay. Lower CENTER a small carefully built campfire with three short logs and a low irregular ring of stones, warm readable orange flames. To fire's lower RIGHT, on the flat top of a knee-high broad stone, place ONE SMALL physically plausible freestanding BRASS HOURGLASS, distinct recognizable pinched glass silhouette with pale sand; it is a subtle story prop illuminated by firelight, NOT a giant tower or time portal. Can place one folded charcoal blanket and a plain cup off lower left, but no backpack pile or humanoid-shaped bundles. Keep major objects within middle80% width and avoid clipping the hourglass. Mixed ordinary dull-green ivy and bare stone, no blossoms, snow, autumn leaf carpet or blazing summer sun, no seasonal spectacle. Natural warm/cool tonal separation, use deliberate geography and depth instead of decorative particles. NO interface, card border, words, symbols hinting demon identity or curse explanations."
+      },
+      "path": "/workspace/generated_images/exec-b2a77ab4-f782-4c87-bee6-a47f7c9454ee.png"
+    }
+  ]
+}

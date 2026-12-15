@@ -1,0 +1,62 @@
+{
+  "batchId": "codex-2026-12-15",
+  "sources": [
+    {
+      "id": "guards",
+      "file": "art/b-source/codex-2026-12-15/guards.png",
+      "w": 1536,
+      "h": 1024,
+      "sha256": "9c075c3f6469c693cb02a191392a6ac1185d693f90c3466e80da4224a734d7ec",
+      "bytes": 2222575,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-a2ffc68b-5c1d-4f94-9565-a4c32beb7085.png",
+      "promptRecord": "generation-record.json"
+    },
+    {
+      "id": "shop-gems-a",
+      "file": "art/b-source/codex-2026-12-15/shop-gems-a.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "cab7487ea57139721e036b159452c3f0b585876c4f8a6d416ed8127754dee089",
+      "bytes": 1816962,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-9edcdaf5-2c3e-4b7a-ae9e-62d80910d2f7.png",
+      "promptRecord": "generation-record.json"
+    },
+    {
+      "id": "shop-special",
+      "file": "art/b-source/codex-2026-12-15/shop-special.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "a44b02758eee426576d927037dc9e8167d22d2aac62cca664d1453bd3484df7f",
+      "bytes": 1713664,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-24181b6c-aef0-4563-a6f9-b6bb1d6109d2.png",
+      "promptRecord": "generation-record.json"
+    },
+    {
+      "id": "hourglass",
+      "file": "art/b-source/codex-2026-12-15/hourglass.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "20aee330d66ffcd7f79f4c45676cb1b478331905934e51a591488af5d7a67354",
+      "bytes": 912926,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-643a04ae-d2fb-4185-a022-77d2a811f69a.png",
+      "promptRecord": "generation-record.json"
+    },
+    {
+      "id": "camp",
+      "file": "art/b-source/codex-2026-12-15/camp.png",
+      "w": 1122,
+      "h": 1402,
+      "sha256": "03d81ec7992cfb1673cf87d5819f94f897ecfb443e2c4b8b68e6c69c3f634959",
+      "bytes": 2504272,
+      "origin": "OpenAI image_gen.imagegen; original output PNG copied unchanged",
+      "originalOutputBasename": "exec-b2a77ab4-f782-4c87-bee6-a47f7c9454ee.png",
+      "promptRecord": "generation-record.json"
+    }
+  ],
+  "rights": "New generated artwork directed for this game. References are existing B game art; no Winter Tower original assets included.",
+  "editing": "No repainting or algorithmic background removal. Packaging uses geometric extraction and proportional resizing only."
+}

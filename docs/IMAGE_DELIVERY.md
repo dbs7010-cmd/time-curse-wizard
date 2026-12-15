@@ -1,6 +1,8 @@
 # 클로드에게 전달 — 추가 미술 완료본
 
-**GitHub main의 이 문서를 시작점으로 사용합니다.** 요청 이미지48개와 동일 그림의 PWA192px 파생본1개를 납품했습니다. 기존17개에, 최신 IMAGE_REQUESTS에 추가된 물품6·장비15·문장10개를 포함한 수입니다.
+**최신 추가 요청(2026-12-15) 14개를 납품했습니다.** [방어·상점·모래시계·쉼터 전달 안내](#dec15delivery)를 먼저 읽으세요. 이전 납품48개와 PWA 파생본1개도 그대로 보존했습니다.
+
+**이전 배치 납품 기록입니다.** 요청 이미지48개와 동일 그림의 PWA192px 파생본1개를 납품했습니다. 기존17개에, 최신 IMAGE_REQUESTS에 추가된 물품6·장비15·문장10개를 포함한 수입니다.
 
 - 그림별 한국어 설명·파일·규격·원본·해시: [추가 카탈로그](../art/ASSET_ADDITIONS_CATALOG.md).
 - 기계가 읽는 사전/변환 명령: [IMAGE_ADDITIONS.json](../art/IMAGE_ADDITIONS.json).
@@ -78,3 +80,89 @@ python3 scripts/check-image-additions.py
 저장소 루트에서 `python3 -m http.server 8765` 실행 후 `/art-preview/image-additions.html`을 엽니다. 실제49파일·최종전장 합성·밝은/어두운 바탕·FX6프레임·적응형 마스크를 확인할 수 있습니다. 뷰어는 개발 검수 화면입니다.
 
 [브라우저 그림 모음](art-additions-preview/overview.jpg) / [최종 전투 구도](art-additions-preview/battle.jpg) / [작은 아이콘](art-additions-preview/icons.jpg) / [스토어 이미지](../store/feature-1024x500.png).
+
+
+---
+
+<a id="dec15delivery"></a>
+
+## 2026-12-15 추가 미술 — 방어·상점·모래시계·쉼터
+
+**DONE: 요청한 WebP 14개, 변경하지 않은 생성 PNG원본5개, 개별 추출PNG14개를 main에 추가했습니다.** [요청서 원문](art-requests/codex-art-2026-12-15.md)을 기준으로 제작했습니다. 게임 소스·GUARD_ART·상점 매핑은 변경하지 않았습니다. 요청서의 분담대로 Claude가 현재 게임 브랜치에서 연결합니다.
+
+- 실행용 파일: [art/b](../art/b/) 바로 아래, 아래 표의 정확한 이름을 사용합니다.
+- 파일별 의미·용도·원본 경로·추출 좌표·SHA256: [추가 미술 사전](../art/b/IMAGE_DELIVERY_2026-12-15.json).
+- 원본: [PNG5개와 출처·해시](../art/b-source/codex-2026-12-15/source-index.json), [원본 추출PNG14개](../art/b-source/codex-2026-12-15/frames/), [실제 생성 지시 기록](../art/b-source/codex-2026-12-15/generation-record.json).
+- 검수 화면: [방어](art-2026-12-15-preview/guards.jpg) · [상점 밝은 바탕](art-2026-12-15-preview/shop-light.jpg) · [16/20px 모래시계](art-2026-12-15-preview/hourglass.jpg) · [쉼터](art-2026-12-15-preview/camp.jpg) · [전체](art-2026-12-15-preview/overview.jpg).
+
+| 파일 — 모두 art/b/ 아래 | 규격 | 그림 내용 |
+|---|---|---|
+| `guard-mage.webp` | 512×512 | 펼친 마법서 앞을 반투명 청록 육각 장막이 가린다. |
+| `guard-spellblade.webp` | 512×512 | 비스듬히 세운 검에서 공격이 튕기며 푸른 불꽃이 튄다. |
+| `guard-guardian.webp` | 512×512 | 커다란 방패를 땅에 박아 버티며 돌바닥에 균열이 생긴다. |
+| `guard-necromancer.webp` | 512×512 | 바닥에서 솟은 갈비뼈가 아치형 벽을 이루고 보랏빛 기운이 감돈다. |
+| `guard-alchemist.webp` | 512×512 | 깨진 약병에서 회색과 연두색 연기가 따로 피어오른다. |
+| `shop-gems-1.webp` | 512×512 | 갈색 가죽 주머니에 청록 보석 몇 알이 담겨 있다. |
+| `shop-gems-2.webp` | 512×512 | 황동 고리가 달린 더 큰 남색 주머니에서 파란 보석이 넘친다. |
+| `shop-gems-3.webp` | 512×512 | 열린 나무 상자와 뚜껑, 내부의 숲빛 초록 보석. |
+| `shop-gems-4.webp` | 512×512 | 곡면 뚜껑과 두꺼운 황동 장식의 궤짝에 푸른 보석이 가득하다. |
+| `shop-gems-5.webp` | 512×512 | 별 문양 황동 장식의 남색 금고. 살짝 열린 문으로 보석과 별빛이 보인다. |
+| `shop-pass.webp` | 512×512 | 잎·태양·단풍·눈꽃 네 문양이 있는 양피지 허가증과 작은 모래시계. |
+| `shop-bundle.webp` | 512×512 | 수호자의 방패, 해골 잠금장치가 있는 흑마법 책, 연금술 약병을 한 묶음으로 배치. |
+| `ui-hourglass.webp` | 128×128 | 굵은 금색 틀과 잘록한 유리, 위아래에 나뉜 모래. 상단 모래가 약 절반 남은 상태. |
+| `scene-camp-fire.webp` | 1440×1800 | 계절색을 약하게 한 낡은 돌 아치 아래 쉼터. 인물 없이 모닥불, 담요, 컵과 돌 위의 작은 모래시계. |
+
+### 표시 규칙
+
+- 방어5종만 기존 B 기술 카드와 같은 황동 사각 테두리를 갖습니다. 내부 짙은 바탕은 카드의 일부이며 바깥 여백은 실제 알파 투명입니다. 색만 바꾼 아이콘을 재사용하지 않았습니다.
+- 상점7종은 테두리 없는 독립 물체 그림입니다. `object-fit: contain`으로 표시하고 상품명·가격·구매 입력은 기존 DOM에 둡니다. 그림 안에 가격/문자/임의 혜택을 넣지 않았습니다.
+- `shop-bundle`의 세 물체는 **수호자·네크로맨서·연금술사**입니다. 무료 마법사/마법기사의 유료 묶음으로 설명하지 마세요. 여행권 그림은 상품의 가격이나 월패스 혜택을 확정하지 않습니다.
+- 모래시계는128px 파일 하나를16/20 CSS px로 표시해 확인했습니다. 유리 사이 배경이 보이는 투명 심벌이며 카드 테두리가 없습니다. CSS 배경색이나 그림자를 이미지에 구워 넣지 않았습니다.
+- 쉼터는1440×1800 불투명 세로 원화입니다. 주인공·인물 없음, 강한 계절 표지 없음, 상단 대화 여백, 하단 오른쪽 돌 위 작은 모래시계. `contain`을 우선하고 `cover`를 쓰면 돌/모래시계가 잘리지 않는지 실제 장면에서 확인하세요. 새 스토리 정체나 저주 원인 설정은 추가하지 않았습니다.
+- 기존 `art/b/manifest.json`106개 항목은 유지했습니다. 이번14개는 별도 사전을 사용합니다. 현재 게임의 완전한 인덱스를 이14개짜리 사전으로 덮어쓰지 마세요. PWA 시작 선캐시에 PNG원본/검수 화면/전체 미술을 추가하지 마세요.
+
+### 진행 중인 Claude 게임 브랜치로 가져오기
+
+아래는 **선택 파일만** 가져오는 명령입니다. 현재 게임 소스 전체를 main으로 되돌리지 않습니다. `git restore` 전 해당 경로에 본인 수정이 있으면 먼저 보존합니다.
+
+```sh
+git fetch origin main
+git restore --source origin/main -- \
+  art/b/IMAGE_DELIVERY_2026-12-15.json \
+  ':(glob)art/b/guard-*.webp' ':(glob)art/b/shop-*.webp' \
+  art/b/ui-hourglass.webp art/b/scene-camp-fire.webp \
+  art/b-source/codex-2026-12-15 \
+  scripts/prepare-art-2026-12-15.py scripts/check-art-2026-12-15.py \
+  scripts/browser-art-2026-12-15.py \
+  art-preview/december-15.html art-preview/december-15.mjs \
+  docs/IMAGE_DELIVERY.md docs/art-requests/codex-art-2026-12-15.md \
+  docs/ART_2026_12_15_QA.json docs/ART_2026_12_15_BROWSER_QA.json \
+  docs/art-2026-12-15-preview
+```
+
+Claude의 연결 순서:
+
+1. `trial/app.js`의 현재 재능ID를 확인해 `GUARD_ART`가 위 방어5개를 각각 가리키도록 합니다. 같은 스킬 그림이 두 번 보이던 대체 매핑을 제거합니다.
+2. `trial/commerce-view.js`의 보석5종/여행권/세 재능 묶음에 상점7개를 연결합니다. 기존 상품ID·가격·권한·광고/결제 검증은 유지합니다.
+3. `ui-hourglass.webp`를 요청대로 `art-runtime/ui/hourglass.webp`에 복사하고, 사용하는 인덱스/해시/캐시 버전을 해당 브랜치의 방식으로 갱신합니다.
+4. 공통 쉼터를 실제 이벤트에 연결하고, 모래시계와 대화 여백을 확인합니다. 씬 전환 시 이전 이미지 텍스처를 해제합니다.
+5. 실제 게임의390/430px 화면과 실기기에서 버튼·상점·상태줄·방어 동작을 다시 검증합니다.
+
+PNG에서 재생성할 때만 Python3/Pillow·ImageMagick7의 `magick`이 필요합니다. 납품WebP를 그대로 사용하면 변환 도구가 필요 없습니다.
+
+```sh
+python3 scripts/prepare-art-2026-12-15.py
+python3 scripts/check-art-2026-12-15.py
+# 선택: Playwright + Chromium이 있을 때 브라우저 검수 재실행
+python3 scripts/browser-art-2026-12-15.py
+```
+
+대화형 미술 검수: 저장소 루트에서 `python3 -m http.server 8765` 실행 후 `/art-preview/december-15.html`. 밝은 바탕 토글과16/20px 실제 표시·확대 보기가 있습니다. 검수 페이지는 게임 UI가 아닙니다.
+
+### 검증과 권리 기록
+
+- **DONE**: [파일139항목](ART_2026_12_15_QA.json), [브라우저11항목](ART_2026_12_15_BROWSER_QA.json) 통과. 규격·실제 투명 여백·PNG해시·추출 좌표/픽셀 보존을 검사했습니다. Chromium에서 모든14그림을 디코드하고390/430px 가로 넘침, 밝은/어두운 바탕,16/20px 모래시계를 확인했습니다.
+- **DONE**: 기존 `npm run check`, 단위 테스트119개, `npm run build` 통과. 기존 웹 빌드 버전 `566c92262340`. 이번 납품은 별도 미술이므로 게임 빌드 파일 수114와 버전이 그대로인 것이 정상입니다.
+- **출처**: 연결된 OpenAI 이미지 생성 도구로 새로 제작했습니다. 기존 자작 B미술을 화풍 참고로 사용했고, 겨울의 탑 원본 이미지/아이콘/영상/음악은 포함하지 않았습니다. 외부 스톡/제3자 라이선스 에셋은 추가하지 않았습니다. 생성 도구 사용 사실과 원본SHA256을 기록하며, 별도 저작권 등록이나 스토어 권리 심사를 마쳤다는 뜻은 아닙니다.
+- **원본 보존**: 생성PNG5개를 바이트 그대로 보존합니다. `frames/`14개는 원본의 영역을 추출한PNG이며 추가 생성14회로 계산하지 않습니다. 투명도는 생성 도구 출력 그대로입니다. ImageMagick은 자르기·비율 유지 크기 조정·투명 여백·무손실WebP 변환에만 사용했습니다.
+- **NEXT / 미검증**: Claude의 실제 게임 연결, 실기기 터치/가독성/플레이, 실제 광고·결제/스토어 검증. 이번 미술 검수를 이 작업들의 완료로 보고하지 않습니다.
