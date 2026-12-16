@@ -1215,3 +1215,20 @@ body[data-mode="journey"] .ability-medal svg{width:24px;height:24px;stroke:var(-
 body[data-mode="journey"] .ability-medal .ability-word{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:800;line-height:1;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
 body[data-mode="journey"] .reward-option[data-ability="true"]{border-style:solid}
 body[data-mode="journey"] .reward-option[data-ability="true"] .reward-rarity{color:var(--tone,#d8cfa8)}
+/* v26 (2026-12-16): falling — the screen fades dark, then the window appears in the middle. */
+body[data-mode="journey"] .fallen-veil{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(6,4,4,.78);animation:fallen-dim 1.1s ease-out both}
+body[data-mode="journey"] .fallen-veil .fallen{width:min(360px,100%);padding:18px 16px!important;gap:8px!important;box-shadow:0 16px 40px rgba(0,0,0,.6);animation:fallen-rise .5s .85s ease-out both}
+body[data-mode="journey"] .fallen-veil[data-instant] {animation:none}
+body[data-mode="journey"] .fallen-veil[data-instant] .fallen{animation:none}
+body[data-mode="journey"] .fallen-note{margin:4px 0 0;font-size:12px;color:#d8b9ad;text-align:center}
+@keyframes fallen-dim{from{background:rgba(6,4,4,0)}to{background:rgba(6,4,4,.78)}}
+@keyframes fallen-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+/* Prologue (2026-12-16): ‹ › on the screen edges, skip as a small corner chip at the top. */
+body[data-menu-step="prologue"] .prologue-arrow{position:fixed;top:44%;z-index:6;width:40px;height:64px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(10,16,20,.42);color:#f3ead2;font-size:34px;line-height:1;padding:0 0 4px;text-shadow:0 1px 3px #000}
+body[data-menu-step="prologue"] .prologue-arrow.prev{left:6px}
+body[data-menu-step="prologue"] .prologue-arrow.next{right:6px}
+body[data-menu-step="prologue"] .prologue-arrow[hidden]{display:none}
+body[data-menu-step="prologue"] .prologue-skip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:10px;z-index:6;padding:6px 12px;border:1px solid rgba(243,234,210,.45);border-radius:999px;background:rgba(10,16,20,.55);color:#f3ead2;font-size:13px}
+body[data-menu-step="prologue"] .prologue-skip[hidden]{display:none}
+body:not([data-menu-step="prologue"]) .prologue-ctl{display:none!important}
+body:not([data-scene="menu"]) .prologue-ctl{display:none!important}

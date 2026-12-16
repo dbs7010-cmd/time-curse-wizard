@@ -90,11 +90,15 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
   // turns the page of the prologue and the epilogue; buttons and open windows keep their own taps.
   let pageTap=null;
   document.addEventListener('click',event=>{const tap=pageTap;if(!tap||!tap.body.isConnected){pageTap=null;return;}
-    if(event.target.closest('button,a,input,dialog,[role="dialog"],#tabbar,.modal'))return;tap.advance();});
+    if(event.target.closest('button,a,input,dialog,[role="dialog"],#tabbar,.modal'))return;
+    // 2026-12-16 (user): the left third of the screen turns back, the rest turns forward.
+    if(tap.back&&event.clientX<innerWidth*.33){tap.back();return;}tap.advance();});
   // Start flow, one page each: title → character (portrait) → difficulty → the first spring.
   let step='title',talent='mage',page=0,part=1;
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>unlocked().includes(id);
   function menu(panel){
+    // Prologue arrows and skip live on <body> (the panel's transform would trap position:fixed).
+    for(const e of document.querySelectorAll('.prologue-ctl'))e.remove();
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
     const lastPage=PROLOGUE(talent).length-1;showHero(step==='talent'?talent:null,step==='talent'&&!isFree(talent));showPrologue(step,page);
     if(step==='title'){
@@ -133,13 +137,17 @@ export function createJourneyViews({lastScore=()=>null,h,icon,button,getState,is
       const writer=typewriter(text,pages[page],{instant:reduced(),tick});
       // A tap that lands right after the page appears (a double tap on the button before it) is ignored.
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
-      const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;page+=1;rerender();};
-      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);pageTap={body,advance:()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}}};
-      // 2026-12-15 (user): a tap anywhere turns the page; the button skips the rest and sets out.
-      const go=button(last?'길을 나선다':'건너뛰기','primary',()=>{if(!ready())return;start(talent,level);});
-      go.id='begin-journey';go.disabled=isBusy();
-      const back=button(page?'이전':'뒤로','text-button',()=>{if(page){page-=1;}else step='difficulty';rerender();});
-      view.append(body,go,back);
+      const goBack=()=>{if(!ready())return;if(page){page-=1;}else step='difficulty';rerender();};
+      const body=button('','prologue-body',event=>{if(event?.clientX<innerWidth*.33)goBack();else pageTap.advance();});body.append(text,full);body.setAttribute('aria-label',pages[page]);
+      // 2026-12-16 (user: 프롤로그 양옆에 < >, 왼쪽 누르면 뒤로; 건너뛰기는 시작 버튼과 떨어진 자리에):
+      // arrows sit on both edges, skip is a small corner button at the top, and only the last page
+      // has the bottom button that sets out, so quick taps can never skip the story by accident.
+      pageTap={body,back:goBack,advance:()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(!last){page+=1;rerender();}}};
+      const prev=button('','prologue-arrow prev',goBack);prev.textContent='‹';prev.setAttribute('aria-label',page?'이전 장면':'난이도로 돌아가기');
+      const nextArrow=button('','prologue-arrow next',pageTap.advance);nextArrow.textContent='›';nextArrow.setAttribute('aria-label','다음 장면');nextArrow.hidden=last;
+      const skip=button('건너뛰기','prologue-skip',()=>{if(!ready())return;start(talent,level);});skip.hidden=last;skip.disabled=isBusy();
+      for(const e of [skip,prev,nextArrow])e.classList.add('prologue-ctl');document.body.append(skip,prev,nextArrow);view.append(body);
+      if(last){const go=button('길을 나선다','primary',()=>{if(!ready())return;start(talent,level);});go.id='begin-journey';go.disabled=isBusy();view.append(go);}
     }else{
       if(!partTwoOpen())part=1;
       const levels=levelsFor(part),openLevels=levels.filter(l=>l.open).map(l=>l.n);

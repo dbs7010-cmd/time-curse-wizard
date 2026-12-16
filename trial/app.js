@@ -382,7 +382,7 @@ function renderActions(){
   if(journeyMode&&['story','outcome'].includes(state.scene)){journeyViews.story(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(journeyMode&&['death','chapter','threshold','finale'].includes(state.scene)){journeyViews.ending(panel);if(notice)panel.append(h('p','notice',notice));return;}
   if(state.scene!=='battle'){renderConclusion(panel);return;}
-  if(state.battle?.fallen){renderFallen(panel);if(notice)panel.append(h('p','notice',notice));return;}
+  if(state.battle?.fallen){renderFallen(panel);return;}
   const skills=h('div','skill-grid');skills.setAttribute('aria-label','기술');
   const holdInfo=(action,show)=>{
     let hold=0,held=false;
@@ -644,7 +644,9 @@ let combosSeen=null;
 // A combo renames the button it changes (gold), and holding it says what changed.
 function comboTile(cell,action,slot,baseName){
   const list=slotCombos(state,slot);if(!list.length)return baseName;
-  action.classList.add('combo-on');action.append(h('span','combo-ribbon',list.length>1?'조합 '+list.length:'조합'));
+  action.classList.add('combo-on');
+  // When the combo has its own picture (art-runtime/skill/combo-<id>), the button wears it.
+  {const src=skillIconUrl('combo-'+list.at(-1).id),img=action.querySelector('img.skill-art');if(src&&img)img.src=src;}action.append(h('span','combo-ribbon',list.length>1?'조합 '+list.length:'조합'));
   cell.dataset.tip='combo:'+slot;cell.dataset.tipText=baseName+' → '+list.map(c=>c.name).join(' · ')+'\n'+list.map(c=>c.name+': '+c.text).join('\n');
   return list.at(-1).name;
 }
@@ -704,7 +706,9 @@ function statusGains(before,after){
 }
 const effectNames={fallen:'death-sfx',revive:'heal',cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
 // 2026-12-15 (user): a fallen hero rises with an ad or gems, twice a run; the pass needs neither.
+let fallenShown=null;
 function renderFallen(panel){
+  const fallKey=[state.seed,state.stage,state.node,revivesLeft(state)].join(':');
   const left=revivesLeft(state),used=REVIVE.max-left,cost=GEM_COSTS.revive[Math.min(used,GEM_COSTS.revive.length-1)],pass=refreshIncluded(profile);
   const box=h('section','fallen');box.append(h('strong','fallen-title','쓰러졌다'),h('p','fallen-sub',left?'다시 일어설 수 있다 · 남은 기회 '+left+' / '+REVIVE.max:'더는 일어설 수 없다.'));
   const row=h('div','fallen-actions');
@@ -718,7 +722,10 @@ function renderFallen(panel){
   }
   const quit=button(left?'여정을 내려놓기':'첫 번째 봄으로','text-button',()=>act({type:'giveUp'}));quit.id='give-up';row.append(quit);
   for(const b of row.querySelectorAll('button'))b.disabled=busy;
-  box.append(row);panel.append(box);
+  box.append(row);if(notice)box.append(h('p','fallen-note',notice));
+  // 2026-12-16 (user: 쓰러졌다 창은 화면이 어두워지는 페이드 뒤에): a veil darkens the whole screen first,
+  // then the window rises in the middle. Re-renders while fallen skip the fade.
+  const veil=h('div','fallen-veil');if(fallenShown===fallKey)veil.dataset.instant='true';fallenShown=fallKey;veil.append(box);panel.append(veil);
 }
 async function reviveWith(how,cost=0){
   if(busy||!state.battle?.fallen)return;
