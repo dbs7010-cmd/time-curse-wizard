@@ -77,7 +77,7 @@ const sound=new Soundscape(settings);
 const commerce=new CommerceServices(nativeServices());
 // App builds: the player signs in with Google/Apple; rights and the journey live on the server.
 const signIn={user:null,checked:!isNative,msg:'',needed:()=>isNative&&account.available&&signIn.checked&&!signIn.user,platform,message:()=>signIn.msg,
-  async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);await syncAccount();}catch(error){signIn.msg='로그인하지 못했어요. 다시 시도해 주세요.';}finally{busy=false;render();}}};
+  async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인하지 못했어요. 다시 시도해 주세요.'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
 async function syncAccount(){
   if(!signIn.user)return;
   try{const remote=await cloud.profile();if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
