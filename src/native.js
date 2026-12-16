@@ -15,7 +15,7 @@ const Auth=isNative?plugin('FirebaseAuthentication'):null;
 export const account={
   available:Boolean(Auth),
   async current(){if(!Auth)return null;try{return (await Auth.getCurrentUser()).user||null;}catch{return null;}},
-  async signIn(provider){if(!Auth)throw new Error('이 기기에서는 로그인할 수 없어요.');const result=provider==='apple'?await Auth.signInWithApple():await Auth.signInWithGoogle();return result.user||null;},
+  async signIn(provider){if(!Auth)throw new Error('이 기기에서는 로그인할 수 없어요.');const result=provider==='apple'?await Auth.signInWithApple():await Auth.signInWithGoogle({useCredentialManager:false});return result.user||null;},
   async signOut(){if(Auth)await Auth.signOut();},
   async token(){if(!Auth)return null;try{return (await Auth.getIdToken()).token||null;}catch{return null;}},
 };
