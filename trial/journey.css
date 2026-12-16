@@ -112,7 +112,7 @@ body[data-mode="journey"] .chapter-heading{gap:8px}
 /* Battle always fits one screen: header, enemy panel, the painted stage (takes what is left),
    then the commands. Text sits on solid panels, never over the painting. */
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]){padding:0}
-body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .chapter-heading{flex:none;height:50px;padding-block:4px}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .chapter-heading h1{font-size:18px}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #enemy-status{position:relative;top:auto;flex:none;z-index:2;padding:8px 14px 9px;background:#0e1a1f;border-bottom:1px solid #d8c99a33;box-shadow:none}
@@ -268,7 +268,7 @@ body[data-mode="journey"][data-scene="battle"] #player-status{display:block;marg
 
 /* v6 choice window: after a win the same field stays, blurs, and the choice rises over it as a
    window. The season's spellbooks open the same way over the guardian's arena. */
-body[data-mode="journey"][data-overlay="true"] .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+body[data-mode="journey"][data-overlay="true"] .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
 body[data-mode="journey"][data-overlay="true"] .game>header{position:relative;z-index:3;background:linear-gradient(#0e1a1ff2,#0e1a1fcc)}
 body[data-mode="journey"][data-overlay="true"] #battle-painting{position:absolute;left:0;right:0;top:69px;bottom:0;height:auto;max-height:none;min-height:0;aspect-ratio:auto;z-index:0;background:#0e1a1f}
 body[data-mode="journey"][data-overlay="true"] #battle-painting .painting,body[data-mode="journey"][data-overlay="true"] #render-host{object-fit:cover;animation:field-blur .55s ease-out both}
@@ -356,7 +356,7 @@ body[data-mode="journey"][data-scene="menu"] .journey-menu[data-step="difficulty
 .difficulty-mark{flex:1;min-height:36px;border:0;background:none;color:#c9c1a6;font-size:13px}
 .difficulty-mark[aria-current="true"]{color:var(--accent);font-weight:700}
 /* Start pages fit one screen: the painting takes what the choices leave. */
-body[data-mode="journey"][data-scene="menu"] .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body[data-mode="journey"][data-scene="menu"] .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body[data-mode="journey"][data-scene="menu"] #battle-painting{flex:1 1 auto;height:auto;min-height:150px;aspect-ratio:auto}
 body[data-mode="journey"][data-scene="menu"] #battle-painting .painting{object-fit:cover}
 body[data-mode="journey"][data-scene="menu"] .commands{flex:0 0 auto;padding-top:12px;padding-bottom:12px}
@@ -536,7 +536,7 @@ body[data-menu-step="title"] .journey-menu .menu-save{color:#efe3c2;text-shadow:
 .choice-detail{display:block;margin-top:4px;font-size:12px;color:#c9bf9f}
 
 /* v14: story-type screens fill the phone height: the painting grows instead of leaving a gap below. */
-body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) .game{min-height:100dvh;display:flex;flex-direction:column}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) .game{min-height:var(--app-h,100dvh);display:flex;flex-direction:column}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) #battle-painting{flex:1 1 0;aspect-ratio:auto;min-height:min(62vw,300px)}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) #render-host canvas{width:100%!important;height:100%!important;object-fit:cover}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) .commands{flex:none}
@@ -561,7 +561,7 @@ body[data-scene="death"] .chapter-heading{opacity:.35;transition:opacity 2s}
    journey screen, so choosing something never makes the screen shrink or grow. Only the
    content under the painting changes, and it scrolls inside its own box when it is long. */
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]){--frame:clamp(190px,40dvh,400px);padding:0}
-body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game>header{order:0;flex:none;height:50px;padding-block:4px}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) #battle-painting{order:1;flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .commands{order:3;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
@@ -597,7 +597,7 @@ body[data-mode="journey"][data-scene="battle"] .result-strip{flex:1 1 auto;heigh
    screens (header 50px, painting --frame, content below). Picking a talent or a difficulty, or
    turning a prologue page, never resizes the painting or moves the buttons. */
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]){--frame:clamp(190px,40dvh,400px)}
-body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .game>header{flex:none;height:50px;padding-block:4px}
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) #battle-painting{flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .commands{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -700,7 +700,7 @@ body[data-mode="journey"] #enemy-status .identity{display:flex;flex-wrap:wrap;al
    the painting a little more on very short screens if anything would still spill. */
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]),body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]){--frame:clamp(150px,36dvh,360px)}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]){padding:0}
-body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) #battle-painting{flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .commands{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .trial-footer{display:none}
@@ -739,7 +739,7 @@ body[data-mode="journey"][data-scene="chapter"] .conclusion>.primary,body[data-m
 body[data-mode="journey"][data-scene="chapter"] :is(#action-panel,.conclusion){flex:1 0 auto;display:flex;flex-direction:column}
 body[data-scene="menu"]:is([data-menu-step="prologue"],[data-menu-step="talent"],[data-menu-step="difficulty"]) #scene-label{display:none}
 /* v18 info window: tall enough for a phone, compact rows, no build ledger (the rows say it). */
-body[data-mode="journey"] dialog#details{max-height:calc(100dvh - 20px);width:min(94vw,420px)}
+body[data-mode="journey"] dialog#details{max-height:calc(var(--app-h,100dvh) - 20px);width:min(94vw,420px)}
 body[data-mode="journey"] #details .bag-builds{display:none}
 body[data-mode="journey"] #details .bag-list{gap:0;margin:6px 0}
 body[data-mode="journey"] #details .bag-list details{padding:5px 0}
@@ -827,7 +827,7 @@ body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] #render-hos
 body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] .game{position:relative}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] #battle-painting{position:absolute;inset:0;height:auto;min-height:0;z-index:0}
 /* 2026-12-10 프롤로그: 그림을 화면 가득 보여 주고, 글은 아래쪽 두세 줄만. 넓은 그림은 잘리지 않게 통째로. */
-body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game{position:relative;height:100dvh;overflow:hidden}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game{position:relative;height:var(--app-h,100dvh);overflow:hidden}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game>header{position:relative;z-index:3;background:linear-gradient(#0b151ccc,#0b151c00)}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #battle-painting{position:absolute;inset:0;height:auto!important;min-height:0;max-height:none;margin:0;z-index:0}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #battle-painting::after{background:linear-gradient(#0b151c00 45%,#0b151cf5 78%)}
@@ -930,7 +930,7 @@ body[data-mode="journey"] .ending-gems{color:#c9c1a6;font-size:12px;margin:4px 0
    battle, story, rewards, shards, season end. Below it the same dark green floor. Windows
    (rewards, shards, season end) float over a blurred copy of the same-size painting, and the
    hero bar at the bottom looks the same as in battle. */
-body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]){--frame:clamp(220px,calc(100dvh - 435px),480px)!important}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]){--frame:clamp(220px,calc(var(--app-h,100dvh) - 435px),480px)!important}
 body[data-mode="journey"][data-overlay="true"]:is([data-scene="reward"],[data-scene="chapter"]) #battle-painting{inset:auto!important;top:50px!important;left:0!important;right:0!important;height:var(--frame)!important;bottom:auto!important}
 body[data-mode="journey"][data-overlay="true"]:is([data-scene="reward"],[data-scene="chapter"]) .game{background:#172824}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status{background:#172824!important;border-top:0!important;padding:8px 12px 6px!important}
@@ -974,7 +974,7 @@ body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{height:76px!im
 body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:76px;max-height:76px}
 body[data-mode="journey"][data-scene="battle"] #commands{display:flex!important;flex-direction:column;justify-content:flex-end}
 body[data-mode="journey"][data-scene="battle"] #action-panel{margin-top:0!important}
-body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(100dvh - 318px),585px)!important}
+body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(var(--app-h,100dvh) - 318px),585px)!important}
 /* Character window as a game status screen (2026-12-15). */
 body[data-mode="journey"] #details .info-hero{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin:0 0 10px;padding:10px;border:1px solid #c9a95c88;border-radius:14px;background:linear-gradient(135deg,#2b2416,#162220)}
 body[data-mode="journey"] #details .info-face{width:96px;height:118px;object-fit:cover;object-position:50% 10%;border-radius:10px;border:2px solid #d8b96a;box-shadow:0 0 18px #d8b96a44;background:#0f1715}

@@ -30,15 +30,15 @@ for(const id of ['ember','heart','cinder','bark','well','dew'])REWARDS[id].retir
 export const RANDOM_EVENTS = [
   {title:'비를 피한 오래된 처마',illustration:'roadside-shelter',seasons:{spring:{title:'물레방아 옆 헛간',text:['물레방아 옆 헛간에서 비를 피한다. 선반에 누가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},summer:{title:'수차 아래 그늘',text:['한낮 볕을 피해 수차 아래 그늘에 앉는다. 기둥에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},autumn:{title:'풍차 아래 처마',text:['풍차 처마 밑에서 소나기를 피한다. 방앗간 주인이 팔다 남은 약초 주머니를 내민다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},winter:{title:'눈길의 대피 움막',text:['눈보라를 피해 길가 움막에 들어선다. 화로 옆에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']}},background:'village',vignette:'rest',text:['숲길 옆 빈 쉼터에 빗물이 떨어진다. 누군가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
     {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 모래 +4 · 방어 +4',effect:{heal:24,refill:true},result:'잠시 앉아 몸을 쉬었다.'},
-    {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
+    {label:'약초 주머니 값을 치른다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'선반에 은화를 두고 약초 주머니를 챙겼다.'},
   ]},
   {title:'나뭇가지에 걸린 작은 별',illustration:'roadside-star',seasons:{spring:{title:'꽃가지에 걸린 별',text:['꽃가지 사이에 버려진 천문 도구가 걸려 희미하게 빛난다. 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.']},summer:{title:'등불 줄에 엉킨 별',text:['축제 등불 줄에 작은 천문 도구가 엉켜 빛난다. 벼랑 끝이라 손을 뻗기 아슬하다.']},autumn:{title:'마른 가지 위의 별',text:['기록실 뒤 마른 나무에 오래된 천문 도구가 걸려 빛난다. 가지가 약해 오르기 위험하다.']},winter:{title:'얼음 속의 별',text:['관측소에서 굴러떨어진 천문 도구가 얼음 사이에 박혀 빛난다. 맨손으로 깨내야 한다.']}},background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
-    {label:'그늘에서 흐름을 살핀다',detail:'은화 +8 · 모래 +4 · 방어 +4',effect:{coins:8,refill:true},result:'유리 조각을 꺼냈다. 손끝이 가벼워진다.'},
-    {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'손을 베었지만 빛나는 조각을 꺼냈다.'},
+    {label:'빛이 잦아들 때까지 기다린다',detail:'은화 +8 · 모래 +4 · 방어 +4',effect:{coins:8,refill:true},result:'빛이 잦아든 틈에 유리 조각을 조심히 꺼냈다.'},
+    {label:'바로 손을 뻗는다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'손을 베었지만 빛나는 조각을 통째로 꺼냈다.'},
   ]},
   {title:'바람에 뒤집힌 수레',illustration:'roadside-cart',seasons:{spring:{title:'진흙에 빠진 수레',text:['돌다리 앞 진흙길에 수레바퀴가 빠져 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.']},summer:{title:'비탈에 기운 짐수레',text:['협곡 비탈에서 짐수레가 옆으로 기울어 있다. 굴러간 물통을 쫓던 주인이 나를 본다.']},autumn:{title:'낙엽에 미끄러진 수레',text:['젖은 낙엽에 미끄러진 수레에서 책 꾸러미가 쏟아졌다. 종이를 주워 담던 주인이 나를 본다.']},winter:{title:'눈에 묻힌 썰매',text:['눈 더미에 썰매 한쪽이 묻혀 있다. 언 손으로 짐을 파내던 주인이 나를 본다.']}},background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.'],choices:[
-    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'짐 주인이 여행복을 손질해 주고 음식을 나눠 주었다.'},
-    {label:'다음 숲길을 묻는다',detail:'은화 +14 · 모래 +4 · 방어 +4',effect:{coins:14,refill:true},result:'짐을 함께 주워 주자 주인이 은화를 쥐여 준다.'},
+    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'함께 수레를 들어 올렸다. 주인이 고맙다며 먹을 것을 나눠 준다.'},
+    {label:'짐을 주워 주고 길을 묻는다',detail:'은화 +14 · 모래 +4 · 방어 +4',effect:{coins:14,refill:true},result:'흩어진 짐을 주워 주자 주인이 은화를 쥐여 주고 지름길을 알려 준다.'},
   ]},
 ];
 
@@ -278,30 +278,31 @@ export const FORK_OPTIONS={
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
 export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop'],['rest','recharge']];
 const SPRING_BRIDGE=['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “어디서 본 것 같은데.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.”'];
-const SPRING_HERBALIST=['“탑 쪽 언덕에서 내려오는 사람은 처음 보네. 숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”','약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'];
+const SPRING_HERBALIST=['약초사에게 숲 길을 묻는다. “숲 어귀까지 가시뿌리가 나와서 약초를 못 캐. 가는 길에 좀 치워 줘.”','약초사가 약초 한 묶음과 바늘쌈지를 꺼낸다. “빈손으로 보낼 순 없지.”'];
 STORY_BEATS[0].stone=STORY_BEATS[0].stone.slice(0,1);
 for(let stage=0;stage<ROUTE.length;stage++){
   const season=ROUTE[stage],data=seasonalStories[season],beat=STORY_BEATS[stage],reverse=stage>=4;
   const chapter=CHAPTERS[stage]??=(CHAPTERS[stage]={season,title:reverse?data.back:data.arrival,location:data.place,reverse});
   const fork=(title,location,text,background='forest')=>({type:'story',fork:true,location,title,background,text});
   const [land,deep]={spring:['숲','깊은 숲'],summer:['협곡','협곡 아래 물길'],autumn:['언덕','언덕 너머 들판'],winter:['설원','깊은 눈길']}[season];
-  const fight=(enemy,location,title)=>({type:'battle',enemy,background:'forest',location,title});
+  // 2026-12-16 (user: "개연성"): every fight opens with why it starts here, whatever foe turns up.
+  const fight=(enemy,location,title,intro)=>({type:'battle',enemy,background:'forest',location,title,...(intro?{intro}:{})});
   const first=stage===0
     ?{type:'story',location:'약초사의 뜰',title:'물레방앗간 마을',background:'village',npc:7,text:[beat.arrival[0],...SPRING_HERBALIST],choices:[
-      {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣었다.'},
-      {label:'여행복을 손봐 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 해진 소매와 단추를 단단히 꿰매 준다.'}]}
+      {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣고 숲으로 향했다.'},
+      {label:'소매를 꿰매 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 소매를 단단히 꿰매 준다. 고맙다고 하고 숲으로 향했다.'}]}
     :fork(chapter.title,data.place,beat.arrival,'village');
   const nodes=[
     first,
-    {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
+    {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척',land+' 어귀에 들어서자 길 앞에서 무언가가 몸을 일으킨다.'),...(stage===0?{intro:'숲 어귀, 약초사가 말한 가시뿌리가 땅을 뚫고 일어선다.'}:{})},
     stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),scene:'scene-spring-bridge',portrait:'former-lover'}:fork('오래된 표석','길가의 표석',beat.stone),
-    fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
+    fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛',stage===0?'돌다리를 건너 이끼숲에 들어서자 발밑이 꿈틀거린다.':deep+'에 들어서자 발밑이 꿈틀거린다.'),
     stage===0?fork('오래된 표석','숲속의 표석',beat.stone):{...fork(data.training,'길가의 작은 공터',beat.training),maybeEvent:true},
-    fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자'),
+    fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자','좁은 길을 지나는데 무언가가 앞을 막아선다.'),
     // 2026-12-15 (user: 계절 호흡을 길게, 수호자는 중간보스답게): the guardian's trail, with its
     // rule in plain words, then one more fight before the camp.
-    {...fork('수호자의 흔적',stage===0?'꽃뿔이 지나간 길':data.bossPlace+' 아래',[BOSS_TRAILS[stage],'“'+BOSS_RULES[season].rule+'”']),scene:'scene-'+season+'-trail'},
-    fight('mushroom',stage===0?'정원으로 가는 길':deep+' 끝','수호자 곁의 기척'),
+    {...fork('수호자의 흔적',stage===0?'꽃뿔이 지나간 길':data.bossPlace+' 아래',[BOSS_TRAILS[stage],'노트에 적어 둔다. '+BOSS_RULES[season].rule]),scene:'scene-'+season+'-trail'},
+    fight('mushroom',stage===0?'정원으로 가는 길':deep+' 끝','수호자 곁의 기척','수호자가 가까워지자 그 곁을 지키던 것이 달려든다.'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
   ];

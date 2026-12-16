@@ -25,6 +25,10 @@ import { GLYPHS, ICONS } from './assets.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews, heldAchievements } from './journey-view.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
+// 2026-12-16 (user phone: "규격박살"): the painting height comes from --frame (viewport minus the panel)
+// while the panel sits at the bottom of the real layout box. In the Android WebView 100dvh and the
+// layout box did not agree, so the painting ran over the enemy's tell. Measure the box itself.
+{const setAppH=()=>document.documentElement.style.setProperty('--app-h',document.documentElement.clientHeight+'px');setAppH();addEventListener('resize',setAppH);visualViewport?.addEventListener('resize',setAppH);}
 
 const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
 const $=selector=>document.querySelector(selector);
