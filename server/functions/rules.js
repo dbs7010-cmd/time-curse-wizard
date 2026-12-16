@@ -4,7 +4,7 @@ import { PRODUCTS, TALENT_PRODUCTS, GEM_COSTS, DAILY_GEMS } from './catalog.js';
 
 export const PAID_TALENTS=['guardian','necromancer','alchemist'];
 export const FREE_TALENTS=['mage','spellblade'];
-export const AD_GEMS_PER_DAY=10; // claims per day for the "광고 보고 보석" button (server cap)
+export const AD_GEMS_PER_DAY=5; // claims per day for the "광고 보고 보석" button (server cap)
 export const DAY_MS=86400000;
 
 // Korean calendar day, so daily rewards reset at midnight in Korea.
@@ -40,9 +40,11 @@ export function unlockWithGems(profile,talent){
   if(profile.gems<GEM_COSTS.talent)throw new Error('not-enough-gems');
   return {...profile,gems:profile.gems-GEM_COSTS.talent,unlockedTalents:[...profile.unlockedTalents,talent]};
 }
-// Only the reward refresh spends gems, at the catalog price; an active pass makes it free.
+// The reward refresh and a rise after falling spend gems, at the catalog price; an active pass
+// makes both free.
 export function spend(profile,{purpose,amount},now){
-  if(purpose!=='reward-redraw'||amount!==GEM_COSTS.refresh)throw new Error('invalid-spend');
+  const ok=purpose==='reward-redraw'?amount===GEM_COSTS.refresh:purpose==='revive'?GEM_COSTS.revive.includes(amount):false;
+  if(!ok)throw new Error('invalid-spend');
   if(profile.monthlyPass?.expiresAt>now)return {profile,spent:0};
   if(profile.gems<amount)throw new Error('not-enough-gems');
   return {profile:{...profile,gems:profile.gems-amount},spent:amount};

@@ -21,7 +21,7 @@ test('spring entry never grants paid access without the unavailable store',()=>{
 
 
 test('death saves only the reset spring and cannot restore the defeated build',()=>{
-  let s=createTrial();s.player.hp=3;for(let i=0;i<120&&s.scene==='battle';i++)s=step(s,{type:'battle',id:'fireball'}).state;
+  let s=createTrial();s.revives=2;s.player.hp=3;for(let i=0;i<120&&s.scene==='battle';i++)s=step(s,{type:'battle',id:'fireball'}).state;
   assert.equal(s.scene,'death');
   const snapshot=decodeSpringSave(encodeSpringSave(s,{enemyId:'spring'}));
   assert.equal(snapshot.enemyId,null);

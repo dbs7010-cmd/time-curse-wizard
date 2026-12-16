@@ -57,7 +57,8 @@ function skilledScore(s,id,data,path,ban){
   if(data.skill==='mend'&&!owned&&!knownSpells(s).some(k=>['mend','bloom','drainThread'].includes(k)))score+=6;
   return score;
 }
-export function choosePolicy(s,pathIndex=0,{rerolls=false,ban=''}={}){
+export function choosePolicy(s,pathIndex=0,{rerolls=false,ban='',revive=false}={}){
+  if(s.battle?.fallen)return {type:revive?'revive':'giveUp'};
   const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
   const opening=startShardOffers(s);if(opening.length){let best=0;opening.forEach((id,i)=>{if(rewardScore(s,id,path,ban)>rewardScore(s,opening[best],path,ban))best=i;});return {type:'startShard',index:best};}
   if(s.scene==='story'){const choices=currentNode(s).choices;const rc=choices.findIndex(c=>c.fork==='recharge');if(rc>=0){const spent=(s.supplies?.sand??12)<8;return {type:'choose',index:s.player.hp>=s.player.maxHp*.5&&spent?rc:1-rc};}const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}

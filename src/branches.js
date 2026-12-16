@@ -196,19 +196,4 @@ export const BRANCHES={
 // 2026-12-10 (user): branches and sigils are gone. Old saves keep the data, but it no longer changes anything.
 export function branchOf(state,id){return null;}
 
-// Sigils (문장): rule-changing marks that replace plain stat items. A sigil adds no number to the
-// hero; it changes when something is worth doing.
-export const SIGILS={
-  sigilForesight:{title:'예지의 문장',icon:'eye',text:'적이 예고한 동안 공격 +25%'},
-  sigilCalm:{title:'고요의 문장',icon:'shield',text:'강공을 막으면 다음 공격 +60%'},
-  sigilBreaker:{title:'균열의 문장',icon:'spark',text:'보호막에 두 배 피해'},
-  sigilScatter:{title:'흩뿌림의 문장',icon:'wind',text:'연타 한 번마다 +2 · 망령·장치를 모두 흩음'},
-  sigilEmber:{title:'잿불의 문장',icon:'fire',text:'불씨가 남은 적에게 +20%'},
-  sigilEcho:{title:'공명의 문장',icon:'spark',text:'공명이 두 번째마다',talent:'mage'},
-  sigilWard:{title:'반사의 문장',icon:'shield',text:'막아 낸 피해의 절반을 되돌림'},
-  sigilHunger:{title:'굶주림의 문장',icon:'heart',text:'적을 쓰러뜨리면 체력 8'},
-  sigilPure:{title:'정화의 문장',icon:'leaf',text:'독·저주가 1을 넘지 않음'},
-  sigilFirst:{title:'선수의 문장',icon:'clock',text:'전투마다 먼저 움직임'},
-};
-export const hasSigil=(state,id)=>false;
-export function sigilPool(state){return [];return Object.keys(SIGILS).filter(id=>!hasSigil(state,id)&&(!SIGILS[id].talent||SIGILS[id].talent===state.talent));}
+// 2026-12-15 (user): 표식(sigils) are gone for good.

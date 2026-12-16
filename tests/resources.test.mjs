@@ -57,21 +57,21 @@ test('passing a reward is a max-health growth choice that cannot be claimed twic
 
 
 test('death resets uses, focus, guard, stance and learned skills with the whole journey',()=>{
-  let s=battle();learnSkill(s,'comet');s.build.uses.comet=0;s.supplies={guard:0,focus:1};s.player.hp=1;s.player.armor=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
+  let s=battle();learnSkill(s,'comet');s.build.uses.comet=0;s.supplies={guard:0,focus:1};s.revives=2;s.player.hp=1;s.player.armor=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
   s=step(s,{type:'battle',id:'fireball'}).state;const clean=newRun(1);
   assert.equal(s.scene,'death');assert.deepEqual(s.build,clean.build);assert.deepEqual(s.supplies,clean.supplies);assert.equal(s.battle,null);
 });
 
 
 test('legacy enemy balance migrates once while preserving the remaining health proportion',()=>{
- let s=battle();s.node=7;s.battle.enemyId='spring';s.battle.maxHp=142;s.battle.hp=71;delete s.rulesVersion;
+ let s=battle();s.node=9;s.battle.enemyId='spring';s.battle.maxHp=142;s.battle.hp=71;delete s.rulesVersion;
  s=normalizeRun(s);assert.equal(s.battle.maxHp,enemyStats(s).maxHp);assert.equal(s.battle.hp,Math.ceil(71*s.battle.maxHp/142));assert.ok(validRun(s));
  assert.deepEqual(normalizeRun(s),s);s.battle.maxHp=99999;delete s.rulesVersion;assert.equal(validRun(normalizeRun(s)),false);
 });
 
 
 test('control cast during a priority action is retained for the following enemy response',()=>{
- let s=battle();s.node=7;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.player.books=['autumn'];learnSkill(s,'gale');
+ let s=battle();s.node=9;s.battle.enemyId='spring';s.battle.hp=s.battle.maxHp=enemyStats(s).maxHp;s.player.books=['autumn'];learnSkill(s,'gale');
  s.battle.priority=1;s=step(s,{type:'battle',id:'gale'}).state;assert.ok(s.battle.stanceSkip);
  const before=s.player.hp,result=step(s,{type:'battle',id:'fireball'});assert.equal(result.state.player.hp,before);assert.ok(result.events.some(e=>e.type==='stun'));assert.equal(result.state.battle.stanceSkip,false);assert.ok(validRun(result.state));
 });

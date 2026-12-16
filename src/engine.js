@@ -1,21 +1,22 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE } from './content.js';
-import { guardChoices,GUARD_STANCES,SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
+import { hasLine,linesOf,PATH_STARTS,guardChoices,GUARD_STANCES,SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
 // A gathered blow lands ×charged unless two blows break it; a shell halves the basic attack.
 // Talent traits: a guardian's shield blow breaks a wind-up alone, and its guard holds against a flurry.
 export const TELL_RULES={charged:2,shellBasic:.5,flurry:true};
-import { BRANCHES,hasSigil,sigilPool,branchOf } from './branches.js';
+import { BRANCHES,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,burnLeft,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
 import { hasCombo,COMBOS } from './combos.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
 // Guardian: a big body early that wears down through the middle seasons (max HP lost after seasons 2~5).
-export const TALENT_FADE={guardian:18};
+export const TALENT_FADE={guardian:40};
 // Chance that a season's second roadside fork is a small event instead (2026-12-13: less repetition).
 export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
-import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX } from './resources.js';
+import { OMENS,OMEN_KEYS,OMEN_RULES,CAMP_HEAL } from './content.js';
+import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
 export const VERSION = 1;
 // Crit and evasion are base stats (percent), shown in battle and in the info window (2026-12-09).
@@ -25,18 +26,24 @@ export const SETTINGS_KEY = 'tcw.settings.v1';
 const clone = value => structuredClone(value);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY) {
+// 2026-12-15 (user): one story is spring→winter, four guardians, then the ending. Part 2
+// (the road back through the four lands to the tower) opens only after clearing 종말.
+export const PART_ONE_LAST=3;
+export const partOf=s=>s?.part===2?2:1;
+export const lastStage=s=>partOf(s)===2?CHAPTERS.length-1:PART_ONE_LAST;
+export const firstStage=s=>partOf(s)===2?PART_ONE_LAST+1:0;
+export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY, part = 1) {
   if(!DIFFICULTIES[difficulty])throw new Error('존재하지 않는 난이도예요.');
   seed = (seed >>> 0) || 712423;
   if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:3, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
-    scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
+    version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:5, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
+    omen: OMEN_KEYS[Math.floor(seed/7)%OMEN_KEYS.length], scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
+  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
 
 function random(state) {
@@ -52,12 +59,12 @@ export function currentNode(state) { const node=chapter(state)?.nodes[state.node
   if(roadside!==undefined){const picked=RANDOM_EVENTS[roadside];return {...node,fork:false,random:true,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})};}
   if(node?.fork){const pair=FORK_PAIRS[event??((state.stage*3+state.node)%6)]||FORK_PAIRS[0];return {...node,choices:pair.map(key=>forkChoice(state,key))};}
   if(!node?.random||event===undefined)return node;const picked=RANDOM_EVENTS[event];return {...node,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})}; }
-function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(option.recharge)return {...option,label,fork:key,effect:{recharge:true},tip:'모래 가득 채움 · 지금 '+(state.supplies?.sand??SAND_MAX)+'/'+SAND_MAX};if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1));return {...option,label,fork:key,effect:{heal},tip:'체력 '+heal+' 회복'};}
+function forkChoice(state,key){const {labels:all,...option}=FORK_OPTIONS[key],node=chapter(state)?.nodes?.[state.node],labels=all[node?.background==='village'||state.node===0?'town':chapter(state)?.season]||all.spring,label=labels[(state.stage+state.node)%labels.length];if(option.recharge)return {...option,label,fork:key,effect:{recharge:true},tip:'모래 가득 채움 · 지금 '+(state.supplies?.sand??sandMax(state))+'/'+sandMax(state)};if(!option.rest)return {...option,label,fork:key};const heal=Math.ceil(state.player.maxHp*option.rest*(SEASON_RULES[state.stage]?.restMul||1)*(state.omen==='backflow'?OMEN_RULES.backflowRest:1));return {...option,label,fork:key,effect:{heal},tip:'체력 '+heal+' 회복'};}
 // Which two options a fork shows: a camp before the guardian always offers a rest; elsewhere a
 // rest shows up only when the hero is hurt, and the pedlar only when there is silver to spend.
 function pickForkPair(state,node){
   const hurt=state.player.hp<state.player.maxHp*.6,rich=state.player.coins>=SHOP_PRICES.gear;
-  const ok=FORK_PAIRS.map((pair,i)=>({pair,i})).filter(({pair})=>(node.camp?pair[1]==='recharge':pair[1]!=='recharge'&&(hurt||pair[0]!=='rest'))&&(rich||!pair.includes('shop'))&&(state.build.path||state.stage>0||!pair.some(k=>k==='skill'||k==='ability')));
+  const ok=FORK_PAIRS.map((pair,i)=>({pair,i})).filter(({pair})=>(node.camp?pair[1]==='recharge':pair[1]!=='recharge'&&(hurt||pair[0]!=='rest'))&&(rich||!pair.includes('shop'))&&true);
   const shops=SEASON_RULES[state.stage]?.shopBias?ok.filter(({pair})=>pair.includes('shop')):[],pool=shops.length&&random(state)<.6?shops:ok;
   return (pool.length?pool:[{i:6}])[Math.floor(random(state)*(pool.length||1))].i;
 }
@@ -66,7 +73,7 @@ export function primarySkill(state) {return talentOf(state).start;}
 export function fireDamage(state) { return SPELLS.fireball.base + (state.player.fireball - 1) * 3 + state.player.power; }
 export function normalizeRun(input){
   if(!input||typeof input!=='object')return input;
-  const s=clone(input);s.talent??='mage';if(s.player){s.player.crit??=BASE_CRIT;s.player.evade??=BASE_EVADE;}s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};
+  const s=clone(input);s.talent??='mage';if(s.player){s.player.crit??=BASE_CRIT;s.player.evade??=BASE_EVADE;}s.difficulty??=DEFAULT_DIFFICULTY;if(s.talent==='necromancer')s.minions??=[];s.events??={};s.relations??={};if(s.part===undefined&&Number.isInteger(s.stage)&&s.stage>PART_ONE_LAST)s.part=2;
   if(s.contentVersion===undefined){
     // Saves from before the 12-node layout: old node index → its place in that layout.
     const expand=(stage,node)=>stage===0?(node<=4?node:node+4):(node<=3?node:node+5);
@@ -88,6 +95,13 @@ export function normalizeRun(input){
     s.events={};s.contentVersion=3; // random event nodes are gone; forks draw their pair when reached
 
   }
+  if(s.contentVersion===3){
+    // Flow v4: the camp and the guardian moved from nodes 6 and 7 to 8 and 9.
+    if(Number.isInteger(s.node)&&s.node>=6)s.node+=2;
+    if(s.events&&typeof s.events==='object'){const moved={};for(const [k,v] of Object.entries(s.events)){const m=/^(\d+):(\d+)(e?)$/.exec(k);moved[m&&Number(m[2])>=6?m[1]+':'+(Number(m[2])+2)+m[3]:k]=v;}s.events=moved;}
+    if(s.flags&&s.node>=8)for(let st=0;st<=s.stage;st++)s.flags['camp:'+st+':8']=true;
+    s.contentVersion=4;
+  }
   if(s.player){s.player.level??=1;s.player.xp??=0;}
   if(!s.build&&s.player)s.build={actives:Object.fromEntries(['fireball',...(s.player.books||[]).map(book=>SEASONS[book]?.spell).filter(Boolean)].map(id=>[id,1])),passives:{}};
   if(s.build){
@@ -96,6 +110,9 @@ export function normalizeRun(input){
     const actives=s.build.actives||{},start=talentOf(s).start;
     // 2026-12-09: the necromancer's basic attack became 시체 돌격; an old 시드는 매듭 start turns into it.
     if(s.talent==='necromancer'&&!s.build.path&&!actives.boneCharge){const level=actives.wither||1;delete actives.wither;if(s.build.uses)delete s.build.uses.wither;if(s.build.branch?.wither)delete s.build.branch.wither;if(s.build.legend?.wither){s.build.legend.boneCharge=s.build.legend.wither;delete s.build.legend.wither;}actives.boneCharge=level;s.build.actives=actives;}
+    // 2026-12-15: the basic attack no longer changes with the path. An old save whose path swapped it gets the
+    // talent's own basic attack back; the path's opening skill stays as an ordinary skill.
+    if(!actives[start]){const keys=Object.keys(actives);if(keys.length>=ACTIVE_LIMIT){const drop=keys.sort((x,y)=>actives[x]-actives[y])[0];delete actives[drop];if(s.build.uses)delete s.build.uses[drop];}actives[start]=1;s.build.actives=actives;}
     // 집중 was retired (2026-12-09): only the basic attack and guard are fixed, every other slot is free.
     // 2026-12-10 (user): grades past Lv3, legendary forms, branches and sigils are gone.
     for(const key of Object.keys(actives))if(actives[key]>3)actives[key]=3;
@@ -139,21 +156,28 @@ function balanceV3MaxHp(state){
   const growth=base.boss?{hp:50,hpCurve:12}:{hp:20,hpCurve:4};
   return Math.round((LEGACY_HP[id]??base.hp)+state.stage*growth.hp+late*late*growth.hpCurve);
 }
+// Guardians change habits at half health (mid-bosses, 2026-12-15); the demon at 35%.
+export const GUARDIAN_BOOST={hp:1.3,attack:1.1};
+export const phaseAt=id=>id==='final'?.35:.5;
 export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
   const base = ENEMIES[id];
   if (!base) throw new Error('존재하지 않는 적이에요.');
   const season=ROUTE[state.stage];
   const names={thorn:{spring:'뒤엉킨 가시뿌리',summer:'번지는 가시덩굴',autumn:'낙엽 속 가시뿌리',winter:'서리 감긴 가시뿌리'},mushroom:{spring:'이끼등불 버섯',summer:'초록등불 버섯',autumn:'낙엽등불 버섯',winter:'푸른등불 버섯'}};
-  const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,state.stage-1);
+  // Part 2 starts a fresh hero, so it scales like part 1 again; its foes are the later lands' own.
+  const tier=partOf(state)===2?state.stage-PART_ONE_LAST-1:state.stage;
+  const growth=ENCOUNTER_SCALING[base.boss?'guardian':'normal'],late=Math.max(0,tier-1);
   const returned=state.stage>=4&&!base.boss;
-  const level=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];
-  const climbHp=1+(level.climbHp||0)*state.stage,climb=1+(level.climb||0)*state.stage; // harder levels keep rising season after season
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+state.stage*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*(paced?(state.stage?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+state.stage*growth.attack+late*growth.attackCurve)*level.attack*climb*(paced?(state.stage?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
+  // Guardians are the land's mid-boss (2026-12-15): sturdier and heavier than the road's foes.
+  const midBoss=base.boss&&id!=='final'?GUARDIAN_BOOST:{hp:1,attack:1};
+  const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY],level=partOf(state)===2&&picked.two?{...picked,...picked.two}:picked;
+  const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)) };
 }
 export function intent(state) {
   if (!state.battle) return null;
   const enemy = enemyStats(state), b = state.battle;
-  const enraged = enemy.boss && b.hp <= b.maxHp * 0.35;
+  const enraged = enemy.boss && b.hp <= b.maxHp * phaseAt(b.enemyId);
   const pattern=enraged&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
   const move=pattern[b.index%pattern.length];
   const pressure=enemy.boss?Math.min(6,Math.max(0,Math.floor((b.turn-12)/4)+1)):0; // every turn is one enemy action
@@ -170,6 +194,7 @@ export function intent(state) {
   // Season rule (SEASON_RULES): the heat makes long fights hurt; an elite foe hits harder.
   const rule=SEASON_RULES[state.stage];if(rule?.heatTurn&&b.turn>=rule.heatTurn){boost*=rule.heat;cue=cue||' 열기에 숨이 가빠진다.';}
   if(b.elite)boost*=ELITE.attack;
+  if(state.omen==='redMoon')boost*=OMEN_RULES.redMoonAttack;
   const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
   const tier=move.preparing?'준비':move.heavy||burst||charged?'강공':move.multiplier<1?'약공':'중공';
@@ -181,7 +206,7 @@ export function intent(state) {
 // no two heavy blows or two wind-ups in a row, and a wind-up always leads into a heavy blow.
 function nextMoveIndex(state,previous){
   const enemy=enemyStats(state),b=state.battle;
-  const pattern=enemy.boss&&b.hp<=b.maxHp*0.35&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
+  const pattern=enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId)&&enemy.phaseTwo?enemy.phaseTwo:enemy.pattern;
   const indices=pattern.map((_,i)=>i);
   const heavy=indices.filter(i=>pattern[i].heavy);
   if(previous?.preparing&&heavy.length)return heavy[Math.floor(random(state)*heavy.length)];
@@ -227,6 +252,7 @@ function startBattle(state,id,events,fromEvent=false){
   state.battle={enemyId:id,hp:enemy.maxHp,maxHp:enemy.maxHp,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},telegraphed:true,log:[...(state.lastResult&&!fromEvent?[state.lastResult]:[]),(id===ROUTE[state.stage]&&BOSS_INTROS[state.stage])||(!fromEvent&&currentNode(state)?.intro)||enemy.description||enemy.name+josa(enemy.name,'이','가')+' 길을 막아선다.'],...(fromEvent?{fromEvent:true}:{})};
   // 2026-12-11 user: the scene before a fight must lead into it, so its result line comes first.
   state.lastResult='';
+  if(state.omen==='backflow'&&state.player.hp<state.player.maxHp){const before=state.player.hp;state.player.hp=Math.min(state.player.maxHp,state.player.hp+Math.ceil(state.player.maxHp*OMEN_RULES.backflowHeal));state.battle.log.push('물시계가 거꾸로 흐른다. 체력 '+(state.player.hp-before)+' 회복.');}
   normalizeCombat(state.battle,state.talent);
   // 화상 ability: each level also lets the burn pile 3 higher.
   state.battle.burnCap=BURN_CAP+3*passiveLevel(state,'embers');
@@ -234,7 +260,7 @@ function startBattle(state,id,events,fromEvent=false){
   // Battle shards act at the start of every battle.
   for(const key of state.shards||[]){const start=BATTLE_SHARDS[key]?.start;if(!start)continue;const b=state.battle;
     if(start.shield)b.shield+=start.shield;if(start.weaken)b.weaken=Math.max(b.weaken||0,start.weaken);if(start.burn)addBurn(b,start.burn);if(start.toxin)b.toxin=Math.min(20,(b.toxin||0)+start.toxin);if(start.evade)b.evade=Math.max(b.evade||0,start.evade);if(start.priority)b.priority=1;}
-  if(state.flags.firstStrike||hasSigil(state,'sigilFirst')){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다.');}
+  if(state.flags.firstStrike){delete state.flags.firstStrike;state.battle.priority=1;state.battle.log.push('먼저 기척을 알아챘다.');}
   // A fiercer foe (ELITE_NODES): more health and a harder hit, more silver when it falls.
   if(!fromEvent&&!enemy.boss&&currentNode(state)?.elite){const b=state.battle;b.elite=true;b.maxHp=b.hp=Math.round(b.maxHp*ELITE.hp);b.log.push('유난히 사나운 놈이다.');}
   if(SEASON_RULES[state.stage]?.frostOpen&&!enemy.boss)state.battle.weaken=Math.max(state.battle.weaken||0,1);
@@ -246,6 +272,8 @@ function beginNode(state, events) {
   if(raw?.random&&state.events[key]===undefined)state.events[key]=Math.floor(random(state)*RANDOM_EVENTS.length);
   if(raw?.maybeEvent&&state.events[key]===undefined&&state.events[key+'e']===undefined&&random(state)<ROADSIDE_CHANCE)state.events[key+'e']=Math.floor(random(state)*RANDOM_EVENTS.length);
   if(raw?.fork&&state.events[key]===undefined&&state.events[key+'e']===undefined)state.events[key]=pickForkPair(state,raw);
+  // The camp before a guardian always mends first; the fork then offers more rest or the hourglass.
+  if(raw?.camp&&!state.flags['camp:'+key]){state.flags['camp:'+key]=true;const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*CAMP_HEAL*(state.omen==='backflow'?OMEN_RULES.backflowRest:1))});const got=state.player.hp-before;if(got>0){state.lastResult='숨을 돌린다. 체력 +'+got+'.';events.push({type:'heal',amount:got});}}
   const node = currentNode(state);
   if (!node) throw new Error('다음 장면을 찾지 못했어요.');
   if (node.type === 'battle') {
@@ -256,9 +284,20 @@ function beginNode(state, events) {
   } else state.scene = 'story';
 }
 
+// 2026-12-15 (user): a fallen hero may rise up to twice a run, by watching an ad or spending gems
+// (the 계절 여행권 covers both without an ad). Paying is the app's job; the engine only counts.
+// Rising costs more on the hard levels: less health back from 악몽 on (bot survival with two
+// revives: 어려움 ~35%, 종말 ~10%).
+export const REVIVE={max:2,hp:.25,hard:{4:.15,5:.1,6:.1}};
+export const reviveHp=state=>REVIVE.hard[state?.difficulty]??REVIVE.hp;
+export const revivesLeft=state=>Math.max(0,REVIVE.max-(state?.revives||0));
 function die(state, events) {
+  if(state.scene==='battle'&&state.battle&&!state.trial&&revivesLeft(state)>0){state.player.hp=0;state.battle.fallen=true;events.push({type:'fallen',left:revivesLeft(state)});return state;}
+  return dieForGood(state,events);
+}
+function dieForGood(state, events) {
   events.push({ type: 'death', text: '쓰러졌다. 첫 번째 봄으로 돌아간다.' });
-  const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage',state.difficulty||DEFAULT_DIFFICULTY);
+  const reset = newRun((state.rng ^ 0x9e3779b9) >>> 0,state.talent||'mage',state.difficulty||DEFAULT_DIFFICULTY,partOf(state));
   reset.trial=Boolean(state.trial);
   reset.scene = 'death';
   return reset;
@@ -292,7 +331,7 @@ function raiseCorpse(state,events,replace){
   const plain={...state,difficulty:DEFAULT_DIFFICULTY},e=enemyStats(plain,state.reward.corpse),size=Math.min(e.maxHp,Math.round(enemyStats(plain,state.reward.corpse,{paced:false}).maxHp*1.4)),hp=Math.max(1,Math.round(size*TALENT_RULES.corpseHp));
   const offered=1+.5*(state.flags.sacrificed||0);delete state.flags.sacrificed;
   state.minions.push({id:state.reward.corpse,name:e.name,level:1,maxHp:Math.round(hp*offered),hp:Math.round(hp*offered),attack:Math.max(1,Math.round((TALENT_RULES.corpseBase+Math.round(e.attack*TALENT_RULES.corpseAttack))*offered))});
-  state.reward.corpse=null;events.push({type:'raise',text:e.name});
+  state.reward.corpse=null;state.flags.raised=true;events.push({type:'raise',text:e.name});
 }
 // How often an owned skill's next grade turns up (×weight): Lv1→2, Lv2→3. The basic attack also ×basic.
 export const UPGRADE_ODDS={owned:[1.4,.35,0],basic:.5};
@@ -303,7 +342,7 @@ export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[
 // When every skill and ability is already at its top, plain growth cards fill the empty places.
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
-  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&!out.some(id=>id.startsWith('guardForm:'))?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
+  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&!out.some(id=>id.startsWith('guardForm:'))&&state.omen!=='redMoon'?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
   return out.slice(0,size);
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
@@ -324,7 +363,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
   const blades=active.filter(id=>SPELLS[rewardSkill(id)]?.kind==='blade');
   // A gem refresh always shows at least one upgrade of an owned skill when one is available.
   const ownedIds=ownedBoost!==1&&!inner?[...active,...passive].filter(id=>{const k=rewardSkill(id);return k&&(state.build.actives[k]||state.build.passives[k]||state.build.basics?.[k])&&rewardInfo(state,id);}):[];
-  const withOwned=list=>!ownedIds.length||list.some(id=>ownedIds.includes(id))?list:[...list.slice(0,-1),pick(ownedIds.filter(id=>!list.includes(id)).length?ownedIds.filter(id=>!list.includes(id)):ownedIds)];
+  const withOwned=list=>!ownedIds.length||list.some(id=>ownedIds.includes(id))?list:[pick(ownedIds.filter(id=>!list.includes(id)).length?ownedIds.filter(id=>!list.includes(id)):ownedIds),...list.slice(0,-1)];
   if(ownedIds.length&&kind!=='item')return withOwned(rawOffers(state,exclude,kind,{ownedBoost,inner:true}));
   if(kind==='skill'){
     if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(skillOffers(state,'runeEdge')),pick(blades)];
@@ -355,8 +394,13 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
   if(kind==='item'){
     // Three item cards (skills: two); when the items run out, skills fill the gap.
     // The first card raises one of the talent's own abilities when one is left (they are the stronger ones).
-    const own=pathAbility(state),path=stats.filter(id=>own&&EQUIPMENT[id]?.passive===own),mine=path.length?path:stats.filter(id=>EQUIPMENT[id]?.talent===state.talent);
-    const selected=mine.length?[pick(mine)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}return selected;
+    // No path pick (2026-12-15): items for any ability the hero already grows come first, so a mixed build is fed.
+    const path=stats.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=path.length?path:stats.filter(id=>EQUIPMENT[id]?.talent===state.talent);
+    // 2026-12-16 (point check: 수호자 got '장비 반격' first five times): the item taken last time is not the lead
+    // card again when another fits, and the three cards come in a shuffled order.
+    const last=state.inventory?.at(-1),fresh=mine.filter(id=>id!==last),lead=fresh.length?fresh:mine;
+    const selected=lead.length?[pick(lead)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}
+    const order=[];while(selected.length)order.push(selected.splice(selected.indexOf(pick(selected)),1)[0]);return order;
   }
   if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
     return [pick(skillOffers(state,'runeEdge')),pick(blades),pick([...passive,...stats])];
@@ -397,10 +441,10 @@ function win(state, events) {
     events.push({type:'victory',text:ENDING.lastWords});return;
   }
   const boss = Boolean(enemyStats(state).boss);
+  if(!boss)state.flags.kills=(Number.isInteger(state.flags.kills)?state.flags.kills:0)+1; // for the run score (src/score.js)
   state.player.xp+=boss?14:6;
   while(state.player.xp>=12+state.player.level*4){state.player.xp-=12+state.player.level*4;state.player.level++;effect(state,LEVEL_UP);events.push({type:'upgrade'});}
-  state.player.coins += Math.round(((boss ? 20 : 7)+(state.battle.elite?ELITE.coins:0))*(SEASON_RULES[state.stage]?.coinMul||1));
-  if(hasSigil(state,'sigilHunger')){const before=state.player.hp;effect(state,{heal:8});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
+  state.player.coins += Math.round(((boss ? 20 : 7)+(state.battle.elite?ELITE.coins:0))*(SEASON_RULES[state.stage]?.coinMul||1)*(state.omen==='goldWind'?OMEN_RULES.goldCoins:1));
   if(!boss&&passiveLevel(state,'recovery')){const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*.02*passiveLevel(state,'recovery'))});if(state.player.hp>before)events.push({type:'heal',amount:state.player.hp-before,hp:state.player.hp});}
   const node=currentNode(state),ordinal=chapter(state).nodes.slice(0,state.node+1).filter(n=>n.type==='battle').length;
   const kind=node.rewardKind||(boss||ordinal%2===1?'skill':'item');
@@ -409,10 +453,9 @@ function win(state, events) {
     // Corpses that survive a battle grow stronger and mend a little.
     for(const m of state.minions||[]){m.shield=0;m.next=0;if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
     // The fallen enemy can rise: that is one of the two choices, in place of the second card.
-    if(!boss){state.reward.corpse=state.battle.enemyId;if(state.build.path)state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];}
+    if(!boss){state.reward.corpse=state.battle.enemyId;state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];}
   }
   // The first win asks which way the talent goes (PATHS in skills.js): each path has its own basic attack.
-  if(!boss&&!state.build.path&&PATHS[state.talent]){const offers=Object.keys(PATHS[state.talent]).map(k=>'path:'+k);state.reward.offers=offers;state.reward.kind=offers.length===2?'skill':'item';state.reward.rerolls=0;}
   state.battle = null;
   state.scene = 'reward';
   events.push({ type: 'victory', text: boss ? '수호자의 저주가 잦아든다.' : '숲에 고요가 돌아온다.' });
@@ -452,8 +495,8 @@ function battleAction(state, id, events) {
   const lines = [];
   // 2026-12-14 (기본공격만 눌러서 이기지 않게): sending the corpses or calling wisps turn after turn
   // tires them, 20% weaker each repeat (down to 40%). Any other action lets them recover.
-  if(state.talent==='necromancer'&&['corpse','wisp'].includes(state.build.path)){const start=talentOf(state).start;b.tired=id===start&&b.lastSpell===start?Math.min(2,(b.tired||0)+1):0;
-    if(b.tired)lines.push(state.build.path==='corpse'?'시체들이 지쳐 간다.':'망령이 흐려진다.');}
+  if(state.talent==='necromancer'&&(hasLine(state,'corpse')||hasLine(state,'wisp'))){const start=talentOf(state).start;b.tired=id===start&&b.lastSpell===start?Math.min(2,(b.tired||0)+1):0;
+    if(b.tired)lines.push(hasLine(state,'corpse')?'시체들이 지쳐 간다.':'망령이 흐려진다.');}
   let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0;
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
@@ -462,10 +505,9 @@ function battleAction(state, id, events) {
     const spill=Math.floor((amount-(p.hp-before))*TALENT_RULES.throneSpill);if(spill>0&&passiveLevel(state,'corpseThrone')){let mended=0;for(const m of (state.minions||[]).filter(m=>m.hp>0&&m.hp<m.maxHp)){const add=Math.min(m.maxHp-m.hp,spill);m.hp+=add;mended+=add;}if(mended){events.push({type:'minionHeal',amount:mended});lines.push('넘친 생기가 시체를 메운다. '+mended+' 회복.');}} };
   let thorned=false;
   const hurtEnemy = (amount, spell, critical = false, details={}) => {
-    const breaker=hasSigil(state,'sigilBreaker')&&!['burn','curse','toxin'].includes(spell)?2:1;
     if(b.enemyShield>0&&!details.pierce&&spell===talentOf(state).start)amount=Math.max(1,Math.round(amount*TELL_RULES.shellBasic));
-    const absorbed = details.pierce?0:Math.min(b.enemyShield, amount*breaker); b.enemyShield -= absorbed;
-    const damage = Math.min(b.hp,Math.max(0, amount - Math.ceil(absorbed/breaker))); b.hp = Math.max(0, b.hp - damage);
+    const absorbed = details.pierce?0:Math.min(b.enemyShield, amount); b.enemyShield -= absorbed;
+    const damage = Math.min(b.hp,Math.max(0, amount - absorbed)); b.hp = Math.max(0, b.hp - damage);
     // A guardian-school shell strikes back once per action while it holds; it never kills outright.
     if(absorbed>0&&b.eThorns&&!thorned&&!['burn','curse','toxin','summon','corpse','device'].includes(spell)){thorned=true;const sting=Math.min(p.hp-1,b.eThorns);if(sting>0){p.hp-=sting;events.push({type:'hit',target:'player',amount:sting,hp:p.hp,thorns:true});lines.push('가시 껍질이 되찔렀다. '+sting+' 피해.');}}
     if(b.enemyShield<=0)b.eThorns=0;
@@ -477,7 +519,7 @@ function battleAction(state, id, events) {
     // Every talent defends in its own way (TALENT_GUARDS in skills.js).
     const gk=guardOf(state).kind;
     if(gk==='hold'){gainShield(state,TALENT_RULES.guardShield);counter+=TALENT_RULES.guardCounter;}
-    if(gk==='veil'){b.casts=(b.casts||0)+1;if(state.build.path==='arcane')b.arcane=Math.min(10,(b.arcane||0)+1);}
+    if(gk==='veil'){b.casts=(b.casts||0)+1;if(hasLine(state,'arcane'))b.arcane=Math.min(10,(b.arcane||0)+1);}
     if(gk==='parry')counter+=Math.round(TALENT_RULES.parry*atkScale(state));
     if(gk==='flameWard')addBurn(b,TALENT_RULES.flameWard);
     if(gk==='wispGuard')counter+=3*(b.summons||0);
@@ -492,7 +534,7 @@ function battleAction(state, id, events) {
     if(gk==='frostArmor'){guard=false;gainShield(state,TALENT_RULES.frostArmor);addChill(state,2,lines);}
     if(hasCombo(state,'frostShell'))addChill(state,2,lines);
     if(hasCombo(state,'thornHide'))b.heroThorns=Math.min(TALENT_RULES.thornCap,(b.heroThorns||0)+3);
-    if(hasCombo(state,'venomCloud'))b.toxin=Math.min(state.build.path==='venom'?TALENT_RULES.venomCap:20,(b.toxin||0)+3);
+    if(hasCombo(state,'venomCloud'))b.toxin=Math.min(hasLine(state,'venom')?TALENT_RULES.venomCap:20,(b.toxin||0)+3);
     if(gk==='boneWall'&&state.talent==='necromancer'&&(state.minions||[]).some(m=>m.hp>0)){b.boneWall=true;for(const m of state.minions.filter(m=>m.hp>0))m.shield=Math.max(m.shield||0,Math.round(m.maxHp*TALENT_RULES.wallShield));}
     if(state.build.guard==='riposte')counter+=Math.round(attackOf(state)*.5);
     if(state.build.guard==='poise')b.poised=.4;
@@ -513,13 +555,12 @@ function battleAction(state, id, events) {
     guard ||= result.guard;skip ||= result.skip;counter+=result.counter;
   }
 
-  if(hasCombo(state,'runeSeal')&&state.build.path==='link'&&(b.stack||0)>=5){b.stack-=5;b.freeAct=1;lines.push('룬이 새겨졌다. 다음 행동은 숨 쉴 틈 없이 이어진다.');}
+  if(hasCombo(state,'runeSeal')&&hasLine(state,'link')&&(b.stack||0)>=5){b.stack-=5;b.freeAct=1;lines.push('룬이 새겨졌다. 다음 행동은 숨 쉴 틈 없이 이어진다.');}
   if(SPELLS[id]?.detonate&&hasCombo(state,'chainReaction')&&b.devices>0&&b.hp>0){const dealt=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.spell===id).reduce((n,e)=>n+e.amount,0);let extra=0;for(let d=0;d<b.devices&&b.hp>0;d++)extra+=hurtEnemy(Math.max(1,Math.round(dealt*.4)),'device');lines.push('장치 '+b.devices+'개가 연쇄로 터진다. '+extra+' 피해.');b.devices=0;}
   b.lastSpell=id;
   if (b.hp <= 0) { win(state, events); return state; }
   {const strikes=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.amount>0).length;
-   if(strikes>=2&&hasSigil(state,'sigilScatter')&&(b.eMinions||b.eDevices)){b.eMinions=0;b.eDevices=0;lines.push('흩뿌린 일격이 망령과 장치를 모두 흩었다.');}
-   else if(strikes>=2&&b.eMinions>0){b.eMinions--;lines.push('흩어진 일격에 망령 하나가 부서졌다.');}
+   if(strikes>=2&&b.eMinions>0){b.eMinions--;lines.push('흩어진 일격에 망령 하나가 부서졌다.');}
    else if(strikes>=2&&b.eDevices>0){b.eDevices--;lines.push('잇단 일격에 장치 하나가 부서졌다.');}}
   if(quick){
     b.stanceGuard=guard;b.stanceCounter=counter;b.stanceSkip=skip;
@@ -539,8 +580,8 @@ function battleAction(state, id, events) {
     if (b.hp <= 0) { win(state, events); return state; }
   }
   if(hasCombo(state,'manaCycle')&&(b.arcane||0)>=2)heal(Math.floor(b.arcane/2));
-  if(b.curse>0){const damage=hurtEnemy(Math.max(1,Math.round(b.curse*atkScale(state)*(state.build.path==='dark'?1.6:1))),'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.15*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
-  if(b.summons>0){const wispPath=state.build.path==='wisp',each=(3+TALENT_RULES.wispChorus*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?1.8*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1);const damage=hurtEnemy(Math.round(b.summons*each*atkScale(state)*(1-TIRE*(b.tired||0))),'summon');if(hasCombo(state,'contagion'))b.curse=Math.min(10,(b.curse||0)+b.summons);lines.push('망령이 달려든다. '+damage+' 피해.');if(hasCombo(state,'cursedWisp'))b.curse=Math.min(14,b.curse+1);if(b.hp<=0){win(state,events);return state;}}
+  if(b.curse>0){const damage=hurtEnemy(Math.max(1,Math.round(b.curse*atkScale(state)*(hasLine(state,'dark')?1.6:1))),'curse');lines.push('저주가 '+foe+josa(foe,'을','를')+' 좀먹는다. '+damage+' 피해.');if(damage>0&&(state.talent==='necromancer'||passiveLevel(state,'siphonSeal')))heal((state.talent==='necromancer'?Math.max(1,Math.ceil(damage*TALENT_RULES.curseHeal)):0)+Math.floor(damage*.15*passiveLevel(state,'siphonSeal')));if(b.hp<=0){win(state,events);return state;}}
+  if(b.summons>0){const wispPath=hasLine(state,'wisp'),each=(3+TALENT_RULES.wispChorus*passiveLevel(state,'wispChorus')+(branchOf(state,'wispCall')==='wispBite'?2:0))*(wispPath?1.8*(1+TALENT_RULES.wispLevel*((skillLevel(state,'wispCall')||1)-1)):1);const damage=hurtEnemy(Math.round(b.summons*each*atkScale(state)*(1-TIRE*(b.tired||0))),'summon');if(hasCombo(state,'contagion'))b.curse=Math.min(10,(b.curse||0)+b.summons);lines.push('망령이 달려든다. '+damage+' 피해.');if(hasCombo(state,'cursedWisp'))b.curse=Math.min(14,b.curse+1);if(b.hp<=0){win(state,events);return state;}}
   // Alchemist toxin on the enemy: deals its stacks, then fades by one.
   if(b.toxin>0){const damage=hurtEnemy(Math.max(1,Math.round(b.toxin*1.4*atkScale(state)*(1+.2*passiveLevel(state,'venomGland')))),'toxin');lines.push('독이 '+foe+josa(foe,'을','를')+' 말린다. '+damage+' 피해.');if(state.build.path!=='venom')b.toxin--;if(b.hp<=0){win(state,events);return state;}}
   // Necromancer corpses: each raised corpse strikes every turn.
@@ -578,19 +619,19 @@ function battleAction(state, id, events) {
       if(hasCombo(state,'venomDance')){b.toxin=Math.min(30,(b.toxin||0)+3);if(b.toxin>=20){b.skipNext=true;b.toxin=Math.floor(b.toxin/2);lines.push('독 안개에 '+foe+josa(foe,'이','가')+' 휘청인다.');}}
     };
     for (let i = 0; i < move.hits; i++) {
-      const dodge=(p.evade||0)/100+passiveLevel(state,'evasion')*.04+(b.evade>0?(state.build?.path==='blade'?TALENT_RULES.sidestepChance:TALENT_RULES.evadeChance):0);
+      const dodge=(p.evade||0)/100+passiveLevel(state,'evasion')*.04+(b.evade>0?(hasLine(state,'blade')?TALENT_RULES.sidestepChance:TALENT_RULES.evadeChance):0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');dodgeCombos();if(b.hp<=0)break;continue;}
       landed++;
       let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
       if(b.weaken>0)incoming=Math.max(1,Math.round(incoming*(1-TALENT_RULES.weaken)));
       // 독 연막 path: a poisoned enemy hits softer, 1.2% per stack of toxin (at most 30%).
-      if(state.build.path==='venom'&&b.toxin>0)incoming=Math.max(1,Math.round(incoming*(1-Math.min(TALENT_RULES.venomSap*b.toxin,TALENT_RULES.venomSapCap))));
+      if(hasLine(state,'venom')&&b.toxin>0)incoming=Math.max(1,Math.round(incoming*(1-Math.min(TALENT_RULES.venomSap*b.toxin,TALENT_RULES.venomSapCap))));
       // Raised corpses stand in front and take most of the blow; a fallen corpse is lost for good.
       // With 시체 군주 they take the whole blow, the next corpse stepping in when the front one falls.
       const throne=passiveLevel(state,'corpseThrone'),wall=Boolean(b.boneWall),armored=b.boneArmor>0;
       // How much of each blow the corpses take: all behind 뼈 방벽 or 시체 군주, half under 뼈 갑주,
       // 35% on the black-magic path (they are its shield), otherwise a tenth.
-      const rate=throne||wall||(armored&&b.boneArmorAll)?1:armored?TALENT_RULES.armorShare:state.build.path==='dark'?TALENT_RULES.darkShare:TALENT_RULES.corpseShare;
+      const rate=throne||wall||(armored&&b.boneArmorAll)?1:armored?TALENT_RULES.armorShare:hasLine(state,'dark')?TALENT_RULES.darkShare:TALENT_RULES.corpseShare;
       let share=Math.ceil(incoming*rate),stung=false;
       for(let front=(state.minions||[]).find(m=>m.hp>0);front&&share>0;front=state.minions.find(m=>m.hp>0)){
         const factor=Math.max(.1,1-TALENT_RULES.throneGuard*throne)*(guard?guardFactor(state):1)*(armored?1-TALENT_RULES.armorCut:1);
@@ -617,7 +658,7 @@ function battleAction(state, id, events) {
       const riposte=state.talent==='guardian'&&absorbed>0?Math.round((TALENT_RULES.shieldCounter+2*(coreLevel(state)-1))*defScale(state)):0;
       const baseReflection=counter+riposte+(b.heroThorns||0)+(damage>0?passiveLevel(state,'thorns')*3:0);
       const reflected=baseReflection+(baseReflection>0&&hasSynergy(state,'woundedThorns')&&p.hp<=p.maxHp*.65?3:0);
-      if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(state.talent==='spellblade'&&state.build.path==='counter'&&damage>0)addStack(state,1,null);if(damage>0&&(hasCombo(state,'mirrorWall')||hasCombo(state,'rootCounter')))heal(2);if(b.rally)heal(2);if(b.hp<=0)break;}
+      if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(state.talent==='spellblade'&&hasLine(state,'counter')&&damage>0)addStack(state,1,null);if(damage>0&&(hasCombo(state,'mirrorWall')||hasCombo(state,'rootCounter')))heal(2);if(b.rally)heal(2);if(b.hp<=0)break;}
     }
     if(p.hp>0&&b.hp>0&&move.drain&&total>0){const old=b.hp;b.hp=Math.min(b.maxHp,b.hp+Math.round(total*move.drain));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push('흡수 · '+(b.hp-old)+' 회복');}}
     b.charged=false;
@@ -629,11 +670,8 @@ function battleAction(state, id, events) {
     // Wisps raised by a necromancer-school enemy join every attack.
     for(let w=0;w<(move.minions||0)&&p.hp>0;w++){let hit=move.minion;if(guard)hit=Math.max(0,Math.ceil(hit*guardFactor(state)));const absorbed=Math.min(b.shield,hit);b.shield-=absorbed;hit-=absorbed;p.hp=Math.max(0,p.hp-hit);total+=hit;events.push({type:'hit',target:'player',amount:hit,hp:p.hp,absorbed,minion:true,guarded:guard});}
     if(move.minions&&p.hp>0)lines.push('망령이 함께 덤벼든다.');
-    if(guard&&move.heavy&&hasSigil(state,'sigilCalm'))b.calmed=true;
-    if(blocked>0&&hasSigil(state,'sigilWard')&&b.hp>0&&p.hp>0){const back=hurtEnemy(Math.ceil(blocked/2),'counter');lines.push('막아 낸 힘을 되돌렸다. '+back+' 피해.');if(b.hp<=0){win(state,events);return state;}}
     if (move.poison && !guard && landed){ b.poison = Math.max(b.poison, move.poison+1);b.poisonKind=move.ember?'ember':'';}
-    if(hasSigil(state,'sigilPure'))b.poison=Math.min(b.poison,1);
-    if(move.hex&&!guard&&landed){b.hex=Math.min(hasSigil(state,'sigilPure')?1:SCHOOL_RULES.hexCap,(b.hex||0)+move.hex);lines.push('저주가 살갗에 스민다.');}
+    if(move.hex&&!guard&&landed){b.hex=Math.min(SCHOOL_RULES.hexCap,(b.hex||0)+move.hex);lines.push('저주가 살갗에 스민다.');}
     if(move.reagent&&!guard&&landed)b.eReagent=Math.min(SCHOOL_RULES.reagentCap,(b.eReagent||0)+1);
     if(move.detonate)b.eReagent=0;
     if(move.arcane)b.eCharge=move.burst?0:Math.min(2,(b.eCharge||0)+1);
@@ -674,9 +712,15 @@ function proceed(state,{encounter,reward,skip},events){
   else{state.node+=1+(skip||0);beginNode(state,events);}
 }
 export function step(previous, action) {
-  if (action.type === 'restart') {const state=newRun(action.seed,action.talent||previous?.talent||'mage',action.difficulty||previous?.difficulty||DEFAULT_DIFFICULTY);state.trial=Boolean(previous?.trial&&state.talent===previous.talent);return {state,events:[{type:'rewind'}]};}
+  if (action.type === 'restart') {const state=newRun(action.seed,action.talent||previous?.talent||'mage',action.difficulty||previous?.difficulty||DEFAULT_DIFFICULTY,action.part||partOf(previous));state.trial=Boolean(previous?.trial&&state.talent===previous.talent);return {state,events:[{type:'rewind'}]};}
   const state = normalizeRun(previous), events = [];
   state.revision++;
+  if(state.battle?.fallen){
+    if(action.type==='revive'){if(revivesLeft(state)<=0)throw new Error('더는 일어설 수 없어요.');state.revives=(state.revives||0)+1;state.battle.fallen=false;state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*reviveHp(state)));state.lastResult='다시 일어선다.';events.push({type:'revive',hp:state.player.hp,left:revivesLeft(state)});return {state,events};}
+    if(action.type==='giveUp')return {state:dieForGood(state,events),events};
+    throw new Error('쓰러졌어요. 일어서거나 여정을 내려놓아야 해요.');
+  }
+  if(action.type==='revive'||action.type==='giveUp')throw new Error('지금은 할 수 없어요.');
   if (action.type === 'choose') {
     if (state.scene !== 'story') throw new Error('지금은 선택할 수 없어요.');
     const choice = currentNode(state)?.choices[action.index];
@@ -780,7 +824,7 @@ export function step(previous, action) {
     if(state.scene!=='reward'||state.reward?.kind!=='shop')throw new Error('지금은 떠날 수 없어요.');
     state.reward=null;events.push({type:'choice'});state.node++;beginNode(state,events);
   } else if (action.type === 'ascend') {
-    if(state.scene!=='threshold')throw new Error('아직 탑에 오를 수 없어요.');
+    if(state.scene!=='threshold'||partOf(state)!==2)throw new Error('아직 탑에 오를 수 없어요.');
     state.player.hp=state.player.maxHp;restock(state,true);
     startBattle(state,'final',events);state.battle.finale=true;
     events.push({type:'chapter'});
@@ -797,7 +841,7 @@ export function step(previous, action) {
   } else if (action.type === 'travel') {
     if (state.scene !== 'chapter') throw new Error('아직 다음 계절로 갈 수 없어요.');
     delete state.tomes;
-    if (!CHAPTERS[state.stage + 1]) state.scene = 'threshold';
+    if (state.stage>=lastStage(state)){ if(partOf(state)===2)state.scene = 'threshold'; else state.scene='finale'; }
     else { state.stage++; state.node = 0; state.lastResult = '';state.player.hp=state.player.maxHp;restock(state,true);beginNode(state, events); }
     events.push({ type: 'chapter' });
   } else throw new Error('알 수 없는 행동이에요.');
@@ -807,14 +851,15 @@ export function step(previous, action) {
 export function validRun(s) {
   try {
     if (!s || s.version !== VERSION || typeof s.id !== 'string' || !/^journey-[0-9a-f]+$/.test(s.id)) return false;
-    if(s.contentVersion!==undefined&&s.contentVersion!==3)return false;
+    if(s.contentVersion!==undefined&&s.contentVersion!==4)return false;
     if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
     if(s.minions!==undefined&&(s.talent!=='necromancer'||!Array.isArray(s.minions)||s.minions.length>corpseLimit(s)||s.minions.some(m=>!m||!ENEMIES[m.id]||ENEMIES[m.id].boss||typeof m.name!=='string'||![m.level,m.hp,m.maxHp,m.attack].every(Number.isInteger)||m.level<1||m.level>TALENT_RULES.corpseLevelMax||m.maxHp<1||m.maxHp>999||m.hp<1||m.hp>m.maxHp||m.attack<1||m.attack>300)))return false;
     if(s.build?.path!==undefined&&!PATHS[s.talent]?.[s.build.path])return false;
     if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
     if(s.reward?.offers?.includes('corpse:raise')&&!s.reward.corpse)return false;
     if(s.balanceVersion!==undefined&&s.balanceVersion!==5)return false;
-    if (!Number.isInteger(s.stage) || s.stage < 0 || s.stage >= CHAPTERS.length || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
+    if(s.part!==undefined&&s.part!==2)return false;
+    if (!Number.isInteger(s.stage) || s.stage < firstStage(s) || s.stage > lastStage(s) || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;
     if (!['story','outcome','battle','reward','chapter','threshold','finale'].includes(s.scene) || !Number.isInteger(s.rng) || s.rng <= 0 || s.rng > 0xffffffff || !Number.isSafeInteger(s.revision) || s.revision < 0) return false;
     if(s.talent!==undefined&&!TALENTS[s.talent])return false;
@@ -826,12 +871,13 @@ export function validRun(s) {
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;
       if(s.build.legend!==undefined&&(!s.build.legend||typeof s.build.legend!=='object'||Object.entries(s.build.legend).some(([id,key])=>(id==='guard'?(s.build.basics?.guard||1):s.build.actives[id])!==EPIC||!legendOptions(id)?.some(o=>o.key===key))))return false;
       if(s.build.guard!==undefined&&!GUARD_STANCES[s.build.guard])return false;
+      if(s.omen!==undefined&&!OMENS[s.omen])return false;
       if(s.build.branch!==undefined&&(!s.build.branch||typeof s.build.branch!=='object'||Object.entries(s.build.branch).some(([id,key])=>!BRANCHES[id]?.[key])))return false;
       if(s.build.uses&&Object.entries(s.build.uses).some(([id,value])=>!s.build.actives[id]||id===talentOf(s).start||!Number.isInteger(value)||value<0||value>maxUses(s,id)))return false;
     }
     if(s.supplies&&(!Number.isInteger(s.supplies.guard)||s.supplies.guard<0||s.supplies.guard>guardCapacity(s)||!Number.isInteger(s.supplies.focus)||s.supplies.focus<0||s.supplies.focus>5))return false;
     const p = s.player;
-    const limits = { hp:[1,999],maxHp:[1,999],mana:[0,30],maxMana:[1,30],fireball:[1,20],power:[0,300],armor:[0,20],crit:[0,60],evade:[0,40],regen:[0,20],burn:[0,30],potions:[0,20],coins:[0,100000] };
+    const limits = { hp:[s.battle?.fallen?0:1,999],maxHp:[1,999],mana:[0,30],maxMana:[1,30],fireball:[1,20],power:[0,300],armor:[0,20],crit:[0,60],evade:[0,40],regen:[0,20],burn:[0,30],potions:[0,20],coins:[0,100000] };
     for (const [key,[min,max]] of Object.entries(limits)) if (!Number.isInteger(p[key]) || p[key] < min || p[key] > max) return false;
     if (p.hp > p.maxHp || p.mana > p.maxMana || !Array.isArray(p.books) || new Set(p.books).size !== p.books.length || p.books.some(v => !SEASONS[v])) return false;
     if (!Array.isArray(s.completed) || s.completed.some(i => !Number.isInteger(i) || i < 0 || i > s.stage) || !Array.isArray(s.inventory) || s.inventory.some(v => typeof v !== 'string') || (s.shards!==undefined&&(!Array.isArray(s.shards)||s.shards.some(k=>typeof k!=='string'||(!BATTLE_SHARDS[k]&&!SPELLS[k])))) || !Array.isArray(s.perks) || s.perks.some(v => !REWARDS[v]) || !s.flags || typeof s.flags !== 'object' || typeof s.lastResult !== 'string') return false;
@@ -847,7 +893,7 @@ export function validRun(s) {
     }else if(s.outcome!=null)return false;
     if (s.scene === 'battle') {
       const b = s.battle;
-      const node=currentNode(s),finalStep=!CHAPTERS[s.stage+1]&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
+      const node=currentNode(s),finalStep=partOf(s)===2&&s.stage===lastStage(s)&&s.completed.includes(s.stage),allowed=b&&(b.finale!==undefined?b.finale===true&&b.enemyId==='final'&&finalStep:b.enemyId!=='final'&&(node.type==='battle'?b.fromEvent!==true&&(b.enemyId===node.enemy||node.alternates?.includes(b.enemyId)||s.stage>0&&NORMAL_ENEMIES.includes(node.enemy)&&NORMAL_ENEMIES.includes(b.enemyId)):b.fromEvent===true&&node.encounters?.includes(b.enemyId)));
       if (!b || !allowed || b.maxHp !== (b.elite?Math.round(enemyStats(s,b.enemyId).maxHp*ELITE.hp):enemyStats(s,b.enemyId).maxHp) || !Number.isInteger(b.hp) || b.hp <= 0 || b.hp > b.maxHp) return false;
       for (const key of ['index','turn','shield','enemyShield','poison','burn','burnTurns','eThorns','eCharge','hex','eMinions','eDevices','eReagent']) if (!Number.isInteger(b[key]) || b[key] < 0 || b[key] > 100000) return false;
       for(const [key,max] of Object.entries({stack:10,arcane:10,chill:5,frozen:2,priority:1,stanceCounter:100,curse:14,summons:3,devices:3,charges:chargeLimit(s),deviceBoost:5,casts:100000,bladeStreak:3}))if(b[key]!==undefined&&(!Number.isInteger(b[key])||b[key]<0||b[key]>max))return false;
@@ -855,11 +901,12 @@ export function validRun(s) {
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;
       if(b.turnLog!==undefined&&(!Array.isArray(b.turnLog)||b.turnLog.length>2||b.turnLog.some(line=>!line||!['hero','enemy'].includes(line.side)||typeof line.icon!=='string'||typeof line.text!=='string'||line.text.length>70)))return false;
     } else if (s.battle !== null) return false;
-    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
+    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
-    if (s.scene==='finale' && CHAPTERS[s.stage+1]) return false;
+    if (s.scene==='finale' && s.stage!==lastStage(s)) return false;
+    if (s.scene==='threshold' && (partOf(s)!==2||s.stage!==lastStage(s))) return false;
     return true;
   } catch (_) { return false; }
 }

@@ -10,7 +10,7 @@ export const PROLOGUE=talent=>{
     '열세 살 봄, 스승들을 따라 시간의 탑 꼭대기에 올랐다. 그곳에 있던 시간의 악마가 내게 저주를 걸었다.',
     '그 뒤로 내가 한 해를 사는 동안 바깥에서는 백 년이 흐른다. 스승들은 저주를 풀 방법을 찾다가 늙어 세상을 떠났다.',
     '남은 것은 연구 노트 한 권. 마지막 장에 적혀 있다. “사계절의 땅에서 마법서 네 권을 모아 탑으로 돌아가라.”',
-    '스물세 살 봄, 다시 탑 앞에 섰다. 문은 닫혀 있다. 노트와 '+gear+', '+skill+' 하나를 챙겨 언덕 아래 마을로 내려간다.',
+    '스물세 살 봄, 다시 탑 앞에 섰다. 문은 닫혀 있다. 스승에게 처음 배운 '+skill+'만은 아직 손에 남아 있다. 노트와 '+gear+((gear.charCodeAt(gear.length-1)-0xac00)%28?'을':'를')+' 챙겨 언덕 아래 마을로 내려간다.',
   ];
 };
 // One painting per page, crossfaded: the fallen hourglass (the curse), the old archive (teachers

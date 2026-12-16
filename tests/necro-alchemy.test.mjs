@@ -11,7 +11,7 @@ function battle(talent,patch={}){
   Object.assign(s.battle,patch);return s;
 }
 test('a necromancer raises a fallen normal enemy by picking the corpse card, one of the two choices, at most two',()=>{
-  let s=battle('necromancer');s.build.path='dark';delete s.build.actives.boneCharge;s.build.actives.darkBolt=1;s.battle.hp=1;s=step(s,{type:'battle',id:'darkBolt'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
+  let s=battle('necromancer');s.build.path='dark';s.build.actives.darkBolt=1;s.battle.hp=1;s=step(s,{type:'battle',id:'darkBolt'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
   assert.equal(s.reward.offers.at(-1),'corpse:raise');assert.ok(validRun(s));
   assert.throws(()=>step(s,{type:'raise'}),/보상 카드/);
   const rerolled=step(s,{type:'reroll'}).state;assert.equal(rerolled.reward.offers.at(-1),'corpse:raise');assert.notEqual(rerolled.reward.offers[0],s.reward.offers[0]);
@@ -80,11 +80,11 @@ test('뼈 방벽: with a corpse standing, the necromancer takes nothing from the
   assert.ok(r.events.some(e=>e.type==='minionHit'));assert.equal(r.state.player.hp,before);
 });
 
-test('the first win asks which way the necromancer goes; both paths raise the fallen enemy',()=>{
+test('no path card: the first win offers ordinary cards, and taking a line card enters that line',()=>{
   let s=battle('necromancer');s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
-  assert.deepEqual(s.reward.offers,['path:corpse','path:dark','path:wisp']);assert.ok(validRun(s));assert.throws(()=>step(s,{type:'reroll'}));
-  const dark=step(s,{type:'take',index:1}).state;assert.equal(dark.build.path,'dark');assert.ok(dark.build.actives.darkBolt&&!dark.build.actives.boneCharge);assert.equal(dark.minions.length,1);assert.ok(validRun(dark));
-  const corpse=step(s,{type:'take',index:0}).state;assert.equal(corpse.build.path,'corpse');assert.ok(corpse.build.actives.boneCharge);assert.equal(corpse.minions.length,1);assert.ok(validRun(corpse));
+  assert.ok(!s.reward.offers.some(id=>id.startsWith('path:')));assert.ok(validRun(s));
+  const t=structuredClone(s);learnSkill(t,'darkBolt');assert.equal(t.build.path,'dark');assert.ok(t.build.actives.boneCharge&&t.build.actives.darkBolt);
+  learnSkill(t,'wispCall');assert.equal(t.build.path,'dark','the first line entered stays the title');assert.ok(t.flags.lines.wisp);assert.ok(validRun(t));
 });
 test('a corpse fights with the moves of the enemy it was, in order, and 시체 폭발 spends it',async()=>{
   const {corpseMoves,corpseNext}=await import('../src/combat-skills.js');

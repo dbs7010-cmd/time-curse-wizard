@@ -12,6 +12,7 @@ import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
 import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload } from './rules.js';
 import { claimClear } from './achievements.js';
+import { runScore, trackRun, rankCheck } from './score.js';
 
 initializeApp();
 const db=getFirestore(),auth=getAuth();
@@ -90,7 +91,16 @@ const handlers={
       const ref=runs(uid),snap=await tx.get(ref),old=snap.exists?snap.data():null;
       if(old&&old.savedAt>=savedAt)return {saved:false,reason:'stale'};
       if(old&&old.deadRun===runId&&!parsed.death)return {saved:false,reason:'dead'};
-      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null)});
+      // The trail of this run's saves (server time, not the device's) for the ranking check.
+      const now=Date.now(),track=trackRun(old?.track,parsed.state,now);
+      // Ranking: each player's best run score, read from the run as saved (src/score.js), only
+      // when rankCheck finds the run plausible. Reads happen before any write in a transaction.
+      const prof=!parsed.death?await tx.get(users(uid)):null,owned=prof?publicProfile(prof.exists?prof.data():emptyProfile()).unlockedTalents:null;
+      const check=parsed.death?{ok:false,reason:'dead'}:rankCheck(parsed.state,track,now,owned);
+      const sref=db.collection('scores').doc(uid),best=check.ok?await tx.get(sref):null;
+      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null),track,rank:check.ok?'ok':check.reason});
+      if(check.ok){const score=runScore(parsed.state,{achievements:0});
+        if(score>0&&(!best.exists||score>(best.data().best||0)))tx.set(sref,{best:score,talent:String(parsed.state.talent||''),difficulty:Number(parsed.state.difficulty)||0,part:parsed.state.part===2?2:1,name:'여행자 '+uid.slice(-4).toUpperCase(),updatedAt:Date.now()});}
       return {saved:true};
     });
   },
@@ -106,7 +116,13 @@ const handlers={
       return {fresh:r.fresh,gems:r.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
     });
   },
-  async deleteAccount(uid){await runs(uid).delete();await users(uid).delete();await auth.deleteUser(uid);return {deleted:true};},
+  // Top runs and this player's own place.
+  async leaderboard(uid){
+    const top=await db.collection('scores').orderBy('best','desc').limit(20).get(),mine=await db.collection('scores').doc(uid).get();
+    const best=mine.exists?mine.data().best:0,above=best?(await db.collection('scores').where('best','>',best).count().get()).data().count:null;
+    return {top:top.docs.map(d=>({name:d.data().name,best:d.data().best,talent:d.data().talent,difficulty:d.data().difficulty,part:d.data().part,me:d.id===uid})),mine:best?{best,rank:above+1}:null};
+  },
+  async deleteAccount(uid){await db.collection('scores').doc(uid).delete();await runs(uid).delete();await users(uid).delete();await auth.deleteUser(uid);return {deleted:true};},
   async verifyPurchase(uid,{productId,receipt,platform}){
     const product=productById(productId);if(!product)throw new Fail('unknown-product');
     const checked=platform==='ios'?await verifyApple(productId,receipt):await verifyGoogle(productId,receipt);
@@ -123,7 +139,7 @@ const handlers={
   async spendGems(uid,body){return changeProfile(uid,(p,tx,now)=>{const r=spend(p,body,now);return {spent:true,profile:r.profile};});},
   // The ad finished on the phone; wait briefly for AdMob's own callback before handing out a proof.
   async adReward(uid,{placement}){
-    if(!['daily-gems','reward-redraw'].includes(placement))throw new Fail('bad-placement');
+    if(!['daily-gems','reward-redraw','revive'].includes(placement))throw new Fail('bad-placement');
     for(let i=0;i<8;i++){
       const hit=await db.collection('adViews').where('uid','==',uid).where('placement','==',placement).where('used','==',false).limit(1).get();
       if(!hit.empty){const doc=hit.docs[0],proof=randomUUID();await doc.ref.update({used:true,proof,proofUsed:placement!=='daily-gems'});return {verified:true,proof};}

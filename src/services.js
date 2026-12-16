@@ -35,6 +35,18 @@ export class CommerceServices {
     try{const result=await this.ads.showRewarded({placement:'reward-redraw'});return result?.completed===true&&result?.verified===true?{status:'earned',proof:result.proof}:{status:'cancelled',message:'시청이 완료되지 않아 보상은 바뀌지 않았습니다.'};}
     catch(_){return {status:'failed',message:'광고 연결에 실패했어요. 현재 선물로 계속할 수 있습니다.'};}
   }
+  // A rise after falling: an ad (placement 'revive'), or gems through the ledger. The pass rises
+  // free. Without ads on this device (the web preview) nothing is shown and the rise is free.
+  async adRevive(){
+    if(!this.ads)return {status:'earned',preview:true};
+    try{const r=await this.ads.showRewarded({placement:'revive'});return r?.completed?{status:'earned'}:{status:'cancelled',message:'광고를 끝까지 보지 않아 일어서지 못했어요.'};}
+    catch(_){return {status:'failed',message:'광고를 불러오지 못했어요.'};}
+  }
+  async gemRevive(amount){
+    if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 부활은 앱에서 로그인하면 쓸 수 있어요.'};
+    try{const result=await this.ledger.spendGems({purpose:'revive',amount});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했어요.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
+    catch(e){return {status:'failed',message:/not-enough/.test(String(e?.message))?'보석이 모자라요.':'보석 사용을 완료하지 못했어요.'};}
+  }
   // Gem refresh: the server ledger decides the cost and deducts it. Without a ledger nothing is spent.
   async gemRefresh(){
     if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 새로고침을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
