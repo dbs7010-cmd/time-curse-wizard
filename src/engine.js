@@ -292,7 +292,12 @@ export const REVIVE={max:2,hp:.25,hard:{4:.15,5:.1,6:.1}};
 export const reviveHp=state=>REVIVE.hard[state?.difficulty]??REVIVE.hp;
 export const revivesLeft=state=>Math.max(0,REVIVE.max-(state?.revives||0));
 function die(state, events) {
-  if(state.scene==='battle'&&state.battle&&!state.trial&&revivesLeft(state)>0){state.player.hp=0;state.battle.fallen=true;events.push({type:'fallen',left:revivesLeft(state)});return state;}
+  if(state.scene==='battle'&&state.battle&&!state.trial&&revivesLeft(state)>0){
+    // The blow that felled the hero still ends the enemy's turn: move on to its next move, so a revived
+    // hero does not stand in front of the same blow again (the early return skipped this bookkeeping).
+    const b=state.battle,e=enemyStats(state),pattern=e.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId)&&e.phaseTwo?e.phaseTwo:e.pattern,move=pattern[b.index%pattern.length];
+    if(move&&!move.preparing){b.index=nextMoveIndex(state,move);b.charged=false;}b.telegraphed=true;b.turn++;
+    state.player.hp=0;state.battle.fallen=true;events.push({type:'fallen',left:revivesLeft(state)});return state;}
   return dieForGood(state,events);
 }
 function dieForGood(state, events) {

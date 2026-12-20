@@ -94,7 +94,7 @@ let profile=emptyProfile();
 try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
 const shop=createCommerceView({h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
 sound.desired=journeyMode?'title':'boss';
-let state=journeyMode?(restored?.state||null):createTrial(),menu=journeyMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||restored?.enemyId||'spring',paintingReady=false;
+let state=journeyMode?(restored?.state||null):createTrial(),menu=journeyMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
 const renderer=(journeyMode?createPortraitRenderer:createRenderer)($('#render-host'),{motion:()=>!settings.reducedMotion,speed:()=>settings.fast?2:1,journey:journeyMode,initialKeys:journeyMode?portraitEpisode(state?.talent,state?.stage||0):[]});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0:ms/(settings.fast?2:1)));
 const actionNames={guard:'방어',potion:'약초'};
@@ -173,8 +173,9 @@ let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resiz
 function syncPainting(){
   if(!journeyMode)return;
   const storyReward=!menu&&state?.scene==='reward'&&STORY_REWARDS.includes(state.reward?.kind);
-  const combat=!menu&&['battle','reward'].includes(state?.scene)&&!storyReward;
   const id=state?.battle?.enemyId||lastEnemyId;
+  // A reward before any fight (chapter 2 opens with one) has no foe to draw: show it as a story step.
+  const combat=!menu&&['battle','reward'].includes(state?.scene)&&!storyReward&&Boolean(id);
   const stageIndex=state?.stage||0;
   // B art: chapter backgrounds (combat field, event courtyard, guardian arena) and portraits.
   const boss=combat&&enemyIsBoss(id);
