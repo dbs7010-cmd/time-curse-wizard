@@ -51,3 +51,22 @@ test('a fallen hero can rise twice a run, then the run ends for good; giving up 
   let t=newRun(9,'mage',5);for(let i=0;i<4000&&!t.battle?.fallen&&!['death','finale'].includes(t.scene);i++)t=step(t,choosePolicy(t,0)).state;
   if(t.battle?.fallen){assert.throws(()=>step(t,{type:'battle',id:'fireball'}));assert.equal(step(t,{type:'giveUp'}).state.scene,'death');}
 });
+
+test('the blow that fells a hero ends the enemy turn: a revived hero faces its next move, not the same blow again',()=>{
+  let checked=0;
+  for(const [seed,talent,difficulty] of [[7,'mage',5],[9,'mage',5],[11,'spellblade',5],[13,'spellblade',4]]){
+    let s=newRun(seed,talent,difficulty);
+    for(let i=0;i<4000&&!['death','finale'].includes(s.scene);i++){
+      if(s.battle?.fallen){if(revivesLeft(s)>0){s=step(s,{type:'revive'}).state;continue;}break;}
+      const before=structuredClone(s),next=step(s,choosePolicy(s,0,{revive:true})).state;
+      if(next.battle?.fallen&&!before.battle?.fallen&&before.battle){
+        assert.equal(next.battle.turn,before.battle.turn+1,'the turn moves on after the fatal blow');
+        assert.equal(next.battle.charged,false,'a charged blow is spent once it lands');
+        assert.equal(next.battle.telegraphed,true,'the next move is shown at once');
+        checked++;
+      }
+      s=next;
+    }
+  }
+  assert.ok(checked>0,'at least one fall was checked');
+});
