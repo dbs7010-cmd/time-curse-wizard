@@ -22,6 +22,7 @@ import { corpseNext, corpseTrait, corpseBlow } from '../src/combat-skills.js';
 import { ACHIEVEMENTS } from '../src/achievements.js';
 import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
 import { GLYPHS, ICONS } from './assets.js';
+import { createBossDemo } from './demo-fixture.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews, heldAchievements } from './journey-view.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
@@ -99,7 +100,7 @@ let profile=emptyProfile();
 try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
 const shop=createCommerceView({h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
 sound.desired=journeyMode?'title':'boss';
-let state=demoMode?createTrial():journeyMode?(restored?.state||null):createTrial(),menu=journeyMode&&!demoMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
+let state=demoMode?createBossDemo():journeyMode?(restored?.state||null):createTrial(),menu=journeyMode&&!demoMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
 const renderer=(journeyMode?createPortraitRenderer:createRenderer)($('#render-host'),{motion:()=>!settings.reducedMotion,speed:()=>settings.fast?2:1,journey:journeyMode,initialKeys:journeyMode?portraitEpisode(state?.talent,state?.stage||0):[]});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0:ms/(settings.fast?2:1)));
 const actionNames={guard:'방어',potion:'약초'};
@@ -688,7 +689,7 @@ function demoAfter(previous,action){
   if(state.battle?.fallen||state.scene==='death')demo.result='lose';
   else if(previous.scene==='battle'&&state.scene!=='battle')demo.result='win';
 }
-function demoReset(){if(busy)return;renderer.clear();state=createTrial();selected=null;replacement='';history=[];lastEnemyId=state.battle?.enemyId||'spring';lastEnemyHp=state.battle?.hp??0;demo.ends=0;demo.moves={attack:0,skill:0,guard:0,potion:0};demo.result=null;demo.tries++;void sound.effect('rewind');render();}
+function demoReset(){if(busy)return;renderer.clear();state=createBossDemo();selected=null;replacement='';history=[];lastEnemyId=state.battle?.enemyId||'spring';lastEnemyHp=state.battle?.hp??0;demo.ends=0;demo.moves={attack:0,skill:0,guard:0,potion:0};demo.result=null;demo.tries++;void sound.effect('rewind');render();}
 function renderDemo(){
   const left=demo.ends?Math.max(0,demo.ends-Date.now()):DEMO_MS,clock=$('#demo-timer');
   if(clock){clock.textContent=demo.result?'체험 끝':Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');clock.dataset.low=String(!demo.result&&left<30000);}

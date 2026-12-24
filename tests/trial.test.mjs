@@ -31,3 +31,14 @@ test('every delivered equipment picture is registered and exists',()=>{
   assert.ok(gear.length>=15);
   for(const [id,{file}] of gear){assert.ok(existsSync(new URL('../art-runtime/'+file,import.meta.url)),id);assert.ok(EQUIPMENT[id],id+' is an equipment id');}
 });
+
+import { createBossDemo, DEMO_APPROACH, DEMO_SEED, DEMO_DIFFICULTY } from '../trial/demo-fixture.js';
+import { intent, actionAvailability } from '../src/engine.js';
+test('the boss demo reaches the 어려움 spring guardian by legal play, and reading its tells is what wins',()=>{
+  let s=newRun(DEMO_SEED,'mage',DEMO_DIFFICULTY);for(const a of DEMO_APPROACH){s=step(s,a).state;assert.ok(validRun(s));}
+  const demo=createBossDemo();assert.equal(demo.scene,'battle');assert.equal(demo.battle.enemyId,'spring');assert.equal(demo.difficulty,3);
+  const play=style=>{let t=structuredClone(demo),n=0;while(t.scene==='battle'&&!t.battle.fallen&&n<80){const m=intent(t),can=id=>!actionAvailability(t,id),sk=knownSpells(t).filter(id=>id!=='fireball'&&can(id));
+    const id=t.player.hp<t.player.maxHp*.3&&can('potion')?'potion':style==='read'&&m&&(m.heavy||m.multiplier>=1.8)&&can('guard')?'guard':style==='read'&&sk.length?sk[0]:can('fireball')?'fireball':sk[0]||'guard';t=step(t,{type:'battle',id}).state;n++;}
+    return t.scene!=='battle'&&t.scene!=='death'&&!t.battle?.fallen;};
+  assert.equal(play('attack'),false,'Fireball alone falls');assert.equal(play('read'),true,'guarding the tells wins');
+});

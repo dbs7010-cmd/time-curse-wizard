@@ -6,7 +6,7 @@ on:
   push:
     branches: ['claude/boss-demo-*']
 permissions:
-  contents: read
+  contents: write
 jobs:
   capture:
     runs-on: ubuntu-latest
@@ -22,6 +22,14 @@ jobs:
           python3 -m http.server 3001 --directory dist >/dev/null 2>&1 &
           sleep 2
           node scripts/capture-demo.mjs
+      # Keep the capture on its own branch (no code there), so it can be read without the artifact store.
+      - if: always()
+        run: |
+          rm -rf /tmp/cap && cp -r capture /tmp/cap && cd /tmp/cap
+          git init -q && git checkout -q -b claude/boss-demo-capture
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Boss demo capture for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/boss-demo-capture
       - uses: actions/upload-artifact@v4
         if: always()
         with:
