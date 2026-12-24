@@ -22,6 +22,7 @@ import { corpseNext, corpseTrait, corpseBlow } from '../src/combat-skills.js';
 import { ACHIEVEMENTS } from '../src/achievements.js';
 import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
 import { GLYPHS, ICONS } from './assets.js';
+import { createBossDemo } from './demo-fixture.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
 import { createJourneyViews, heldAchievements } from './journey-view.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
@@ -33,6 +34,9 @@ import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
 const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
+// 3-minute boss demo (demo.html): the journey screens on a fixed spring-guardian fight. It never reads or
+// writes the journey save, the account or the cloud, and shows no shop, ads or sign-in.
+const demoMode=journeyMode&&document.body.dataset.demo==='boss';
 const h=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;};
 // B skill icons carry their own brass frame; fall back to the line icon when a skill has none.
 // 2026-12-14 user: every reward, shard, item and path card shows a painted icon, never a bare line icon.
@@ -50,6 +54,8 @@ function abilityEmblem(id,cls){
   medal.append(icon(SKILLS[id]?.icon||'spark'));return medal;
 }
 function rewardArtId(id,data){
+  // Equipment has its own painted item when one was delivered (gear:<ability>), otherwise its ability's art.
+  if(id.startsWith('gear:')&&skillIconUrl(id))return id;
   if(data?.skill==='guard')return guardArtId(state);
   if(data?.skill)return data.skill;
   if(id.startsWith('path:'))return PATHS[state?.talent]?.[id.slice(5)]?.start||id;
@@ -70,7 +76,7 @@ function icon(name,glyph=false){
 }
 const settings={muted:false,music:.16,effects:.45,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
 let restored=null;
-if(journeyMode)try{
+if(journeyMode&&!demoMode)try{
   restored=decodeSpringSave(localStorage.getItem(SPRING_SAVE_KEY));
   const saved=JSON.parse(localStorage.getItem(SPRING_SETTINGS_KEY));
   for(const key of ['muted','reducedMotion','fast'])if(typeof saved?.[key]==='boolean')settings[key]=saved[key];
@@ -83,18 +89,18 @@ const commerce=new CommerceServices(nativeServices());
 const signIn={user:null,checked:!isNative,msg:'',needed:()=>isNative&&account.available&&signIn.checked&&!signIn.user,platform,message:()=>signIn.msg,
   async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인하지 못했어요. 다시 시도해 주세요.'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
 async function syncAccount(){
-  if(!signIn.user)return;
+  if(demoMode||!signIn.user)return;
   try{const remote=await cloud.profile();if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
   try{const saved=await cloud.loadRun();if(saved?.run){const back=decodeSpringSave(saved.run);const localAt=Number(localStorage.getItem('tcw.saved-at')||0);if(back&&(!state||Number(saved.savedAt||0)>localAt)){try{localStorage.setItem('tcw.saved-at',String(saved.savedAt||Date.now()));}catch{}state=back.state;lastEnemyId=back.enemyId||lastEnemyId;try{localStorage.setItem(SPRING_SAVE_KEY,saved.run);}catch{}}}}catch{}
 }
-if(isNative)void (async()=>{signIn.user=await account.current();signIn.checked=true;await syncAccount();if(menu)render();})();
+if(isNative&&!demoMode)void (async()=>{signIn.user=await account.current();signIn.checked=true;await syncAccount();if(menu)render();})();
 // The journey goes up a moment after each change (death saves too, so a reinstall can't undo one).
 let cloudTimer=0;function cloudSave(encoded,revision){if(!signIn.user)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{void cloud.saveRun(encoded,revision).catch(()=>{});},1500);}
 let profile=emptyProfile();
 try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
 const shop=createCommerceView({h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
 sound.desired=journeyMode?'title':'boss';
-let state=journeyMode?(restored?.state||null):createTrial(),menu=journeyMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
+let state=demoMode?createBossDemo():journeyMode?(restored?.state||null):createTrial(),menu=journeyMode&&!demoMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
 const renderer=(journeyMode?createPortraitRenderer:createRenderer)($('#render-host'),{motion:()=>!settings.reducedMotion,speed:()=>settings.fast?2:1,journey:journeyMode,initialKeys:journeyMode?portraitEpisode(state?.talent,state?.stage||0):[]});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,settings.reducedMotion?0:ms/(settings.fast?2:1)));
 const actionNames={guard:'방어',potion:'약초'};
@@ -163,11 +169,11 @@ function showHelp(){
 }
 
 function persist(next=state,enemyId=lastEnemyId){
-  if(!journeyMode||!next)return;
+  if(!journeyMode||demoMode||!next)return;
   try{const encoded=encodeSpringSave(next,{enemyId});const at=Date.now();localStorage.setItem(SPRING_SAVE_KEY,encoded);localStorage.setItem('tcw.saved-at',String(at));cloudSave(encoded,at);}
   catch{notice='이 기기에 여정을 저장하지 못했어요. 창을 닫기 전에 저장 공간을 확인해주세요.';}
 }
-function persistSettings(){if(journeyMode)try{localStorage.setItem(SPRING_SETTINGS_KEY,JSON.stringify(settings));}catch{}}
+function persistSettings(){if(journeyMode&&!demoMode)try{localStorage.setItem(SPRING_SETTINGS_KEY,JSON.stringify(settings));}catch{}}
 // The battle stage follows the screen height; refit it when the window changes size.
 let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(journeyMode&&state)syncPainting();fitFrame();},120);});
 function syncPainting(){
@@ -501,7 +507,7 @@ function renderConclusion(panel){
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
-      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)&&!(id.startsWith('gear:')&&skillIconUrl(id))?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate?.type==='fusion'){
@@ -673,6 +679,30 @@ const FAMILY_SOUND={fire:'sfx-fire',meteor:'sfx-fire',arcane:'sfx-arcane',arcane
   slash:'blade-hit',slashBig:'blade-hit',counter:'blade-hit',gale:'blade-hit',rune:'sfx-rune',runeBig:'sfx-rune',bash:'sfx-bash',bashBig:'sfx-bash',charge:'sfx-charge',chargeBig:'sfx-charge',
   thorn:'sfx-thorn',thornBig:'sfx-thorn',dark:'sfx-dark',bone:'sfx-bone',boneBig:'sfx-bone',wisp:'sfx-wisp',wispBig:'sfx-wisp',zap:'sfx-zap',zapBig:'sfx-zap',venom:'sfx-venom',mist:'sfx-venom',mistBig:'sfx-venom',vial:'sfx-blast',blast:'sfx-blast'};
 const familySound=spell=>FAMILY_SOUND[styleOf(spell)]||(spell==='burn'?'sfx-fire':spell==='toxin'?'sfx-venom':null);
+// ---- 3-minute boss demo ----
+const DEMO_MS=180000;
+const demo={ends:0,moves:{attack:0,skill:0,guard:0,potion:0},result:null,tries:1};
+function demoAfter(previous,action){
+  if(!demo.ends)demo.ends=Date.now()+DEMO_MS; // the clock starts with the first move
+  if(action.type==='battle'){const id=action.id,kind=id==='guard'?'guard':id==='potion'?'potion':id===talentOf(state).start?'attack':'skill';demo.moves[kind]++;}
+  if(demo.result)return;
+  if(state.battle?.fallen||state.scene==='death')demo.result='lose';
+  else if(previous.scene==='battle'&&state.scene!=='battle')demo.result='win';
+}
+function demoReset(){if(busy)return;renderer.clear();state=createBossDemo();selected=null;replacement='';history=[];lastEnemyId=state.battle?.enemyId||'spring';lastEnemyHp=state.battle?.hp??0;demo.ends=0;demo.moves={attack:0,skill:0,guard:0,potion:0};demo.result=null;demo.tries++;void sound.effect('rewind');render();}
+function renderDemo(){
+  const left=demo.ends?Math.max(0,demo.ends-Date.now()):DEMO_MS,clock=$('#demo-timer');
+  if(clock){clock.textContent=demo.result?'체험 끝':Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');clock.dataset.low=String(!demo.result&&left<30000);}
+  if(!demo.result)return;
+  document.body.dataset.demoEnd=demo.result;
+  const panel=$('#action-panel'),box=h('section','demo-end'),m=demo.moves;
+  box.append(h('strong','demo-end-title',demo.result==='win'?'수호자를 넘었어요':demo.result==='lose'?'이번엔 쓰러졌어요':'3분이 지났어요'),
+    h('p','demo-end-moves','공격 '+m.attack+' · 기술 '+m.skill+' · 방어 '+m.guard+' · 약초 '+m.potion),
+    h('p','demo-end-line',demo.result==='win'?'같은 보스, 같은 시작이에요. 다른 방법으로도 넘을 수 있을까요?':'같은 보스, 같은 시작이에요. 예고를 보고 다르게 골라 볼까요?'),
+    button('같은 보스 다시','demo-again',demoReset));
+  panel.replaceChildren(box);
+}
+if(demoMode)setInterval(()=>{if(demo.result||!demo.ends)return;if(Date.now()>=demo.ends){demo.result='time';render();}else renderDemo();},1000);
 function render(){
   comboCheck();
   document.body.dataset.scene=menu?'menu':startShardOffers(state).length?'reward':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
@@ -687,7 +717,8 @@ function render(){
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();
-  if(journeyMode)maybeGuide();
+  if(journeyMode&&!demoMode)maybeGuide();
+  if(demoMode)renderDemo();
   if(journeyMode&&paintingReady)renderer.statusAura?.(!menu&&state?.scene==='battle'?enemyStatuses(state).map(st=>st.id):[]);
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
@@ -811,6 +842,7 @@ async function act(action){
     }
     if(previous.battle)lastEnemyId=previous.battle.enemyId;
     state=result.state;
+    if(demoMode)demoAfter(previous,action);
     if(journeyMode&&state.scene==='death'){history=[];lastEnemyId=null;}
     if(state.scene==='battle'&&previous.scene!=='battle'){history=[];lastEnemyId=state.battle.enemyId;lastEnemyHp=state.battle.hp;}
     if(state.scene==='death')void sound.change('death');
@@ -886,7 +918,7 @@ $('#settings-open').onclick=()=>{
   toggle(on=>on?'효과음 끄기':'효과음 켜기',()=>settings.effects>0,on=>{settings.effects=on?.45:0;if(on)settings.muted=false;});
   toggle(on=>on?'전투 속도 빠름':'전투 속도 보통',()=>settings.fast,on=>{settings.fast=on;});
   toggle(on=>on?'움직임 줄이기 켬':'움직임 줄이기 끔',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
-  if(journeyMode&&state){
+  if(journeyMode&&state&&!demoMode){
     const title=row('여정 선택으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
     // Restarting throws the whole run away, so it asks twice.
     const again=row('다시 시작하기',()=>{
@@ -895,7 +927,7 @@ $('#settings-open').onclick=()=>{
     });again.id='restart-run';
   }
   // App builds: sign out, and delete the account with its journey and rights (both stores require this).
-  if(signIn.user){
+  if(signIn.user&&!demoMode){
     row('로그아웃',async()=>{await account.signOut().catch(()=>{});signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
       if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제할까요? 여정·보석·구매 기록이 모두 사라져요';remove.classList.add('danger');return;}
