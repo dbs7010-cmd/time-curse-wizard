@@ -13,3 +13,5 @@ body[data-demo="boss"] #shop-open,
 body[data-demo="boss"] .tab[data-tab="shop"]{display:none}
 /* One fight, no chapter: the progress mark would sit under the timer. */
 body[data-mode="journey"][data-demo="boss"] .chapter-heading .trial-mark{display:none!important}
+/* The mark used to push the buttons right (margin-left:auto); keep them there so the timer sits alone in the middle. */
+body[data-mode="journey"][data-demo="boss"] .chapter-heading .boss-open{margin-left:auto}
