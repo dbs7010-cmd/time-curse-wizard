@@ -42,3 +42,10 @@ test('the boss demo reaches the 어려움 spring guardian by legal play, and rea
     return t.scene!=='battle'&&t.scene!=='death'&&!t.battle?.fallen;};
   assert.equal(play('attack'),false,'Fireball alone falls');assert.equal(play('read'),true,'guarding the tells wins');
 });
+
+test('the boss demo page leaves the title screen behind and shows no shop',()=>{
+  const html=readFileSync(new URL('../trial/demo.html',import.meta.url),'utf8'),css=readFileSync(new URL('../trial/demo.css',import.meta.url),'utf8');
+  assert.match(html,/data-menu-step=""/,'title-screen layout rules must not apply to the battle');
+  assert.match(html,/id="title-logo"[^>]*hidden/,'title logo hidden');
+  assert.match(css,/#shop-open/);assert.match(css,/data-tab="shop"/);
+});
