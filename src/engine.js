@@ -43,7 +43,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
+  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
 
 function random(state) {
@@ -157,6 +157,11 @@ function balanceV3MaxHp(state){
   return Math.round((LEGACY_HP[id]??base.hp)+state.stage*growth.hp+late*late*growth.hpCurve);
 }
 // Guardians change habits at half health (mid-bosses, 2026-12-15); the demon at 35%.
+// Proposal C (2026-12-24, awaiting approval): a fresh second-story hero of a talent that falls behind
+// starts with its core ability already grown. Applied only when a new part-2 run is made, so saved runs,
+// battles in progress and the first story are untouched.
+export const PART_TWO_START={spellblade:{core:3}};
+function applyPartTwoStart(state){const start=PART_TWO_START[state.talent];if(start?.core)state.build.passives[CORE_ABILITY[state.talent]]=start.core;}
 export const GUARDIAN_BOOST={hp:1.3,attack:1.1};
 export const phaseAt=id=>id==='final'?.35:.5;
 export function enemyStats(state, id = state.battle?.enemyId, {paced=true}={}) {
