@@ -49,3 +49,11 @@ test('the boss demo page leaves the title screen behind and shows no shop',()=>{
   assert.match(html,/id="title-logo"[^>]*hidden/,'title logo hidden');
   assert.match(css,/#shop-open/);assert.match(css,/data-tab="shop"/);
 });
+
+test('an unreadable save is copied aside before a new run can overwrite it, and the demo end mark clears on retry',()=>{
+  const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');
+  const load=app.indexOf('restored=decodeSpringSave(raw)'),copy=app.indexOf('localStorage.setItem(SPRING_UNREADABLE_KEY,raw)'),firstPersist=app.indexOf('localStorage.setItem(SPRING_SAVE_KEY');
+  assert.ok(load>0&&copy>load,'copied right after the failed read');
+  assert.ok(copy<firstPersist,'before any code that writes the run key');
+  assert.match(app,/if\(!demo\.result\)\{delete document\.body\.dataset\.demoEnd;return;\}/);
+});

@@ -6,6 +6,8 @@ import { resolve } from 'node:path';
 const root=resolve(import.meta.dirname,'..'),from=resolve(root,'dist'),out=resolve(root,'native-www');
 await rm(out,{recursive:true,force:true});
 for(const name of ['trial','src','assets','art-runtime','manifest.webmanifest'])await cp(resolve(from,name),resolve(out,name),{recursive:true});
+// The 3-minute boss demo page is a web-only preview; the app opens play.html (demo-fixture.js stays: app.js imports it).
+for(const name of ['trial/demo.html','trial/demo.css'])await rm(resolve(out,name),{force:true});
 // The app opens the journey directly; there is no web shell or service worker inside the app.
 await writeFile(resolve(out,'index.html'),`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시간과 저주와 마법사</title><style>html,body{margin:0;background:#101714}</style><script>location.replace('trial/play.html'+location.search);</script></head><body></body></html>`);
 await writeFile(resolve(out,'sw.js'),'self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.registration.unregister()));');

@@ -23,7 +23,7 @@ import { ACHIEVEMENTS } from '../src/achievements.js';
 import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, episodeKeys, illustrationKey, vignetteKey, portraitUrl, skillIconUrl } from './b-art.js';
 import { GLYPHS, ICONS } from './assets.js';
 import { createBossDemo } from './demo-fixture.js';
-import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY } from './journey.js';
+import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY, SPRING_UNREADABLE_KEY } from './journey.js';
 import { createJourneyViews, heldAchievements } from './journey-view.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 // 2026-12-16 (user phone: "규격박살"): the painting height comes from --frame (viewport minus the panel)
@@ -77,7 +77,8 @@ function icon(name,glyph=false){
 const settings={muted:false,music:.16,effects:.45,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
 let restored=null;
 if(journeyMode&&!demoMode)try{
-  restored=decodeSpringSave(localStorage.getItem(SPRING_SAVE_KEY));
+  const raw=localStorage.getItem(SPRING_SAVE_KEY);restored=decodeSpringSave(raw);
+  if(raw&&!restored&&localStorage.getItem(SPRING_UNREADABLE_KEY)!==raw){localStorage.setItem(SPRING_UNREADABLE_KEY,raw);localStorage.setItem(SPRING_UNREADABLE_KEY+'.at',String(Date.now()));}
   const saved=JSON.parse(localStorage.getItem(SPRING_SETTINGS_KEY));
   for(const key of ['muted','reducedMotion','fast'])if(typeof saved?.[key]==='boolean')settings[key]=saved[key];
   for(const key of ['music','effects'])if(typeof saved?.[key]==='number'&&saved[key]>=0&&saved[key]<=1)settings[key]=saved[key];
@@ -693,7 +694,7 @@ function demoReset(){if(busy)return;renderer.clear();state=createBossDemo();sele
 function renderDemo(){
   const left=demo.ends?Math.max(0,demo.ends-Date.now()):DEMO_MS,clock=$('#demo-timer');
   if(clock){clock.textContent=demo.result?'체험 끝':Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');clock.dataset.low=String(!demo.result&&left<30000);}
-  if(!demo.result)return;
+  if(!demo.result){delete document.body.dataset.demoEnd;return;}
   document.body.dataset.demoEnd=demo.result;
   const panel=$('#action-panel'),box=h('section','demo-end'),m=demo.moves;
   box.append(h('strong','demo-end-title',demo.result==='win'?'수호자를 넘었어요':demo.result==='lose'?'이번엔 쓰러졌어요':'3분이 지났어요'),

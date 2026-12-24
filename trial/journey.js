@@ -4,6 +4,8 @@ import { ENEMIES, NORMAL_ENEMIES, CHAPTERS, DIFFICULTIES, DEFAULT_DIFFICULTY } f
 import { FREE_TALENTS } from '../src/services.js';
 
 export const SPRING_SAVE_KEY='tcw.spring-preview.run.v1';
+// A save that no longer reads is copied here before anything can overwrite it (a new run writes SPRING_SAVE_KEY).
+export const SPRING_UNREADABLE_KEY='tcw.spring-preview.run.v1.unreadable';
 export const SPRING_SETTINGS_KEY='tcw.spring-preview.settings.v1';
 export const MAX_PLAYABLE_STAGE=CHAPTERS.length-1;
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
