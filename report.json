@@ -1,0 +1,57 @@
+[
+ {
+  "style": "attack",
+  "seconds": 17,
+  "turns": 7,
+  "picks": [
+   "fireball",
+   "fireball",
+   "fireball",
+   "fireball",
+   "potion",
+   "fireball",
+   "fireball"
+  ],
+  "end": {
+   "result": "lose",
+   "text": "이번엔 쓰러졌어요\n\n공격 6 · 기술 0 · 방어 0 · 약초 1\n\n같은 보스, 같은 시작이에요. 예고를 보고 다르게 골라 볼까요?\n\n같은 보스 다시",
+   "saved": []
+  },
+  "errors": []
+ },
+ {
+  "style": "read",
+  "seconds": 40,
+  "turns": 22,
+  "picks": [
+   "wardWeave",
+   "arcaneBolt",
+   "guard",
+   "wardWeave",
+   "arcaneBolt",
+   "guard",
+   "wardWeave",
+   "arcaneBolt",
+   "arcaneBolt",
+   "guard",
+   "wardWeave",
+   "arcaneBolt",
+   "guard",
+   "wardWeave",
+   "arcaneBolt",
+   "arcaneBolt",
+   "guard",
+   "potion",
+   "guard",
+   "wardWeave",
+   "arcaneBolt",
+   "arcaneBolt"
+  ],
+  "end": {
+   "result": "win",
+   "text": "수호자를 넘었어요\n\n공격 0 · 기술 15 · 방어 6 · 약초 1\n\n같은 보스, 같은 시작이에요. 다른 방법으로도 넘을 수 있을까요?\n\n같은 보스 다시",
+   "saved": []
+  },
+  "errors": []
+ }
+]
