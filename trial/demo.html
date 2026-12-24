@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172824">
+  <title>3분 보스 체험 · 시간과 저주와 마법사</title>
+  <link rel="stylesheet" href="./trial.css">
+  <link rel="stylesheet" href="./journey.css">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body data-phase="loading" data-mode="journey" data-demo="boss" data-scene="battle" data-menu-step="title">
+  <main class="game" id="game">
+    <header class="chapter-heading">
+      <div><span class="game-name">시간과 저주와 마법사</span><h1>첫 번째 봄</h1></div>
+      <span class="trial-mark">봄 플레이</span>
+      <span id="demo-timer" class="demo-timer" role="timer" aria-label="남은 체험 시간">3:00</span>
+      <button id="boss-open" class="boss-open" type="button" aria-label="보스 정보" hidden>보스 정보</button>
+      <button id="settings-open" class="icon-button" type="button" aria-label="설정">⚙</button>
+    </header>
+    <section id="enemy-status" class="enemy-status" aria-label="적의 상태"></section>
+    <figure class="battle-painting story-painting" id="battle-painting">
+      <img class="painting" src="../art-runtime/illus/title-backdrop.webp" width="800" height="1200" alt="시간의 탑으로 이어지는 길">
+      <img class="npc-portrait" alt="" hidden>
+      <div id="prologue-art" class="prologue-art" aria-hidden="true" hidden><img alt=""><img alt=""></div>
+      <img id="talent-hero" class="talent-hero" alt="" hidden>
+      <div id="title-logo" class="title-logo"><span class="logo-eyebrow">사계절의 마법서를 찾아</span><strong class="logo-name">시간과<br>저주와<br>마법사</strong><span class="logo-sub">TIME · CURSE · WIZARD</span></div>
+      <div id="render-host" aria-hidden="true"></div>
+      <span id="scene-label" class="scene-label">꽃뿔의 정원</span>
+      <span id="floating-feedback" class="sr-only" role="status"></span>
+    </figure>
+    <section class="commands" id="commands" aria-label="전투 행동">
+      <div id="corpse-row" class="corpse-row" aria-label="일으킨 시체" hidden></div>
+      <div id="player-status"></div>
+      <div class="result-strip"><div id="turn-log" role="log" aria-live="polite"></div><button id="history-open" class="icon-button" type="button" aria-label="전투 기록">↶</button></div>
+      <div id="action-panel"><p class="loading-note">여정을 불러오는 중…</p></div>
+    </section>
+    <footer class="trial-footer"><span>3분 보스 체험 · 저장하지 않아요</span></footer>
+    <div id="scene-curtain" class="scene-curtain" aria-hidden="true" hidden><span class="curtain-eyebrow"></span><strong class="curtain-title"></strong><span class="curtain-place"></span><span class="curtain-rule"></span></div>
+    <nav id="tabbar" class="tabbar" aria-label="메뉴" hidden></nav>
+  </main>
+  <dialog id="details"><header><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" type="button" aria-label="닫기">×</button></header><div id="dialog-content"></div></dialog>
+  <noscript>게임을 실행하려면 JavaScript를 켜주세요.</noscript>
+  <script type="module" src="./boot.js"></script>
+</body>
+</html>

@@ -2678,6 +2678,81 @@
   },
   "stance-riposte": {
    "file": "skill/stance-riposte.webp"
+  },
+  "gear:focusLens": {
+   "file": "skill/gear-focusLens.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:echoRune": {
+   "file": "skill/gear-echoRune.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:embers": {
+   "file": "skill/gear-embers.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:edgeDrive": {
+   "file": "skill/gear-edgeDrive.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:mirrorEdge": {
+   "file": "skill/gear-mirrorEdge.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:pairedRunes": {
+   "file": "skill/gear-pairedRunes.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:denseArmor": {
+   "file": "skill/gear-denseArmor.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:reservoir": {
+   "file": "skill/gear-reservoir.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:thorns": {
+   "file": "skill/gear-thorns.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:graveInk": {
+   "file": "skill/gear-graveInk.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:siphonSeal": {
+   "file": "skill/gear-siphonSeal.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:wispChorus": {
+   "file": "skill/gear-wispChorus.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:gearTrain": {
+   "file": "skill/gear-gearTrain.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:blastSalt": {
+   "file": "skill/gear-blastSalt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:capacitor": {
+   "file": "skill/gear-capacitor.webp",
+   "w": 112,
+   "h": 112
   }
  },
  "skillFx": {

@@ -1,0 +1,29 @@
+# Records the 3-minute boss demo in Chromium and keeps the video and screenshots as an artifact.
+# Manual or on pushes to the demo branch only. Public repository: standard runners are free.
+name: Boss demo capture
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/boss-demo-*']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 3001 --directory dist >/dev/null 2>&1 &
+          sleep 2
+          node scripts/capture-demo.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boss-demo-capture
+          path: capture
