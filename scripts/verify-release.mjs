@@ -51,9 +51,10 @@ const imagesLoaded=(page,sel)=>page.evaluate(sel=>[...document.querySelectorAll(
 const reloadResume=async page=>{await page.reload({waitUntil:'networkidle'});await ready(page);await page.locator('#resume-journey').click();await ready(page);};
 
 // ---- A. New journey at the app entry point: first battle, reload-continue, rewards, gear art, the first guardian ----
+try{
 {
   const {context,page,errors}=await open(PLAY);
-  await page.locator('#new-journey').click();await page.locator('[data-talent="mage"]').click();await page.locator('#talent-next').click();
+  await page.locator('#new-journey').click();await page.locator('.talent-card[data-talent="mage"]').click();await page.locator('#talent-next').click();
   await page.locator('#start-journey').click();
   const skip=page.locator('.prologue-skip:visible, #begin-journey:visible').first();await skip.click();await ready(page);
   let s=await state(page);check('A1 new journey starts from the menu',s&&s.scene!=='menu'&&s.talent==='mage',{scene:s?.scene,stage:s?.stage});
@@ -100,7 +101,10 @@ const reloadResume=async page=>{await page.reload({waitUntil:'networkidle'});awa
   await context.close();
 }
 
+}catch(e){check('A section stopped',false,String(e).slice(0,400));}
+
 // ---- B. Every delivered equipment picture decodes in the browser ----
+try{
 {
   const {context,page}=await open(PLAY);
   const r=await page.evaluate(async()=>{const d=await (await fetch('../art-runtime/index.json')).json();
@@ -111,7 +115,10 @@ const reloadResume=async page=>{await page.reload({waitUntil:'networkidle'});awa
   await context.close();
 }
 
+}catch(e){check('B section stopped',false,String(e).slice(0,400));}
+
 // ---- C. An unreadable save is kept aside before a new run can overwrite it ----
+try{
 {
   const {context,page}=await open(PLAY);
   const broken='{"format":1,"death":false,"state":{"talent":"mage","stage":99}}';
@@ -119,14 +126,17 @@ const reloadResume=async page=>{await page.reload({waitUntil:'networkidle'});awa
   await page.reload({waitUntil:'networkidle'});await ready(page);
   check('C1 an unreadable save does not offer continue',await page.locator('#resume-journey').count()===0);
   check('C2 the unreadable original is copied aside',await page.evaluate(k=>localStorage.getItem(k),UNREADABLE)===broken);
-  await page.locator('#new-journey').click();await page.locator('[data-talent="mage"]').click();await page.locator('#talent-next').click();await page.locator('#start-journey').click();
+  await page.locator('#new-journey').click();await page.locator('.talent-card[data-talent="mage"]').click();await page.locator('#talent-next').click();await page.locator('#start-journey').click();
   await page.locator('.prologue-skip:visible, #begin-journey:visible').first().click();await ready(page);
   for(let i=0;i<6;i++){const s=await state(page);const a=await policy(page,s);await perform(page,a);}
   check('C3 after a new run writes its save, the original is still kept',await page.evaluate(([a,b])=>localStorage.getItem(a)&&localStorage.getItem(a)!==localStorage.getItem(b),[SAVE,UNREADABLE])&&await page.evaluate(k=>localStorage.getItem(k),UNREADABLE)===broken);
   await context.close();
 }
 
+}catch(e){check('C section stopped',false,String(e).slice(0,400));}
+
 // ---- D. 3-minute demo: retry in the same tab, first normal input, timer reset, time running out ----
+try{
 {
   const {context,page,errors}=await open(DEMO);
   const timer=()=>page.locator('#demo-timer').innerText();
@@ -158,6 +168,8 @@ const reloadResume=async page=>{await page.reload({waitUntil:'networkidle'});awa
   check('D11 no page errors in the time-out run',errors.length===0,errors.slice(0,3));
   await context.close();
 }
+
+}catch(e){check('D section stopped',false,String(e).slice(0,400));}
 
 await browser.close();
 const report={at:new Date().toISOString(),passed:checks.length-failed,failed,checks,notes};
