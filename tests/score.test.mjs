@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step } from '../src/engine.js';
+import { newRun, step, validRun } from '../src/engine.js';
 import { scoreParts, runScore, SCORE } from '../src/score.js';
 import { choosePolicy } from './policy.mjs';
 
@@ -69,4 +69,12 @@ test('the blow that fells a hero ends the enemy turn: a revived hero faces its n
     }
   }
   assert.ok(checked>0,'at least one fall was checked');
+});
+
+import { PART_TWO_START } from '../src/engine.js';
+import { CORE_ABILITY } from '../src/skills.js';
+test('proposal C: only a new second-story spellblade starts with its core ability grown',()=>{
+  const two=newRun(5,'spellblade',5,2);assert.equal(two.build.passives[CORE_ABILITY.spellblade],PART_TWO_START.spellblade.core);assert.ok(validRun(two));
+  assert.equal(newRun(5,'spellblade',5,1).build.passives[CORE_ABILITY.spellblade],1,'the first story is unchanged');
+  for(const talent of ['mage','guardian','necromancer','alchemist'])assert.equal(newRun(5,talent,5,2).build.passives[CORE_ABILITY[talent]],1,talent+' is unchanged');
 });
