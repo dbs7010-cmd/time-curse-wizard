@@ -48,15 +48,20 @@ async function perform(page,a){
   await ready(page);
 }
 const imagesLoaded=(page,sel)=>page.evaluate(sel=>[...document.querySelectorAll(sel+' img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),sel);
+const startRun=async page=>{
+  await page.locator('#new-journey').click();await page.locator('.talent-card[data-talent="mage"]').click();await page.locator('#talent-next').click();await page.locator('#start-journey').click();
+  // The prologue's start waits until the opening art is ready; tap again until the run exists.
+  for(let i=0;i<40;i++){const started=await page.evaluate("Boolean(trialInspection.state()?.scene)");if(started)break;
+    const b=page.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await page.waitForTimeout(500);}
+  await ready(page);
+};
 const reloadResume=async page=>{await page.reload({waitUntil:'networkidle'});await ready(page);await page.locator('#resume-journey').click();await ready(page);};
 
 // ---- A. New journey at the app entry point: first battle, reload-continue, rewards, gear art, the first guardian ----
 try{
 {
   const {context,page,errors}=await open(PLAY);
-  await page.locator('#new-journey').click();await page.locator('.talent-card[data-talent="mage"]').click();await page.locator('#talent-next').click();
-  await page.locator('#start-journey').click();
-  const skip=page.locator('.prologue-skip:visible, #begin-journey:visible').first();await skip.click();await ready(page);
+  await startRun(page);await page.screenshot({path:OUT+'/a-start.png'});
   let s=await state(page);check('A1 new journey starts from the menu',s&&s.scene!=='menu'&&s.talent==='mage',{scene:s?.scene,stage:s?.stage});
   let actions=0,firstBattle=false,firstReward=false,gearSeen=null,guardian=null,rewardsSeen=[];
   while(actions<260){
@@ -126,8 +131,7 @@ try{
   await page.reload({waitUntil:'networkidle'});await ready(page);
   check('C1 an unreadable save does not offer continue',await page.locator('#resume-journey').count()===0);
   check('C2 the unreadable original is copied aside',await page.evaluate(k=>localStorage.getItem(k),UNREADABLE)===broken);
-  await page.locator('#new-journey').click();await page.locator('.talent-card[data-talent="mage"]').click();await page.locator('#talent-next').click();await page.locator('#start-journey').click();
-  await page.locator('.prologue-skip:visible, #begin-journey:visible').first().click();await ready(page);
+  await startRun(page);
   for(let i=0;i<6;i++){const s=await state(page);const a=await policy(page,s);await perform(page,a);}
   check('C3 after a new run writes its save, the original is still kept',await page.evaluate(([a,b])=>localStorage.getItem(a)&&localStorage.getItem(a)!==localStorage.getItem(b),[SAVE,UNREADABLE])&&await page.evaluate(k=>localStorage.getItem(k),UNREADABLE)===broken);
   await context.close();
