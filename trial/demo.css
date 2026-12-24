@@ -11,3 +11,5 @@
 /* The demo sells nothing and keeps nothing: no shop button in the header or the bottom tabs. */
 body[data-demo="boss"] #shop-open,
 body[data-demo="boss"] .tab[data-tab="shop"]{display:none}
+/* One fight, no chapter: the progress mark would sit under the timer. */
+body[data-demo="boss"] .trial-mark{display:none}
