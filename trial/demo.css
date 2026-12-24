@@ -12,4 +12,4 @@
 body[data-demo="boss"] #shop-open,
 body[data-demo="boss"] .tab[data-tab="shop"]{display:none}
 /* One fight, no chapter: the progress mark would sit under the timer. */
-body[data-demo="boss"] .trial-mark{display:none}
+body[data-mode="journey"][data-demo="boss"] .chapter-heading .trial-mark{display:none!important}
