@@ -20,7 +20,8 @@ const open=async(url,{seed=12,clock=false}={})=>{
   await page.goto(url,{waitUntil:'networkidle'});await ready(page);
   return {context,page,errors};
 };
-const ready=page=>page.waitForFunction("document.body.dataset.phase==='ready'",null,{timeout:30000});
+// Ready = the game takes input and no scene curtain (season/guardian title card) is still covering it.
+const ready=page=>page.waitForFunction("document.body.dataset.phase==='ready'&&!document.querySelector('#scene-curtain.on')",null,{timeout:30000});
 const state=page=>page.evaluate('trialInspection.state()');
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const policy=(page,s)=>page.evaluate(async s=>{const {choosePolicy}=await import('../tests/policy.mjs');return choosePolicy(s,0,{revive:false});},s);
