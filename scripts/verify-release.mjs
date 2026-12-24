@@ -13,6 +13,7 @@ const browser=await chromium.launch();
 const open=async(url,{seed=12,clock=false}={})=>{
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.addInitScript(`crypto.getRandomValues=a=>{a.fill(${seed});return a;}`);
+  await context.addInitScript('globalThis.process??={env:{}};'); // tests/policy.mjs reads process.env (Node-only)
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource.*(favicon|google|firebase|gstatic)/i.test(m.text()))errors.push(m.text());});
   if(clock)await page.clock.install();
