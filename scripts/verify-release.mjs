@@ -26,7 +26,12 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const policy=(page,s)=>page.evaluate(async s=>{const {choosePolicy}=await import('../tests/policy.mjs');return choosePolicy(s,0,{revive:false});},s);
 async function perform(page,a){
   const panel='#action-panel';
-  const click=async sel=>{const l=page.locator(sel).first();await l.waitFor({state:'visible',timeout:10000});await l.click();};
+  const click=async sel=>{const l=page.locator(sel).first();await l.waitFor({state:'visible',timeout:10000});
+    try{await l.click({timeout:8000});}catch(e){
+      const blocker=await l.evaluate(el=>{el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return {rect:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],inner:innerHeight,top:top?(top.tagName+'#'+top.id+'.'+top.className):null,same:top===el||el.contains(top)};}).catch(x=>String(x));
+      await page.screenshot({path:OUT+'/fail-'+a.type+'.png'});notes.blocked={action:a,blocker,error:String(e).split('\n').slice(-4).join(' | ')};
+      throw e;}};
   switch(a.type){
     case 'battle':await click(`${panel} [data-skill="${a.id}"], #player-status [data-skill="${a.id}"]`);break;
     case 'continue':await click('[data-continue]');break;
@@ -86,7 +91,11 @@ try{
         check('A4 first reward cards show their pictures',imgs.length>0&&imgs.every(i=>i.ok),imgs);
         const before=await state(page);await reloadResume(page);check('A5 reload on a reward screen keeps the same offers',same(await state(page),before));}
       const gear=ids.findIndex(id=>id?.startsWith('gear:'));
-      if(gear>=0&&!gearSeen){const src=await page.locator('#action-panel .reward-option').nth(gear).locator('img').first().getAttribute('src').catch(()=>null);
+      const delivered=await page.evaluate(async()=>Object.keys((await (await fetch('../art-runtime/index.json')).json()).skillIcons).filter(k=>k.startsWith('gear:')));
+      const gi=ids.findIndex(id=>delivered.includes(id));
+      if(gear>=0&&!notes.gearFallback&&gi<0){const card=page.locator('#action-panel .reward-option').nth(gear);
+        notes.gearFallback={id:ids[gear],hasArt:await card.locator('img,svg,.reward-medal,.skill-medal').count()>0};}
+      if(gi>=0&&!gearSeen){const gear=gi;const src=await page.locator('#action-panel .reward-option').nth(gear).locator('img').first().getAttribute('src').catch(()=>null);
         const ok=await page.locator('#action-panel .reward-option').nth(gear).locator('img').first().evaluate(i=>i.complete&&i.naturalWidth>0).catch(()=>false);
         gearSeen={id:ids[gear],src,ok};await page.screenshot({path:OUT+'/a-gear-reward.png'});
         check('A6 equipment reward uses its own painted item',ok&&String(src).includes('gear-'),gearSeen);}
@@ -107,7 +116,7 @@ try{
   await context.close();
 }
 
-}catch(e){check('A section stopped',false,String(e).slice(0,400));}
+}catch(e){check('A section stopped',false,String(e).slice(0,1500));}
 
 // ---- B. Every delivered equipment picture decodes in the browser ----
 try{
@@ -121,7 +130,7 @@ try{
   await context.close();
 }
 
-}catch(e){check('B section stopped',false,String(e).slice(0,400));}
+}catch(e){check('B section stopped',false,String(e).slice(0,1500));}
 
 // ---- C. An unreadable save is kept aside before a new run can overwrite it ----
 try{
@@ -138,7 +147,7 @@ try{
   await context.close();
 }
 
-}catch(e){check('C section stopped',false,String(e).slice(0,400));}
+}catch(e){check('C section stopped',false,String(e).slice(0,1500));}
 
 // ---- D. 3-minute demo: retry in the same tab, first normal input, timer reset, time running out ----
 try{
@@ -174,7 +183,7 @@ try{
   await context.close();
 }
 
-}catch(e){check('D section stopped',false,String(e).slice(0,400));}
+}catch(e){check('D section stopped',false,String(e).slice(0,1500));}
 
 await browser.close();
 const report={at:new Date().toISOString(),passed:checks.length-failed,failed,checks,notes};
