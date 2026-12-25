@@ -13,4 +13,5 @@ server/functions/catalog.js
 server/functions/certs/*.cer
 server/functions/achievements.js
 server/functions/score.js
+server/functions/metrics.js
 !server/functions/.env

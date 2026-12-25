@@ -10,7 +10,8 @@ import { createPublicKey, createVerify, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
-import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim } from './rules.js';
+import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
+import { metricKey, METRIC_BATCH } from './metrics.js';
 import { claimClear } from './achievements.js';
 import { runScore, trackRun, rankCheck } from './score.js';
 
@@ -153,6 +154,15 @@ const handlers={
       await new Promise(r=>setTimeout(r,1000));
     }
     return {verified:false};
+  },
+  // Play counters (src/metrics.js): each valid event adds 1 to that Korean day's counter. The account
+  // id is used only to check sign-in; it is not stored with the counters.
+  async metric(uid,{events}){
+    const keys=(Array.isArray(events)?events.slice(0,METRIC_BATCH):[]).map(metricKey).filter(Boolean);
+    if(!keys.length)return {counted:0};
+    const counts={};for(const k of keys)counts[k]=(counts[k]||0)+1;
+    await db.collection('stats').doc(String(koreaDay(Date.now()))).set(Object.fromEntries(Object.entries(counts).map(([k,n])=>[k,FieldValue.increment(n)])),{merge:true});
+    return {counted:keys.length};
   },
   async claimAdReward(uid,{proof}){
     const hit=await db.collection('adViews').where('uid','==',uid).where('proof','==',String(proof)).where('proofUsed','==',false).limit(1).get();
