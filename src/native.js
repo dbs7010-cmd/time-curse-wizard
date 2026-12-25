@@ -35,6 +35,7 @@ export const cloud={
   saveRun:(run,savedAt)=>api('saveRun',{run,savedAt}),
   leaderboard:()=>api('leaderboard'),
   deleteAccount:()=>api('deleteAccount'),
+  metric:events=>api('metric',{events}),
 };
 
 // ---- Purchases (cordova-plugin-purchase: Google Play Billing and StoreKit) ----

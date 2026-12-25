@@ -8,19 +8,20 @@ import { TALENTS } from '../src/skills.js';
 const GEM_ART=new URL('../art-runtime/ui/gem.webp',import.meta.url).href;
 const SHOP_ART=name=>new URL('../art-runtime/ui/'+name+'.webp',import.meta.url).href;
 const shopImg=(name,cls)=>{const i=document.createElement('img');i.className=cls;i.src=SHOP_ART(name);i.alt='';i.decoding='async';return i;};
-export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acceptProfile,heroArt=()=>''}){
+export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acceptProfile,heroArt=()=>'',onOpen=()=>{},onPurchased=()=>{}}){
   // 2026-12-15 (user: 재능 애들은 빼도 될듯): the shop sells gems and the pass only. A locked talent
   // is opened from the talent screen, in its own small window (₩ or gems).
   // need: {cost,why} when a spend sent the player here short of gems (a refresh or a rise).
-  async function show(talent=null,need=null){
+  async function show(talent=null,need=null,again=false){
+    if(!again)onOpen(talent?'talent':need?.why==='새로고침'?'refresh':need?.why==='일어서기'?'revive':'menu');
     // 2026-12-15 (user: 보석 판매도 직관적이고 깔끔하게): cards with pictures and the price on the button.
     const panel=dialog(talent?TALENTS[talent].name+' 열기':'상점'),gems=getProfile().gems;
     const wallet=h('div','shop-wallet');const gemImg=h('img','shop-gem');gemImg.src=GEM_ART;gemImg.alt='';wallet.append(gemImg,h('strong','',gems.toLocaleString()),h('span','shop-wallet-label','보석'));panel.append(wallet);
     if(need&&!talent){const short=h('p','shop-need');short.dataset.need=String(need.cost);short.textContent=need.why+'에 보석 '+need.cost+'개가 필요해요. 지금 '+gems.toLocaleString()+'개 있어요.';panel.append(short);}
     const message=h('p','shop-message');message.setAttribute('role','status');
-    const apply=async pending=>{const result=await pending;if(result.profile){acceptProfile(result.profile);await show(talent,need);}else message.textContent=result.message;};
+    const apply=async pending=>{const result=await pending;if(result.status==='purchased'&&result.productId)onPurchased(result.productId);if(result.profile){acceptProfile(result.profile);await show(talent,need,true);}else message.textContent=result.message;};
     const won=n=>'₩'+n.toLocaleString();
-    const buyButton=(product,cls='shop-buy')=>{const b=button(won(product.recommendedKRW),cls,()=>apply(commerce.purchase(product.id)));b.dataset.product=product.id;b.disabled=true;return b;};
+    const buyButton=(product,cls='shop-buy')=>{const b=button(won(product.recommendedKRW),cls,()=>apply(commerce.purchase(product.id).then(r=>({...r,productId:product.id}))));b.dataset.product=product.id;b.disabled=true;return b;};
     if(talent){
       const card=h('div','shop-talent solo');const face=h('img','shop-face');face.src=heroArt(talent);face.alt='';face.decoding='async';card.append(face,h('strong','',TALENTS[talent].name));
       if(getProfile().unlockedTalents.includes(talent))card.append(h('span','shop-owned','보유'));

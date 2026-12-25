@@ -9,6 +9,7 @@ import { Soundscape } from '../src/audio.js';
 import { styleOf } from './talent-fx.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded, refreshMode, gemShortfall } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
+import { createMetrics, runEvents } from './metrics-queue.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { isNative, platform, account, cloud, nativeServices } from '../src/native.js';
@@ -99,7 +100,10 @@ if(isNative&&!demoMode)void (async()=>{signIn.user=await account.current();signI
 let cloudTimer=0;function cloudSave(encoded,revision){if(!signIn.user)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{void cloud.saveRun(encoded,revision).catch(()=>{});},1500);}
 let profile=emptyProfile();
 try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
-const shop=createCommerceView({h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
+// 2026-12-26 (개선진행 전부): play counters for launch week (src/metrics.js), app and signed in only.
+const metrics=createMetrics({send:events=>cloud.metric(events),enabled:()=>isNative&&!demoMode&&Boolean(signIn.user)});
+const FIRST_BUY_KEY='tcw.metrics.first-purchase.v1';
+const shop=createCommerceView({onOpen:reason=>{if(state)metrics.track({name:'shop_open',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,reason});},onPurchased:id=>{try{if(localStorage.getItem(FIRST_BUY_KEY))return;localStorage.setItem(FIRST_BUY_KEY,id);}catch{return;}if(state)metrics.track({name:'purchase_first',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,stage:state.stage||0,product:id});},h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
 sound.desired=journeyMode?'title':'boss';
 let state=demoMode?createBossDemo():journeyMode?(restored?.state||null):createTrial(),menu=journeyMode&&!demoMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
 const renderer=(journeyMode?createPortraitRenderer:createRenderer)($('#render-host'),{motion:()=>!settings.reducedMotion,speed:()=>settings.fast?2:1,journey:journeyMode,initialKeys:journeyMode?portraitEpisode(state?.talent,state?.stage||0):[]});
@@ -811,7 +815,7 @@ async function act(action){
     result=step(previous,action);
     // A guardian's entrance: a title card with its name and habit before the fight shows.
     if(journeyMode&&result.state.scene==='battle'&&previous.scene!=='battle'&&!result.state.battle?.finale){const foe=enemyStats(result.state);if(foe.boss){const r=BOSS_RULES[result.state.battle.enemyId];curtain=raiseCurtain('수호자',foe.name,currentNode(result.state).location,chapter(result.state).season,3000,r?{name:'규칙',text:r.rule}:null);await curtain.held;}}
-    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death')lastScore=recordScore(previous);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
+    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death')lastScore=recordScore(previous);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);if(journeyMode)for(const e of runEvents(previous,result.state))metrics.track(e);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){
@@ -864,7 +868,7 @@ async function restart(){
   try{
     const next=journeyMode?step(state,{type:'restart',seed:freshSeed()}).state:createTrial();
     if(journeyMode)await renderer.prepare(portraitEpisode(next.talent,0));
-    renderer.clear();state=next;menu=false;selected=null;replacement='';history=[];lastEnemyHp=154;lastEnemyId='spring';persist();void sound.effect('rewind');if(!journeyMode)void sound.change('boss');
+    renderer.clear();state=next;metrics.track({name:'run_start',talent:next.talent,difficulty:next.difficulty,part:next.part===2?2:1});menu=false;selected=null;replacement='';history=[];lastEnemyHp=154;lastEnemyId='spring';persist();void sound.effect('rewind');if(!journeyMode)void sound.change('boss');
   }catch(error){notice=error.message;}
   finally{busy=false;render();}
   $('#game').scrollIntoView({behavior:settings.reducedMotion?'instant':'smooth',block:'start'});
