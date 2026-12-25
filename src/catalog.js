@@ -16,6 +16,6 @@ export const PRODUCTS=[
 // the second time more. The pass covers both rises with no ad and no gems.
 export const GEM_COSTS={refresh:20,talent:600,revive:[50,100]};
 export const TALENT_KRW={guardian:5900,necromancer:5900,alchemist:5900};
-export const DAILY_GEMS={amount:10,limit:5}; // 광고 한 번에 10개, 하루 5번까지 (2026-12-15: 조금 모자라게)
+export const DAILY_GEMS={amount:10,limit:15}; // 광고 한 번에 10개, 하루 15번까지 (2026-12-26 엉성이님 '15번으로해'; 12-15엔 5번)
 // One paid talent each (TALENT_KRW). Store product ids; the server maps them to the talent.
 export const TALENT_PRODUCTS=Object.entries(TALENT_KRW).map(([talent,krw])=>({id:'tcw.talent.'+talent,name:talent,kind:'talent',talent,recommendedKRW:krw}));

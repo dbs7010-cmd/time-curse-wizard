@@ -164,7 +164,7 @@ test('the catalog carries the prices confirmed on 2026-12-25, and the document l
   for(const [id,[krw,gems,bonus]] of Object.entries(want)){const p=R.productById(id);assert.deepEqual([p.recommendedKRW,p.gems,p.bonus],[krw,gems,bonus],id);}
   const pass=R.productById('tcw.travel30');assert.deepEqual([pass.recommendedKRW,pass.gems,pass.dailyGems,pass.days],[12900,500,30,30]);
   for(const t of ['guardian','necromancer','alchemist'])assert.equal(R.productById('tcw.talent.'+t).recommendedKRW,5900);
-  assert.equal(GEM_COSTS.talent,600);assert.equal(GEM_COSTS.refresh,20);assert.deepEqual(GEM_COSTS.revive,[50,100]);assert.deepEqual(DAILY_GEMS,{amount:10,limit:5});
+  assert.equal(GEM_COSTS.talent,600);assert.equal(GEM_COSTS.refresh,20);assert.deepEqual(GEM_COSTS.revive,[50,100]);assert.deepEqual(DAILY_GEMS,{amount:10,limit:15});assert.equal(R.AD_GEMS_PER_DAY,DAILY_GEMS.limit,'the server cap is the catalog limit');
   const doc=readFileSync(new URL('../docs/PRICING.md',import.meta.url),'utf8');
   for(const row of ['| 작은 보석 주머니 | 보석 200 | 1,900원 |','| 푸른 보석 주머니 | 보석 500 + 30 | 4,900원 |','| 숲빛 보석 상자 | 보석 1,900 + 250 | 19,000원 |','| 황동 보석 궤짝 | 보석 3,900 + 600 | 39,000원 |','| 별빛 보석 금고 | 보석 9,900 + 2,100 | 99,000원 |'])assert.ok(doc.includes(row),row);
   assert.ok(doc.includes('바로 보석 500 · 매일 보석 30 | 12,900원 |'));assert.ok(doc.includes('5,900원 |'));
