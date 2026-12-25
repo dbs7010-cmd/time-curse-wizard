@@ -1,0 +1,63 @@
+{
+ "seed": 12,
+ "want": "gear:echoRune",
+ "result": "won",
+ "actions": 56,
+ "tookGear": true,
+ "events": [
+  {
+   "name": "title",
+   "t": 1.02
+  },
+  {
+   "name": "run-start",
+   "t": 35.47
+  },
+  {
+   "name": "gear-offer",
+   "t": 52.37,
+   "offers": [
+    "gear:resonance",
+    "gear:echoRune",
+    "gear:vitality"
+   ]
+  },
+  {
+   "name": "gear-taken",
+   "t": 54.22,
+   "passives": {
+    "resonance": 4,
+    "echoRune": 1
+   }
+  },
+  {
+   "name": "battle-after-gear",
+   "t": 56.86,
+   "enemy": "needleRoot"
+  },
+  {
+   "name": "guardian",
+   "t": 74.34
+  },
+  {
+   "name": "chapter",
+   "t": 117.28
+  }
+ ],
+ "final": {
+  "scene": "chapter",
+  "stage": 0,
+  "hp": 69,
+  "passives": {
+   "resonance": 5,
+   "echoRune": 2
+  },
+  "actives": {
+   "fireball": 2,
+   "wardWeave": 1,
+   "arcaneBolt": 1,
+   "mend": 2
+  }
+ },
+ "errors": []
+}
