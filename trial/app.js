@@ -7,7 +7,7 @@ import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_R
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { styleOf } from './talent-fx.js';
-import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded, refreshMode } from '../src/services.js';
+import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded, refreshMode, gemShortfall } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
@@ -766,6 +766,7 @@ function renderFallen(panel){
 }
 async function reviveWith(how,cost=0){
   if(busy||!state.battle?.fallen)return;
+  if(how==='gems'&&isNative&&gemShortfall(profile,cost)>0){void shop.show(null,{cost,why:'일어서기'});return;}
   busy=true;notice='';render();
   const result=how==='pass'?{status:'earned'}:how==='ad'?await commerce.adRevive():await commerce.gemRevive(cost);
   busy=false;
@@ -776,11 +777,15 @@ async function reviveWith(how,cost=0){
 async function requestReroll(){
   if(busy||state.scene!=='reward')return;
   if(refreshMode(state,profile)==='free'){await act({type:'reroll',paid:state.stage>0});return;}
+  // Short of gems in the app: the shop opens with what is missing, instead of an error after the tap.
+  const needRefresh={cost:GEM_COSTS.refresh,why:'새로고침'};
+  if(isNative&&gemShortfall(profile,GEM_COSTS.refresh)>0){void shop.show(null,needRefresh);return;}
   // 'pass' and 'gems' both go through the server ledger; with an active pass it charges 0.
   busy=true;notice='';render();
   const result=await commerce.gemRefresh();
   busy=false;
   if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}await act({type:'reroll',gems:true});}
+  else if(result.status==='short'&&isNative){render();void shop.show(null,needRefresh);}
   else{notice=result.message;render();}
 }
 // A corpse card lunges when its corpse attacks and shakes (with the damage) when it takes a blow.

@@ -169,3 +169,21 @@ test('the catalog carries the prices confirmed on 2026-12-25, and the document l
   for(const row of ['| 작은 보석 주머니 | 보석 200 | 1,900원 |','| 푸른 보석 주머니 | 보석 500 + 30 | 4,900원 |','| 숲빛 보석 상자 | 보석 1,900 + 250 | 19,000원 |','| 황동 보석 궤짝 | 보석 3,900 + 600 | 39,000원 |','| 별빛 보석 금고 | 보석 9,900 + 2,100 | 99,000원 |'])assert.ok(doc.includes(row),row);
   assert.ok(doc.includes('바로 보석 500 · 매일 보석 30 | 12,900원 |'));assert.ok(doc.includes('5,900원 |'));
 });
+
+// 2026-12-25 (계속 진행): the shop's ad card counts down the server's daily cap, and a spend short of
+// gems is reported as short (the app then opens the shop with what is missing).
+test('ad gems left follows the server count for the Korean day, and a capped ad is not shown',async()=>{
+  const { adGemsLeft, gemShortfall, koreaDay } = await import('../src/services.js');
+  assert.equal(koreaDay(now),R.koreaDay(now),'client and server agree on the day');
+  assert.equal(adGemsLeft({},now),DAILY_GEMS.limit);
+  let p=R.emptyProfile();for(let i=0;i<DAILY_GEMS.limit;i++){assert.equal(adGemsLeft(p,now),DAILY_GEMS.limit-i);p=R.adGems(p,now);}
+  assert.equal(adGemsLeft(p,now),0);assert.throws(()=>R.adGems(p,now),/daily-limit/);
+  assert.equal(adGemsLeft(p,now+DAY),DAILY_GEMS.limit,'a new Korean day starts over');
+  let shown=0;const svc=new CommerceServices({ads:{showRewarded:async()=>{shown++;return {completed:true,verified:true,proof:'x'};}},ledger:{claimAdReward:async()=>{throw new Error('daily-limit');}}});
+  const capped=await svc.dailyGems({...p,adDay:koreaDay()});assert.equal(capped.status,'limit');assert.equal(shown,0,'no ad is shown once the day is used up');
+  const late=await svc.dailyGems(null);assert.equal(late.status,'limit');assert.equal(shown,1,'the server cap still answers plainly');
+  assert.equal(gemShortfall({gems:5},GEM_COSTS.refresh,now),GEM_COSTS.refresh-5);
+  assert.equal(gemShortfall({gems:50},GEM_COSTS.refresh,now),0);
+  assert.equal(gemShortfall({gems:0,monthlyPass:{expiresAt:now+DAY}},GEM_COSTS.refresh,now),0,'the pass pays');
+  const short=await new CommerceServices({ledger:{spendGems:async()=>{throw new Error('not-enough-gems');}}}).gemRefresh();assert.equal(short.status,'short');
+});

@@ -1,5 +1,6 @@
 import { PRODUCTS,DAILY_GEMS,GEM_COSTS,TALENT_KRW,TALENT_PRODUCTS } from '../src/catalog.js';
 import { isNative } from '../src/native.js';
+import { adGemsLeft } from '../src/services.js';
 import { TALENTS } from '../src/skills.js';
 
 // Only a verified service response can update account rights. A missing SDK never
@@ -10,12 +11,14 @@ const shopImg=(name,cls)=>{const i=document.createElement('img');i.className=cls
 export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acceptProfile,heroArt=()=>''}){
   // 2026-12-15 (user: 재능 애들은 빼도 될듯): the shop sells gems and the pass only. A locked talent
   // is opened from the talent screen, in its own small window (₩ or gems).
-  async function show(talent=null){
+  // need: {cost,why} when a spend sent the player here short of gems (a refresh or a rise).
+  async function show(talent=null,need=null){
     // 2026-12-15 (user: 보석 판매도 직관적이고 깔끔하게): cards with pictures and the price on the button.
     const panel=dialog(talent?TALENTS[talent].name+' 열기':'상점'),gems=getProfile().gems;
     const wallet=h('div','shop-wallet');const gemImg=h('img','shop-gem');gemImg.src=GEM_ART;gemImg.alt='';wallet.append(gemImg,h('strong','',gems.toLocaleString()),h('span','shop-wallet-label','보석'));panel.append(wallet);
+    if(need&&!talent){const short=h('p','shop-need');short.dataset.need=String(need.cost);short.textContent=need.why+'에 보석 '+need.cost+'개가 필요해요. 지금 '+gems.toLocaleString()+'개 있어요.';panel.append(short);}
     const message=h('p','shop-message');message.setAttribute('role','status');
-    const apply=async pending=>{const result=await pending;if(result.profile){acceptProfile(result.profile);await show(talent);}else message.textContent=result.message;};
+    const apply=async pending=>{const result=await pending;if(result.profile){acceptProfile(result.profile);await show(talent,need);}else message.textContent=result.message;};
     const won=n=>'₩'+n.toLocaleString();
     const buyButton=(product,cls='shop-buy')=>{const b=button(won(product.recommendedKRW),cls,()=>apply(commerce.purchase(product.id)));b.dataset.product=product.id;b.disabled=true;return b;};
     if(talent){
@@ -39,7 +42,7 @@ export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acc
       card.append(pile,h('strong','shop-amount',(product.gems+product.bonus).toLocaleString()));
       if(product.bonus)card.append(h('span','shop-bonus','+'+product.bonus+' 더'));
       card.append(buyButton(product));grid.append(card);});
-    {const card=h('div','shop-pack free');const pile=h('div','shop-pile');const g=h('img');g.src=GEM_ART;g.alt='';pile.append(g);card.append(pile,h('strong','shop-amount',String(DAILY_GEMS.amount)),button('광고 보기','shop-buy free',()=>apply(commerce.dailyGems())));grid.append(card);}
+    {const card=h('div','shop-pack free');const pile=h('div','shop-pile');const g=h('img');g.src=GEM_ART;g.alt='';pile.append(g);const left=adGemsLeft(getProfile());const ad=button(left?'광고 보기':'내일 다시','shop-buy free',()=>apply(commerce.dailyGems(getProfile())));ad.id='shop-ad-gems';ad.disabled=!left;ad.setAttribute('aria-label',left?'광고 보고 보석 '+DAILY_GEMS.amount+'개 받기, 오늘 '+left+'번 남음':'오늘 광고 보석을 다 받았어요');card.append(pile,h('strong','shop-amount',String(DAILY_GEMS.amount)),ad,h('small','shop-ad-left',left?'오늘 '+left+' / '+DAILY_GEMS.limit:'내일 다시 받을 수 있어요'));grid.append(card);}
     panel.append(grid);
     const gifts=h('div','shop-actions');gifts.append(button('구매 복원','text-button',()=>apply(commerce.restore())));
     panel.append(gifts,message);if(!isNative)panel.append(h('p','shop-note','결제·광고는 앱에서만 돼요. 가격은 권장가예요.'));

@@ -1,4 +1,4 @@
-import { GEM_COSTS } from './catalog.js';
+import { GEM_COSTS, DAILY_GEMS } from './catalog.js';
 export const PROFILE_KEY='tcw.account-rights.v1';
 export const FREE_TALENTS=['mage','spellblade'];
 export function emptyProfile(){return {version:1,gems:0,unlockedTalents:[...FREE_TALENTS],removeAds:false,monthlyPass:null};}
@@ -17,6 +17,13 @@ export function refreshMode(state,profile,now=Date.now()){
   if(refreshIncluded(profile||{},now))return left?'free':'pass';
   return 'gems';
 }
+// Ad gems left today, from the server's own count on the profile (adDay is the Korean day number the
+// server writes, adCount the claims that day). The server still decides; this only keeps the button
+// from offering an ad that could no longer pay.
+export function koreaDay(now=Date.now()){return Math.floor((now+9*3600000)/86400000);}
+export function adGemsLeft(profile,now=Date.now()){return Math.max(0,DAILY_GEMS.limit-(profile?.adDay===koreaDay(now)?profile.adCount||0:0));}
+// Gems still missing for a spend (0 when there is enough, or an active pass pays it).
+export function gemShortfall(profile,cost,now=Date.now()){if(refreshIncluded(profile||{},now))return 0;return Math.max(0,cost-(profile?.gems||0));}
 export function validProfile(value){return Boolean(value&&value.version===1&&Number.isSafeInteger(value.gems)&&value.gems>=0&&Array.isArray(value.unlockedTalents)&&value.unlockedTalents.includes('mage')&&value.unlockedTalents.every(id=>['mage','spellblade','guardian','necromancer','alchemist'].includes(id))&&typeof value.removeAds==='boolean'&&(value.monthlyPass==null||(Number.isSafeInteger(value.monthlyPass.expiresAt)&&value.monthlyPass.expiresAt>=0)));}
 export class CommerceServices {
   constructor({ads=null,store=null,ledger=null}={}){this.ads=ads;this.store=store;this.ledger=ledger;}
@@ -35,10 +42,11 @@ export class CommerceServices {
     try{const result=await this.ledger.unlockTalent({talent});if(!validProfile(result))return {status:'failed',message:'해금 권한을 확인하지 못했습니다.'};return {status:'unlocked',profile:normalizeProfile(result)};}
     catch(_){return {status:'failed',message:'재능 해금을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
   }
-  async dailyGems(){
+  async dailyGems(profileNow=null){
     if(!this.ads||!this.ledger?.claimAdReward)return {status:'unavailable',message:'보석 광고를 준비하고 있습니다. 현재 여정은 그대로 계속할 수 있습니다.'};
+    if(profileNow&&adGemsLeft(profileNow)===0)return {status:'limit',message:'오늘 받을 수 있는 광고 보석은 다 받았어요. 내일 다시 받을 수 있어요.'};
     try{const reward=await this.ads.showRewarded({placement:'daily-gems'});if(!reward?.completed||!reward?.verified)return {status:'cancelled',message:'광고 시청이 완료되지 않았습니다.'};const profile=await this.ledger.claimAdReward({proof:reward.proof,placement:'daily-gems'});if(!validProfile(profile))throw new Error('Invalid reward');return {status:'earned',profile:normalizeProfile(profile)};}
-    catch(_){return {status:'failed',message:'광고 보상을 확인하지 못했습니다. 보석은 임의로 변경하지 않았습니다.'};}
+    catch(e){if(/daily-limit/.test(String(e?.message)))return {status:'limit',message:'오늘 받을 수 있는 광고 보석은 다 받았어요. 내일 다시 받을 수 있어요.'};return {status:'failed',message:'광고 보상을 확인하지 못했습니다. 보석은 임의로 변경하지 않았습니다.'};}
   }
   async rewardedRefresh(){
     if(!this.ads)return {status:'unavailable',message:'광고를 불러올 수 없어요. 현재 선물은 그대로 선택할 수 있습니다.'};
@@ -61,7 +69,7 @@ export class CommerceServices {
   async gemRefresh(){
     if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 새로고침을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
     try{const result=await this.ledger.spendGems({purpose:'reward-redraw',amount:GEM_COSTS.refresh});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
-    catch(_){return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
+    catch(e){if(/not-enough/.test(String(e?.message)))return {status:'short',message:'보석이 모자라요.'};return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
   }
   // Gems for achievements at an ending: only the server ledger grants them.
   async claimClear(runId){

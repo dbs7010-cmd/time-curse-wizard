@@ -69,6 +69,9 @@ body[data-reverse="true"] .trial-mark{color:#a7b9cb}
 .shop-offer:first-child{grid-column:1/-1}
 .shop-offer h3{font-size:14px;margin:0 0 7px}
 .shop-offer p,.shop-note,.shop-message{font-size:12px;line-height:1.7;color:#c3cbb7}
+.shop-need{margin:10px 0 0;padding:8px 10px;border:1px solid #d9b26a66;border-radius:8px;font-size:12.5px;line-height:1.6;color:#f0d9a4;background:#d9b26a14}
+.shop-ad-left{display:block;margin-top:4px;font-size:11px;color:#c3cbb7}
+.shop-buy.free:disabled{opacity:.55}
 .shop-offer button{font-size:11px;min-height:38px;width:100%;padding:7px}
 .shop-actions{display:flex;gap:8px}.shop-actions button{font-size:12px;flex:1}
 .shop-message:empty{display:none}.shop-talents{margin-top:14px}
