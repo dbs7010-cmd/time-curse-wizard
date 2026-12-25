@@ -98,20 +98,18 @@ test('a newer cloud journey replaces the phone save only after the phone copy is
 const KST=9*3600000,kstAt=(y,m,d,h,mi=0)=>Date.UTC(y,m-1,d,h,mi)-KST;
 const visitEveryHour=(p,pay,from,to)=>{let n=0;for(let t=from;t<to;t+=3600000){const q=pay(p,t);if(q.gems!==p.gems)n++;p=q;}return {p,n};};
 
-test('today a 30-day pass bought at 20:00 KST pays daily gems 31 times (1,230 gems; 1,430 with 500 up front)',()=>{
+test('today a 30-day pass bought at 20:00 KST pays daily gems 31 times (1,430 gems at the confirmed 500 up front)',()=>{
   const pass=R.productById('tcw.travel30'),bought=kstAt(2026,12,25,20);
   const start=R.grant(R.emptyProfile(),pass,bought),{p,n}=visitEveryHour(start,R.payDaily,bought,start.monthlyPass.expiresAt);
   assert.equal(n,31,'Korean days touched by 30×24h from 20:00');
-  assert.equal(p.gems,pass.gems+31*pass.dailyGems);assert.equal(p.gems,1230);
-  assert.equal(500+31*pass.dailyGems,1430,'the 19:38 proposal (500 up front) would pay 1,430, above its 1,400');
+  assert.equal(p.gems,pass.gems+31*pass.dailyGems);assert.equal(p.gems,1430,'500 + 31×30, above the 1,400 of 500 + 30×30');
 });
 
 test('draft cap: a pass pays at most one daily reward per day bought, across midnight, repeats, extension and expiry',()=>{
   const pass=R.productById('tcw.travel30'),bought=kstAt(2026,12,25,20);
   let p=R.grantCapped(R.emptyProfile(),pass,bought);
   let r=visitEveryHour(p,R.payDailyCapped,bought,p.monthlyPass.expiresAt);
-  assert.equal(r.n,30);assert.equal(r.p.gems,pass.gems+30*pass.dailyGems);assert.equal(r.p.gems,1200);
-  assert.equal(500+30*pass.dailyGems,1400,'with 500 up front the most is exactly 1,400');
+  assert.equal(r.n,30);assert.equal(r.p.gems,pass.gems+30*pass.dailyGems);assert.equal(r.p.gems,1400,'with the cap the most is exactly 1,400');
   // Korean midnight: 23:59 and 00:01 are two days; the same day twice pays once.
   p=R.grantCapped(R.emptyProfile(),pass,bought);
   p=R.payDailyCapped(p,kstAt(2026,12,25,23,59));const g1=p.gems;
@@ -159,4 +157,15 @@ test('with an active pass every refresh is free, the second one too, with no gem
   const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');
   assert.match(app,/mode==='pass'\?'여행권 · 무료'/,'the button says free with the pass');
   assert.match(app,/if\(refreshMode\(state,profile\)==='free'\)\{await act\(\{type:'reroll',paid:state\.stage>0\}\);return;\}/);
+});
+
+test('the catalog carries the prices confirmed on 2026-12-25, and the document lists the same',()=>{
+  const want={'tcw.gems210':[1900,200,0],'tcw.gems550':[4900,500,30],'tcw.gems2200':[19000,1900,250],'tcw.gems4600':[39000,3900,600],'tcw.gems12000':[99000,9900,2100]};
+  for(const [id,[krw,gems,bonus]] of Object.entries(want)){const p=R.productById(id);assert.deepEqual([p.recommendedKRW,p.gems,p.bonus],[krw,gems,bonus],id);}
+  const pass=R.productById('tcw.travel30');assert.deepEqual([pass.recommendedKRW,pass.gems,pass.dailyGems,pass.days],[12900,500,30,30]);
+  for(const t of ['guardian','necromancer','alchemist'])assert.equal(R.productById('tcw.talent.'+t).recommendedKRW,5900);
+  assert.equal(GEM_COSTS.talent,600);assert.equal(GEM_COSTS.refresh,20);assert.deepEqual(GEM_COSTS.revive,[50,100]);assert.deepEqual(DAILY_GEMS,{amount:10,limit:5});
+  const doc=readFileSync(new URL('../docs/PRICING.md',import.meta.url),'utf8');
+  for(const row of ['| 작은 보석 주머니 | 보석 200 | 1,900원 |','| 푸른 보석 주머니 | 보석 500 + 30 | 4,900원 |','| 숲빛 보석 상자 | 보석 1,900 + 250 | 19,000원 |','| 황동 보석 궤짝 | 보석 3,900 + 600 | 39,000원 |','| 별빛 보석 금고 | 보석 9,900 + 2,100 | 99,000원 |'])assert.ok(doc.includes(row),row);
+  assert.ok(doc.includes('바로 보석 500 · 매일 보석 30 | 12,900원 |'));assert.ok(doc.includes('5,900원 |'));
 });

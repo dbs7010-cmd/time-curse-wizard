@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { emptyProfile, grant, payDaily, unlockWithGems, spend, adGems, productById, publicProfile, validRunPayload, DAY_MS, AD_GEMS_PER_DAY } from '../rules.js';
 const now=Date.UTC(2026,11,13,3);
 test('gem packs, pass and talents grant what the catalog says',()=>{
-  let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,550);
-  p=grant(p,productById('tcw.travel30'),now);assert.equal(p.gems,850);assert.equal(p.monthlyPass.expiresAt,now+30*DAY_MS);
+  let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,530);
+  p=grant(p,productById('tcw.travel30'),now);assert.equal(p.gems,1030);assert.equal(p.monthlyPass.expiresAt,now+30*DAY_MS);
   p=grant(p,productById('tcw.travel30'),now);assert.equal(p.monthlyPass.expiresAt,now+60*DAY_MS);
   for(const t of ['necromancer','guardian','alchemist'])p=grant(p,productById('tcw.talent.'+t),now);
   assert.deepEqual(p.unlockedTalents.sort(),['alchemist','guardian','mage','necromancer','spellblade']);

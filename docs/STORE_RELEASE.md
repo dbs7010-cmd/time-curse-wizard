@@ -6,7 +6,7 @@
 - `android/`, `ios/`: Capacitor 9 앱 프로젝트. 앱은 `trial/play.html`(지금의 게임)을 바로 엽니다. 서비스 워커 없음.
 - `src/native.js`: Google·Apple 로그인(Firebase Authentication), 클라우드 저장, 인앱 결제(cordova-plugin-purchase: Google Play Billing·StoreKit), 보상형 광고(AdMob). 브라우저에서는 꺼져 있고 웹 동작 그대로입니다.
 - `server/functions`: Firebase Cloud Functions. 영수증을 구글·애플 서버로 확인한 뒤에만 보석·재능·여행권을 줍니다. 보석 원장, 여행권 매일 보석, 광고 보상(AdMob 서버 확인), 클라우드 여정 저장(죽은 여정이 늦게 온 저장으로 되살아나지 않음), 계정 삭제.
-- 상품 9개(`src/catalog.js`, 가격은 `docs/PRICING.md` 권장가): 계절 여행권, 보석 5종, 재능 3종(각 3,900원). 재능은 상점이 아니라 재능 고르는 화면에서 연다.
+- 상품 9개(`src/catalog.js`, 가격은 `docs/PRICING.md` 12/25 확정가): 계절 여행권 12,900원, 보석 5종 1,900~99,000원, 재능 3종(각 5,900원). 재능은 상점이 아니라 재능 고르는 화면에서 연다.
 - 설정 창: 로그아웃, 계정 삭제(두 스토어 모두 필수).
 
 ## 순서
