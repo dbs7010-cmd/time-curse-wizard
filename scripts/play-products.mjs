@@ -1,0 +1,41 @@
+// Google Play one-time products for 시간마법사, through the Android Publisher API with the release
+// service account. Modes: check (read only) and create (creates missing products as drafts; never
+// activates, never changes an existing product). Prints no secret.
+import { createSign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+const mode=process.argv[2]||'check';
+const cfg=JSON.parse(readFileSync(new URL('./play-products.json',import.meta.url)));
+const sa=JSON.parse(process.env.PLAY_SA_JSON||'{}');
+if(!sa.client_email||!sa.private_key){console.log('RESULT no-service-account');process.exit(1);}
+const b64=x=>Buffer.from(typeof x==='string'?x:JSON.stringify(x)).toString('base64url');
+async function token(){
+  const now=Math.floor(Date.now()/1000),head=b64({alg:'RS256',typ:'JWT'}),body=b64({iss:sa.client_email,scope:'https://www.googleapis.com/auth/androidpublisher',aud:sa.token_uri||'https://oauth2.googleapis.com/token',iat:now,exp:now+3000});
+  const sig=createSign('RSA-SHA256').update(head+'.'+body).sign(sa.private_key).toString('base64url');
+  const r=await fetch(sa.token_uri||'https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:head+'.'+body+'.'+sig})});
+  const j=await r.json();if(!j.access_token){console.log('RESULT token-failed',r.status,j.error||'');process.exit(1);}return j.access_token;
+}
+const T=await token(),base='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+cfg.packageName;
+async function api(method,path,body){const r=await fetch(base+path,{method,headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const text=await r.text();let j;try{j=JSON.parse(text);}catch{j={raw:text.slice(0,300)};}return {status:r.status,body:j};}
+const err=x=>x.body?.error?(x.body.error.status+' '+String(x.body.error.message).slice(0,300)):'';
+const states=p=>(p.purchaseOptions||[]).map(o=>o.purchaseOptionId+':'+(o.state||'?')+':'+(o.regionalPricingAndAvailabilityConfigs||[]).map(c=>c.regionCode+'='+c.price?.units+c.price?.currencyCode).join('/')).join(',');
+async function list(){
+  const one=await api('GET','/onetimeproducts?pageSize=100');
+  console.log('LIST onetimeproducts',one.status,err(one));
+  for(const p of one.body.oneTimeProducts||[])console.log('  HAVE',p.productId,states(p));
+  const legacy=await api('GET','/inappproducts?maxResults=100');
+  console.log('LIST inappproducts',legacy.status,err(legacy),(legacy.body.inappproduct||[]).map(p=>p.sku+':'+p.status).join(','));
+  return new Set((one.body.oneTimeProducts||[]).map(p=>p.productId));
+}
+const have=await list();
+if(mode==='create'){
+  for(const p of cfg.products){
+    if(have.has(p.id)){console.log('SKIP exists',p.id);continue;}
+    const body={packageName:cfg.packageName,productId:p.id,listings:[{languageCode:'ko-KR',title:p.title,description:p.description}],
+      purchaseOptions:[{purchaseOptionId:'buy',buyOption:{legacyCompatible:true,multiQuantityEnabled:false},regionalPricingAndAvailabilityConfigs:[{regionCode:'KR',price:{currencyCode:'KRW',units:String(p.krw),nanos:0},availability:'AVAILABLE'}]}]};
+    const q='?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=2022%2F02&latencyTolerance=PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+    const r=await api('PATCH','/onetimeproducts/'+encodeURIComponent(p.id)+q,body);
+    console.log('CREATE',p.id,r.status,r.status<300?states(r.body):err(r));
+  }
+  await list();
+}
+console.log('RESULT done',mode);

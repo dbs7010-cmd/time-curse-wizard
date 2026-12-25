@@ -1,0 +1,22 @@
+name: Play products
+# Push to claude/play-products-check-* (read only) or claude/play-products-create-* (create missing
+# products as drafts; nothing is activated). Free on this public repository.
+on:
+  push:
+    branches: ['claude/play-products-check-*','claude/play-products-create-*']
+permissions:
+  contents: read
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Play products
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-create-*) MODE=create;; *) MODE=check;; esac
+          node scripts/play-products.mjs "$MODE"

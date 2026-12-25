@@ -1,0 +1,15 @@
+{
+  "packageName": "com.timecursewizard.game",
+  "note": "docs/store/PLAY_PRODUCTS.md. Prices confirmed by the user 2026-12-25. KR only for now. Created as drafts; activation is a separate, approved step.",
+  "products": [
+    {"id":"tcw.gems210","title":"작은 보석 주머니","description":"보석 200개. 새로고침과 부활, 재능 열기에 쓸 수 있어요.","krw":1900},
+    {"id":"tcw.gems550","title":"푸른 보석 주머니","description":"보석 500개와 덤 30개, 모두 530개를 드려요.","krw":4900},
+    {"id":"tcw.gems2200","title":"숲빛 보석 상자","description":"보석 1,900개와 덤 250개, 모두 2,150개를 드려요.","krw":19000},
+    {"id":"tcw.gems4600","title":"황동 보석 궤짝","description":"보석 3,900개와 덤 600개, 모두 4,500개를 드려요.","krw":39000},
+    {"id":"tcw.gems12000","title":"별빛 보석 금고","description":"보석 9,900개와 덤 2,100개, 모두 12,000개를 드려요.","krw":99000},
+    {"id":"tcw.travel30","title":"계절 여행권 (30일)","description":"30일 동안 광고 없음, 광고 없이 부활, 새로고침 무료. 바로 보석 500개, 매일 보석 30개. 자동 갱신되지 않아요.","krw":12900},
+    {"id":"tcw.talent.guardian","title":"재능: 수호자","description":"수호자 재능을 영구히 열어요. 보석 600개로도 열 수 있어요.","krw":5900},
+    {"id":"tcw.talent.necromancer","title":"재능: 네크로맨서","description":"네크로맨서 재능을 영구히 열어요. 보석 600개로도 열 수 있어요.","krw":5900},
+    {"id":"tcw.talent.alchemist","title":"재능: 연금술사","description":"연금술사 재능을 영구히 열어요. 보석 600개로도 열 수 있어요.","krw":5900}
+  ]
+}
