@@ -16,7 +16,7 @@ export class CommerceServices {
   }
   async purchase(id){
     if(!this.store?.purchaseVerified)return {status:'unavailable',message:'상점 결제를 준비하고 있습니다. 결제되거나 보석이 차감되지 않습니다.'};
-    try{const result=await this.store.purchaseVerified({id});if(result?.cancelled)return {status:'cancelled',message:'구매를 취소했습니다.'};if(!result?.verified||!validProfile(result?.profile))return {status:'failed',message:'구매를 확인하지 못했습니다. 권한을 임의로 지급하지 않았습니다.'};return {status:'purchased',profile:normalizeProfile(result.profile)};}
+    try{const result=await this.store.purchaseVerified({id});if(result?.cancelled)return {status:'cancelled',message:'구매를 취소했습니다.'};if(result?.pending)return {status:'pending',message:'결제가 아직 확인되지 않았어요. 결제가 끝나면 보석이 들어와요.'};if(result?.otherAccount)return {status:'failed',message:'이 구매는 다른 계정에서 이미 받았어요. 처음 구매한 계정으로 로그인하면 그대로 있어요.'};if(!result?.verified||!validProfile(result?.profile))return {status:'failed',message:'구매를 확인하지 못했습니다. 권한을 임의로 지급하지 않았습니다.'};return {status:'purchased',profile:normalizeProfile(result.profile)};}
     catch(_){return {status:'failed',message:'상점 연결에 실패했습니다. 구매 복원으로 다시 확인할 수 있습니다.'};}
   }
   async unlockTalent(talent){

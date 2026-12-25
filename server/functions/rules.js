@@ -59,3 +59,16 @@ export function validRunPayload(run){
   if(typeof run!=='string'||run.length>300000)return false;
   try{const v=JSON.parse(run);return v?.format===1&&typeof v.death==='boolean'&&v.state&&typeof v.state==='object';}catch{return false;}
 }
+
+// ---- Receipts and ad proofs (pure decisions; index.js does the Firestore reads and writes) ----
+// Google Play purchases.products.get: 0 purchased, 1 cancelled, 2 pending. Only a purchased
+// receipt grants anything; a pending one is answered so the app can wait for the store.
+export function googlePurchaseState(data){return data?.purchaseState===0?'purchased':data?.purchaseState===2?'pending':data?.purchaseState===1?'cancelled':'unknown';}
+// One receipt grants once. The same account asking again (a retry or a restore) gets nothing new;
+// another account presenting a receipt that already granted is refused.
+export function receiptDecision(seen,uid){if(!seen)return 'new';return seen.uid===uid?'already':'other-account';}
+// A rewarded-ad record (written by AdMob's server callback) hands out one proof, once, to the
+// account and placement it was shown for.
+export function adViewTake(view,uid,placement){return Boolean(view&&view.uid===uid&&view.placement===placement&&view.used===false);}
+// A daily-gems proof pays once: it must belong to this account and not be used yet.
+export function proofClaim(view,uid,proof){return Boolean(view&&view.uid===uid&&typeof proof==='string'&&proof.length>0&&view.proof===proof&&view.proofUsed===false);}

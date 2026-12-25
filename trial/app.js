@@ -92,7 +92,7 @@ const signIn={user:null,checked:!isNative,msg:'',needed:()=>isNative&&account.av
 async function syncAccount(){
   if(demoMode||!signIn.user)return;
   try{const remote=await cloud.profile();if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
-  try{const saved=await cloud.loadRun();if(saved?.run){const back=decodeSpringSave(saved.run);const localAt=Number(localStorage.getItem('tcw.saved-at')||0);if(back&&(!state||Number(saved.savedAt||0)>localAt)){try{localStorage.setItem('tcw.saved-at',String(saved.savedAt||Date.now()));}catch{}state=back.state;lastEnemyId=back.enemyId||lastEnemyId;try{localStorage.setItem(SPRING_SAVE_KEY,saved.run);}catch{}}}}catch{}
+  try{const saved=await cloud.loadRun();if(saved?.run){const back=decodeSpringSave(saved.run);const localAt=Number(localStorage.getItem('tcw.saved-at')||0);if(back&&(!state||Number(saved.savedAt||0)>localAt)){try{const mine=localStorage.getItem(SPRING_SAVE_KEY);if(mine&&mine!==saved.run){localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud',mine);localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud.at',String(Date.now()));}localStorage.setItem('tcw.saved-at',String(saved.savedAt||Date.now()));}catch{}state=back.state;lastEnemyId=back.enemyId||lastEnemyId;try{localStorage.setItem(SPRING_SAVE_KEY,saved.run);}catch{}}}}catch{}
 }
 if(isNative&&!demoMode)void (async()=>{signIn.user=await account.current();signIn.checked=true;await syncAccount();if(menu)render();})();
 // The journey goes up a moment after each change (death saves too, so a reinstall can't undo one).

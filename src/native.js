@@ -43,17 +43,29 @@ function createStore(){
   const {store,ProductType,Platform}=Cdv,target=platform==='ios'?Platform.APPLE_APPSTORE:Platform.GOOGLE_PLAY;
   const all=[...PRODUCTS,...TALENT_PRODUCTS];
   store.register(all.map(p=>({id:p.id,platform:target,type:p.kind==='talents'||p.kind==='talent'?ProductType.NON_CONSUMABLE:ProductType.CONSUMABLE})));
-  const waiting=new Map();
+  const waiting=new Map(),checking=new Set();
+  const consumable=id=>{const p=all.find(x=>x.id===id);return Boolean(p)&&p.kind!=='talent'&&p.kind!=='talents';};
   // Every approved transaction goes to the server first; only a verified one is finished.
-  store.when().approved(async transaction=>{
-    const id=transaction.products?.[0]?.id,pending=waiting.get(id);
-    try{
-      const receipt=platform==='ios'?{transactionId:transaction.transactionId,jws:transaction.nativePurchase?.jwsRepresentation||transaction.parentReceipt?.nativeData?.appStoreReceipt}:{purchaseToken:transaction.purchaseId||transaction.nativePurchase?.purchaseToken,orderId:transaction.transactionId};
-      const result=await api('verifyPurchase',{productId:id,receipt});
-      if(result.verified){await transaction.finish();pending?.resolve({verified:true,profile:result.profile});}
-      else pending?.resolve({verified:false});
-    }catch(error){pending?.reject(error);}
-    finally{waiting.delete(id);}
+  store.when().approved(transaction=>{
+    const job=(async()=>{
+      const id=transaction.products?.[0]?.id,pending=waiting.get(id);
+      try{
+        const receipt=platform==='ios'?{transactionId:transaction.transactionId,jws:transaction.nativePurchase?.jwsRepresentation||transaction.parentReceipt?.nativeData?.appStoreReceipt}:{purchaseToken:transaction.purchaseId||transaction.nativePurchase?.purchaseToken,orderId:transaction.transactionId};
+        const result=await api('verifyPurchase',{productId:id,receipt});
+        if(result.verified){await transaction.finish();pending?.resolve({verified:true,profile:result.profile});}
+        else pending?.resolve({verified:false});
+      }catch(error){
+        const code=String(error?.message||'');
+        // Still waiting at the store (e.g. cash payment): leave it open; it comes back here once paid.
+        if(code==='purchase-pending')pending?.resolve({pending:true});
+        // Already granted to another account. A consumable is closed so this device can buy that
+        // pack again; nothing is granted here. A talent stays open for its owner's restore.
+        else if(code==='receipt-used'){if(consumable(id))await transaction.finish().catch(()=>{});pending?.resolve({verified:false,otherAccount:true});}
+        else pending?.reject(error);
+      }
+      finally{waiting.delete(id);}
+    })();
+    checking.add(job);job.finally(()=>checking.delete(job));
   });
   const ready=store.initialize([target]).catch(()=>{});
   return {
@@ -62,7 +74,9 @@ function createStore(){
       await ready;const product=store.get(id,target),offer=product?.getOffer();if(!offer)throw new Error('no-offer');
       return new Promise((resolve,reject)=>{waiting.set(id,{resolve,reject});offer.order().then(error=>{if(error){waiting.delete(id);if(error.code===Cdv.ErrorCode.PAYMENT_CANCELLED)resolve({cancelled:true});else reject(error);}});});
     },
-    async restoreVerifiedEntitlements(){await ready;await store.restorePurchases();return (await api('restore')).profile;},
+    // Restore asks the store for owned and unfinished purchases; each comes through 'approved' and
+    // is checked by the server. The account is read only after those checks have finished.
+    async restoreVerifiedEntitlements(){await ready;await store.restorePurchases();await new Promise(r=>setTimeout(r,300));await Promise.allSettled([...checking]);return (await api('restore')).profile;},
   };
 }
 

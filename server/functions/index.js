@@ -10,7 +10,7 @@ import { createPublicKey, createVerify, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
-import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload } from './rules.js';
+import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim } from './rules.js';
 import { claimClear } from './achievements.js';
 import { runScore, trackRun, rankCheck } from './score.js';
 
@@ -49,7 +49,9 @@ async function verifyGoogle(productId,receipt){
   const api=google.androidpublisher({version:'v3',auth:client});
   const token=receipt?.purchaseToken;if(typeof token!=='string'||token.length<10)throw new Fail('bad-receipt');
   const {data}=await api.purchases.products.get({packageName:ANDROID_PACKAGE.value(),productId,token});
-  if(data.purchaseState!==0)throw new Fail('not-purchased');
+  const state=googlePurchaseState(data);
+  if(state==='pending')throw new Fail('purchase-pending',409);
+  if(state!=='purchased')throw new Fail('not-purchased');
   return {key:'g:'+token,test:data.purchaseType===0};
 }
 let appleVerifier=null;
@@ -129,7 +131,9 @@ const handlers={
     return changeProfile(uid,async(p,tx,now)=>{
       // One receipt grants once. A talent receipt may be "restored" by its owner again (no double grant).
       const ref=db.collection('receipts').doc(checked.key.replace(/\//g,'_').slice(0,1400)),seen=await tx.get(ref);
-      if(seen.exists){if(seen.data().uid!==uid)throw new Fail('receipt-used',409);return {verified:true,already:true};}
+      const decision=receiptDecision(seen.exists?seen.data():null,uid);
+      if(decision==='other-account')throw new Fail('receipt-used',409);
+      if(decision==='already')return {verified:true,already:true};
       tx.set(ref,{uid,productId,at:now,platform});
       return {verified:true,profile:grant(p,product,now)};
     });
@@ -142,7 +146,10 @@ const handlers={
     if(!['daily-gems','reward-redraw','revive'].includes(placement))throw new Fail('bad-placement');
     for(let i=0;i<8;i++){
       const hit=await db.collection('adViews').where('uid','==',uid).where('placement','==',placement).where('used','==',false).limit(1).get();
-      if(!hit.empty){const doc=hit.docs[0],proof=randomUUID();await doc.ref.update({used:true,proof,proofUsed:placement!=='daily-gems'});return {verified:true,proof};}
+      // Taken in a transaction, so two calls at once can't both hand out a proof for one ad.
+      if(!hit.empty){const ref=hit.docs[0].ref,proof=randomUUID();
+        const took=await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!adViewTake(snap.data(),uid,placement))return false;tx.update(ref,{used:true,proof,proofUsed:placement!=='daily-gems'});return true;});
+        if(took)return {verified:true,proof};continue;}
       await new Promise(r=>setTimeout(r,1000));
     }
     return {verified:false};
@@ -150,7 +157,9 @@ const handlers={
   async claimAdReward(uid,{proof}){
     const hit=await db.collection('adViews').where('uid','==',uid).where('proof','==',String(proof)).where('proofUsed','==',false).limit(1).get();
     if(hit.empty)throw new Fail('bad-proof');
-    return changeProfile(uid,async(p,tx,now)=>{tx.update(hit.docs[0].ref,{proofUsed:true});return {profile:adGems(p,now)};});
+    // The proof is read again inside the transaction: two claims with one proof pay once.
+    const ref=hit.docs[0].ref;
+    return changeProfile(uid,async(p,tx,now)=>{const snap=await tx.get(ref);if(!proofClaim(snap.data(),uid,String(proof)))throw new Fail('bad-proof');tx.update(ref,{proofUsed:true});return {profile:adGems(p,now)};});
   },
 };
 
