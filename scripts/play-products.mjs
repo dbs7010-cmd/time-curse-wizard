@@ -21,7 +21,7 @@ const states=p=>(p.purchaseOptions||[]).map(o=>o.purchaseOptionId+':'+(o.state||
 async function list(){
   const one=await api('GET','/oneTimeProducts?pageSize=100');
   console.log('LIST onetimeproducts',one.status,err(one));
-  for(const p of one.body.oneTimeProducts||[])console.log('  HAVE',p.productId,states(p));
+  for(const p of one.body.oneTimeProducts||[]){const kr=(p.purchaseOptions||[]).flatMap(o=>o.regionalPricingAndAvailabilityConfigs||[]).find(c=>c.regionCode==='KR');console.log('  HAVE',p.productId,'regionsVersion='+JSON.stringify(p.regionsVersion||null),'options='+(p.purchaseOptions||[]).map(o=>o.purchaseOptionId+':'+o.state+':legacy='+o.buyOption?.legacyCompatible).join(','),'KR='+kr?.price?.units+kr?.price?.currencyCode,'regions='+(p.purchaseOptions?.[0]?.regionalPricingAndAvailabilityConfigs||[]).length,'listings='+(p.listings||[]).map(l=>l.languageCode+':'+l.title).join('|'),'keys='+Object.keys(p).join('/'));}
   const legacy=await api('GET','/inappproducts?maxResults=100');
   console.log('LIST inappproducts',legacy.status,err(legacy),(legacy.body.inappproduct||[]).map(p=>p.sku+':'+p.status).join(','));
   return new Set((one.body.oneTimeProducts||[]).map(p=>p.productId));

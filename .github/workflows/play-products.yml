@@ -14,6 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Server reachable (GET answers 405 when the api function is deployed)
+        run: |
+          echo "SERVER api $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://asia-northeast3-time-curse-wizard.cloudfunctions.net/api/health)"
+          echo "SERVER admobSsv $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://asia-northeast3-time-curse-wizard.cloudfunctions.net/admobSsv)"
       - name: Play products
         env:
           PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
