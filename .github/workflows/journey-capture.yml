@@ -1,0 +1,28 @@
+name: Journey capture
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/capture-journey-*']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: mkdir -p dist/tests && cp tests/policy.mjs dist/tests/
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: python3 -m http.server 3001 --directory dist >/dev/null 2>&1 &
+      - run: node scripts/capture-journey.mjs
+      - if: always()
+        run: |
+          rm -rf /tmp/c && cp -r capture /tmp/c && cd /tmp/c
+          git init -q && git checkout -q -b claude/journey-capture
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Journey capture for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/journey-capture
