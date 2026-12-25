@@ -4,7 +4,7 @@ import { PRODUCTS, TALENT_PRODUCTS, GEM_COSTS, DAILY_GEMS } from './catalog.js';
 
 export const PAID_TALENTS=['guardian','necromancer','alchemist'];
 export const FREE_TALENTS=['mage','spellblade'];
-export const AD_GEMS_PER_DAY=5; // claims per day for the "광고 보고 보석" button (server cap)
+export const AD_GEMS_PER_DAY=DAILY_GEMS.limit; // claims per day for the "광고 보고 보석" button (server cap, from the catalog)
 export const DAY_MS=86400000;
 
 // Korean calendar day, so daily rewards reset at midnight in Korea.
