@@ -7,7 +7,7 @@ import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_R
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { styleOf } from './talent-fx.js';
-import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded } from '../src/services.js';
+import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded, refreshMode } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
@@ -527,9 +527,9 @@ function renderConclusion(panel){
     const confirm=button(fusing?'합성':'기술 바꾸고 선택','primary',()=>act(fusing?{type:'take',index:selected,legend:Number(replacement)}:{type:'take',index:selected,replace:replacement||undefined}));confirm.id='confirm-reward';confirm.disabled=busy||selected===null||(needsSlot&&!replacement)||(fusing&&replacement==='');if(fusing||needsSlot)view.append(confirm);
     // Refresh: free in the first act; afterwards it costs gems (an active monthly pass covers it).
     // The gem cost is decided and deducted by the server ledger.
-    const more=h('div','reward-more'),free=(state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0;
+    const more=h('div','reward-more'),mode=refreshMode(state,profile),free=mode!=='gems';
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
-    const reroll=extra('clock','새로고침',free?'무료':'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
+    const reroll=extra('clock','새로고침',mode==='pass'?'여행권 · 무료':free?'무료':'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
     if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
     // No stat pick here: growth comes from levels, rewards are about rules.
     // Skipping the pick gives maximum health instead.
@@ -775,7 +775,8 @@ async function reviveWith(how,cost=0){
 }
 async function requestReroll(){
   if(busy||state.scene!=='reward')return;
-  if((state.stage===0||refreshIncluded(profile))&&state.reward.rerolls>0){await act({type:'reroll',paid:state.stage>0});return;}
+  if(refreshMode(state,profile)==='free'){await act({type:'reroll',paid:state.stage>0});return;}
+  // 'pass' and 'gems' both go through the server ledger; with an active pass it charges 0.
   busy=true;notice='';render();
   const result=await commerce.gemRefresh();
   busy=false;

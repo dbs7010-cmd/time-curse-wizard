@@ -72,3 +72,25 @@ export function receiptDecision(seen,uid){if(!seen)return 'new';return seen.uid=
 export function adViewTake(view,uid,placement){return Boolean(view&&view.uid===uid&&view.placement===placement&&view.used===false);}
 // A daily-gems proof pays once: it must belong to this account and not be used yet.
 export function proofClaim(view,uid,proof){return Boolean(view&&view.uid===uid&&typeof proof==='string'&&proof.length>0&&view.proof===proof&&view.proofUsed===false);}
+
+// ---- Draft (2026-12-25, not used by the server yet): a pass pays a fixed number of daily rewards ----
+// Today payDaily pays once per Korean day while the pass is active. A pass bought at 20:00 KST runs
+// 30×24h and touches 31 Korean days, so it can pay 31 times (300 + 31×30 = 1,230 gems). This draft
+// caps it at one payout per day bought (30 for the 30-day pass), so the most a pass can pay matches
+// "N + 30×daily". A pass bought while one is active adds its days to the allowance; one bought after
+// the last ended starts a fresh count. To use it, index.js would call grantCapped/payDailyCapped in
+// place of grant/payDaily. Older passes without a count are treated as fresh 30-day passes.
+export function grantCapped(profile,product,now){
+  const before=profile?.monthlyPass,active=Boolean(before&&before.expiresAt>now),p=grant(profile,product,now);
+  if(product.kind!=='pass')return p;
+  const left=active?(before.allowance??product.days)-(before.paid??0):0;
+  p.monthlyPass={...p.monthlyPass,paid:0,allowance:Math.max(0,left)+product.days};
+  return p;
+}
+export function payDailyCapped(profile,now){
+  const pass=profile.monthlyPass;if(!pass||pass.expiresAt<=now)return profile;
+  const today=koreaDay(now);if(pass.lastDaily===today)return profile;
+  const product=PRODUCTS.find(p=>p.kind==='pass'),allowance=pass.allowance??product?.days??30,paid=pass.paid??0;
+  if(paid>=allowance)return profile;
+  return {...profile,gems:profile.gems+(product?.dailyGems||0),monthlyPass:{...pass,lastDaily:today,paid:paid+1,allowance}};
+}

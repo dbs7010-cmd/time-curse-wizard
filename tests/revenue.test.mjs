@@ -93,3 +93,70 @@ test('a newer cloud journey replaces the phone save only after the phone copy is
   const keep=app.indexOf("localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud',mine)"),take=app.indexOf('localStorage.setItem(SPRING_SAVE_KEY,saved.run)');
   assert.ok(keep>0&&take>keep,'the local copy is written aside before the cloud copy replaces it');
 });
+
+// ---- 2026-12-25 21:14 follow-up: daily pass payouts and the pass refresh ----
+const KST=9*3600000,kstAt=(y,m,d,h,mi=0)=>Date.UTC(y,m-1,d,h,mi)-KST;
+const visitEveryHour=(p,pay,from,to)=>{let n=0;for(let t=from;t<to;t+=3600000){const q=pay(p,t);if(q.gems!==p.gems)n++;p=q;}return {p,n};};
+
+test('today a 30-day pass bought at 20:00 KST pays daily gems 31 times (1,230 gems; 1,430 with 500 up front)',()=>{
+  const pass=R.productById('tcw.travel30'),bought=kstAt(2026,12,25,20);
+  const start=R.grant(R.emptyProfile(),pass,bought),{p,n}=visitEveryHour(start,R.payDaily,bought,start.monthlyPass.expiresAt);
+  assert.equal(n,31,'Korean days touched by 30×24h from 20:00');
+  assert.equal(p.gems,pass.gems+31*pass.dailyGems);assert.equal(p.gems,1230);
+  assert.equal(500+31*pass.dailyGems,1430,'the 19:38 proposal (500 up front) would pay 1,430, above its 1,400');
+});
+
+test('draft cap: a pass pays at most one daily reward per day bought, across midnight, repeats, extension and expiry',()=>{
+  const pass=R.productById('tcw.travel30'),bought=kstAt(2026,12,25,20);
+  let p=R.grantCapped(R.emptyProfile(),pass,bought);
+  let r=visitEveryHour(p,R.payDailyCapped,bought,p.monthlyPass.expiresAt);
+  assert.equal(r.n,30);assert.equal(r.p.gems,pass.gems+30*pass.dailyGems);assert.equal(r.p.gems,1200);
+  assert.equal(500+30*pass.dailyGems,1400,'with 500 up front the most is exactly 1,400');
+  // Korean midnight: 23:59 and 00:01 are two days; the same day twice pays once.
+  p=R.grantCapped(R.emptyProfile(),pass,bought);
+  p=R.payDailyCapped(p,kstAt(2026,12,25,23,59));const g1=p.gems;
+  assert.equal(R.payDailyCapped(p,kstAt(2026,12,25,23,59)).gems,g1,'same day twice pays once');
+  p=R.payDailyCapped(p,kstAt(2026,12,26,0,1));assert.equal(p.gems,g1+pass.dailyGems,'after Korean midnight it pays again');
+  // Expiry: nothing after the end, even with payouts left.
+  const ended=R.payDailyCapped(p,p.monthlyPass.expiresAt+1);assert.equal(ended.gems,p.gems);
+  // Extension while active adds 30 payouts to what is left; the whole 60 days pay 60 times, not 61.
+  p=R.grantCapped(R.emptyProfile(),pass,bought);
+  r=visitEveryHour(p,R.payDailyCapped,bought,bought+10*DAY);p=R.grantCapped(r.p,pass,bought+10*DAY);
+  assert.equal(p.monthlyPass.allowance,30-r.n+30);
+  const rest=visitEveryHour(p,R.payDailyCapped,bought+10*DAY,p.monthlyPass.expiresAt);
+  assert.equal(r.n+rest.n,60);assert.equal(rest.p.gems,2*pass.gems+60*pass.dailyGems);
+  // A pass bought after the last one ended starts a fresh 30.
+  const again=R.grantCapped(rest.p,pass,rest.p.monthlyPass.expiresAt+5*DAY);assert.equal(again.monthlyPass.allowance,30);assert.equal(again.monthlyPass.paid,0);
+  // An older pass saved without a count is read as a fresh 30-day pass.
+  const legacy={...R.emptyProfile(),monthlyPass:{expiresAt:bought+30*DAY,lastDaily:null}};
+  assert.equal(R.payDailyCapped(legacy,bought).monthlyPass.paid,1);
+  // The server still uses today's rule until the price is settled.
+  const server=readFileSync(new URL('../server/functions/index.js',import.meta.url),'utf8');
+  assert.match(server,/let p=payDaily\(/);assert.doesNotMatch(server,/payDailyCapped/);
+});
+
+test('with an active pass every refresh is free, the second one too, with no gems left',async()=>{
+  const { refreshMode } = await import('../src/services.js');
+  const { step, newRun } = await import('../src/engine.js');
+  const pass=R.productById('tcw.travel30'),t=kstAt(2026,12,25,21);
+  const withPass={...R.grant(R.emptyProfile(),pass,t),gems:0},noPass={...R.emptyProfile(),gems:0};
+  assert.equal(refreshMode({stage:2,reward:{rerolls:1}},withPass,t),'free','first: the run’s own free refresh');
+  assert.equal(refreshMode({stage:2,reward:{rerolls:0}},withPass,t),'pass','second: free through the pass');
+  assert.equal(refreshMode({stage:2,reward:{rerolls:0}},noPass,t),'gems');
+  assert.equal(refreshMode({stage:0,reward:{rerolls:1}},noPass,t),'free');assert.equal(refreshMode({stage:0,reward:{rerolls:0}},noPass,t),'gems');
+  // The ledger charges 0 with the pass, even at 0 gems; without it, 0 gems is refused.
+  const spent=R.spend(withPass,{purpose:'reward-redraw',amount:GEM_COSTS.refresh},t);assert.equal(spent.spent,0);assert.equal(spent.profile.gems,0);
+  assert.throws(()=>R.spend(noPass,{purpose:'reward-redraw',amount:GEM_COSTS.refresh},t),/not-enough-gems/);
+  // The app's path for the second refresh: the ledger answers spent with 0, then the run refreshes.
+  const ledger={spendGems:async b=>({spent:true,profile:R.publicProfile(R.spend(withPass,b,t).profile)})};
+  const res=await new CommerceServices({ledger}).gemRefresh();assert.equal(res.status,'spent');assert.equal(res.profile.gems,0);
+  // A real reward screen past the first spring: free refresh used, then a second (gem-path) refresh works.
+  const {choosePolicy}=await import('./policy.mjs');
+  let s=newRun(4242,'mage',2);
+  for(let i=0;i<3000&&!(s.scene==='reward'&&s.stage>0&&['skill','item'].includes(s.reward.kind));i++)s=step(s,s.scene==='threshold'?{type:'ascend'}:choosePolicy(s,0,{revive:true})).state;
+  assert.equal(s.scene,'reward');const first=step(s,{type:'reroll',paid:true}).state;assert.equal(first.reward.rerolls,0);
+  const second=step(first,{type:'reroll',gems:true}).state;assert.equal(second.scene,'reward');
+  const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');
+  assert.match(app,/mode==='pass'\?'여행권 · 무료'/,'the button says free with the pass');
+  assert.match(app,/if\(refreshMode\(state,profile\)==='free'\)\{await act\(\{type:'reroll',paid:state\.stage>0\}\);return;\}/);
+});

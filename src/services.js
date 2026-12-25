@@ -7,6 +7,16 @@ export function refreshWithoutAd(profile,now=Date.now()){return profile.removeAd
 // Journey refresh (as in the reference's structure): free in the first act, gems afterwards.
 // An active monthly pass covers the refresh. Its exact terms are not decided yet.
 export function refreshIncluded(profile,now=Date.now()){return Boolean(profile.monthlyPass?.expiresAt>now);}
+// How the reward refresh is paid, for the button label and the tap. First spring: one free refresh
+// per reward. An active 계절 여행권: every refresh is free (the first through the run's own free
+// refresh, the rest through the server ledger, which charges 0 while the pass is active). Otherwise
+// gems at the catalog price.
+export function refreshMode(state,profile,now=Date.now()){
+  const left=(state?.reward?.rerolls??0)>0;
+  if(state?.stage===0&&left)return 'free';
+  if(refreshIncluded(profile||{},now))return left?'free':'pass';
+  return 'gems';
+}
 export function validProfile(value){return Boolean(value&&value.version===1&&Number.isSafeInteger(value.gems)&&value.gems>=0&&Array.isArray(value.unlockedTalents)&&value.unlockedTalents.includes('mage')&&value.unlockedTalents.every(id=>['mage','spellblade','guardian','necromancer','alchemist'].includes(id))&&typeof value.removeAds==='boolean'&&(value.monthlyPass==null||(Number.isSafeInteger(value.monthlyPass.expiresAt)&&value.monthlyPass.expiresAt>=0)));}
 export class CommerceServices {
   constructor({ads=null,store=null,ledger=null}={}){this.ads=ads;this.store=store;this.ledger=ledger;}
