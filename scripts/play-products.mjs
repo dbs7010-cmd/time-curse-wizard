@@ -63,4 +63,12 @@ if(mode==='price'){
   }
   await list();
 }
+
+// probe: write the cheapest product back unchanged, to learn whether this account may edit products.
+if(mode==='probe'){
+  const p=current.find(x=>x.productId==='tcw.gems210');
+  const q='?updateMask=purchaseOptions&regionsVersion.version='+encodeURIComponent(p.regionsVersion?.version||'2022/02')+'&latencyTolerance=PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+  const r=await api('PATCH','/oneTimeProducts/tcw.gems210'+q,{packageName:p.packageName,productId:p.productId,listings:p.listings,purchaseOptions:(p.purchaseOptions||[]).map(o=>({...o,state:undefined}))});
+  console.log('PROBE write',r.status,r.status<300?'ok '+states(r.body).slice(0,80):err(r));
+}
 console.log('RESULT done',mode);
