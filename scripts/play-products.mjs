@@ -19,7 +19,7 @@ async function api(method,path,body){const r=await fetch(base+path,{method,heade
 const err=x=>x.body?.error?(x.body.error.status+' '+String(x.body.error.message).slice(0,300)):'';
 const states=p=>(p.purchaseOptions||[]).map(o=>o.purchaseOptionId+':'+(o.state||'?')+':'+(o.regionalPricingAndAvailabilityConfigs||[]).map(c=>c.regionCode+'='+c.price?.units+c.price?.currencyCode).join('/')).join(',');
 async function list(){
-  const one=await api('GET','/onetimeproducts?pageSize=100');
+  const one=await api('GET','/oneTimeProducts?pageSize=100');
   console.log('LIST onetimeproducts',one.status,err(one));
   for(const p of one.body.oneTimeProducts||[])console.log('  HAVE',p.productId,states(p));
   const legacy=await api('GET','/inappproducts?maxResults=100');
@@ -33,7 +33,7 @@ if(mode==='create'){
     const body={packageName:cfg.packageName,productId:p.id,listings:[{languageCode:'ko-KR',title:p.title,description:p.description}],
       purchaseOptions:[{purchaseOptionId:'buy',buyOption:{legacyCompatible:true,multiQuantityEnabled:false},regionalPricingAndAvailabilityConfigs:[{regionCode:'KR',price:{currencyCode:'KRW',units:String(p.krw),nanos:0},availability:'AVAILABLE'}]}]};
     const q='?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=2022%2F02&latencyTolerance=PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-    const r=await api('PATCH','/onetimeproducts/'+encodeURIComponent(p.id)+q,body);
+    const r=await api('PATCH','/oneTimeProducts/'+encodeURIComponent(p.id)+q,body);
     console.log('CREATE',p.id,r.status,r.status<300?states(r.body):err(r));
   }
   await list();
