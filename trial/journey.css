@@ -1235,3 +1235,10 @@ body[data-menu-step="prologue"] .prologue-skip{position:fixed;top:calc(env(safe-
 body[data-menu-step="prologue"] .prologue-skip[hidden]{display:none}
 body:not([data-menu-step="prologue"]) .prologue-ctl{display:none!important}
 body:not([data-scene="menu"]) .prologue-ctl{display:none!important}
+/* 2026-12-26: the death screen's recap (how far, what felled the hero, one tell, best record). */
+.run-recap{margin:4px auto 18px;max-width:320px;text-align:left;opacity:0;animation:death-line 1.4s ease-out 4.4s forwards}
+.recap-line{margin:0 0 6px;font-size:13px;color:#c9c2b0}
+.recap-hint{margin:10px 0 6px;padding:8px 10px;border-left:2px solid #d9b26a88;font-size:13px;line-height:1.6;color:#e6dcc3;background:#d9b26a10}
+.recap-best{margin:8px 0 0;font-size:12px;color:#a9a392}
+.recap-best.new{color:#f0d9a4;font-weight:600}
+@media (prefers-reduced-motion:reduce){.run-recap{animation:none;opacity:1}}

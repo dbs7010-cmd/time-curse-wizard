@@ -13,6 +13,7 @@ import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { isNative, platform, account, cloud, nativeServices } from '../src/native.js';
 import { recordScore, localScores } from './scores.js';
+import { runRecap } from '../src/recap.js';
 import { enemyStatuses, heroStatuses } from '../src/statuses.js';
 import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
@@ -115,8 +116,8 @@ async function claimEndingGems(runId){
   if(r.status==='granted'){profile=r.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
   return r;
 }
-let lastScore=null; // the run score shown on the death screen
-const journeyViews=createJourneyViews({lastScore:()=>lastScore,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
+let lastScore=null,lastRecap=null; // the run score and recap shown on the death screen
+const journeyViews=createJourneyViews({lastScore:()=>lastScore,lastRecap:()=>lastRecap,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
 // The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
 function showPrologue(step,page=0){
   document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';
@@ -811,7 +812,7 @@ async function act(action){
     result=step(previous,action);
     // A guardian's entrance: a title card with its name and habit before the fight shows.
     if(journeyMode&&result.state.scene==='battle'&&previous.scene!=='battle'&&!result.state.battle?.finale){const foe=enemyStats(result.state);if(foe.boss){const r=BOSS_RULES[result.state.battle.enemyId];curtain=raiseCurtain('수호자',foe.name,currentNode(result.state).location,chapter(result.state).season,3000,r?{name:'규칙',text:r.rule}:null);await curtain.held;}}
-    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death')lastScore=recordScore(previous);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
+    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){lastRecap=runRecap(previous,localScores());lastScore=recordScore(previous);}if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){
