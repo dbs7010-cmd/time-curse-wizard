@@ -15,6 +15,7 @@ async function token(){
   const j=await r.json();if(!j.access_token){console.log('RESULT token-failed',r.status,j.error||'');process.exit(1);}return j.access_token;
 }
 let current=[];
+{const [l,d]=String(sa.client_email).split('@');console.log('ACCOUNT '+l.slice(0,10)+(l.length>10?'…':'')+'@'+d);}
 const T=await token(),base='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+cfg.packageName;
 async function api(method,path,body){const r=await fetch(base+path,{method,headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const text=await r.text();let j;try{j=JSON.parse(text);}catch{j={raw:text.slice(0,300)};}return {status:r.status,body:j};}
 const err=x=>x.body?.error?(x.body.error.status+' '+String(x.body.error.message).slice(0,300)):'';
