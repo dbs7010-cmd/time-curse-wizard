@@ -35,7 +35,7 @@ if(mode==='create'){
     const body={packageName:cfg.packageName,productId:p.id,listings:[{languageCode:'ko-KR',title:p.title,description:p.description}],
       purchaseOptions:[{purchaseOptionId:'buy',buyOption:{legacyCompatible:true,multiQuantityEnabled:false},regionalPricingAndAvailabilityConfigs:[{regionCode:'KR',price:{currencyCode:'KRW',units:String(p.krw),nanos:0},availability:'AVAILABLE'}]}]};
     const q='?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=2022%2F02&latencyTolerance=PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-    const r=await api('PATCH','/oneTimeProducts/'+encodeURIComponent(p.id)+q,body);
+    const r=await api('PATCH','/onetimeproducts/'+encodeURIComponent(p.id)+q,body);
     console.log('CREATE',p.id,r.status,r.status<300?states(r.body):err(r));
   }
   await list();
@@ -57,7 +57,7 @@ if(mode==='price'){
       const n=map[c.regionCode]?.price;if(n&&n.currencyCode===c.price?.currencyCode){changed++;return {...c,price:n};}kept++;return c;})}));
     const us=options[0].regionalPricingAndAvailabilityConfigs.find(c=>c.regionCode==='US');
     const q='?updateMask=purchaseOptions&regionsVersion.version='+encodeURIComponent(p.regionsVersion?.version||'2022/02')+'&latencyTolerance=PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-    const r=await api('PATCH','/oneTimeProducts/'+encodeURIComponent(want.id)+q,{packageName:p.packageName,productId:p.productId,listings:p.listings,purchaseOptions:options});
+    const r=await api('PATCH','/onetimeproducts/'+encodeURIComponent(want.id)+q,{packageName:p.packageName,productId:p.productId,listings:p.listings,purchaseOptions:options});
     const after=r.status<300?krOf(r.body):null;
     console.log('PRICE',want.id,'KR',kr?.price?.units,'->',want.krw,'US->',us?.price?.units+'.'+String(us?.price?.nanos||0).slice(0,2),us?.price?.currencyCode,'regions changed',changed,'kept',kept,'status',r.status,r.status<300?'KR now '+after?.price?.units+' state '+(r.body.purchaseOptions||[]).map(o=>o.state).join(','):err(r));
   }
@@ -68,7 +68,7 @@ if(mode==='price'){
 if(mode==='probe'){
   const p=current.find(x=>x.productId==='tcw.gems210');
   const q='?updateMask=purchaseOptions&regionsVersion.version='+encodeURIComponent(p.regionsVersion?.version||'2022/02')+'&latencyTolerance=PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-  const r=await api('PATCH','/oneTimeProducts/tcw.gems210'+q,{packageName:p.packageName,productId:p.productId,listings:p.listings,purchaseOptions:(p.purchaseOptions||[]).map(o=>({...o,state:undefined}))});
+  const r=await api('PATCH','/onetimeproducts/tcw.gems210'+q,{packageName:p.packageName,productId:p.productId,listings:p.listings,purchaseOptions:(p.purchaseOptions||[]).map(o=>({...o,state:undefined}))});
   console.log('PROBE write',r.status,r.status<300?'ok '+states(r.body).slice(0,80):err(r));
 }
 console.log('RESULT done',mode);
