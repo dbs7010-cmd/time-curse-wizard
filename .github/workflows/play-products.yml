@@ -3,7 +3,7 @@ name: Play products
 # products as drafts; nothing is activated). Free on this public repository.
 on:
   push:
-    branches: ['claude/play-products-check-*','claude/play-products-create-*']
+    branches: ['claude/play-products-check-*','claude/play-products-create-*','claude/play-products-price-*']
 permissions:
   contents: read
 jobs:
@@ -22,5 +22,5 @@ jobs:
         env:
           PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          case "$GITHUB_REF_NAME" in *-create-*) MODE=create;; *) MODE=check;; esac
+          case "$GITHUB_REF_NAME" in *-create-*) MODE=create;; *-price-*) MODE=price;; *) MODE=check;; esac
           node scripts/play-products.mjs "$MODE"
