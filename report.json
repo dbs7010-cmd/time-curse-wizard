@@ -1,0 +1,203 @@
+{
+ "at": "2026-12-26T11:31:19.669Z",
+ "passed": 25,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "A1 new journey starts from the menu",
+   "ok": true,
+   "detail": {
+    "scene": "story",
+    "stage": 0
+   }
+  },
+  {
+   "name": "A4 first reward cards show their pictures",
+   "ok": true,
+   "detail": [
+    {
+     "src": "http://127.0.0.1:3001/art-runtime/skill/resonance.webp",
+     "ok": true
+    },
+    {
+     "src": "http://127.0.0.1:3001/art-runtime/skill/echoRune.webp",
+     "ok": true
+    },
+    {
+     "src": "http://127.0.0.1:3001/art-runtime/skill/evasion.webp",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "A5 reload on a reward screen keeps the same offers",
+   "ok": true
+  },
+  {
+   "name": "A2 a battle input matches the engine",
+   "ok": true
+  },
+  {
+   "name": "A3 closing and continuing at play.html restores the same battle",
+   "ok": true
+  },
+  {
+   "name": "A6 equipment reward uses its own painted item",
+   "ok": true,
+   "detail": {
+    "id": "gear:echoRune",
+    "src": "http://127.0.0.1:3001/art-runtime/skill/gear-echoRune.webp",
+    "ok": true
+   }
+  },
+  {
+   "name": "A7 the first guardian fight opens with its painting",
+   "ok": true,
+   "detail": {
+    "art": "b:bg:scene-spring-boss"
+   }
+  },
+  {
+   "name": "A8 reached the first guardian through real play",
+   "ok": true,
+   "detail": {
+    "actions": 56,
+    "scene": "chapter",
+    "stage": 0,
+    "hp": 69,
+    "rewardsSeen": [
+     "shard:resonance",
+     "shard:echoRune",
+     "shard:dawnMist",
+     "skill:wardWeave",
+     "skill:mend",
+     "skill:arcaneBolt",
+     "gear:resonance",
+     "gear:echoRune",
+     "gear:vitality",
+     "gear:precision",
+     "gear:renewal",
+     "skill:iceLance",
+     "skill:fireball",
+     "gear:ironhide"
+    ],
+    "gear": {
+     "id": "gear:echoRune",
+     "src": "http://127.0.0.1:3001/art-runtime/skill/gear-echoRune.webp",
+     "ok": true
+    }
+   }
+  },
+  {
+   "name": "A9 the run is saved in the released save format",
+   "ok": true
+  },
+  {
+   "name": "A10 no page errors in the journey",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "B1 all 15 equipment pictures load",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "C1 an unreadable save does not offer continue",
+   "ok": true
+  },
+  {
+   "name": "C2 the unreadable original is copied aside",
+   "ok": true
+  },
+  {
+   "name": "C3 after a new run writes its save, the original is still kept",
+   "ok": true
+  },
+  {
+   "name": "D1 demo opens at 3:00",
+   "ok": true
+  },
+  {
+   "name": "D2 pressing only Fireball ends the demo",
+   "ok": true
+  },
+  {
+   "name": "D3 같은 보스 다시 resets the timer and the end mark",
+   "ok": true,
+   "detail": {
+    "timer": "3:00"
+   }
+  },
+  {
+   "name": "D4 the retry is the same full-health guardian",
+   "ok": true
+  },
+  {
+   "name": "D5 the first input after a retry is a normal turn",
+   "ok": true
+  },
+  {
+   "name": "D6 the clock starts with that input",
+   "ok": true,
+   "detail": {
+    "timer": "2:58"
+   }
+  },
+  {
+   "name": "D7 the demo saves nothing",
+   "ok": true
+  },
+  {
+   "name": "D8 no page errors in the demo",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "D9 the demo ends when three minutes pass",
+   "ok": true
+  },
+  {
+   "name": "D10 retry after time-out shows 3:00 again",
+   "ok": true
+  },
+  {
+   "name": "D11 no page errors in the time-out run",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "notes": {
+  "gearFallback": {
+   "id": "gear:resonance",
+   "hasArt": true
+  },
+  "journey": {
+   "actions": 56,
+   "scene": "chapter",
+   "stage": 0,
+   "hp": 69,
+   "rewardsSeen": [
+    "shard:resonance",
+    "shard:echoRune",
+    "shard:dawnMist",
+    "skill:wardWeave",
+    "skill:mend",
+    "skill:arcaneBolt",
+    "gear:resonance",
+    "gear:echoRune",
+    "gear:vitality",
+    "gear:precision",
+    "gear:renewal",
+    "skill:iceLance",
+    "skill:fireball",
+    "gear:ironhide"
+   ],
+   "gear": {
+    "id": "gear:echoRune",
+    "src": "http://127.0.0.1:3001/art-runtime/skill/gear-echoRune.webp",
+    "ok": true
+   }
+  }
+ }
+}
