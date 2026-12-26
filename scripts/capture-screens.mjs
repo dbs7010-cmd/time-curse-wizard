@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'screens',PLAY=ROOT+'/trial/play.html?debug=1';
+const [VW,VH]=(process.env.VIEWPORT||'390x844').split('x').map(Number);
 await mkdir(OUT,{recursive:true});
 const browser=await chromium.launch(),report={screens:[],errors:[]};
 const ready=page=>page.waitForFunction("document.body.dataset.phase==='ready'&&!document.querySelector('#scene-curtain.on')",null,{timeout:30000});
@@ -13,9 +14,22 @@ const texts=page=>page.evaluate(()=>{const out=[];for(const el of document.query
   const r=el.getBoundingClientRect(),cs=getComputedStyle(el);if(!r.width||!r.height||cs.visibility==='hidden'||cs.display==='none'||+cs.opacity===0)continue;
   const dialog=el.closest('dialog');if(dialog&&!dialog.open)continue;
   out.push({tag:el.tagName.toLowerCase(),id:el.id||'',cls:String(el.className||'').slice(0,40),text:own.slice(0,400),len:own.length,y:Math.round(r.y)});}return out;});
+const audit=page=>page.evaluate(()=>{const vw=innerWidth,vh=innerHeight,out={offscreen:[],clipped:[],overlap:[],smallTap:[],smallFont:[]};
+  const vis=el=>{if(el.closest('[hidden],[aria-hidden="true"]'))return false;const d=el.closest('dialog');if(d&&!d.open)return false;const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05;};
+  const name=el=>(el.id?'#'+el.id:'')+'.'+String(el.className||'').split(' ')[0]+' '+(el.innerText||el.getAttribute('aria-label')||'').trim().slice(0,24);
+  const btns=[...document.querySelectorAll('button,a,input,[role="radio"]')].filter(vis);
+  for(const b of btns){const r=b.getBoundingClientRect();if(r.left<-1||r.right>vw+1)out.offscreen.push(name(b)+' x'+Math.round(r.left)+'..'+Math.round(r.right));
+    if((r.height<32||r.width<32)&&!b.matches('input[type=range]'))out.smallTap.push(name(b)+' '+Math.round(r.width)+'x'+Math.round(r.height));}
+  for(let i=0;i<btns.length;i++)for(let j=i+1;j<btns.length;j++){const a=btns[i],b=btns[j];if(a.contains(b)||b.contains(a))continue;const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();
+    const w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>2&&h>2){const area=w*h,small=Math.min(p.width*p.height,q.width*q.height);if(area>small*.15)out.overlap.push(name(a)+' ⟂ '+name(b));}}
+  for(const el of document.querySelectorAll('body *')){if(!vis(el))continue;const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;const cs=getComputedStyle(el);
+    if(parseFloat(cs.fontSize)<11)out.smallFont.push(name(el)+' '+cs.fontSize);
+    if((cs.overflow==='hidden'||cs.textOverflow==='ellipsis'||cs.overflowX==='hidden')&&el.scrollWidth>el.clientWidth+1)out.clipped.push(name(el)+' '+el.scrollWidth+'>'+el.clientWidth);
+    const r=el.getBoundingClientRect();if(r.right>vw+1||r.left<-1)out.offscreen.push('text '+name(el));}
+  for(const k of Object.keys(out))out[k]=[...new Set(out[k])].slice(0,20);return out;});
 async function shot(page,name,note=''){await page.waitForTimeout(350);await page.screenshot({path:OUT+'/'+name+'.png'});const t=await texts(page);
-  const long=t.filter(x=>x.len>=28);report.screens.push({name,note,chars:t.reduce((n,x)=>n+x.len,0),items:t.length,long:long.map(x=>({cls:x.cls,id:x.id,len:x.len,text:x.text})),all:t});console.log('SHOT',name,t.length,'items',long.length,'long');}
-async function open(seed=12){const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const long=t.filter(x=>x.len>=28);const issues=await audit(page);report.screens.push({name,note,issues,chars:t.reduce((n,x)=>n+x.len,0),items:t.length,long:long.map(x=>({cls:x.cls,id:x.id,len:x.len,text:x.text})),all:t});console.log('SHOT',name,t.length,'items',long.length,'long',JSON.stringify(Object.fromEntries(Object.entries(issues).map(([k,v])=>[k,v.length]))));}
+async function open(seed=12){const context=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.addInitScript(`crypto.getRandomValues=a=>{a.fill(${seed});return a;}`);await context.addInitScript('globalThis.process??={env:{}};');
   const page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e)));await page.goto(PLAY,{waitUntil:'networkidle'});await ready(page);return {context,page};}
 async function perform(page,a){const panel='#action-panel',click=async sel=>{const l=page.locator(sel).first();await l.waitFor({state:'visible',timeout:10000});await l.click({timeout:8000});};

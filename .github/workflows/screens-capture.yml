@@ -18,7 +18,10 @@ jobs:
       - run: mkdir -p dist/tests && cp tests/policy.mjs dist/tests/
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: python3 -m http.server 3001 --directory dist >/dev/null 2>&1 &
-      - run: node scripts/capture-screens.mjs
+      - run: |
+          for vp in ${VIEWPORTS:-390x844}; do VIEWPORT=$vp OUT=screens/$vp node scripts/capture-screens.mjs || true; done
+        env:
+          VIEWPORTS: '360x640 390x844 412x915 430x932 768x1024'
       - if: always()
         run: |
           rm -rf /tmp/v && cp -r screens /tmp/v && cd /tmp/v
