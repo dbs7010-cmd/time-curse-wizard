@@ -1,0 +1,4230 @@
+{
+ "screens": [
+  {
+   "name": "01-title",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 50,
+   "items": 4,
+   "long": [],
+   "all": [
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "logo-eyebrow",
+     "text": "사계절의 마법서를 찾아",
+     "len": 12,
+     "y": 35
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "logo-name",
+     "text": "시간과 저주와 마법사",
+     "len": 11,
+     "y": 59
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "logo-sub",
+     "text": "TIME · CURSE · WIZARD",
+     "len": 21,
+     "y": 237
+    },
+    {
+     "tag": "button",
+     "id": "new-journey",
+     "cls": "primary",
+     "text": "새로운 여정",
+     "len": 6,
+     "y": 484
+    }
+   ]
+  },
+  {
+   "name": "02-talent",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 79,
+   "items": 20,
+   "long": [],
+   "all": [
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "game-name",
+     "text": "시간과 저주와 마법사",
+     "len": 11,
+     "y": 7
+    },
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "새로운 여정",
+     "len": 6,
+     "y": 24
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "eyebrow",
+     "text": "기본 마법",
+     "len": 5,
+     "y": 370
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "talent-name",
+     "text": "마법사",
+     "len": 3,
+     "y": 385
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "talent-summary",
+     "text": "공명하는 마법과 원소의 조합",
+     "len": 15,
+     "y": 424
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "16",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "공격",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "6",
+     "len": 1,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "방어",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "10%",
+     "len": 3,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "치명",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "5%",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "회피",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "마법사",
+     "len": 3,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "마법기사",
+     "len": 4,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "수호자",
+     "len": 3,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "네크로맨서",
+     "len": 5,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "연금술사",
+     "len": 4,
+     "y": 578
+    },
+    {
+     "tag": "button",
+     "id": "talent-next",
+     "cls": "primary",
+     "text": "다음",
+     "len": 2,
+     "y": 750
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "text-button",
+     "text": "뒤로",
+     "len": 2,
+     "y": 798
+    }
+   ]
+  },
+  {
+   "name": "03-talent-locked",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 101,
+   "items": 20,
+   "long": [
+    {
+     "cls": "talent-summary",
+     "id": "",
+     "len": 36,
+     "text": "체력이 높아 초반에 강하고, 계절이 지날 때마다 최대 체력이 준다"
+    }
+   ],
+   "all": [
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "game-name",
+     "text": "시간과 저주와 마법사",
+     "len": 11,
+     "y": 7
+    },
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "새로운 여정",
+     "len": 6,
+     "y": 24
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "eyebrow",
+     "text": "방어의 재능",
+     "len": 6,
+     "y": 370
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "talent-name",
+     "text": "수호자",
+     "len": 3,
+     "y": 385
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "talent-summary",
+     "text": "체력이 높아 초반에 강하고, 계절이 지날 때마다 최대 체력이 준다",
+     "len": 36,
+     "y": 424
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "10",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "공격",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "16",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "방어",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "0%",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "치명",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "b",
+     "id": "",
+     "cls": "",
+     "text": "0%",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "회피",
+     "len": 2,
+     "y": 474
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "마법사",
+     "len": 3,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "마법기사",
+     "len": 4,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "수호자",
+     "len": 3,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "네크로맨서",
+     "len": 5,
+     "y": 578
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "talent-card-name",
+     "text": "연금술사",
+     "len": 4,
+     "y": 578
+    },
+    {
+     "tag": "button",
+     "id": "talent-next",
+     "cls": "primary",
+     "text": "열기",
+     "len": 2,
+     "y": 750
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "text-button",
+     "text": "뒤로",
+     "len": 2,
+     "y": 798
+    }
+   ]
+  },
+  {
+   "name": "04-difficulty",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 38,
+   "items": 7,
+   "long": [],
+   "all": [
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "game-name",
+     "text": "시간과 저주와 마법사",
+     "len": 11,
+     "y": 7
+    },
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "새로운 여정",
+     "len": 6,
+     "y": 24
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "eyebrow",
+     "text": "마법사 · 제1장",
+     "len": 9,
+     "y": 370
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "난이도",
+     "len": 3,
+     "y": 391
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "difficulty-name",
+     "text": "보통",
+     "len": 2,
+     "y": 469
+    },
+    {
+     "tag": "button",
+     "id": "start-journey",
+     "cls": "primary",
+     "text": "여정 시작",
+     "len": 5,
+     "y": 750
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "text-button",
+     "text": "뒤로",
+     "len": 2,
+     "y": 798
+    }
+   ]
+  },
+  {
+   "name": "05-prologue",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     ".sr-only 열세 살 봄, 스승들을 따라 시간의 탑 꼭대 632>1"
+    ],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 41,
+   "items": 6,
+   "long": [],
+   "all": [
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "game-name",
+     "text": "시간과 저주와 마법사",
+     "len": 11,
+     "y": 7
+    },
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "새로운 여정",
+     "len": 6,
+     "y": 24
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "eyebrow",
+     "text": "제1장 · 프롤로그 · 1 / 4",
+     "len": 18,
+     "y": 712
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "prologue-skip prologue-ctl",
+     "text": "건너뛰기",
+     "len": 4,
+     "y": 62
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "prologue-arrow prev prologue-ctl",
+     "text": "‹",
+     "len": 1,
+     "y": 371
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "prologue-arrow next prologue-ctl",
+     "text": "›",
+     "len": 1,
+     "y": 371
+    }
+   ]
+  },
+  {
+   "name": "06-first-scene",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 0 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 118,
+   "items": 23,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "1 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 2",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "138 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "시간의 조각",
+     "len": 6,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "능력 강화",
+     "len": 5,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "공명 +3Lv",
+     "len": 7,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "능력 강화",
+     "len": 5,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "충전 +3Lv",
+     "len": 7,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "전투 시작",
+     "len": 5,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "시작 회피",
+     "len": 5,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료 1회",
+     "len": 5,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "coach-bubble",
+     "text": "하나 고르기 · 꾹 눌러 설명",
+     "len": 16,
+     "y": 218
+    }
+   ]
+  },
+  {
+   "name": "11-story",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 0 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 118,
+   "items": 23,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "1 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 2",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "138 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "시간의 조각",
+     "len": 6,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "능력 강화",
+     "len": 5,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "공명 +3Lv",
+     "len": 7,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "능력 강화",
+     "len": 5,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "충전 +3Lv",
+     "len": 7,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "전투 시작",
+     "len": 5,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "시작 회피",
+     "len": 5,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료 1회",
+     "len": 5,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "coach-bubble",
+     "text": "하나 고르기 · 꾹 눌러 설명",
+     "len": 16,
+     "y": 218
+    }
+   ]
+  },
+  {
+   "name": "12-battle",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 5 38x28",
+     ".status-item 0 39x28",
+     ".status-item 0/3 50x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 143,
+   "items": 22,
+   "long": [
+    {
+     "cls": "prose-line",
+     "id": "",
+     "len": 31,
+     "text": "숲 어귀, 약초사가 말한 가시뿌리가 땅을 뚫고 일어선다."
+    }
+   ],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "뒤엉킨 가시뿌리",
+     "len": 8,
+     "y": 65
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "5",
+     "len": 1,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "enemy-hp",
+     "cls": "hp-value",
+     "text": "68 / 68",
+     "len": 7,
+     "y": 95
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 691
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0/3",
+     "len": 3,
+     "y": 691
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "138 / 138",
+     "len": 9,
+     "y": 720
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "prose-line",
+     "text": "숲 어귀, 약초사가 말한 가시뿌리가 땅을 뚫고 일어선다.",
+     "len": 31,
+     "y": 546
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "tell-tag",
+     "text": "기회",
+     "len": 2,
+     "y": 598
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "tell",
+     "text": "잔가지 하나를 가볍게 휘두른다.",
+     "len": 17,
+     "y": 597
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tell-hint",
+     "text": "지금 공격하세요",
+     "len": 8,
+     "y": 618
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "skill-name",
+     "text": "파이어볼",
+     "len": 4,
+     "y": 805
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "skill-badge",
+     "text": "12/12",
+     "len": 5,
+     "y": 784
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "skill-name",
+     "text": "마력 장막",
+     "len": 5,
+     "y": 805
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "coach-bubble",
+     "text": "눌러서 공격",
+     "len": 6,
+     "y": 689
+    }
+   ]
+  },
+  {
+   "name": "13-battle-mid",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 5 피해 41>1"
+    ],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 5 38x28",
+     ".status-item 0 39x28",
+     ".status-item 2/3 50x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 154,
+   "items": 22,
+   "long": [
+    {
+     "cls": "prose-line",
+     "id": "",
+     "len": 28,
+     "text": "뒤엉킨 가시뿌리의 잔가지 채찍! 5 피해를 입었다."
+    }
+   ],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "뒤엉킨 가시뿌리",
+     "len": 8,
+     "y": 65
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "5",
+     "len": 1,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "enemy-hp",
+     "cls": "hp-value",
+     "text": "32 / 68",
+     "len": 7,
+     "y": 95
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 691
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "2/3",
+     "len": 3,
+     "y": 691
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 690
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "128 / 138",
+     "len": 9,
+     "y": 720
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "prose-line",
+     "text": "뒤엉킨 가시뿌리의 잔가지 채찍! 5 피해를 입었다.",
+     "len": 28,
+     "y": 546
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "tell-tag",
+     "text": "막기",
+     "len": 2,
+     "y": 598
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "tell",
+     "text": "온몸의 가시를 곤두세우고 뒤로 크게 물러선다.",
+     "len": 25,
+     "y": 597
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tell-hint",
+     "text": "방어하면 크게 줄어요",
+     "len": 11,
+     "y": 618
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "skill-name",
+     "text": "파이어볼",
+     "len": 4,
+     "y": 805
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "skill-badge",
+     "text": "12/12",
+     "len": 5,
+     "y": 784
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "skill-name",
+     "text": "마력 장막",
+     "len": 5,
+     "y": 805
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "coach-bubble",
+     "text": "큰 공격 · 방어",
+     "len": 9,
+     "y": 689
+    }
+   ]
+  },
+  {
+   "name": "14-reward-skill",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 16 피해 49>1"
+    ],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 7 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 92,
+   "items": 22,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "7",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "118 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "기술",
+     "len": 2,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 423
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    }
+   ]
+  },
+  {
+   "name": "40-tab-info",
+   "note": "tab bag",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 16 피해 49>1"
+    ],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 7 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 225,
+   "items": 53,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "7",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "118 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "기술",
+     "len": 2,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 423
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "h2",
+     "id": "dialog-title",
+     "cls": "",
+     "text": "캐릭터 정보",
+     "len": 6,
+     "y": 69
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-class",
+     "text": "마법사",
+     "len": 3,
+     "y": 144
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "info-level",
+     "text": "Lv.1",
+     "len": 4,
+     "y": 164
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-bar-text",
+     "text": "체력 118 / 138",
+     "len": 12,
+     "y": 195
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-bar-text",
+     "text": "모래 12 / 12",
+     "len": 10,
+     "y": 221
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "info-value",
+     "text": "16",
+     "len": 2,
+     "y": 301
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-label",
+     "text": "공격",
+     "len": 2,
+     "y": 323
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "info-value",
+     "text": "6",
+     "len": 1,
+     "y": 301
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-label",
+     "text": "방어",
+     "len": 2,
+     "y": 323
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "info-value",
+     "text": "10%",
+     "len": 3,
+     "y": 301
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-label",
+     "text": "치명",
+     "len": 2,
+     "y": 323
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "info-value",
+     "text": "5%",
+     "len": 2,
+     "y": 301
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-label",
+     "text": "회피",
+     "len": 2,
+     "y": 323
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "info-value",
+     "text": "7",
+     "len": 1,
+     "y": 301
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-label",
+     "text": "은화",
+     "len": 2,
+     "y": 323
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "info-section",
+     "text": "기술",
+     "len": 2,
+     "y": 353
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "slot-caption",
+     "text": "Lv1",
+     "len": 3,
+     "y": 451
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "slot-caption",
+     "text": "Lv1",
+     "len": 3,
+     "y": 451
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "info-section",
+     "text": "징조",
+     "len": 2,
+     "y": 478
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip on",
+     "text": "마른 모래",
+     "len": 5,
+     "y": 502
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "info-section",
+     "text": "방어",
+     "len": 2,
+     "y": 535
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip core",
+     "text": "마력 장막",
+     "len": 5,
+     "y": 558
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "info-section",
+     "text": "능력",
+     "len": 2,
+     "y": 591
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip core",
+     "text": "공명 4",
+     "len": 4,
+     "y": 615
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "info-section",
+     "text": "조합",
+     "len": 2,
+     "y": 648
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip off",
+     "text": "증기 폭발 0/4",
+     "len": 9,
+     "y": 671
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip off",
+     "text": "역류 0/4",
+     "len": 6,
+     "y": 671
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip off",
+     "text": "불티 0/4",
+     "len": 6,
+     "y": 671
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip off",
+     "text": "메아리 2/4",
+     "len": 7,
+     "y": 702
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "info-chip off",
+     "text": "서리 껍질 2/4",
+     "len": 9,
+     "y": 702
+    },
+    {
+     "tag": "button",
+     "id": "info-log",
+     "cls": "text-button info-log",
+     "text": "기록 · 업적 · 랭킹",
+     "len": 12,
+     "y": 741
+    }
+   ]
+  },
+  {
+   "name": "40-tab-info-log",
+   "note": "battle log from info",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 16 피해 49>1"
+    ],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 7 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 380,
+   "items": 46,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "7",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "118 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "기술",
+     "len": 2,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 423
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "h2",
+     "id": "dialog-title",
+     "cls": "",
+     "text": "전투 기록",
+     "len": 5,
+     "y": 116
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "history-line",
+     "text": "T1 · 파이어볼 · 21 / 잔가지 채찍 · 5",
+     "len": 27,
+     "y": 169
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "history-line",
+     "text": "T2 · 파이어볼 · 15 / 잔가지 채찍 · 5",
+     "len": 27,
+     "y": 210
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "history-line",
+     "text": "T3 · 마력 장막 / 가시 돌진 · 3 · 방어",
+     "len": 27,
+     "y": 250
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "history-line",
+     "text": "T4 · 파이어볼 · 16 / 뿌리를 움켜쥔다",
+     "len": 25,
+     "y": 291
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "history-line",
+     "text": "T5 · 마력 장막 / 가시 돌진 · 6 · 방어",
+     "len": 27,
+     "y": 331
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "history-line",
+     "text": "T6 · 파이어볼 · 16 / 전투 승리",
+     "len": 22,
+     "y": 372
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "achievement-head",
+     "text": "업적 0 / 11",
+     "len": 9,
+     "y": 415
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "첫 엔딩",
+     "len": 4,
+     "y": 448
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "마법사의 끝",
+     "len": 6,
+     "y": 448
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "마법기사의 끝",
+     "len": 7,
+     "y": 448
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "수호자의 끝",
+     "len": 6,
+     "y": 448
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "네크로맨서의 끝",
+     "len": 8,
+     "y": 478
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "연금술사의 끝",
+     "len": 7,
+     "y": 478
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "다섯 재능의 끝",
+     "len": 8,
+     "y": 478
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "어려움을 넘어",
+     "len": 7,
+     "y": 508
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "악몽을 넘어",
+     "len": 6,
+     "y": 508
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "종말을 넘어",
+     "len": 6,
+     "y": 508
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "achievement-chip",
+     "text": "세 번의 엔딩",
+     "len": 7,
+     "y": 538
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "achievement-head",
+     "text": "랭킹",
+     "len": 2,
+     "y": 576
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "rank-sub",
+     "text": "내 최고 기록",
+     "len": 7,
+     "y": 615
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "rank-empty",
+     "text": "아직 기록이 없어요.",
+     "len": 11,
+     "y": 640
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "rank-sub",
+     "text": "전체 랭킹",
+     "len": 5,
+     "y": 673
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "rank-empty",
+     "text": "앱에서 로그인하면 전체 랭킹에 올라가요.",
+     "len": 22,
+     "y": 699
+    }
+   ]
+  },
+  {
+   "name": "41-tab-shop",
+   "note": "tab shop",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 16 피해 49>1"
+    ],
+    "overlap": [
+     ".status-item 7 ⟂ .text-button 구매 복원",
+     ".reward-option 새 기술\n풀잎의 봉합 ⟂ .shop-buy ₩12,900"
+    ],
+    "smallTap": [
+     ".status-item 7 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 272,
+   "items": 48,
+   "long": [
+    {
+     "cls": "",
+     "id": "",
+     "len": 33,
+     "text": "바로 보석 500 · 매일 30 · 새로고침 무료 (30일)"
+    }
+   ],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "7",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "118 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "기술",
+     "len": 2,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 423
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "h2",
+     "id": "dialog-title",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 142
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 206
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "shop-wallet-label",
+     "text": "보석",
+     "len": 2,
+     "y": 212
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "계절 여행권",
+     "len": 6,
+     "y": 263
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "바로 보석 500 · 매일 30 · 새로고침 무료 (30일)",
+     "len": 33,
+     "y": 283
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "shop-buy",
+     "text": "₩12,900",
+     "len": 7,
+     "y": 270
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "shop-title",
+     "text": "보석",
+     "len": 2,
+     "y": 332
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "shop-amount",
+     "text": "200",
+     "len": 3,
+     "y": 429
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "shop-buy",
+     "text": "₩1,900",
+     "len": 6,
+     "y": 453
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "shop-amount",
+     "text": "530",
+     "len": 3,
+     "y": 429
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "shop-bonus",
+     "text": "+30 더",
+     "len": 5,
+     "y": 356
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "shop-buy",
+     "text": "₩4,900",
+     "len": 6,
+     "y": 453
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "shop-amount",
+     "text": "2,150",
+     "len": 5,
+     "y": 429
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "shop-bonus",
+     "text": "+250 더",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "shop-buy",
+     "text": "₩19,000",
+     "len": 7,
+     "y": 453
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "shop-amount",
+     "text": "4,500",
+     "len": 5,
+     "y": 571
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "shop-bonus",
+     "text": "+600 더",
+     "len": 6,
+     "y": 498
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "shop-buy",
+     "text": "₩39,000",
+     "len": 7,
+     "y": 595
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "shop-amount",
+     "text": "12,000",
+     "len": 6,
+     "y": 571
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "shop-bonus",
+     "text": "+2100 더",
+     "len": 7,
+     "y": 498
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "shop-buy",
+     "text": "₩99,000",
+     "len": 7,
+     "y": 595
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "shop-amount",
+     "text": "10",
+     "len": 2,
+     "y": 553
+    },
+    {
+     "tag": "button",
+     "id": "shop-ad-gems",
+     "cls": "shop-buy free",
+     "text": "광고 보기",
+     "len": 5,
+     "y": 577
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "shop-ad-left",
+     "text": "오늘 15 / 15",
+     "len": 10,
+     "y": 619
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "text-button",
+     "text": "구매 복원",
+     "len": 5,
+     "y": 651
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "shop-note",
+     "text": "결제·광고는 앱에서만 돼요. 가격은 권장가예요.",
+     "len": 26,
+     "y": 689
+    }
+   ]
+  },
+  {
+   "name": "43-tab-help",
+   "note": "tab help",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 16 피해 49>1"
+    ],
+    "overlap": [
+     ".reward-option 새 기술\n풀잎의 봉합 ⟂ #dialog-close.icon-button 닫기"
+    ],
+    "smallTap": [
+     ".status-item 7 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 207,
+   "items": 34,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "7",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "118 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "기술",
+     "len": 2,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 423
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "h2",
+     "id": "dialog-title",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 252
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "전투",
+     "len": 2,
+     "y": 305
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "큰 공격 · 막기",
+     "len": 9,
+     "y": 325
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "빠른 연타 · 피하기",
+     "len": 11,
+     "y": 350
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "힘 모으기 · 두 번 때려 끊기",
+     "len": 17,
+     "y": 376
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "기술 · 모래 ⧗ 사용 · 기본 공격은 무료",
+     "len": 24,
+     "y": 401
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "금색 버튼 · 조합",
+     "len": 10,
+     "y": 427
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "보상",
+     "len": 2,
+     "y": 461
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "새로고침 · 첫 계절 무료",
+     "len": 14,
+     "y": 481
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "포기 · 최대 체력 +",
+     "len": 12,
+     "y": 506
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "쓰러지면",
+     "len": 4,
+     "y": 541
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "",
+     "text": "첫 봄부터 다시",
+     "len": 8,
+     "y": 561
+    }
+   ]
+  },
+  {
+   "name": "44-tab-settings",
+   "note": "tab settings",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 16 피해 49>1"
+    ],
+    "overlap": [
+     ".status-item 7 ⟂ .setting-button 닫기",
+     ".herb-chip 약초 3 ⟂ .setting-button 닫기",
+     ".reward-option 새 기술\n작은 보호문 ⟂ .setting-button 배경음악 끄기",
+     ".reward-option 새 기술\n작은 보호문 ⟂ .setting-button 효과음 끄기",
+     ".reward-option 새 기술\n작은 보호문 ⟂ .setting-button 전투 속도 보통",
+     ".reward-option 새 기술\n풀잎의 봉합 ⟂ .setting-button 배경음악 끄기",
+     ".reward-option 새 기술\n풀잎의 봉합 ⟂ .setting-button 효과음 끄기",
+     ".reward-option 새 기술\n풀잎의 봉합 ⟂ .setting-button 전투 속도 보통",
+     "#reroll-reward.reward-extra 새로고침\n무료 ⟂ .setting-button 전투 속도 보통",
+     "#reroll-reward.reward-extra 새로고침\n무료 ⟂ .setting-button 움직임 줄이기 켬",
+     "#pass-reward.reward-extra 포기\n최대 체력 +20 ⟂ .setting-button 전투 속도 보통",
+     "#pass-reward.reward-extra 포기\n최대 체력 +20 ⟂ .setting-button 움직임 줄이기 켬"
+    ],
+    "smallTap": [
+     ".status-item 7 39x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 140,
+   "items": 30,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "2 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "7",
+     "len": 1,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12/12",
+     "len": 5,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "118 / 138",
+     "len": 9,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "기술",
+     "len": 2,
+     "y": 237
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "새 기술",
+     "len": 4,
+     "y": 289
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 356
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 423
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 405
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 423
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "h2",
+     "id": "dialog-title",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 196
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "setting-button",
+     "text": "배경음악 끄기",
+     "len": 7,
+     "y": 248
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "setting-button",
+     "text": "효과음 끄기",
+     "len": 6,
+     "y": 307
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "setting-button",
+     "text": "전투 속도 보통",
+     "len": 8,
+     "y": 366
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "setting-button",
+     "text": "움직임 줄이기 켬",
+     "len": 9,
+     "y": 425
+    },
+    {
+     "tag": "button",
+     "id": "back-to-menu",
+     "cls": "setting-button",
+     "text": "여정 선택으로",
+     "len": 7,
+     "y": 484
+    },
+    {
+     "tag": "button",
+     "id": "restart-run",
+     "cls": "setting-button",
+     "text": "다시 시작하기",
+     "len": 7,
+     "y": 543
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "setting-button quiet",
+     "text": "닫기",
+     "len": 2,
+     "y": 602
+    }
+   ]
+  },
+  {
+   "name": "16-reward-item",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 34 피해 51>1"
+    ],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 14 48x28"
+    ],
+    "smallFont": []
+   },
+   "chars": 83,
+   "items": 24,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "4 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.1",
+     "len": 10,
+     "y": 641
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "14",
+     "len": 2,
+     "y": 644
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "9/12",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 643
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "74 / 108",
+     "len": 8,
+     "y": 673
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "능력",
+     "len": 2,
+     "y": 234
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "장비",
+     "len": 2,
+     "y": 286
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "공명",
+     "len": 2,
+     "y": 359
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "장비",
+     "len": 2,
+     "y": 286
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "충전",
+     "len": 2,
+     "y": 353
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "reward-rarity",
+     "text": "장비",
+     "len": 2,
+     "y": 286
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "체력",
+     "len": 2,
+     "y": 359
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "새로고침",
+     "len": 4,
+     "y": 408
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "무료",
+     "len": 2,
+     "y": 426
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "포기",
+     "len": 2,
+     "y": 408
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "",
+     "text": "최대 체력 +20",
+     "len": 9,
+     "y": 426
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    }
+   ]
+  },
+  {
+   "name": "50-end-chapter",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 3 피해 41>1"
+    ],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 179,
+   "items": 21,
+   "long": [
+    {
+     "cls": "season-end",
+     "id": "",
+     "len": 40,
+     "text": "돌다리를 지난다. 그녀가 손을 흔든다. 돌아오겠다고 말하고 봄을 떠난다."
+    },
+    {
+     "cls": "season-rule",
+     "id": "",
+     "len": 31,
+     "text": "다음 땅 · 한낮의 열기: 7턴째부터 적의 공격이 세진다"
+    }
+   ],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 15
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "10 / 10",
+     "len": 7,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "eyebrow",
+     "text": "봄의 마법서 획득",
+     "len": 9,
+     "y": 272
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "싹을 틔우는 마법서",
+     "len": 10,
+     "y": 287
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "season-end",
+     "text": "돌다리를 지난다. 그녀가 손을 흔든다. 돌아오겠다고 말하고 봄을 떠난다.",
+     "len": 40,
+     "y": 314
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "season-rule",
+     "text": "다음 땅 · 한낮의 열기: 7턴째부터 적의 공격이 세진다",
+     "len": 31,
+     "y": 358
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tome-grade",
+     "text": "Lv3 마법서",
+     "len": 7,
+     "y": 399
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "풀잎의 봉합",
+     "len": 6,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tome-note",
+     "text": "Lv2 → Lv3",
+     "len": 9,
+     "y": 491
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tome-grade",
+     "text": "Lv2 마법서",
+     "len": 7,
+     "y": 399
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "작은 보호문",
+     "len": 6,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tome-note",
+     "text": "Lv1 → Lv2",
+     "len": 9,
+     "y": 491
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tome-grade",
+     "text": "Lv2 마법서",
+     "len": 7,
+     "y": 399
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "",
+     "text": "방어",
+     "len": 2,
+     "y": 470
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tome-note",
+     "text": "Lv1 → Lv2",
+     "len": 9,
+     "y": 491
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "text-button",
+     "text": "여름으로",
+     "len": 4,
+     "y": 526
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "상점",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "정보",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "안내",
+     "len": 2,
+     "y": 819
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "설정",
+     "len": 2,
+     "y": 819
+    }
+   ]
+  },
+  {
+   "name": "60-difficulty-max",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": []
+   },
+   "chars": 39,
+   "items": 7,
+   "long": [],
+   "all": [
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "game-name",
+     "text": "시간과 저주와 마법사",
+     "len": 11,
+     "y": 7
+    },
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "새로운 여정",
+     "len": 6,
+     "y": 24
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "eyebrow",
+     "text": "마법사 · 제1장",
+     "len": 9,
+     "y": 370
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "난이도",
+     "len": 3,
+     "y": 391
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "difficulty-name",
+     "text": "어려움",
+     "len": 3,
+     "y": 469
+    },
+    {
+     "tag": "button",
+     "id": "start-journey",
+     "cls": "primary",
+     "text": "여정 시작",
+     "len": 5,
+     "y": 750
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "text-button",
+     "text": "뒤로",
+     "len": 2,
+     "y": 798
+    }
+   ]
+  },
+  {
+   "name": "61-fallen",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 5 피해 41>1"
+    ],
+    "overlap": [],
+    "smallTap": [
+     ".status-item 12 47x28",
+     ".status-item 0 39x28",
+     ".status-item 4\n화상 63x28",
+     ".status-item 1/3\n충전 73x28",
+     ".status-item 36 46x28",
+     ".status-item 1/3 50x28",
+     ".status-item 2 39x28"
+    ],
+    "smallFont": [
+     ".st-name 화상 10.5px",
+     ".st-name 충전 10.5px"
+    ]
+   },
+   "chars": 170,
+   "items": 28,
+   "long": [],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "여름",
+     "len": 2,
+     "y": 16
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "6 / 10",
+     "len": 6,
+     "y": 18
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 9
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "연꽃히드라",
+     "len": 5,
+     "y": 65
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "12",
+     "len": 2,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "0",
+     "len": 1,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "4",
+     "len": 1,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "st-name",
+     "text": "화상",
+     "len": 2,
+     "y": 69
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "1/3",
+     "len": 3,
+     "y": 68
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "st-name",
+     "text": "충전",
+     "len": 2,
+     "y": 69
+    },
+    {
+     "tag": "span",
+     "id": "enemy-hp",
+     "cls": "hp-value",
+     "text": "41 / 269",
+     "len": 8,
+     "y": 95
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "마법사 · Lv.3",
+     "len": 10,
+     "y": 730
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "36",
+     "len": 2,
+     "y": 731
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "1/3",
+     "len": 3,
+     "y": 731
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "2",
+     "len": 1,
+     "y": 731
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "sand-word",
+     "text": "기술",
+     "len": 2,
+     "y": 730
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "16/16",
+     "len": 5,
+     "y": 730
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "약초 3",
+     "len": 4,
+     "y": 766
+    },
+    {
+     "tag": "span",
+     "id": "player-hp",
+     "cls": "hp-value",
+     "text": "0 / 254",
+     "len": 7,
+     "y": 796
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "prose-line",
+     "text": "화상이 살갗을 태운다. 3 피해.",
+     "len": 18,
+     "y": 546
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "tell-tag",
+     "text": "막기",
+     "len": 2,
+     "y": 598
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "tell",
+     "text": "두 머리를 크게 뒤로 젖힌다. 온몸이 팽팽하다.",
+     "len": 26,
+     "y": 597
+    },
+    {
+     "tag": "small",
+     "id": "",
+     "cls": "tell-hint",
+     "text": "방어하면 크게 줄어요",
+     "len": 11,
+     "y": 618
+    },
+    {
+     "tag": "strong",
+     "id": "",
+     "cls": "fallen-title",
+     "text": "쓰러졌다",
+     "len": 4,
+     "y": 340
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "fallen-sub",
+     "text": "남은 기회 2 / 2",
+     "len": 11,
+     "y": 371
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "광고 보고 일어서기",
+     "len": 10,
+     "y": 405
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "",
+     "text": "보석 50개로 일어서기",
+     "len": 12,
+     "y": 460
+    },
+    {
+     "tag": "button",
+     "id": "give-up",
+     "cls": "text-button",
+     "text": "여정을 내려놓기",
+     "len": 8,
+     "y": 493
+    }
+   ]
+  },
+  {
+   "name": "62-death",
+   "note": "",
+   "issues": {
+    "offscreen": [],
+    "clipped": [
+     "#floating-feedback.sr-only 5 피해 41>1"
+    ],
+    "overlap": [],
+    "smallTap": [],
+    "smallFont": [
+     "#scene-label.scene-label 첫 번째 봄 10px"
+    ]
+   },
+   "chars": 116,
+   "items": 12,
+   "long": [
+    {
+     "cls": "recap-hint",
+     "id": "",
+     "len": 33,
+     "text": "막기 · “두 머리를 크게 뒤로 젖힌다. 온몸이 팽팽하다.”"
+    }
+   ],
+   "all": [
+    {
+     "tag": "h1",
+     "id": "",
+     "cls": "",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 24
+    },
+    {
+     "tag": "span",
+     "id": "",
+     "cls": "mark-text",
+     "text": "1 / 10",
+     "len": 6,
+     "y": 27
+    },
+    {
+     "tag": "button",
+     "id": "boss-open",
+     "cls": "boss-open",
+     "text": "보스",
+     "len": 2,
+     "y": 18
+    },
+    {
+     "tag": "span",
+     "id": "scene-label",
+     "cls": "scene-label",
+     "text": "첫 번째 봄",
+     "len": 6,
+     "y": 454
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "death-line",
+     "text": "쓰러졌다.",
+     "len": 5,
+     "y": 512
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "death-line",
+     "text": "모래시계가 다시 뒤집힌다.",
+     "len": 14,
+     "y": 544
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "death-title",
+     "text": "다시, 첫 번째 봄",
+     "len": 10,
+     "y": 576
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "run-score",
+     "text": "점수 256",
+     "len": 6,
+     "y": 610
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "recap-line",
+     "text": "여름 · 협곡의 좁은 길",
+     "len": 13,
+     "y": 636
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "recap-line",
+     "text": "적 · 연꽃히드라",
+     "len": 9,
+     "y": 664
+    },
+    {
+     "tag": "p",
+     "id": "",
+     "cls": "recap-hint",
+     "text": "막기 · “두 머리를 크게 뒤로 젖힌다. 온몸이 팽팽하다.”",
+     "len": 33,
+     "y": 696
+    },
+    {
+     "tag": "button",
+     "id": "retry",
+     "cls": "primary death-retry",
+     "text": "다시 걷는다",
+     "len": 6,
+     "y": 753
+    }
+   ]
+  }
+ ],
+ "errors": []
+}
