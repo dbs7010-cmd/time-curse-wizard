@@ -1,0 +1,17 @@
+/* 3-minute boss demo (demo.html). Only adds the timer and the end card. */
+.demo-timer{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;padding:3px 10px;border-radius:999px;background:#0009;border:1px solid #ffffff33;color:#f4e7c8;font:600 13px/1.3 inherit;letter-spacing:.04em;pointer-events:none}
+.demo-timer[data-low="true"]{color:#ffb38a;border-color:#ffb38a66}
+.chapter-heading{position:relative}
+.demo-end{display:grid;gap:8px;padding:14px 12px;text-align:center;background:#0b1512cc;border:1px solid #c8a96a55;border-radius:12px}
+.demo-end-title{font-size:19px;color:#f4e7c8}
+.demo-end-moves{margin:0;color:#d8cfb8;font-size:14px}
+.demo-end-line{margin:0;color:#c9c2ae;font-size:13px;line-height:1.5}
+.demo-again{justify-self:center;margin-top:4px;padding:10px 18px;border-radius:10px;border:1px solid #c8a96a;background:#2a2116;color:#f4e7c8;font-size:15px}
+
+/* The demo sells nothing and keeps nothing: no shop button in the header or the bottom tabs. */
+body[data-demo="boss"] #shop-open,
+body[data-demo="boss"] .tab[data-tab="shop"]{display:none}
+/* One fight, no chapter: the progress mark would sit under the timer. */
+body[data-mode="journey"][data-demo="boss"] .chapter-heading .trial-mark{display:none!important}
+/* The mark used to push the buttons right (margin-left:auto); keep them there so the timer sits alone in the middle. */
+body[data-mode="journey"][data-demo="boss"] .chapter-heading .boss-open{margin-left:auto}

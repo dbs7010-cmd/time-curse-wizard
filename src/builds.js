@@ -42,7 +42,7 @@ export const EQUIPMENT=Object.fromEntries([
  equipment('denseArmor','guardian','피해 감소','겹수피 어깨덮개','shield',{maxHp:8,heal:8}),
  equipment('reservoir','guardian','보호막 전환','이슬 담는 병','drop',{maxHp:8,heal:8}),
  equipment('thorns','guardian','가시 반격','가시 매듭','leaf',{power:1}),
- equipment('chargeWeight','guardian','돌격','무쇠 정강이받이','sword',{power:1}),
+ equipment('chargeWeight','guardian','돌진하는 투사','무쇠 정강이받이','sword',{power:1}),
  equipment('corpseLord','necromancer','망령 소환','뼈 지팡이','skull',{power:1}),
  equipment('graveInk','necromancer','저주 축적','뼈촉 깃펜','skull',{power:1}),
  equipment('siphonSeal','necromancer','생명력 흡수','붉은 실 인장','drop',{maxHp:8,heal:8}),
@@ -50,7 +50,7 @@ export const EQUIPMENT=Object.fromEntries([
  equipment('corpseThrone','necromancer','망령 소환','검은 뼈 왕관','skull',{maxHp:8,heal:8}),
  equipment('reagentArt','alchemist','폭발 연계','시약 거름망','drop',{power:1}),
  equipment('blastSalt','alchemist','폭발 연계','붉은 촉매 주머니','fire',{power:1}),
- equipment('venomGland','alchemist','독 연막','독샘 주머니','leaf',{evade:2}),
+ equipment('venomGland','alchemist','독안개 술사','독샘 주머니','leaf',{evade:2}),
  equipment('gearTrain','alchemist','자동 장치','맞춤 황동 나사','gear',{power:1}),
  equipment('capacitor','alchemist','장치 강화','유리 축전통','clock',{maxHp:8,heal:8}),
  // Shared abilities: each is one stat, named as it is.
@@ -64,7 +64,7 @@ export const EQUIPMENT=Object.fromEntries([
  {...equipment('runeLeech','common','흡수','붉은 돌 반지','drop',{power:1}),retired:true},
  {...equipment('recovery','common','생존','낡은 물병','leaf',{maxHp:6,heal:6}),retired:true},
 ].map(item=>[item.id,item]));
-export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>!item.retired&&!RETIRED_ABILITIES.includes(item.passive)&&(item.talent===state.talent||item.talent==='common')&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
+export function equipmentPool(state){return Object.values(EQUIPMENT).filter(item=>!item.retired&&(item.passive!=='corpseThrone'||state.build.passives.corpseThrone||state.flags?.raised||state.minions?.length)&&!RETIRED_ABILITIES.includes(item.passive)&&(item.talent===state.talent||item.talent==='common')&&(state.build.passives[item.passive]||0)<PASSIVE_MAX_LEVEL&&(state.build.passives[item.passive]||Object.keys(state.build.passives).length<PASSIVE_LIMIT)).map(item=>item.id);}
 
 // ---- Build readout: what the player is assembling, shown on reward cards and in the bag. ----
 // A build is a pair (an active skill and a passive, each at level 2). These helpers only read.

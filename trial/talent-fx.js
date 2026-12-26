@@ -129,12 +129,35 @@ export function createTalentFx(k){
     for(let i=0;i<n;i++){const c=keep(s.add.circle(x+(Math.random()-.5)*spread,y+(Math.random()-.3)*spread*.5,2+Math.random()*3,color,1).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
       tween(c,{y:c.y-60-Math.random()*90,x:c.x+(Math.random()-.5)*60,alpha:0,duration:ms*(.6+Math.random()*.6),ease:'Sine.easeOut'}).then(()=>discard(c));}
   }
-  async function impact(to,color,big){
+  // Falling pieces with weight (bone chips, ice shards, drips, leaves): they arc up and drop.
+  function debris(x,y,color,{n=10,shape='chip',size=8,ms=620,up=120}={}){
+    if(!motion())return;const s=S();
+    for(let i=0;i<n;i++){const dx=(Math.random()-.5)*260,top=y-up*(.4+Math.random()*.8),w=size*(.7+Math.random()*.8);
+      const p=keep(shape==='shard'?s.add.triangle(x,y,0,0,w*2.4,w*.4,0,w*.8,color,1):shape==='drop'?s.add.ellipse(x,y,w*.7,w*1.2,color,1):shape==='leaf'?s.add.ellipse(x,y,w*1.6,w*.6,color,1):s.add.rectangle(x,y,w,w*.7,color,1));
+      p.setDepth(25).setRotation(Math.random()*6);if(shape!=='chip')p.setBlendMode(Phaser.BlendModes.ADD);
+      tween(p,{x:x+dx*.5,y:top,rotation:p.rotation+(Math.random()-.5)*4,duration:ms*.35,ease:'Quad.easeOut'}).then(()=>tween(p,{x:x+dx,y:y+140+Math.random()*80,alpha:0,duration:ms*.65,ease:'Quad.easeIn'})).then(()=>discard(p));}
+  }
+  // Dark and spirit blows pull inward instead of bursting out.
+  function implode(x,y,color,{n=12,r=190,ms=320}={}){
+    if(!motion())return;const s=S();
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.3,c=keep(s.add.circle(x+Math.cos(a)*r,y+Math.sin(a)*r,4+Math.random()*4,color,.9).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
+      tween(c,{x,y,scale:.2,alpha:.2,duration:ms*(.8+Math.random()*.4),ease:'Cubic.easeIn'}).then(()=>discard(c));}
+  }
+  // Each family lands differently (2026-12-15, user: 너무 원패턴으로 보이는 이펙트는 수정).
+  const FAMILY_LAND={ice:'ice',blizzard:'ice',iceCage:'ice',shatter:'ice',dark:'dark',wisp:'dark',wispBig:'dark',bone:'bone',boneBig:'bone',
+    venom:'venom',mist:'venom',mistBig:'venom',thorn:'thorn',thornBig:'thorn',arcane:'arcane',arcaneBig:'arcane',rune:'arcane',runeBig:'arcane',vial:'venom'};
+  async function impact(to,color,big,style){
     const e=k.actor('enemy');
     if(!motion())return;
-    void ring(to.x,to.y,0xffffff,{from:8,to:big?200:130,width:big?10:6,ms:big?260:200});
-    sparks(to.x,to.y,color,{n:big?26:14,dist:big?260:170,size:big?9:7});
-    embers(to.x,to.y,color,{n:big?16:8});
+    const land=FAMILY_LAND[style]||'spark';
+    void ring(to.x,to.y,land==='dark'?color:0xffffff,{from:land==='dark'?(big?220:150):8,to:land==='dark'?10:big?200:130,width:big?10:6,ms:big?260:200});
+    if(land==='spark'){sparks(to.x,to.y,color,{n:big?26:14,dist:big?260:170,size:big?9:7});embers(to.x,to.y,color,{n:big?16:8});}
+    else if(land==='ice')debris(to.x,to.y,color,{n:big?16:9,shape:'shard',size:9,up:90});
+    else if(land==='dark'){implode(to.x,to.y,color,{n:big?18:11});embers(to.x,to.y,color,{n:big?10:5,ms:1200});}
+    else if(land==='bone')debris(to.x,to.y,color,{n:big?14:8,shape:'chip',size:10,up:150});
+    else if(land==='venom'){debris(to.x,to.y+20,color,{n:big?12:7,shape:'drop',size:9,up:60,ms:800});embers(to.x,to.y,color,{n:big?10:6,ms:1300});}
+    else if(land==='thorn')debris(to.x,to.y,color,{n:big?14:8,shape:'leaf',size:9,up:130});
+    else if(land==='arcane'){sparks(to.x,to.y,color,{n:big?18:10,dist:big?220:140,size:5});void ring(to.x,to.y,color,{from:4,to:big?160:100,width:3,ms:420});}
     if(e?.visible){e.setTintFill(0xffffff);const s=e.getData('scale')||e.scaleX;e.setScale(s*1.04,s*.96);
       await wait(big?90:55);e.clearTint();e.setScale(s);}
     if(big){tint(color,160,.3);shake(.02,220);const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*1.045);S().tweens.add({targets:cam,zoom:z,duration:duration(260),ease:'Quad.easeOut'});}
@@ -207,7 +230,7 @@ export function createTalentFx(k){
       default:await fly('orb',color);
     }
     void burst(sheet,to.x,to.y,{size:big?520:later?300:400,tint:sheet==='fire-impact'?null:color});
-    await impact(to,color,big);
+    await impact(to,color,big,style);
     return true;
   }
   // A shield-type cast (spellShield) or the talent's guard, drawn on the hero.
@@ -233,17 +256,35 @@ export function createTalentFx(k){
   }
   // Lingering marks: embers, bubbles, smoke, frost on the enemy while a status stays on it.
   let auras=[],timer=null,frozenTint=false;
+  // 2026-12-15 (user: 상태이상 걸리면 몬스터가 걸린 티가 나게): the enemy's body pulses in the
+  // colour of its strongest status, a glow sits under its feet, and motes rise more often.
+  const AURA_ORDER=['frozen','burn','toxin','curse','chill','weaken','reagent'];
+  let pulse=null,ground=null,pulseColor=null;
+  function stopPulse(){pulse?.remove?.();pulse=null;if(ground){discard(ground);ground=null;}pulseColor=null;}
+  function silhouette(key,color){
+    const id='sil:'+key+':'+color.toString(16),tx=S().textures;if(tx.exists(id))return id;
+    const src=tx.get(key).getSourceImage(),c=tx.createCanvas(id,src.width,src.height),ctx=c.getContext();
+    ctx.drawImage(src,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,src.width,src.height);c.refresh();return id;
+  }
   function aura(list){
     auras=list.filter(id=>AURA[id]);const e=k.actor('enemy');
-    const frozen=list.includes('frozen');if(e?.visible&&frozen!==frozenTint){frozenTint=frozen;frozen?e.setTint(0xa8dcff):e.clearTint();}
-    if(!timer&&S())timer=S().time.addEvent({delay:320,loop:true,callback:()=>{
+    frozenTint=list.includes('frozen');
+    const main=AURA_ORDER.find(id=>auras.includes(id)),color=main?AURA[main]:null;
+    if(!color||!e?.visible||!S())stopPulse();
+    else if(color!==pulseColor){stopPulse();pulseColor=color;
+      // The renderer is Canvas (no tint), so a colour silhouette of the enemy is drawn once per
+      // sprite and colour, then laid on top with additive blending and a slow pulse.
+      ground=keep(S().add.image(e.x,e.y,silhouette(e.texture.key,color)).setOrigin(e.originX,e.originY).setDisplaySize(e.displayWidth,e.displayHeight).setFlipX(e.flipX).setBlendMode(Phaser.BlendModes.ADD).setDepth((e.depth||6)+.05).setAlpha(.2));
+      pulse=S().tweens.addCounter({from:0,to:1,duration:main==='burn'?520:900,yoyo:true,repeat:-1,onUpdate:tw=>{const v=tw.getValue(),en=k.actor('enemy');if(!en?.visible||!ground){if(ground)ground.setAlpha(0);return;}const want=silhouette(en.texture.key,color);if(ground.texture.key!==want)ground.setTexture(want);ground.setPosition(en.x,en.y).setDisplaySize(en.displayWidth,en.displayHeight).setFlipX(en.flipX).setAlpha((main==='frozen'?.28:.16)+.22*v);}});
+    }
+    if(!timer&&S())timer=S().time.addEvent({delay:170,loop:true,callback:()=>{
       const en=k.actor('enemy');if(!auras.length||!motion()||!en?.visible)return;
       const id=auras[Math.floor(Math.random()*auras.length)],color=AURA[id],left=en.x-en.displayWidth*.3,w=en.displayWidth*.6,top=en.y-en.displayHeight*.75;
       const x=left+Math.random()*w,y=top+Math.random()*en.displayHeight*.6;
-      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,3,8,color,.9).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?9:5,color,id==='curse'||id==='weaken'?.4:.85).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
+      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,5,12,color,.95).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?13:8,color,id==='curse'||id==='weaken'?.5:.9).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
       tween(mote,{y:y-(id==='chill'||id==='frozen'?-30:70),x:x+(Math.random()-.5)*30,alpha:0,scale:id==='curse'?2.2:1,duration:1100}).then(()=>discard(mote));
     }});
   }
-  function reset(){auras=[];frozenTint=false;}
+  function reset(){auras=[];frozenTint=false;stopPulse();}
   return {attack,guard,pop,aura,reset,styleOf,impact,gather};
 }

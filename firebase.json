@@ -2,7 +2,7 @@
   "functions": [{
     "source": "server/functions",
     "runtime": "nodejs22",
-    "predeploy": ["cp src/catalog.js src/achievements.js server/functions/"]
+    "predeploy": ["cp src/catalog.js src/achievements.js src/score.js src/metrics.js server/functions/"]
   }],
   "firestore": { "rules": "server/firestore.rules", "indexes": "server/firestore.indexes.json" }
 }

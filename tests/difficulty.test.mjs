@@ -4,16 +4,16 @@ import { newRun, step, enemyStats, validRun, normalizeRun } from '../src/engine.
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/content.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave } from '../trial/journey.js';
 
-test('five difficulty levels from 쉬움 to 종말 only scale enemies', () => {
-  assert.deepEqual(DIFFICULTIES.slice(1).map(d => d.name), ['쉬움', '보통', '어려움', '악몽', '종말']);
-  const runs = [1, 2, 3, 4, 5].map(level => newRun(42, 'mage', level));
+test('difficulty levels from 쉬움 to 종말 (and 극악 for the second story) only scale enemies', () => {
+  assert.deepEqual(DIFFICULTIES.slice(1).map(d => d.name), ['쉬움', '보통', '어려움', '악몽', '종말', '극악']);
+  const runs = [1, 2, 3, 4, 5, 6].map(level => newRun(42, 'mage', level));
   for (let i = 1; i < runs.length; i++) {
     assert.ok(enemyStats(runs[i], 'spring').maxHp > enemyStats(runs[i - 1], 'spring').maxHp);
     assert.ok(enemyStats(runs[i], 'spring').attack >= enemyStats(runs[i - 1], 'spring').attack);
     assert.deepEqual(runs[i].player, runs[0].player, 'the hero starts the same on every level');
   }
   assert.equal(newRun(42, 'mage').difficulty, DEFAULT_DIFFICULTY);
-  assert.throws(() => newRun(42, 'mage', 6));
+  assert.throws(() => newRun(42, 'mage', 7));
 });
 
 test('difficulty survives saves, restarts and death resets, and bad values are rejected', () => {
@@ -48,7 +48,7 @@ test('one free refresh per reward; gem refreshes are unlimited after the first s
   let r=go(s,{type:'reroll',paid:true}).state;assert.equal(r.reward.rerolls,0);
   assert.throws(()=>go(r,{type:'reroll',paid:true}),/무료 새로고침은 한 번/);
   for(let i=0;i<5;i++)r=go(r,{type:'reroll',gems:true}).state;
-  assert.equal(r.scene,'reward');assert.equal(r.reward.offers.length,s.reward.offers.length);
+  assert.equal(r.scene,'reward');const plain=o=>o.filter(id=>!id.startsWith('guardForm:')).length;assert.equal(plain(r.reward.offers),plain(s.reward.offers));
 });
 
 test('a gem refresh always shows an upgrade of an owned skill when one exists',async()=>{

@@ -8,16 +8,16 @@ import { battleBackgroundKey, enemyKey, episodeKeys } from '../trial/b-art.js';
 
 function atThreshold(talent='mage'){
   for(let seed=1;seed<=40;seed++){
-    let s=newRun(seed,talent);
+    let s=newRun(seed,talent,1,2);
     for(let n=0;n<900&&!['threshold','death'].includes(s.scene);n++)s=step(s,choosePolicy(s,2,{rerolls:'free'})).state;
     if(s.scene==='threshold')return s;
   }
   throw new Error('no seed reached the tower');
 }
 
-test('after the eighth season the tower can be climbed into a fight with the Demon of Time, and only from there',()=>{
+test('after the road back (part 2) the tower can be climbed into a fight with the Demon of Time, and only from there',()=>{
   const gate=atThreshold();
-  assert.throws(()=>step(newRun(5),{type:'ascend'}));
+  assert.throws(()=>step(newRun(5),{type:'ascend'}));assert.throws(()=>step(newRun(5,'mage',1,2),{type:'ascend'}));
   const {state:s}=step(gate,{type:'ascend'});
   assert.equal(s.scene,'battle');assert.equal(s.battle.enemyId,'final');assert.equal(s.battle.finale,true);
   assert.equal(s.player.hp,s.player.maxHp);assert.ok(validRun(s));

@@ -38,7 +38,7 @@ android {
     buildTypes {
         release {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) signingConfig signingConfigs.release
-            minifyEnabled true
+            minifyEnabled false  // R8 stripped Cordova/Capacitor plugin classes loaded by reflection (app closed at launch)
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

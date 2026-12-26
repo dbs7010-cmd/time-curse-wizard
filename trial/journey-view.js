@@ -1,18 +1,36 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
-import { chapter, currentNode, primarySkill, TALENT_FADE } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, ENDING, REWARDS, SEASON_ENDS, SEASON_RULES } from '../src/content.js';
+import { chapter, currentNode, primarySkill, TALENT_FADE, partOf, lastStage } from '../src/engine.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART_TWO_LEVELS, ENDING, ENDING_ONE, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
+import { sandMax } from '../src/resources.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
-import { combosOf, hasCombo } from '../src/combos.js';
+import { combosOf, hasCombo, COMBO_LEVEL } from '../src/combos.js';
 import { typewriter } from './typewriter.js';
 import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
 import { earned, achievement, ACHIEVEMENTS } from '../src/achievements.js';
+import { recordScore } from './scores.js';
 
 // Endings reached on this device, per talent and difficulty (no effect on the next run).
-const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1';
+const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1',PART_TWO_KEY='tcw.clears2.v1';
+// Part 2 (the road back to the tower) opens once any talent has cleared 종말 (the last level).
+export function partTwoOpen(){return clearedAt(PART_ONE_TOP,1);}
+// Any talent's ending at this difficulty, in this story.
+function clearedAt(level,story=1){try{const all=JSON.parse(localStorage.getItem(story===2?PART_TWO_KEY:CLEAR_KEY)||'{}');return Object.entries(all).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);}catch{return false;}}
+// 2026-12-15 (user): 쉬움~어려움 are open from the start; 악몽 and 종말 open one by one, each after
+// the level below it is cleared. The second story has only 종말 and 극악; 극악 after its 종말.
+export function levelsFor(story){
+  if(story===2)return PART_TWO_LEVELS.map((n,i)=>({n,open:i===0||clearedAt(PART_TWO_LEVELS[i-1],2)}));
+  return Array.from({length:PART_ONE_TOP},(_,i)=>i+1).map(n=>({n,open:n<=3||clearedAt(n-1,1)}));
+}
+function recordPartTwo(state){
+  try{const all=JSON.parse(localStorage.getItem(PART_TWO_KEY)||'{}'),key=state.talent+':'+state.difficulty,entry=all[key]||{count:0,last:''};
+    if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(PART_TWO_KEY,JSON.stringify(all));}
+    return {count:entry.count,fresh:[]};}catch{return {count:1,fresh:[]};}
+}
 function recordClear(state){
+  if(partOf(state)===2)return recordPartTwo(state);
   try{const all=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}'),key=state.talent+':'+state.difficulty;
     const entry=all[key]||{count:0,last:''};let fresh=[];
     if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));
@@ -23,7 +41,7 @@ function recordClear(state){
     return {count:entry.count,fresh};}catch{return {count:1,fresh:[]};}
 }
 export function heldAchievements(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||'[]');}catch{return [];}}
-export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -68,10 +86,19 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     if(values.refill){const item=h('span','choice-effect');item.append(icon('clock'),h('span','','기술·방어 보충'));list.append(item);}
     return list;
   }
+  // 2026-12-15 (user: 프롤로그 화면 터치로 다음): a tap anywhere on the screen (the painting too)
+  // turns the page of the prologue and the epilogue; buttons and open windows keep their own taps.
+  let pageTap=null;
+  document.addEventListener('click',event=>{const tap=pageTap;if(!tap||!tap.body.isConnected){pageTap=null;return;}
+    if(event.target.closest('button,a,input,dialog,[role="dialog"],#tabbar,.modal'))return;
+    // 2026-12-16 (user): the left third of the screen turns back, the rest turns forward.
+    if(tap.back&&event.clientX<innerWidth*.33){tap.back();return;}tap.advance();});
   // Start flow, one page each: title → character (portrait) → difficulty → the first spring.
-  let step='title',talent='mage',page=0;
+  let step='title',talent='mage',page=0,part=1;
   const TALENT_ORDER=['mage','spellblade','guardian','necromancer','alchemist'],isFree=id=>unlocked().includes(id);
   function menu(panel){
+    // Prologue arrows and skip live on <body> (the panel's transform would trap position:fixed).
+    for(const e of document.querySelectorAll('.prologue-ctl'))e.remove();
     const state=getState(),view=h('section','journey-menu');view.dataset.step=step;
     const lastPage=PROLOGUE(talent).length-1;showHero(step==='talent'?talent:null,step==='talent'&&!isFree(talent));showPrologue(step,page);
     if(step==='title'){
@@ -89,7 +116,7 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
       const fresh=button(isBusy()?'숲을 준비하는 중…':'새로운 여정',state?'secondary-button':'primary',()=>{step='talent';rerender();});fresh.id='new-journey';fresh.disabled=isBusy();view.append(fresh);
     }else if(step==='talent'){
       const data=TALENTS[talent],free=isFree(talent);
-      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),h('p','talent-stats','공격 '+data.atk+' · 방어 '+data.def+' · 치명 '+data.crit+'% · 회피 '+data.evade+'%'));
+      view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),(()=>{const row=h('p','talent-stats');for(const [k,l,v] of [['sword','공격',data.atk],['shield','방어',data.def],['spark','치명',data.crit+'%'],['wind','회피',data.evade+'%']]){const c=h('span','tstat');c.dataset.stat=k;c.append(h('i','tdot'),h('b','',String(v)),h('small','',l));row.append(c);}return row;})());
       const row=h('div','talent-cards');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','재능');
       for(const id of TALENT_ORDER){
         const pick=button('','talent-card',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));
@@ -99,38 +126,47 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
         if(!isFree(id)){const lock=icon('lock');lock.classList.add('talent-lock');pick.append(lock);}
         row.append(pick);
       }
-      const next=button(free?'다음':'상점에서 열기','primary',()=>{if(free){step='difficulty';rerender();}else openShop();});next.id='talent-next';next.disabled=isBusy();
+      const next=button(free?'다음':'열기','primary',()=>{if(free){step='difficulty';rerender();}else openShop(talent);});next.id='talent-next';next.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='title';rerender();});
       view.append(row,next,back);
     }else if(step==='prologue'){
       // The story so far, a few lines at a time, typed out. Tap the text to finish a line.
       const pages=PROLOGUE(talent),last=page>=pages.length-1;
-      view.append(h('span','eyebrow','프롤로그 · '+(page+1)+' / '+pages.length));
+      view.append(h('span','eyebrow','제1장 · 프롤로그 · '+(page+1)+' / '+pages.length));
       const text=h('p','prologue-text'),full=h('span','sr-only',pages[page]);text.setAttribute('aria-hidden','true');
       const writer=typewriter(text,pages[page],{instant:reduced(),tick});
       // A tap that lands right after the page appears (a double tap on the button before it) is ignored.
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
-      const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;page+=1;rerender();};
-      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',pages[page]);
-      // No skip-all: the story is read to its last page before the journey starts. A tap while a
-      // line is typing only finishes that line.
-      const go=button(last?'길을 나선다':'다음','primary',()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)start(talent,level);else{page+=1;rerender();}});
-      go.id='begin-journey';go.disabled=isBusy();
-      const back=button(page?'이전':'뒤로','text-button',()=>{if(page){page-=1;}else step='difficulty';rerender();});
-      view.append(body,go,back);
+      const goBack=()=>{if(!ready())return;if(page){page-=1;}else step='difficulty';rerender();};
+      const body=button('','prologue-body',event=>{if(event?.clientX<innerWidth*.33)goBack();else pageTap.advance();});body.append(text,full);body.setAttribute('aria-label',pages[page]);
+      // 2026-12-16 (user: 프롤로그 양옆에 < >, 왼쪽 누르면 뒤로; 건너뛰기는 시작 버튼과 떨어진 자리에):
+      // arrows sit on both edges, skip is a small corner button at the top, and only the last page
+      // has the bottom button that sets out, so quick taps can never skip the story by accident.
+      pageTap={body,back:goBack,advance:()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(!last){page+=1;rerender();}}};
+      const prev=button('','prologue-arrow prev',goBack);prev.textContent='‹';prev.setAttribute('aria-label',page?'이전 장면':'난이도로 돌아가기');
+      const nextArrow=button('','prologue-arrow next',pageTap.advance);nextArrow.textContent='›';nextArrow.setAttribute('aria-label','다음 장면');nextArrow.hidden=last;
+      const skip=button('건너뛰기','prologue-skip',()=>{if(!ready())return;start(talent,level);});skip.hidden=last;skip.disabled=isBusy();
+      for(const e of [skip,prev,nextArrow])e.classList.add('prologue-ctl');document.body.append(skip,prev,nextArrow);view.append(body);
+      if(last){const go=button('길을 나선다','primary',()=>{if(!ready())return;start(talent,level);});go.id='begin-journey';go.disabled=isBusy();view.append(go);}
     }else{
-      level??=state?.difficulty||DEFAULT_DIFFICULTY;
-      view.append(h('span','eyebrow',TALENTS[talent].name),h('h2','','난이도'));
+      if(!partTwoOpen())part=1;
+      const levels=levelsFor(part),openLevels=levels.filter(l=>l.open).map(l=>l.n);
+      level??=state?.difficulty||DEFAULT_DIFFICULTY;if(!openLevels.includes(level))level=part===2?openLevels[openLevels.length-1]:Math.min(Math.max(...openLevels),Math.max(openLevels[0],level));
+      view.append(h('span','eyebrow',TALENTS[talent].name+' · '+(part===2?'제2장':'제1장')),h('h2','','난이도'));
       // A slider, not a list: drag or tap a label. The page is not rebuilt while dragging.
       const box=h('div','difficulty-slider');box.dataset.level=String(level);
       const name=h('strong','difficulty-name',DIFFICULTIES[level].name);
-      const range=h('input');range.type='range';range.min='1';range.max=String(DIFFICULTIES.length-1);range.step='1';range.value=String(level);range.id='difficulty';range.setAttribute('aria-label','난이도');range.setAttribute('aria-valuetext',DIFFICULTIES[level].name);range.disabled=isBusy();
+      const range=h('input');range.type='range';range.min=String(levels[0].n);range.max=String(levels[levels.length-1].n);range.step='1';range.value=String(level);range.id='difficulty';range.setAttribute('aria-label','난이도');range.setAttribute('aria-valuetext',DIFFICULTIES[level].name);range.disabled=isBusy();
       const marks=h('div','difficulty-marks');
-      const set=n=>{level=n;range.value=String(n);box.dataset.level=String(n);name.textContent=DIFFICULTIES[n].name;range.setAttribute('aria-valuetext',DIFFICULTIES[n].name);for(const m of marks.children)m.setAttribute('aria-current',String(Number(m.dataset.level)===n));};
+      const set=n=>{if(!openLevels.includes(n)){n=Math.max(...openLevels.filter(v=>v<=n),openLevels[0]);}level=n;range.value=String(n);box.dataset.level=String(n);name.textContent=DIFFICULTIES[n].name;range.setAttribute('aria-valuetext',DIFFICULTIES[n].name);for(const m of marks.children)m.setAttribute('aria-current',String(Number(m.dataset.level)===n));};
       range.oninput=()=>set(Number(range.value));
-      for(let n=1;n<DIFFICULTIES.length;n++){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
+      for(const {n,open} of levels){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);if(!open){mark.dataset.locked='true';mark.title='앞 난이도를 깨면 열려요';mark.append(icon('lock'));}mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
       box.append(name,range,marks);view.append(box);
-      const go=button('여정 시작','primary',()=>{step='prologue';page=0;rerender();});go.id='start-journey';go.disabled=isBusy();
+      // After clearing 종말, a second story opens: the road back through the four lands to the tower.
+      if(partTwoOpen()){const parts=h('div','part-pick');parts.setAttribute('role','radiogroup');parts.setAttribute('aria-label','이야기');
+        for(const [n,label] of [[1,'제1장 · 네 계절'],[2,'제2장 · 탑으로']]){const b=button(label,'part-chip',()=>{part=n;level=null;rerender();});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(part===n));b.dataset.part=String(n);parts.append(b);}
+        view.append(parts);}
+      const go=button('여정 시작','primary',()=>{if(part===2){start(talent,level,2);return;}step='prologue';page=0;rerender();});go.id='start-journey';go.disabled=isBusy();
       const back=button('뒤로','text-button',()=>{step='talent';rerender();});
       view.append(go,back);
     }
@@ -165,35 +201,44 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
   }
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
-    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title','다시, 첫 번째 봄'));}
+    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title',partOf(state)===2?'다시, 되짚는 겨울':'다시, 첫 번째 봄'));{const sc=lastScore();if(sc?.total)view.append(h('p','run-score','점수 '+sc.total.toLocaleString('ko-KR')));}
+      // 2026-12-26 (개발·홍보 시작): how far the run got, what felled it and one tell to watch, so the
+      // next try starts with a plan; the device's best run stands beside this one.
+      {const r=lastRecap();if(r){const box=h('div','run-recap');
+        if(r.where)box.append(h('p','recap-line',r.where));
+        if(r.killer)box.append(h('p','recap-line','적 · '+r.killer));
+        if(r.hint)box.append(h('p','recap-hint','막기 · “'+r.hint.tell+'”'+(r.hint.pierce?' (일부 관통)':'')));
+        if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')));
+        if(box.childElementCount)view.append(box);}}}
     else if(state.scene==='threshold'){
-      view.append(h('span','eyebrow','여덟 계절의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
+      view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
     }
     else if(state.scene==='finale'){
-      const lines=ENDING.lines,last=endPage>=lines.length-1;
+      const lines=partOf(state)===2?ENDING.lines:ENDING_ONE.lines,last=endPage>=lines.length-1;
       view.classList.add('ending-view');view.append(h('span','eyebrow','에필로그 · '+(endPage+1)+' / '+lines.length));
       const text=h('p','prologue-text ending-line'),full=h('span','sr-only',lines[endPage]);text.setAttribute('aria-hidden','true');
       const writer=typewriter(text,lines[endPage],{instant:reduced(),tick});
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
       const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;endPage+=1;repaint();};
-      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);
+      const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);pageTap={body,advance};
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
-      const {count,fresh}=recordClear(state);
-      view.append(h('p','ending-record',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      const {count,fresh}=recordClear(state);const sc=recordScore(state,{achievements:fresh.length});
+      view.append(h('p','ending-record',(partOf(state)===2?'제2장 · ':'제1장 끝 · ')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      {const row=h('div','run-score-box');row.append(h('strong','run-score','점수 '+sc.total.toLocaleString('ko-KR')),h('small','run-score-parts','적 '+sc.kills+' · 수호자 '+sc.guardians+' · 엔딩 '+sc.ending+(sc.achievements?' · 업적 '+sc.achievements:'')+' · 난이도 ×'+sc.mult));view.append(row);}
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
       if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
         const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);
-        if(claimClear)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받았어요.':'이미 받은 보상이에요.'):r?.status==='unavailable'?'보석은 앱에서 로그인하면 받아요.':'보석을 받지 못했어요. 나중에 다시 엔딩을 보면 함께 받아요.';});}
-      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';home.disabled=isBusy();view.append(home);panel.append(view);return;
+        if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받았어요.':'이미 받은 보상이에요.'):r?.status==='unavailable'?'보석은 앱에서 로그인하면 받아요.':'보석을 받지 못했어요. 나중에 다시 엔딩을 보면 함께 받아요.';});}
+      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장이 열렸어요. 난이도 화면에서 고를 수 있어요.':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도가 열렸어요.':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도가 열렸어요.':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 길':season.book),h('p','season-end',SEASON_ENDS[state.stage]||''));if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)view.append(h('p','season-end','몸이 무거워졌다. 최대 체력 −'+TALENT_FADE.guardian));
-      {const rule=SEASON_RULES[state.stage+1];if(rule&&CHAPTERS[state.stage+1])view.append(h('p','season-rule','다음 땅 · '+rule.name+': '+rule.text));}
+      {const rule=SEASON_RULES[state.stage+1];if(rule&&state.stage<lastStage(state))view.append(h('p','season-rule','다음 땅 · '+rule.name+': '+rule.text));}
       tomes(view,state);
       const pending=state.tomes&&!state.tomes.taken&&state.tomes.offers.length;
-      const next=CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):'탑의 문으로','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);
+      const next=state.stage<lastStage(state)&&CHAPTERS[state.stage+1],travel=button(next?(next.reverse?'돌아오는 ':'')+SEASONS[next.season].name+(['autumn','winter'].includes(next.season)?'로':'으로'):partOf(state)===2?'탑의 문으로':'눈길을 내려간다','primary',()=>dispatch({type:'travel'}));travel.dataset.travel='true';travel.disabled=isBusy();if(pending)travel.className='text-button';view.append(travel);
       panel.append(view);return;
     }
     if(state.scene!=='finale')endPage=0;
@@ -211,17 +256,18 @@ export function createJourneyViews({h,icon,button,getState,isBusy,start,resume,d
     const side=h('div','info-side');
     side.append(h('span','info-class',TALENTS[state.talent].name),h('strong','info-level','Lv.'+p.level));
     const bar=h('div','info-bar');const fill=h('span','info-fill');fill.style.width=Math.round(100*p.hp/Math.max(1,p.maxHp))+'%';bar.append(fill,h('span','info-bar-text','체력 '+p.hp+' / '+p.maxHp));
-    const sand=state.supplies?.sand??16;const sbar=h('div','info-bar sand');const sfill=h('span','info-fill');sfill.style.width=Math.round(100*sand/16)+'%';sbar.append(sfill,h('span','info-bar-text','모래 '+sand+' / 16'));
+    const sand=state.supplies?.sand??sandMax(state);const sbar=h('div','info-bar sand');const sfill=h('span','info-fill');sfill.style.width=Math.round(100*sand/sandMax(state))+'%';sbar.append(sfill,h('span','info-bar-text','모래 '+sand+' / '+sandMax(state)));
     side.append(bar,sbar);card.append(face,side);
     const grid=h('div','info-stats');
     for(const [label,value,sym] of [['공격',attack,'sword'],['방어',defenseOf(state),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind'],['은화',p.coins,'coin']]){
-      const cell=h('div','info-stat');cell.append(icon(sym),h('strong','info-value',String(value)),h('span','info-label',label));grid.append(cell);
+      const cell=h('div','info-stat');cell.dataset.stat=sym;cell.append(icon(sym),h('strong','info-value',String(value)),h('span','info-label',label));grid.append(cell);
     }
     content.prepend(card);content.append(grid);
     const chips=(title,items)=>{if(!items.length)return;const row=h('div','info-chips');for(const [text,cls,tip,tipText] of items){const c=h('span','info-chip'+(cls?' '+cls:''),text);if(tip)c.dataset.tip=tip;if(tipText){c.dataset.tip=c.dataset.tip||'note';c.dataset.tipText=tipText;}row.append(c);}content.append(h('p','info-section',title),row);};
+    {const o=OMENS[state.omen];if(o)chips('징조',[[o.name,'on','',o.name+'\n좋은 점: '+o.good+'\n나쁜 점: '+o.bad]]);}
     {const g=guardOf(state),st=stanceOf(state);chips('방어',[[g.name,'core','',g.name+'\n'+g.text],...(st?[[st.name,'on','',st.name+'\n'+st.text]]:[])]);}
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
-    chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,3)+Math.min(state.build.passives[c.b]||0,3);return [on?c.name:c.name+' '+n+'/6',on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv3 · '+c.text];}));
+    chips('조합',combosOf(state.talent).map(c=>{const on=hasCombo(state,c.id),n=Math.min(state.build.passives[c.a]||0,COMBO_LEVEL)+Math.min(state.build.passives[c.b]||0,COMBO_LEVEL);return [on?c.name:c.name+' '+n+'/'+(2*COMBO_LEVEL),on?'on':'off','',c.name+'\n'+SKILLS[c.a].name+' + '+SKILLS[c.b].name+' Lv'+COMBO_LEVEL+' · '+c.text];}));
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
     chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','',BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text]));
   }

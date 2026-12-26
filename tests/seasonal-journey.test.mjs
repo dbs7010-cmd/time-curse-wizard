@@ -7,15 +7,16 @@ import { choosePolicy } from './policy.mjs';
 import { encodeSpringSave,decodeSpringSave,springStory } from '../trial/journey.js';
 import { ART,combatArt,episodeArt,villageArt,forestArt } from '../trial/assets.js';
 
-for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep legal art and round-trip saves, ending before an invented finale',()=>{
+for(const talent of ['mage','spellblade'])test(talent+': both parts keep legal art and round-trip saves across all eight lands',()=>{
   // Enemies now pick seeded, readable actions instead of fixed loops, so a run can be lost;
   // this checks art/save legality over a full eight-season run, not the win rate.
   // Every attempted run is checked step by step; the first seed the bot carries through all
   // eight seasons also checks the threshold, so retuning enemies does not need a new seed.
-  let s,enemyId=null,seen=[];
-  for(let seed=1;seed<=40&&s?.scene!=='threshold';seed++){
-  s=newRun(seed,talent);enemyId=null;seen=[];
-  for(let n=0;n<900&&s.scene!=='threshold'&&s.scene!=='death';n++){
+  let s,enemyId=null,seen=[];const books=[];
+  for(const part of [1,2]){const goal=part===1?'finale':'threshold';const before=seen.length;
+  for(let seed=1;seed<=40&&s?.scene!==goal;seed++){
+  s=newRun(seed,talent,1,part);enemyId=null;seen.length=before;
+  for(let n=0;n<900&&s.scene!==goal&&s.scene!=='death';n++){
     assert.ok(validRun(s));
     const saved=decodeSpringSave(encodeSpringSave(s,{enemyId}));assert.deepEqual(saved.state,s);
     const keys=episodeArt(talent,s.stage);assert.ok(keys.length<=6);assert.ok(keys.every(key=>ART[key]));
@@ -30,9 +31,9 @@ for(const talent of ['mage','spellblade'])test(talent+': all eight seasons keep 
     s=step(s,choosePolicy(s,2,{rerolls:'free'})).state;
   }
   }
-  assert.deepEqual(seen,ROUTE);assert.equal(s.scene,'threshold');
-  assert.deepEqual(s.player.books,['spring','summer','autumn','winter']);
-  assert.deepEqual(s.completed,[0,1,2,3,4,5,6,7]);
+  assert.equal(s.scene,goal);books.push(s.player.books.length);}
+  assert.deepEqual(seen,ROUTE);assert.deepEqual(books,[4,4]);
+  assert.deepEqual(s.completed,[4,5,6,7]);
   assert.deepEqual(decodeSpringSave(encodeSpringSave(s,{enemyId})).state,s);
   assert.equal(combatArt(talent,'winter',4),combatArt(talent,'winter',3));
   assert.equal(combatArt(talent,'autumn',5),combatArt(talent,'autumn',2));

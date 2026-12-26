@@ -61,7 +61,7 @@ test('a seven-level capacitor can legally retain more than six charges after its
 });
 
 test('late legacy battles retain their health proportion when enemy growth changes, exactly once',()=>{
-  const legacy=battle();legacy.stage=3;legacy.node=7;legacy.battle.enemyId='winter';legacy.battle.maxHp=325;legacy.battle.hp=130;delete legacy.balanceVersion;
+  const legacy=battle();legacy.stage=3;legacy.node=9;legacy.battle.enemyId='winter';legacy.battle.maxHp=325;legacy.battle.hp=130;delete legacy.balanceVersion;
   const migrated=normalizeRun(legacy);assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.equal(migrated.battle.hp,Math.ceil(migrated.battle.maxHp*.4));assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
   const invalid=structuredClone(legacy);invalid.battle.maxHp=99999;assert.equal(validRun(normalizeRun(invalid)),false);
 });
@@ -71,7 +71,7 @@ test('sixteen actual pre-expansion saves preserve their scene, health, random st
   assert.equal(fixture.sourceCommit,'6e6a14b');assert.equal(fixture.saves.length,16);
   for(const {stage,node,scene,saved} of fixture.saves){
     const restored=decodeSpringSave(JSON.stringify(saved));assert.ok(restored,stage+':'+node+' '+scene);const s=restored.state;
-    assert.equal(s.contentVersion,3);assert.equal(s.scene,scene);if(['battle','story','outcome'].includes(scene))assert.equal(currentNode(s).type,scene==='battle'?'battle':'story');
+    assert.equal(s.contentVersion,4);assert.equal(s.scene,scene);if(['battle','story','outcome'].includes(scene))assert.equal(currentNode(s).type,scene==='battle'?'battle':'story');
     // A death save is rebuilt as a fresh run under the current rules, from the same seed.
     if(scene==='death'){assert.equal(s.rng,saved.state.rng);assert.equal(s.talent,saved.state.talent);continue;}
     {const {crit,evade,...player}=s.player;assert.equal(crit,12);assert.equal(evade,5);assert.deepEqual(player,saved.state.player);}assert.equal(s.rng,saved.state.rng);// The retired focus skill is dropped from old builds; nothing else in the build changes.

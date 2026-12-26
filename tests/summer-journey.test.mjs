@@ -12,14 +12,11 @@ function reach(state, predicate, path=2){
   assert.ok(predicate(state),'legal decisions must reach the requested checkpoint');return state;
 }
 
-test('the first knight victory offers a real choice of basic attack: blade, spell-blade or counter',()=>{
+test('the first knight victory offers ordinary cards, never a path card',()=>{
   for(let seed=1;seed<=30;seed++){
     const s=reach(newRun(seed,'spellblade'),s=>s.scene==='reward');
-    assert.equal(s.node,1);assert.deepEqual(s.reward.offers,['path:blade','path:link','path:counter']);
+    assert.equal(s.node,1);assert.ok(!s.reward.offers.some(id=>id.startsWith('path:')));
     assert.deepEqual(knownSpells(s),['arcslash']);
-    assert.deepEqual(knownSpells(step(s,{type:'take',index:0}).state),['arcslash']);
-    assert.deepEqual(knownSpells(step(s,{type:'take',index:1}).state),['spellEdge']);
-    assert.deepEqual(knownSpells(step(s,{type:'take',index:2}).state),['counterCut']);
   }
 });
 
@@ -54,7 +51,7 @@ for(const talent of ['mage','spellblade'])test(talent+': summer travels, random 
   assert.throws(()=>step(s,{type:'reroll'}));
   // A dead summer run must become a clean first spring, never a summer checkpoint.
   s=step(s,{type:'restReward'}).state;
-  s=reach(s,s=>s.scene==='battle');s.player.hp=1;s.player.armor=0;s.battle.hp=s.battle.maxHp=999;
+  s=reach(s,s=>s.scene==='battle');s.revives=2;s.player.hp=1;s.player.armor=0;s.battle.hp=s.battle.maxHp=999;
   for(let n=0;n<60&&s.scene==='battle';n++)s=step(s,{type:'battle',id:actionAvailability(s,'guard')?primarySkill(s):'guard'}).state;
   assert.equal(s.scene,'death');assert.equal(s.stage,0);
   const expected=newRun(s.rng,talent);expected.scene='death';assert.deepEqual(s,expected);

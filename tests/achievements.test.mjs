@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { claimClear, earned, ACHIEVEMENTS } from '../src/achievements.js';
 test('a first ending pays the first-ending and talent achievements once',()=>{
   const a=claimClear([],{},'mage',2);
-  assert.deepEqual(a.fresh.sort(),['first','talent-mage']);assert.equal(a.gems,70);
+  assert.deepEqual(a.fresh.sort(),['first','talent-mage']);assert.equal(a.gems,30);
   const b=claimClear(a.achievements,a.clears,'mage',2);
   assert.deepEqual(b.fresh,[]);assert.equal(b.gems,0);assert.equal(b.clears['mage:2'],2);
 });

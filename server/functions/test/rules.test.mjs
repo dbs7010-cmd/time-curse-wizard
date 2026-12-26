@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { emptyProfile, grant, payDaily, unlockWithGems, spend, adGems, productById, publicProfile, validRunPayload, DAY_MS, AD_GEMS_PER_DAY } from '../rules.js';
 const now=Date.UTC(2026,11,13,3);
 test('gem packs, pass and talents grant what the catalog says',()=>{
-  let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,550);
-  p=grant(p,productById('tcw.travel30'),now);assert.equal(p.gems,850);assert.equal(p.monthlyPass.expiresAt,now+30*DAY_MS);
+  let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,530);
+  p=grant(p,productById('tcw.travel30'),now);assert.equal(p.gems,1030);assert.equal(p.monthlyPass.expiresAt,now+30*DAY_MS);
   p=grant(p,productById('tcw.travel30'),now);assert.equal(p.monthlyPass.expiresAt,now+60*DAY_MS);
-  p=grant(p,productById('tcw.talent.necromancer'),now);p=grant(p,productById('tcw.talents3'),now);
+  for(const t of ['necromancer','guardian','alchemist'])p=grant(p,productById('tcw.talent.'+t),now);
   assert.deepEqual(p.unlockedTalents.sort(),['alchemist','guardian','mage','necromancer','spellblade']);
 });
 test('pass pays daily gems once per Korean day, never after it ends',()=>{
@@ -22,6 +22,8 @@ test('gem unlock, refresh spending and ad gems keep their limits',()=>{
   assert.throws(()=>spend(rich,{purpose:'reward-redraw',amount:1},now),/invalid-spend/);
   assert.equal(spend(rich,{purpose:'reward-redraw',amount:20},now).profile.gems,680);
   const passed=grant(rich,productById('tcw.travel30'),now);assert.equal(spend(passed,{purpose:'reward-redraw',amount:20},now).spent,0);
+  assert.equal(spend(rich,{purpose:'revive',amount:50},now).profile.gems,650);assert.equal(spend(rich,{purpose:'revive',amount:100},now).profile.gems,600);
+  assert.throws(()=>spend(rich,{purpose:'revive',amount:5},now),/invalid-spend/);assert.equal(spend(passed,{purpose:'revive',amount:100},now).spent,0);
   let p=emptyProfile();for(let i=0;i<AD_GEMS_PER_DAY;i++)p=adGems(p,now);assert.throws(()=>adGems(p,now),/daily-limit/);assert.ok(adGems(p,now+DAY_MS));
 });
 test('public profile hides server fields; journey payload is checked',()=>{

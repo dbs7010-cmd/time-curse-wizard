@@ -1,6 +1,5 @@
 import { BESTIARY, SEASON_ROSTERS } from './bestiary.js';
 import { applySchool } from './schools.js';
-import { SIGILS } from './branches.js';
 export { SEASON_ROSTERS };
 export const SEASONS = {
   spring: { name: '봄', subtitle: '꽃이 기억하지 못하는 길', mark: '❀', color: '#bed5a6', book: '싹을 틔우는 마법서', spell: 'bloom' },
@@ -27,20 +26,19 @@ export const REWARDS = {
 };
 // Plain stat items are retired from every pool (old saves keep them); sigils take their place.
 for(const id of ['ember','heart','cinder','bark','well','dew'])REWARDS[id].retired=true;
-for(const [id,sigil] of Object.entries(SIGILS))REWARDS[id]={title:sigil.title,icon:sigil.icon,kind:'문장',text:sigil.text,effect:{},sigil:true,...(sigil.talent?{talent:sigil.talent}:{})};
 
 export const RANDOM_EVENTS = [
   {title:'비를 피한 오래된 처마',illustration:'roadside-shelter',seasons:{spring:{title:'물레방아 옆 헛간',text:['물레방아 옆 헛간에서 비를 피한다. 선반에 누가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},summer:{title:'수차 아래 그늘',text:['한낮 볕을 피해 수차 아래 그늘에 앉는다. 기둥에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},autumn:{title:'풍차 아래 처마',text:['풍차 처마 밑에서 소나기를 피한다. 방앗간 주인이 팔다 남은 약초 주머니를 내민다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']},winter:{title:'눈길의 대피 움막',text:['눈보라를 피해 길가 움막에 들어선다. 화로 옆에 약초 주머니가 걸려 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 나설까.']}},background:'village',vignette:'rest',text:['숲길 옆 빈 쉼터에 빗물이 떨어진다. 누군가 두고 간 약초 주머니가 있다.','잠시 쉬어갈까, 주머니를 챙겨 먼저 길을 나설까.'],choices:[
     {label:'따뜻한 차를 마시며 쉰다',detail:'체력 24 회복 · 모래 +4 · 방어 +4',effect:{heal:24,refill:true},result:'잠시 앉아 몸을 쉬었다.'},
-    {label:'길을 정리하고 약초를 챙긴다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'다음 싸움에 쓸 약초를 챙겼다.'},
+    {label:'약초 주머니 값을 치른다',detail:'은화 8 소모 · 약초 +1 · 체력 8 회복',requires:{coins:8},effect:{coins:-8,potions:1,heal:8},result:'선반에 은화를 두고 약초 주머니를 챙겼다.'},
   ]},
   {title:'나뭇가지에 걸린 작은 별',illustration:'roadside-star',seasons:{spring:{title:'꽃가지에 걸린 별',text:['꽃가지 사이에 버려진 천문 도구가 걸려 희미하게 빛난다. 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.']},summer:{title:'등불 줄에 엉킨 별',text:['축제 등불 줄에 작은 천문 도구가 엉켜 빛난다. 벼랑 끝이라 손을 뻗기 아슬하다.']},autumn:{title:'마른 가지 위의 별',text:['기록실 뒤 마른 나무에 오래된 천문 도구가 걸려 빛난다. 가지가 약해 오르기 위험하다.']},winter:{title:'얼음 속의 별',text:['관측소에서 굴러떨어진 천문 도구가 얼음 사이에 박혀 빛난다. 맨손으로 깨내야 한다.']}},background:'forest',vignette:'study',text:['버려진 천문 도구 하나가 가지 사이에서 희미하게 빛난다. 무리해서 손을 뻗으면 유리 조각을 꺼낼 수 있을 듯하다.'],choices:[
-    {label:'그늘에서 흐름을 살핀다',detail:'은화 +8 · 모래 +4 · 방어 +4',effect:{coins:8,refill:true},result:'유리 조각을 꺼냈다. 손끝이 가벼워진다.'},
-    {label:'유리 조각을 건져낸다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'손을 베었지만 빛나는 조각을 꺼냈다.'},
+    {label:'빛이 잦아들 때까지 기다린다',detail:'은화 +8 · 모래 +4 · 방어 +4',effect:{coins:8,refill:true},result:'빛이 잦아든 틈에 유리 조각을 조심히 꺼냈다.'},
+    {label:'바로 손을 뻗는다',detail:'체력 8 소모 · 은화 +20',effect:{damage:8,coins:20},result:'손을 베었지만 빛나는 조각을 통째로 꺼냈다.'},
   ]},
   {title:'바람에 뒤집힌 수레',illustration:'roadside-cart',seasons:{spring:{title:'진흙에 빠진 수레',text:['돌다리 앞 진흙길에 수레바퀴가 빠져 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.']},summer:{title:'비탈에 기운 짐수레',text:['협곡 비탈에서 짐수레가 옆으로 기울어 있다. 굴러간 물통을 쫓던 주인이 나를 본다.']},autumn:{title:'낙엽에 미끄러진 수레',text:['젖은 낙엽에 미끄러진 수레에서 책 꾸러미가 쏟아졌다. 종이를 주워 담던 주인이 나를 본다.']},winter:{title:'눈에 묻힌 썰매',text:['눈 더미에 썰매 한쪽이 묻혀 있다. 언 손으로 짐을 파내던 주인이 나를 본다.']}},background:'village',vignette:'workshop',portrait:'travelling-merchant',text:['작은 수레가 길 한가운데 비스듬히 멈춰 있다. 주인이 흩어진 짐을 주우며 나를 쳐다본다.'],choices:[
-    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'짐 주인이 여행복을 손질해 주고 음식을 나눠 주었다.'},
-    {label:'다음 숲길을 묻는다',detail:'은화 +14 · 모래 +4 · 방어 +4',effect:{coins:14,refill:true},result:'짐을 함께 주워 주자 주인이 은화를 쥐여 준다.'},
+    {label:'짐을 함께 들어 올린다',detail:'체력 20 회복',effect:{heal:20},flag:'helped-cart',result:'함께 수레를 들어 올렸다. 주인이 고맙다며 먹을 것을 나눠 준다.'},
+    {label:'짐을 주워 주고 길을 묻는다',detail:'은화 +14 · 모래 +4 · 방어 +4',effect:{coins:14,refill:true},result:'흩어진 짐을 주워 주자 주인이 은화를 쥐여 주고 지름길을 알려 준다.'},
   ]},
 ];
 
@@ -69,13 +67,20 @@ export const ENEMIES = {
 // Extra growth begins after summer, when the twelve-step route has supplied more loot.
 // Five difficulty levels. Only enemies change; the hero never gets permanent growth.
 // climb: extra enemy attack per season stage, so harder levels keep rising to the end.
-// Free-player survival targets (8 segments, no gems): 어려움 30–40%, 종말 under 10%.
+// Free-player survival targets (one story = four lands, no gems): 어려움 15–20%, 종말 under 5%.
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   {name:'보통',hp:1,attack:1,climb:.08},
-  {name:'어려움',hp:1.12,attack:1.24,climb:.12},
-  {name:'악몽',hp:1.18,attack:1.35,climb:.14},
-  {name:'종말',hp:1.22,attack:1.5,climb:.165}];
+  // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
+  // 2026-12-15 one story = four lands, so the step is steeper per land; ten nodes a land and mid-boss guardians (bot: ~16% / ~10% / ~4%).
+  {name:'어려움',hp:1.25,attack:1.63,climb:.16},
+  {name:'악몽',hp:1.28,attack:1.7,climb:.17},
+  // The second story's lands are harsher on their own, so its two levels use their own scale.
+  {name:'종말',hp:1.36,attack:1.86,climb:.18,two:{hp:1.26,attack:1.6,climb:.15}},
+  // 2026-12-15 (user): the second story offers only 종말 and 극악; 극악 opens after its 종말.
+  {name:'극악',hp:1.45,attack:2.0,climb:.2,partTwo:true,two:{hp:1.34,attack:1.76,climb:.17}}];
+// Highest difficulty of the first story, and the two of the second.
+export const PART_ONE_TOP=5,PART_TWO_LEVELS=[5,6];
 export const DEFAULT_DIFFICULTY=2;
 // Fight pace: enemies have more health and hit softer, so a fight lasts several exchanges
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
@@ -122,6 +127,26 @@ ENEMIES.winter.phaseTwo=[
  {name:'쌍서리 깃',multiplier:.7,hits:2},
 ];
 
+// 2026-12-15 (user: 보스 패턴 규칙을 알려 줘야): each guardian's habit in one line, shown on
+// its trail, on the title card before the fight, and on its health bar. The final demon too.
+export const BOSS_RULES={
+  spring:{rule:'꽃잎을 두르면 가시가 돋는다. 그때 때리면 되찔린다.',short:'꽃잎 = 가시'},
+  summer:{rule:'날개를 펼쳐 빛을 모으면 큰 섬광이 온다. 막거나 끊어라.',short:'빛 모으기 = 큰 섬광'},
+  autumn:{rule:'낙엽을 모으면 망령이 함께 덤빈다. 연타로 흩어라.',short:'낙엽 = 망령'},
+  winter:{rule:'반쯤 다치면 서리를 두르고, 막을 뚫는 날개를 친다.',short:'반쯤 다치면 막 뚫기'},
+  final:{rule:'가면이 갈라지면 시간이 거꾸로 돈다. 생명을 빨아들인다.',short:'가면 = 흡수'},
+};
+// The guardian's trail (flow v4 node 6), one line per land.
+export const BOSS_TRAILS=[
+ '부러진 나뭇가지마다 분홍 꽃잎이 박혀 있다. 꽃잎 끝이 가시처럼 단단하다.',
+ '협곡 벽에 그을린 자국이 길게 나 있다. 빛이 한 점에 모였다 터진 자리다.',
+ '낙엽 더미 아래서 작은 뼈들이 달그락거린다. 수호자가 깨운 것들이다.',
+ '눈 위에 날개 자국이 찍혀 있다. 끝으로 갈수록 얼음이 송곳처럼 서 있다.',
+ '빙하에 날개 자국이 더 깊게 패어 있다. 금이 간 자리마다 보랏빛이 샌다.',
+ '낙엽 아래 뼈가 전보다 많다. 관 모양으로 쌓여 있다.',
+ '협곡 벽의 그을음이 절반은 보랏빛이다.',
+ '꽃잎이 길 전체를 덮었다. 밟을 때마다 가시가 발을 찌른다.',
+];
 export const CHAPTERS = [{
   season: 'spring', title: '다시, 처음의 봄', location: '물레방앗간 마을', reverse: false,
   intro: '열세 살 봄, 시간의 탑에서 저주를 받았다. 스물세 살이 되어 탑 아래 마을에서 다시 길을 나선다.',
@@ -193,22 +218,22 @@ const seasonalStories = {
 // The lover, the curse's motive and the accident at 13 are left for the ending.
 export const STORY_BEATS=[
  {arrival:['탑 앞 언덕을 내려와 물레방앗간 마을에 들어선다. 열세 살 때 스승들과 지나간 마을인데, 아는 얼굴은 하나도 없다.','숲 어귀에 가시뿌리가 나와 길을 막는다고 한다. 약초사에게 숲 사정을 묻고 갈까, 바로 숲으로 들어갈까.'],
-  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트에 그려진 것과 같은 모양이다. 노트에는 그림만 있고 설명은 없다.','손끝에 새기면 능력 하나가 몸에 남는다. 대신 손끝이 상한다.'],
+  stone:['숲속 표석에 희미한 문양이 남아 있다. 스승의 노트 첫 장에 그려진 것과 같다. 그림 아래 한 줄만 적혀 있다. “조각은 넷. 계절마다 하나.”','손끝에 새기면 능력 하나가 몸에 남는다. 대신 손끝이 상한다.'],
   training:['꽃잎이 깔린 공터다. 수호자에게 가기 전에 손을 풀어 둔다.'],
-  camp:['큰 나무 너머에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다. 탑 꼭대기에서 본 것과 같은 색이다.','소매에 묶은 리본이 바람에 흔들린다.']},
+  camp:['큰 나무 너머에 꽃뿔 수호자가 서 있다. 뿔 사이에 보랏빛 조각이 박혀 있다. 열세 살 봄, 탑 꼭대기에서 나를 붙잡던 빛과 같은 색이다.','손끝의 문양이 조각 쪽으로 저릿하게 당긴다.']},
  {arrival:['여름의 땅. 협곡을 따라 수차가 줄지어 돌고, 사람들은 물을 긷는 데도 주문을 쓴다.','어디서 왔느냐고 묻는 사람은 없다. 소매의 리본은 벌써 볕에 색이 조금 바랬다.'],
   stone:['표석에 봄과 같은 문양이 있다. 그 옆에 거리의 주문 간판과 같은 문자가 새겨져 있다.','악마의 말을 옮겨 적은 문자라고 한다. 사람들이 쓰는 주문은 거기서 나왔다.'],
   training:['한낮의 공터. 축제 준비로 협곡 위에 등불 줄이 걸린다. 해가 지기 전에 손을 풀어 둔다.'],
-  camp:['협곡 위로 금빛 깃의 수호자가 내려앉는다. 깃 사이로 보랏빛이 비친다. 꽃뿔의 뿔에 있던 것과 같은 색이다.','밤이 되면 축제 불빛이 켜진다. 그 전에 끝내야 한다.']},
+  camp:['협곡 위로 금빛 깃의 수호자가 내려앉는다. 깃 사이로 보랏빛이 비친다. 꽃뿔의 뿔에 있던 것과 같은 색이다.','꽃뿔의 조각이 깨진 날 밤, 몸이 한결 가벼웠다. 두 번째 조각이다.']},
  {arrival:['가을의 땅. 언덕마다 풍차가 돌고, 기록실 창에서 종이 냄새가 난다.','사서가 누구를 찾느냐고 묻는다. 스승들의 이름을 댄다.'],
   stone:['표석 옆에 기록실의 옛 지도가 걸려 있다. 문양이 있는 자리마다 점이 찍혀 있다. 봄 숲, 여름 협곡, 이 언덕.','점 옆에 스승들의 이름과 아주 오래된 날짜가 적혀 있다. 이 표석은 스승들이 놓은 것이다.'],
   training:['낙엽 깔린 공터에서 노트를 편다. 지나온 표석의 문양을 차례로 따라 그려 본다. 아직 뜻은 모른다.'],
-  camp:['기록실 뒤뜰에 낙엽관의 수호자가 있다. 마른 가지로 엮은 관 한가운데 보랏빛 조각이 박혀 있다.','봄, 여름, 가을. 수호자마다 같은 조각이 있다.']},
+  camp:['기록실 뒤뜰에 낙엽관의 수호자가 있다. 마른 가지로 엮은 관 한가운데 보랏빛 조각이 박혀 있다.','봄, 여름, 가을. 조각이 하나 깨질 때마다 손끝의 문양이 식었다. 남은 것은 겨울 하나다.']},
  {arrival:['겨울의 땅. 눈 덮인 산길 끝에 관측소가 있다. 바람도 소리도 없다.','열세 살 봄, 탑 꼭대기의 공기가 이랬다. 아무것도 움직이지 않았다.'],
   stone:['관측소에 옛 연구자의 일지가 있다. 악마의 몸에서 떼어 낸 조각 넷을 수호자에게 박아 책을 지키게 했다고 적혀 있다.','조각이 수호자를 묶고, 수호자가 책을 지키고, 책이 악마를 탑에 묶는다.'],
   training:['눈밭에서 손을 푼다. 숨소리만 들린다. 소매의 리본만 눈 위에서 붉다.'],
-  camp:['서리날개의 수호자가 관측소 지붕에 앉아 있다. 날개 속에 네 번째 조각이 비친다.','이 책을 가져가면 무엇이 풀리는지는 아직 모른다.']},
- {arrival:['네 번째 책 마지막 장에 한 줄이 있다. “지나온 계절을 되짚어 탑으로 돌아오라.” 스승의 노트와 같은 글씨다.','스승들은 이 길을 먼저 다녀갔다. 같은 눈길인데 빙하가 훨씬 두꺼워졌다.'],
+  camp:['서리날개의 수호자가 관측소 지붕에 앉아 있다. 날개 속에 네 번째 조각이 비친다.','일지 마지막 장이 찢겨 있다. 남은 첫 줄만 읽힌다. “넷이 모두 깨지면 저주는”']},
+ {arrival:['몇 해가 지났다. 탑 꼭대기의 보랏빛 불이 커졌다는 소문이 마을까지 내려온다. 네 번째 책 마지막 장에 새 줄이 떠올라 있다. “지나온 계절을 되짚어 탑으로 돌아오라.”','스승의 노트와 같은 글씨다. 같은 눈길인데 빙하가 훨씬 두꺼워졌다.'],
   stone:['빙하 속에 다른 일지가 얼어 있다. 악마 쪽에서 적은 기록이다. 마법은 원래 그들의 것이었고, 인간이 빼앗았다고 한다.','이해는 된다. 그래도 내 시간을 가져간 것은 그쪽이다.'],
   training:['빙하 아래서 손을 푼다. 가방 안의 책 네 권이 무겁다.'],
   camp:['서리날개가 다시 길을 막는다. 날개 속 조각이 커져 날개 끝까지 금이 가 있다.','책을 가져간 뒤로 조각이 자랐다.']},
@@ -253,26 +278,31 @@ export const FORK_OPTIONS={
 // Pairs a fork can show (index stored per run in state.events). The last four hold a rest.
 export const FORK_PAIRS=[['skill','ability'],['skill','shard'],['ability','shard'],['skill','shop'],['ability','shop'],['shard','shop'],['rest','skill'],['rest','ability'],['rest','shard'],['rest','shop'],['rest','recharge']];
 const SPRING_BRIDGE=['돌다리 위에서 리본을 맨 소녀가 물에 뜬 꽃잎을 건지고 있다. 나를 보더니 고개를 갸웃한다. “어디서 본 것 같은데.”','숲에 간다고 하자 그녀는 리본 끝을 잘라 내 소매에 묶어 준다. “돌아오면 어느 길로 갔는지 말해 줘.”'];
-const SPRING_HERBALIST=['“탑 쪽 언덕에서 내려오는 사람은 처음 보네. 숲에 가려고? 요즘 가시뿌리가 길까지 나와. 안쪽의 꽃뿔 수호자도 사나워졌고.”','약초사가 말린 약초 한 묶음과 바늘쌈지를 꺼내 놓는다. “둘 중 하나는 챙겨 가.”'];
+const SPRING_HERBALIST=['약초사에게 숲 길을 묻는다. “숲 어귀까지 가시뿌리가 나와서 약초를 못 캐. 가는 길에 좀 치워 줘.”','약초사가 약초 한 묶음과 바늘쌈지를 꺼낸다. “빈손으로 보낼 순 없지.”'];
 STORY_BEATS[0].stone=STORY_BEATS[0].stone.slice(0,1);
 for(let stage=0;stage<ROUTE.length;stage++){
   const season=ROUTE[stage],data=seasonalStories[season],beat=STORY_BEATS[stage],reverse=stage>=4;
   const chapter=CHAPTERS[stage]??=(CHAPTERS[stage]={season,title:reverse?data.back:data.arrival,location:data.place,reverse});
   const fork=(title,location,text,background='forest')=>({type:'story',fork:true,location,title,background,text});
   const [land,deep]={spring:['숲','깊은 숲'],summer:['협곡','협곡 아래 물길'],autumn:['언덕','언덕 너머 들판'],winter:['설원','깊은 눈길']}[season];
-  const fight=(enemy,location,title)=>({type:'battle',enemy,background:'forest',location,title});
+  // 2026-12-16 (user: "개연성"): every fight opens with why it starts here, whatever foe turns up.
+  const fight=(enemy,location,title,intro)=>({type:'battle',enemy,background:'forest',location,title,...(intro?{intro}:{})});
   const first=stage===0
     ?{type:'story',location:'약초사의 뜰',title:'물레방앗간 마을',background:'village',npc:7,text:[beat.arrival[0],...SPRING_HERBALIST],choices:[
-      {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣었다.'},
-      {label:'여행복을 손봐 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 해진 소매와 단추를 단단히 꿰매 준다.'}]}
+      {label:'약초를 받는다',detail:'회복약 +1',effect:{potions:1},flag:'herbal-gift',result:'약초 묶음을 가방에 넣고 숲으로 향했다.'},
+      {label:'소매를 꿰매 달라고 한다',detail:'방어 +1',effect:{armor:1},flag:'mended-coat',result:'약초사가 소매를 단단히 꿰매 준다. 고맙다고 하고 숲으로 향했다.'}]}
     :fork(chapter.title,data.place,beat.arrival,'village');
   const nodes=[
     first,
-    {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척'),...(stage===0?{intro:'숲 입구에서 뿌리가 길을 막고 일어선다.'}:{})},
+    {...fight('thorn',stage===0?'숲의 입구':land+' 어귀',stage===0?'길을 막은 뿌리':'계절 속의 기척',land+' 어귀에 들어서자 길 앞에서 무언가가 몸을 일으킨다.'),...(stage===0?{intro:'숲 어귀, 약초사가 말한 가시뿌리가 땅을 뚫고 일어선다.'}:{})},
     stage===0?{...fork('물소리와 꽃잎','낮은 돌다리',SPRING_BRIDGE,'forest'),scene:'scene-spring-bridge',portrait:'former-lover'}:fork('오래된 표석','길가의 표석',beat.stone),
-    fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛'),
+    fight('mushroom',stage===0?'돌다리 너머의 숲':deep,stage===0?'이끼숲의 기척':'숲속에서 깜박이는 빛',stage===0?'돌다리를 건너 이끼숲에 들어서자 발밑이 꿈틀거린다.':deep+'에 들어서자 발밑이 꿈틀거린다.'),
     stage===0?fork('오래된 표석','숲속의 표석',beat.stone):{...fork(data.training,'길가의 작은 공터',beat.training),maybeEvent:true},
-    fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자'),
+    fight(stage===0?'needleRoot':'thorn',stage===0?'얽힌 가지의 길':land+'의 좁은 길','좁은 길의 그림자','좁은 길을 지나는데 무언가가 앞을 막아선다.'),
+    // 2026-12-15 (user: 계절 호흡을 길게, 수호자는 중간보스답게): the guardian's trail, with its
+    // rule in plain words, then one more fight before the camp.
+    {...fork('수호자의 흔적',stage===0?'꽃뿔이 지나간 길':data.bossPlace+' 아래',[BOSS_TRAILS[stage],'노트에 적어 둔다. '+BOSS_RULES[season].rule]),scene:'scene-'+season+'-trail'},
+    fight('mushroom',stage===0?'정원으로 가는 길':deep+' 끝','수호자 곁의 기척','수호자가 가까워지자 그 곁을 지키던 것이 달려든다.'),
     {...fork('수호자를 만나기 전에',stage===0?'오래된 나무 그늘':data.camp,beat.camp),camp:true},
     fight(season,stage===0?'꽃뿔의 정원':data.bossPlace,SEASONS[season].name+'의 수호자'),
   ];
@@ -280,6 +310,8 @@ for(let stage=0;stage<ROUTE.length;stage++){
   chapter.nodes=nodes;
 }
 // Node types of the 12-node layout before flow v3, to move old saves onto the new one.
+// Flow v4 (2026-12-15): 10 nodes a season. Old nodes 6 (camp) and 7 (guardian) move to 8 and 9.
+export const CAMP_HEAL=.3; // the camp before every guardian always mends this share of max HP first
 export const LEGACY_LAYOUT=['ssbsbsbssssb','sbsbsbssbssb'];
 
 // One line when a season's guardian falls, before the road moves on (story-arc threads:
@@ -309,7 +341,7 @@ export const SEASON_RULES=[
 ];
 // Which battle nodes hold a fiercer foe: the last fight before the guardian from the second land,
 // and two from the way back.
-export function ELITE_NODES(stage){return stage===0?[]:stage<4?[5]:[3,5];}
+export function ELITE_NODES(stage){return stage===0?[]:stage<4?[7]:[5,7];}
 export const ELITE={hp:1.2,attack:1.08,coins:8};
 export const LAND_CARDS=['첫 번째 땅','두 번째 땅','세 번째 땅','네 번째 땅','돌아오는 길','돌아오는 길','돌아오는 길','돌아오는 길'];
 
@@ -400,6 +432,15 @@ for(const [id,enemy] of Object.entries(ENEMIES)){
 // Epilogue (user-approved 2026-12-08: candidates A+B mixed, with the demon's last words).
 // Rules from docs/story/STORY_CORE.md: no numbers of years, the girl has no name,
 // and the lifted curse is shown, never stated.
+// 2026-12-15 (user): one story ends with the winter guardian. First person, plain facts.
+// Each line has its scene (app.js PART_ONE_SCENES). The tower's light is part 2's thread.
+export const ENDING_ONE={lines:[
+  '서리날개가 쓰러진다. 날개 속 네 번째 조각이 깨지고, 보랏빛 가루가 눈 위에 흩어진다.',
+  '가방 속 책 네 권이 한꺼번에 펼쳐진다. 찢긴 일지의 다음 줄이 마지막 장마다 적혀 있다. “넷이 모두 깨지면 저주는 탑 밖으로 나오지 못한다.”',
+  '손끝에 새긴 문양이 하나씩 식는다. 열세 살 봄부터 몸에 걸려 있던 무게가 빠져나간다.',
+  '관측소 창으로 멀리 탑이 보인다. 꼭대기에 보랏빛 불 하나가 남아 있다. 그곳의 시간은 아직 멈춰 있다.',
+  '눈길을 내려와 봄으로 향한다. 돌다리에 가면 그녀에게 할 말이 있다.'],
+  labels:['서리날개의 지붕','네 권의 책','눈 덮인 관측소','관측소의 창','봄으로 가는 길']};
 export const ENDING={
   lastWords:'빼앗은 것은 너희였지.',
   lines:[
@@ -410,3 +451,14 @@ export const ENDING={
     '그는 대답 대신 소매의 리본을 풀어 그녀 손에 쥐여 준다. 이번에는 길을 떠나지 않고, 다리를 건넌다.'
   ]
 };
+
+// 2026-12-15 (user: 겜이 너무 단조로워): every run draws one omen, a good side and a bad side together,
+// so no two runs play the same. Shown on the first season card and in the info window.
+export const OMENS={
+  redMoon:{name:'붉은 달',good:'보상 카드 한 장 더',bad:'적 공격 +15%'},
+  drySand:{name:'마른 모래',good:'기술 피해 +20%',bad:'모래 12칸'},
+  goldWind:{name:'금빛 바람',good:'은화 2배',bad:'적 체력 +12%'},
+  backflow:{name:'되감긴 물시계',good:'전투를 시작할 때 체력 8% 회복',bad:'쉬어도 절반만 회복'},
+};
+export const OMEN_KEYS=Object.keys(OMENS);
+export const OMEN_RULES={redMoonAttack:1.15,drySand:12,drySandBoost:.2,goldCoins:2,goldHp:1.12,backflowHeal:.08,backflowRest:.5};

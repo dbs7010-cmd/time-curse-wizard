@@ -1,0 +1,37 @@
+# Records the 3-minute boss demo in Chromium and keeps the video and screenshots as an artifact.
+# Manual or on pushes to the demo branch only. Public repository: standard runners are free.
+name: Boss demo capture
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/boss-demo-*']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 3001 --directory dist >/dev/null 2>&1 &
+          sleep 2
+          node scripts/capture-demo.mjs
+      # Keep the capture on its own branch (no code there), so it can be read without the artifact store.
+      - if: always()
+        run: |
+          rm -rf /tmp/cap && cp -r capture /tmp/cap && cd /tmp/cap
+          git init -q && git checkout -q -b claude/boss-demo-capture
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Boss demo capture for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/boss-demo-capture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boss-demo-capture
+          path: capture

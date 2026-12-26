@@ -4,6 +4,8 @@ import { ENEMIES, NORMAL_ENEMIES, CHAPTERS, DIFFICULTIES, DEFAULT_DIFFICULTY } f
 import { FREE_TALENTS } from '../src/services.js';
 
 export const SPRING_SAVE_KEY='tcw.spring-preview.run.v1';
+// A save that no longer reads is copied here before anything can overwrite it (a new run writes SPRING_SAVE_KEY).
+export const SPRING_UNREADABLE_KEY='tcw.spring-preview.run.v1.unreadable';
 export const SPRING_SETTINGS_KEY='tcw.spring-preview.settings.v1';
 export const MAX_PLAYABLE_STAGE=CHAPTERS.length-1;
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
@@ -11,9 +13,9 @@ const sameRun=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b))
 
 // Saves accept every talent; starting one is limited to the talents the player owns.
 const KNOWN=id=>Object.hasOwn(TALENTS,id);
-export function createSpringRun(seed,talent='mage',difficulty,owned=FREE_TALENTS) {
+export function createSpringRun(seed,talent='mage',difficulty,owned=FREE_TALENTS,part=1) {
   if(!owned.includes(talent))throw new Error('아직 열지 않은 재능이에요.');
-  return newRun(seed,talent,difficulty);
+  return newRun(seed,talent,difficulty,part===2?2:1);
 }
 
 export function encodeSpringSave(state,{enemyId=null}={}) {
@@ -21,7 +23,7 @@ export function encodeSpringSave(state,{enemyId=null}={}) {
   if(death)clean.scene='story';
   if(!KNOWN(clean.talent)||clean.stage>MAX_PLAYABLE_STAGE||!validRun(clean))throw new Error('여정을 저장할 수 없어요.');
   // Death's engine result is a new, empty run. Never serialize the defeated run.
-  if(death&&!sameRun(clean,newRun(clean.rng,clean.talent,clean.difficulty)))throw new Error('초기화된 여정만 저장할 수 있어요.');
+  if(death&&!sameRun(clean,newRun(clean.rng,clean.talent,clean.difficulty,clean.part===2?2:1)))throw new Error('초기화된 여정만 저장할 수 있어요.');
   return JSON.stringify({format:1,death,state:clean,enemyId:death?null:state.battle?.enemyId||enemyId});
 }
 
@@ -36,7 +38,7 @@ export function decodeSpringSave(raw) {
       if(!Number.isInteger(rng)||rng<=0||rng>0xffffffff||!KNOWN(talent))return null;
       const level=saved.state?.difficulty??DEFAULT_DIFFICULTY;
       if(!DIFFICULTIES[level]||!Number.isInteger(level))return null;
-      const state=newRun(rng,talent,level);state.scene='death';
+      const state=newRun(rng,talent,level,saved.state?.part===2?2:1);state.scene='death';
       return {state,enemyId:null};
     }
     const state=normalizeRun(saved.state);
