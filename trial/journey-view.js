@@ -201,14 +201,14 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
   }
   function ending(panel){
     const state=getState(),view=h('section','conclusion');
-    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title',partOf(state)===2?'다시, 되짚는 겨울':'다시, 첫 번째 봄'));{const sc=lastScore();if(sc?.total)view.append(h('p','run-score','이번 여정 점수 '+sc.total.toLocaleString('ko-KR')));}
+    if(state.scene==='death'){view.classList.add('death-view');view.append(h('p','death-line','쓰러졌다.'),h('p','death-line','모래시계가 다시 뒤집힌다.'),h('h2','death-title',partOf(state)===2?'다시, 되짚는 겨울':'다시, 첫 번째 봄'));{const sc=lastScore();if(sc?.total)view.append(h('p','run-score','점수 '+sc.total.toLocaleString('ko-KR')));}
       // 2026-12-26 (개발·홍보 시작): how far the run got, what felled it and one tell to watch, so the
       // next try starts with a plan; the device's best run stands beside this one.
       {const r=lastRecap();if(r){const box=h('div','run-recap');
-        if(r.where)box.append(h('p','recap-line','여기까지 왔어요 · '+r.where));
-        if(r.killer)box.append(h('p','recap-line','쓰러뜨린 적 · '+r.killer));
-        if(r.hint)box.append(h('p','recap-hint','다음엔 이 예고가 보이면 막아 보세요'+(r.hint.pierce?'. 막아도 일부는 뚫고 들어와요':'')+'. “'+r.hint.tell+'”'));
-        if(r.newBest)box.append(h('p','recap-best new','새 최고 기록이에요'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')));
+        if(r.where)box.append(h('p','recap-line',r.where));
+        if(r.killer)box.append(h('p','recap-line','적 · '+r.killer));
+        if(r.hint)box.append(h('p','recap-hint','막기 · “'+r.hint.tell+'”'+(r.hint.pierce?' (일부 관통)':'')));
+        if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')));
         if(box.childElementCount)view.append(box);}}}
     else if(state.scene==='threshold'){
       view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));

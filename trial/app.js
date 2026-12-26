@@ -169,9 +169,10 @@ if(journeyMode){
 function showHelp(){
   const c=dialog('안내');
   const part=(title,lines)=>{const box=h('section','help-part');box.append(h('h3','',title));for(const l of lines)box.append(h('p','',l));c.append(box);};
-  part('전투',['적의 예고 문장마다 맞는 대응이 달라요.','크게 내려치면 막고, 여러 번 빠르게 치면 피하거나 받아쳐요. 막기는 절반만 통해요.','힘을 모으면 두 번 이상 때려서 끊어요. 못 끊으면 다음 공격이 훨씬 세요.','껍질을 두르면 기본 공격이 덜 들어가요. 쌓은 상태를 쏟는 기술은 그대로 들어가요.','조합이 켜지면 기술 칸 위에 금색 버튼이 떠요.','기술은 모래시계의 모래를 써요(⧗1, ⧗2). 기본 공격은 공짜예요. 모래가 없으면 체력으로 치러요. 계절이 바뀌거나 수호자 앞 쉼터에서 모래시계를 뒤집으면 다시 차요.']);
-  part('보상',['전투가 끝나면 카드를 눌러 바로 고를 수 있어요.','새로고침은 첫 계절엔 무료, 이후엔 보석이 들어요. 고르지 않고 포기하면 최대 체력이 올라요.']);
-  part('죽으면',['모든 성장이 사라지고 첫 봄부터 다시 시작해요. 영구 능력치는 없어요.']);
+  // 2026-12-26 (사용자: 사용법이 크게 필요할까 · 단순하게): one short label per line, no sentences.
+  part('전투',['큰 공격 · 막기','빠른 연타 · 피하기','힘 모으기 · 두 번 때려 끊기','기술 · 모래 ⧗ 사용 · 기본 공격은 무료','금색 버튼 · 조합']);
+  part('보상',['새로고침 · 첫 계절 무료','포기 · 최대 체력 +']);
+  part('쓰러지면',['첫 봄부터 다시']);
 }
 
 function persist(next=state,enemyId=lastEnemyId){
@@ -621,12 +622,12 @@ function fitFrame(){
 // button is pressed (the press still does its job); the others end on any tap. Once per device.
 const GUIDE_KEY='tcw.coach.v1';
 const GUIDE=[
-  {id:'attack',when:s=>s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'기본 공격을 눌러 보세요',tap:true},
-  {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적이 다음에 할 행동이에요. 왼쪽 글자대로 대응하세요'},
-  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'묵직한 공격이 와요. 방어를 눌러 보세요',tap:true},
-  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술은 모래를 써요. 다 쓰면 체력으로 내요'},
-  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나를 고르세요. 꾹 누르면 설명이 나와요',tap:true},
-  {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길을 고르세요. 무엇이 나올지는 고른 뒤에 알아요',tap:true},
+  {id:'attack',when:s=>s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'눌러서 공격',tap:true},
+  {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적의 다음 행동 · 왼쪽 글자대로'},
+  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격 · 방어',tap:true},
+  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술은 모래 사용 · 없으면 체력'},
+  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나 고르기 · 꾹 눌러 설명',tap:true},
+  {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길 고르기',tap:true},
 ];
 const guideSeen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(GUIDE_KEY)||'[]'));}catch{return new Set();}})();
 let coach=null;
@@ -635,7 +636,8 @@ function placeCoach(){
   if(!coach)return;const el=document.querySelector(coach.selector);if(!el||!el.getClientRects().length){closeCoach(false);return;}
   const r=el.getBoundingClientRect(),pad=6,{ring,bubble}=coach;
   Object.assign(ring.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
-  const below=r.top<window.innerHeight*.45;bubble.dataset.side=below?'below':'above';
+  // 2026-12-26 (점검): above the target when there is room, so the bubble never covers the row under it.
+  const below=r.top-pad-12-bubble.offsetHeight<72;bubble.dataset.side=below?'below':'above';
   bubble.style.left=Math.max(12,Math.min(window.innerWidth-12-bubble.offsetWidth,r.left+r.width/2-bubble.offsetWidth/2))+'px';
   bubble.style.top=(below?r.bottom+pad+12:r.top-pad-12-bubble.offsetHeight)+'px';
 }
@@ -719,7 +721,7 @@ function render(){
   if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));{const mark=$('.trial-mark'),total=menu?0:chapter(state).nodes.length,at=menu?0:Math.min(state.node+1,total),label=menu?'':tower?'마지막':state.scene==='threshold'?'탑 앞':at+' / '+total;
     // v23 (user: 상단 진행 막대·보스 정보): a bar of the land's steps plus the text.
     mark.replaceChildren();if(label){const bar=h('span','mark-bar'),fill=h('span','mark-fill');fill.style.width=(tower||state.scene==='threshold'?100:Math.round(100*at/Math.max(1,total)))+'%';bar.append(fill);mark.append(bar,h('span','mark-text',label));}
-    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}{const gn=document.querySelector('.chapter-heading .game-name');if(gn)gn.hidden=!menu;}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();
@@ -752,7 +754,7 @@ let fallenShown=null;
 function renderFallen(panel){
   const fallKey=[state.seed,state.stage,state.node,revivesLeft(state)].join(':');
   const left=revivesLeft(state),used=REVIVE.max-left,cost=GEM_COSTS.revive[Math.min(used,GEM_COSTS.revive.length-1)],pass=refreshIncluded(profile);
-  const box=h('section','fallen');box.append(h('strong','fallen-title','쓰러졌다'),h('p','fallen-sub',left?'다시 일어설 수 있다 · 남은 기회 '+left+' / '+REVIVE.max:'더는 일어설 수 없다.'));
+  const box=h('section','fallen');box.append(h('strong','fallen-title','쓰러졌다'),h('p','fallen-sub',left?'남은 기회 '+left+' / '+REVIVE.max:'남은 기회 없음'));
   const row=h('div','fallen-actions');
   if(left){
     if(pass){const b=button('다시 일어서기 · 여행권','primary',()=>reviveWith('pass'));b.id='revive-pass';row.append(b);}
