@@ -160,9 +160,9 @@ if(journeyMode){
   const storeButton=button('','icon-button',()=>shop.show());storeButton.id='shop-open';storeButton.setAttribute('aria-label','상점');storeButton.append(icon('coin'));$('#settings-open').before(storeButton);
   bagButton=button('','icon-button',()=>journeyViews.bag(dialog('마법서와 기술')));bagButton.id='bag-open';bagButton.setAttribute('aria-label','마법서와 기술');bagButton.append(icon('book'));
   $('#settings-open').before(bagButton);
-  // Bottom tabs: shop, what I carry, record, guide, settings. They replace the small header icons.
+  // Bottom tabs: shop, what I carry, guide, settings (2026-12-26 사용자 '4개로 줄여': the battle log moved into 정보). They replace the small header icons.
   const bar=$('#tabbar');
-  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}}],['log','기록','clock',()=>$('#history-open').click()],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}const log=button('전투 기록','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }

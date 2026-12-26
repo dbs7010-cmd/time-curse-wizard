@@ -472,7 +472,7 @@ body[data-menu-step="prologue"] #battle-painting::after{content:'';position:abso
 
 /* v11: bottom tab bar and button-list settings */
 body[data-mode="journey"] #shop-open,body[data-mode="journey"] #bag-open,body[data-mode="journey"] #history-open,body[data-mode="journey"] #settings-open{display:none}
-.tabbar{position:sticky;bottom:0;z-index:40;flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(#101c19,#0b1411);border-top:1px solid #c9a95e55;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar{position:sticky;bottom:0;z-index:40;flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(#101c19,#0b1411);border-top:1px solid #c9a95e55;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .tabbar[hidden]{display:none}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:6px 2px;border:0;background:none;color:#d3c9a6;font-size:12.5px;font-weight:600;border-radius:6px;transition:background .15s,color .15s,transform .12s}
 .tab svg{width:26px;height:26px;color:#c9a95e;filter:drop-shadow(0 0 5px #c9a95e55)}
@@ -1242,3 +1242,4 @@ body:not([data-scene="menu"]) .prologue-ctl{display:none!important}
 .recap-best{margin:8px 0 0;font-size:12px;color:#a9a392}
 .recap-best.new{color:#f0d9a4;font-weight:600}
 @media (prefers-reduced-motion:reduce){.run-recap{animation:none;opacity:1}}
+.info-log{display:block;margin:14px auto 0}

@@ -26,9 +26,9 @@ async function perform(page,a){const panel='#action-panel',click=async sel=>{con
     case 'leave':await click('#leave-shop');break;case 'raise':await click('#raise-corpse');break;case 'tome':await page.locator('.tome-option').nth(a.index).click();break;
     case 'travel':await click('[data-travel]');break;case 'ascend':await click('[data-ascend]');break;default:throw new Error('unsupported '+a.type);}
   await ready(page);}
-const ALT={bag:'#bag-open',shop:'#shop-open',settings:'#settings-open',log:'#history-open'};
-async function tab(page,id,name){let t=page.locator(`#tabbar [data-tab="${id}"]`);if(!await t.isVisible().catch(()=>false))t=page.locator(ALT[id]||'#none');if(!await t.isVisible().catch(()=>false)){console.log('SKIP',name);return;}await t.click().catch(e=>report.errors.push(name+' '+String(e).slice(0,120)));await page.waitForTimeout(300);await shot(page,name,'tab '+id);
-  const d=page.locator('#details');if(await d.evaluate(x=>x.open).catch(()=>false))await page.locator('#dialog-close').click();await page.waitForTimeout(200);}
+async function tab(page,id,name){const ok=await page.evaluate(id=>{const t=document.querySelector(`#tabbar [data-tab="${id}"]`);if(!t)return false;t.click();return true;},id);if(!ok){console.log('SKIP',name);return;}
+  await page.waitForTimeout(400);await shot(page,name,'tab '+id);if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');}
+  await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
 try{
   const {page}=await open();
   await shot(page,'01-title');
@@ -42,7 +42,7 @@ try{
   while(n++<400){const s=await state(page);if(!s||['death','chapter','finale'].includes(s.scene))break;
     const key=s.scene+(s.scene==='reward'?(':'+(s.reward?.kind||'')):'')+(s.scene==='battle'&&(s.battle?.turn||0)>2?':mid':'');
     if(!seen.has(key)){seen.add(key);await shot(page,String(10+seen.size).padStart(2,'0')+'-'+key.replace(/[:]/g,'-'));
-      if(!seen.has('tabs')&&(await page.locator('#tabbar .tab, #shop-open').first().isVisible().catch(()=>false))){seen.add('tabs');await tab(page,'bag','40-tab-info');await tab(page,'shop','41-tab-shop');await tab(page,'log','42-tab-log');await tab(page,'help','43-tab-help');await tab(page,'settings','44-tab-settings');}}
+      if(!seen.has('tabs')&&s.scene==='reward'){seen.add('tabs');await tab(page,'bag','40-tab-info');await tab(page,'shop','41-tab-shop');await tab(page,'help','43-tab-help');await tab(page,'settings','44-tab-settings');}}
     const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}
   const s=await state(page);await shot(page,'50-end-'+(s?.scene||'none'));
   // A fall: hardest level, attack only, then the fallen window and the death screen.
