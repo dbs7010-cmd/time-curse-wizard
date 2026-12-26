@@ -39,8 +39,11 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     return {x:left+sprite.displayWidth*point[0],y:top+sprite.displayHeight*point[1]};
   }
 
+  // 2026-12-26 (UI 맞춤): numbers that land on one side close together stack upward instead of on top of each other.
+  const lanes={player:[],enemy:[]},columns0=h=>Math.min(h||1,3);
   function number(target,amount,{heal=false,critical=false,absorbed=0,hit=0,hits=1,label='',poison=false}={}){
-    const p=anchor(target),columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*80:0,blocked=!heal&&amount===0&&absorbed>0;
+    const now=performance.now(),lane=(lanes[target]=(lanes[target]||[]).filter(t=>now-t<700)).length;lanes[target].push(now);
+    const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:74)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*80:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
     const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'98px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));

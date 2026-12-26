@@ -1243,3 +1243,18 @@ body:not([data-scene="menu"]) .prologue-ctl{display:none!important}
 .recap-best.new{color:#f0d9a4;font-weight:600}
 @media (prefers-reduced-motion:reduce){.run-recap{animation:none;opacity:1}}
 .info-log{display:block;margin:14px auto 0}
+/* 2026-12-26 (UI 맞춤 점검, 폰 5크기 자동 검사): fit fixes. */
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{left:max(0px,calc(50vw - 240px));right:max(0px,calc(50vw - 240px))}
+body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){left:max(8px,calc(50vw - 232px));right:max(8px,calc(50vw - 232px))}
+body[data-mode="journey"] .boss-open{min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+body[data-mode="journey"] .boss-open[hidden]{display:none}
+@media (max-width:380px){body[data-mode="journey"] .boss-open{font-size:12px;padding:5px 8px}}
+body[data-mode="journey"] .herb-chip,body[data-mode="journey"] .sand-chip{min-height:32px}
+body[data-mode="journey"] .identity .status-item{min-height:28px}
+body[data-mode="journey"] .reward-option .reward-rarity{font-size:11px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{font-size:11px}
+.slot-caption{font-size:11px;min-height:13px}
+body[data-mode="journey"] .game-name{font-size:11px}
+body[data-mode="journey"] .text-button{min-width:44px}
+body[data-menu-step="prologue"] .prologue-skip{min-height:36px}
+@media (max-width:380px){body[data-mode="journey"] .identity .status-list{gap:4px}body[data-mode="journey"] .identity .status-item{padding:2px 5px}body[data-mode="journey"] .herb-chip,body[data-mode="journey"] .sand-chip{padding:2px 7px}}

@@ -634,7 +634,8 @@ let coach=null;
 function closeCoach(mark){if(!coach)return;if(mark){guideSeen.add(coach.id);try{localStorage.setItem(GUIDE_KEY,JSON.stringify([...guideSeen]));}catch{}}document.removeEventListener('pointerdown',coach.onDown,true);coach.layer.remove();coach=null;}
 function placeCoach(){
   if(!coach)return;const el=document.querySelector(coach.selector);if(!el||!el.getClientRects().length){closeCoach(false);return;}
-  const r=el.getBoundingClientRect(),pad=6,{ring,bubble}=coach;
+  // 2026-12-26 (UI 맞춤): a skill's ring takes its name too, so the outline never crosses the label.
+  const r=(el.closest('.skill-cell')||el).getBoundingClientRect(),pad=6,{ring,bubble}=coach;
   Object.assign(ring.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
   // 2026-12-26 (점검): above the target when there is room, so the bubble never covers the row under it.
   const below=r.top-pad-12-bubble.offsetHeight<72;bubble.dataset.side=below?'below':'above';
