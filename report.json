@@ -1,0 +1,380 @@
+[
+ {
+  "label": "mage-video",
+  "casts": [
+   {
+    "id": "fireball",
+    "ms": 1100,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "arcaneBolt",
+    "ms": 1733,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "iceLance",
+    "ms": 1812,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "comet",
+    "ms": 2191,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "guard",
+    "ms": 1387,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "potion",
+    "ms": 1040,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "fireball",
+    "ms": 1361,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   }
+  ],
+  "errors": [],
+  "clipped": [
+   "#floating-feedback.sr-only 9 피해"
+  ]
+ },
+ {
+  "label": "mage-slow",
+  "casts": [
+   {
+    "id": "fireball",
+    "ms": 2067,
+    "fps": 25,
+    "worstFrame": 83,
+    "longFrames": 9
+   },
+   {
+    "id": "arcaneBolt",
+    "ms": 2465,
+    "fps": 30,
+    "worstFrame": 83,
+    "longFrames": 8
+   },
+   {
+    "id": "iceLance",
+    "ms": 2552,
+    "fps": 29,
+    "worstFrame": 67,
+    "longFrames": 5
+   },
+   {
+    "id": "comet",
+    "ms": 2955,
+    "fps": 24,
+    "worstFrame": 83,
+    "longFrames": 16
+   },
+   {
+    "id": "guard",
+    "ms": 1877,
+    "fps": 24,
+    "worstFrame": 67,
+    "longFrames": 9
+   },
+   {
+    "id": "potion",
+    "ms": 1721,
+    "fps": 23,
+    "worstFrame": 83,
+    "longFrames": 11
+   },
+   {
+    "id": "fireball",
+    "ms": 1805,
+    "fps": 23,
+    "worstFrame": 117,
+    "longFrames": 10
+   }
+  ],
+  "errors": [],
+  "clipped": [
+   "#floating-feedback.sr-only 9 피해"
+  ]
+ },
+ {
+  "label": "spellblade-video",
+  "casts": [
+   {
+    "id": "arcslash",
+    "ms": 2593,
+    "fps": 60,
+    "worstFrame": 33,
+    "longFrames": 0
+   },
+   {
+    "id": "runeEdge",
+    "ms": 2117,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "flurry",
+    "ms": 2851,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "finishCut",
+    "ms": 1558,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "guard",
+    "ms": 1423,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "potion",
+    "ms": 1283,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "arcslash",
+    "ms": 3590,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   }
+  ],
+  "errors": [],
+  "clipped": [
+   "#floating-feedback.sr-only 1 회복"
+  ]
+ },
+ {
+  "label": "spellblade-slow",
+  "casts": [
+   {
+    "id": "arcslash",
+    "ms": 3725,
+    "fps": 28,
+    "worstFrame": 117,
+    "longFrames": 12
+   },
+   {
+    "id": "runeEdge",
+    "ms": 2618,
+    "fps": 30,
+    "worstFrame": 83,
+    "longFrames": 9
+   },
+   {
+    "id": "flurry",
+    "ms": 3505,
+    "fps": 30,
+    "worstFrame": 83,
+    "longFrames": 10
+   },
+   {
+    "id": "finishCut",
+    "ms": 1911,
+    "fps": 29,
+    "worstFrame": 83,
+    "longFrames": 3
+   },
+   {
+    "id": "guard",
+    "ms": 1758,
+    "fps": 29,
+    "worstFrame": 83,
+    "longFrames": 5
+   },
+   {
+    "id": "potion",
+    "ms": 1684,
+    "fps": 30,
+    "worstFrame": 83,
+    "longFrames": 4
+   },
+   {
+    "id": "arcslash",
+    "ms": 4238,
+    "fps": 31,
+    "worstFrame": 67,
+    "longFrames": 12
+   }
+  ],
+  "errors": [],
+  "clipped": [
+   "#floating-feedback.sr-only 1 회복"
+  ]
+ },
+ {
+  "label": "necromancer-video",
+  "casts": [
+   {
+    "id": "boneCharge",
+    "ms": 4986,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "darkBolt",
+    "ms": 3305,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "wispCall",
+    "ms": 4577,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "drainThread",
+    "ms": 3152,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "guard",
+    "skipped": true
+   },
+   {
+    "id": "potion",
+    "skipped": true
+   },
+   {
+    "id": "boneCharge",
+    "ms": 4635,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "darkBolt",
+    "ms": 3861,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "wispCall",
+    "ms": 1966,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   },
+   {
+    "id": "drainThread",
+    "ms": 3617,
+    "fps": 60,
+    "worstFrame": 17,
+    "longFrames": 0
+   }
+  ],
+  "errors": [],
+  "clipped": [
+   "#floating-feedback.sr-only 10 피해"
+  ]
+ },
+ {
+  "label": "necromancer-slow",
+  "casts": [
+   {
+    "id": "boneCharge",
+    "ms": 6454,
+    "fps": 26,
+    "worstFrame": 83,
+    "longFrames": 22
+   },
+   {
+    "id": "darkBolt",
+    "ms": 4767,
+    "fps": 21,
+    "worstFrame": 100,
+    "longFrames": 41
+   },
+   {
+    "id": "wispCall",
+    "ms": 6136,
+    "fps": 22,
+    "worstFrame": 83,
+    "longFrames": 50
+   },
+   {
+    "id": "drainThread",
+    "ms": 3947,
+    "fps": 22,
+    "worstFrame": 100,
+    "longFrames": 27
+   },
+   {
+    "id": "guard",
+    "skipped": true
+   },
+   {
+    "id": "potion",
+    "skipped": true
+   },
+   {
+    "id": "boneCharge",
+    "ms": 5521,
+    "fps": 28,
+    "worstFrame": 67,
+    "longFrames": 19
+   },
+   {
+    "id": "darkBolt",
+    "ms": 4805,
+    "fps": 23,
+    "worstFrame": 100,
+    "longFrames": 28
+   },
+   {
+    "id": "wispCall",
+    "ms": 2468,
+    "fps": 28,
+    "worstFrame": 83,
+    "longFrames": 5
+   },
+   {
+    "id": "drainThread",
+    "ms": 4262,
+    "fps": 29,
+    "worstFrame": 67,
+    "longFrames": 11
+   }
+  ],
+  "errors": [],
+  "clipped": [
+   "#floating-feedback.sr-only 10 피해"
+  ]
+ }
+]
