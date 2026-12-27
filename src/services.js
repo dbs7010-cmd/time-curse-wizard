@@ -40,7 +40,7 @@ export class CommerceServices {
     if(!['guardian','necromancer','alchemist'].includes(talent))return {status:'invalid',message:'유료 해금 대상 재능이 아닙니다.'};
     if(!this.ledger?.unlockTalent)return {status:'unavailable',message:'재능 해금 가격과 상점 연결을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
     try{const result=await this.ledger.unlockTalent({talent});if(!validProfile(result))return {status:'failed',message:'해금 권한을 확인하지 못했습니다.'};return {status:'unlocked',profile:normalizeProfile(result)};}
-    catch(_){return {status:'failed',message:'재능 해금을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
+    catch(_){return {status:'failed',message:'재능을 열지 못했어요. 보석 내역을 확인해 주세요.'};}
   }
   async dailyGems(profileNow=null){
     if(!this.ads||!this.ledger?.claimAdReward)return {status:'unavailable',message:'보석 광고를 준비하고 있습니다. 현재 여정은 그대로 계속할 수 있습니다.'};
@@ -69,7 +69,7 @@ export class CommerceServices {
   async gemRefresh(){
     if(!this.ledger?.spendGems)return {status:'unavailable',message:'보석 새로고침을 준비하고 있습니다. 보석은 차감되지 않습니다.'};
     try{const result=await this.ledger.spendGems({purpose:'reward-redraw',amount:GEM_COSTS.refresh});if(!result?.spent||!validProfile(result.profile))return {status:'failed',message:'보석 사용을 확인하지 못했습니다. 보상은 바뀌지 않았습니다.'};return {status:'spent',profile:normalizeProfile(result.profile)};}
-    catch(e){if(/not-enough/.test(String(e?.message)))return {status:'short',message:'보석이 모자라요.'};return {status:'failed',message:'보석 사용을 완료하지 못했습니다. 보석 내역을 확인해주세요.'};}
+    catch(e){if(/not-enough/.test(String(e?.message)))return {status:'short',message:'보석이 모자라요.'};return {status:'failed',message:'보석을 쓰지 못했어요. 보석 내역을 확인해 주세요.'};}
   }
   // Gems for achievements at an ending: only the server ledger grants them.
   async claimClear(runId){

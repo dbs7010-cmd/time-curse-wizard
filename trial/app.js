@@ -178,7 +178,7 @@ function showHelp(){
 function persist(next=state,enemyId=lastEnemyId){
   if(!journeyMode||demoMode||!next)return;
   try{const encoded=encodeSpringSave(next,{enemyId});const at=Date.now();localStorage.setItem(SPRING_SAVE_KEY,encoded);localStorage.setItem('tcw.saved-at',String(at));cloudSave(encoded,at);}
-  catch{notice='이 기기에 여정을 저장하지 못했어요. 창을 닫기 전에 저장 공간을 확인해주세요.';}
+  catch{notice='이 기기에 여정을 저장하지 못했어요. 창을 닫기 전에 저장 공간을 확인해 주세요.';}
 }
 function persistSettings(){if(journeyMode&&!demoMode)try{localStorage.setItem(SPRING_SETTINGS_KEY,JSON.stringify(settings));}catch{}}
 // The battle stage follows the screen height; refit it when the window changes size.
@@ -301,7 +301,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
-  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='기술 모래\n기술을 쓸 때마다 모래가 줄어요(⧗ 숫자만큼). 기본 공격·방어는 공짜.\n다 떨어지면 체력으로 대신 내요. 계절이 바뀌거나 쉼터에서 다시 차요.';chip.setAttribute('aria-label','기술 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word','기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
+  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='기술 모래\n기술을 쓰면 ⧗ 숫자만큼 모래가 줄어요. 기본 공격과 방어는 모래가 들지 않아요.\n모래가 없으면 체력으로 내요. 계절이 바뀌거나 쉼터에 들르면 다시 차요.';chip.setAttribute('aria-label','기술 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word','기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
@@ -327,7 +327,7 @@ function renderCorpses(){
     body.append(h('strong','corpse-name',(i===0?'앞 · ':'')+m.name));
     const bar=h('span','corpse-bar');const fill=h('span','corpse-fill');fill.style.width=Math.round(100*m.hp/m.maxHp)+'%';bar.append(fill);body.append(bar);
     // One short line: health and attack. The next move and trait are in the card's tooltip.
-    body.append(h('span','corpse-line',m.hp+'/'+m.maxHp+(m.shield?' +'+m.shield:'')+(dark?' · 탱킹':' · ⚔'+blow)));
+    body.append(h('span','corpse-line',m.hp+'/'+m.maxHp+(m.shield?' +'+m.shield:'')+(dark?' · 막기':' · ⚔'+blow)));
     card.append(body);
     const label=m.name+' 시체 Lv.'+m.level+' · 체력 '+m.hp+'/'+m.maxHp+(m.shield?' · 보호막 '+m.shield:'')+(dark?' · 어둠의 주술사 길에서는 공격하지 않고 피해를 대신 받는다':' · 공격 '+blow+' · 명령하면 '+next.name+(next.multiplier!==1?' (공격의 '+Math.round(next.multiplier*100)+'%'+((next.hits||1)>1?' ×'+next.hits:'')+')':''))+(trait?' · '+trait.name+': '+trait.text:'')+(i===0?' · 맨 앞에서 먼저 맞는다':'');
     card.setAttribute('aria-label',label);card.addEventListener('click',event=>{event.stopPropagation();showStatusTip(card,label);});
@@ -359,7 +359,7 @@ function renderLog(lines){
   }
   delete feed.dataset.prose;
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
-  if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 읽고 행동을 선택하세요.'));
+  if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 보고 행동을 고르세요.'));
 }
 function skillTip(id){
   const data=SKILLS[id];if(!data)return '';
@@ -536,7 +536,7 @@ function renderConclusion(panel){
     const more=h('div','reward-more'),mode=refreshMode(state,profile),free=mode!=='gems';
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
     const reroll=extra('clock','새로고침',mode==='pass'?'여행권 · 무료':free?'무료':'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
-    if(!free){reroll.title='보석 새로고침 · 가진 기술의 강화가 더 잘 나오고, 최소 하나는 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술의 강화가 더 잘 나오고 최소 하나는 나와요');}
+    if(!free){reroll.title='보석 새로고침 · 가진 기술 강화가 더 자주, 최소 하나 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술 강화가 더 자주, 최소 하나 나와요');}
     // No stat pick here: growth comes from levels, rewards are about rules.
     // Skipping the pick gives maximum health instead.
     const pass=extra('heart','포기','최대 체력 +20','reward-pass',()=>act({type:'restReward'}));pass.id='pass-reward';
@@ -547,7 +547,7 @@ function renderConclusion(panel){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 능력, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);
   }else{
-    view.append(h('span','eyebrow','봄의 마법서 획득'),h('h2','','숲이 길을 열었다'),h('p','','수호자 전투 시험을 마쳤습니다.'));
+    view.append(h('span','eyebrow','봄의 마법서 획득'),h('h2','','숲이 길을 열었다'),h('p','','수호자 전투 시험을 마쳤어요.'));
     const retry=button('한 번 더','primary',restart);retry.id='retry';view.append(retry);
   }
   if(notice)view.append(h('p','notice',notice));panel.append(view);
@@ -623,10 +623,10 @@ function fitFrame(){
 const GUIDE_KEY='tcw.coach.v1';
 const GUIDE=[
   {id:'attack',when:s=>s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'눌러서 공격',tap:true},
-  {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적의 다음 행동 · 왼쪽 글자대로'},
-  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격 · 방어',tap:true},
-  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술은 모래 사용 · 없으면 체력'},
-  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나 고르기 · 꾹 눌러 설명',tap:true},
+  {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적이 다음에 할 행동'},
+  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격이 와요 · 방어',tap:true},
+  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술은 모래를 써요 · 없으면 체력'},
+  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나를 골라요 · 꾹 누르면 설명',tap:true},
   {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길 고르기',tap:true},
 ];
 const guideSeen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(GUIDE_KEY)||'[]'));}catch{return new Set();}})();
@@ -904,7 +904,7 @@ function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMen
 $('#history-open').onclick=()=>{
   const content=dialog('전투 기록');
   if(!history.length&&state?.battle?.log.length){for(const line of state.battle.log)content.append(h('p','history-line',line));}
-  else if(!history.length)content.append(h('p','','아직 행동하지 않았습니다.'));
+  else if(!history.length)content.append(h('p','','아직 아무 행동도 하지 않았어요.'));
   for(const entry of history){content.append(h('p','history-line','T'+entry.turn+' · '+entry.lines.map(line=>line.text).join(' / ')));}
   // Achievements earned at endings on this device (gems for them are paid in the app).
   const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
@@ -937,7 +937,7 @@ $('#settings-open').onclick=()=>{
     const title=row('여정 선택으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
     // Restarting throws the whole run away, so it asks twice.
     const again=row('다시 시작하기',()=>{
-      if(again.dataset.sure!=='yes'){again.dataset.sure='yes';again.textContent='정말 처음부터? 한 번 더 누르면 이 여정이 사라져요';again.classList.add('danger');return;}
+      if(again.dataset.sure!=='yes'){again.dataset.sure='yes';again.textContent='처음부터 다시 할까요? 한 번 더 누르면 이 여정은 사라져요';again.classList.add('danger');return;}
       $('#details').close();void restart();
     });again.id='restart-run';
   }

@@ -23,7 +23,7 @@ try{
       if(!changed&&(registration.installing||registration.waiting)){
         if(note)note.textContent='새 버전을 준비하는 중…';
         await new Promise((resolve,reject)=>{
-          const timer=setTimeout(()=>reject(new Error('업데이트 연결을 확인해주세요.')),20000);
+          const timer=setTimeout(()=>reject(new Error('업데이트하려면 연결을 확인해 주세요.')),20000);
           navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});
         });
       }
