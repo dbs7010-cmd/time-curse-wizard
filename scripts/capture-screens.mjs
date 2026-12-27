@@ -42,6 +42,7 @@ async function perform(page,a){const panel='#action-panel',click=async sel=>{con
   await ready(page);}
 async function tab(page,id,name){const ok=await page.evaluate(id=>{const t=document.querySelector(`#tabbar [data-tab="${id}"]`);if(!t)return false;t.click();return true;},id);if(!ok){console.log('SKIP',name);return;}
   await page.waitForTimeout(400);await shot(page,name,'tab '+id);if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');}
+  if(id==='settings'&&await page.locator('#settings-help').count()){await page.locator('#settings-help').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,'43-settings-help','guide from settings');}
   await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
 try{
   const {page}=await open();

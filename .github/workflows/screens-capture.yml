@@ -23,7 +23,7 @@ jobs:
           for look in $LOOKS; do VIEWPORT=390x844 LOOK=$look OUT=screens/look-$look node scripts/capture-screens.mjs || true; done
         env:
           VIEWPORTS: '390x844'
-          LOOKS: 'a b'
+          LOOKS: ''
       - if: always()
         run: |
           rm -rf /tmp/v && cp -r screens /tmp/v && cd /tmp/v

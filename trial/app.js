@@ -76,8 +76,8 @@ function icon(name,glyph=false){
   svg.setAttribute('viewBox',glyph?'0 0 48 48':'0 0 24 24');svg.setAttribute('aria-hidden','true');
   if(glyph)svg.classList.add('spell-emblem');use.setAttribute('href',(glyph?GLYPHS:ICONS)+'#'+name);svg.append(use);return svg;
 }
-// 2026-12-28 (비주얼 업그레이드 시안): ?look=a or ?look=b previews a visual direction; no saved setting.
-{const look=new URL(location.href).searchParams.get('look');if(look==='a'||look==='b')document.body.dataset.look=look;}
+// 2026-12-28 (사용자 "A 양피지"): parchment and gold is the look. ?look=none shows the old one and ?look=b the other draft, for comparison only.
+{const look=new URL(location.href).searchParams.get('look');document.body.dataset.look=look==='none'?'':look==='b'?'b':'a';}
 const settings={muted:false,music:.16,effects:.45,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
 let restored=null;
 if(journeyMode&&!demoMode)try{
@@ -162,9 +162,9 @@ if(journeyMode){
   const storeButton=button('','icon-button',()=>shop.show());storeButton.id='shop-open';storeButton.setAttribute('aria-label','상점');storeButton.append(icon('coin'));$('#settings-open').before(storeButton);
   bagButton=button('','icon-button',()=>journeyViews.bag(dialog('마법서와 기술')));bagButton.id='bag-open';bagButton.setAttribute('aria-label','마법서와 기술');bagButton.append(icon('book'));
   $('#settings-open').before(bagButton);
-  // Bottom tabs: shop, what I carry, guide, settings (2026-12-26 사용자 '4개로 줄여': the battle log moved into 정보). They replace the small header icons.
+  // Bottom tabs: shop, what I carry, settings (2026-12-26 사용자 '4개로 줄여': the battle log moved into 정보; 2026-12-28 "A 양피지" 정리: 안내 moved into 설정). They replace the small header icons.
   const bar=$('#tabbar');
-  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}],['help','안내','eye',()=>showHelp()],['settings','설정','settings',()=>$('#settings-open').click()]]){
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }
@@ -517,7 +517,10 @@ function renderConclusion(panel){
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
       choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)&&!(id.startsWith('gear:')&&skillIconUrl(id))?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
-    });view.append(offers);
+    });
+    // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
+    {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
+    view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate?.type==='fusion'){
       // Fusion: pick one of the two legendary forms before confirming.
@@ -938,6 +941,7 @@ $('#settings-open').onclick=()=>{
   toggle('효과음',()=>settings.effects>0,on=>{settings.effects=on?.45:0;if(on)settings.muted=false;});
   toggle('전투 속도',()=>settings.fast,on=>{settings.fast=on;},'빠름','보통');
   toggle('움직임 줄이기',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
+  {const help=row('안내',()=>{$('#details').close();showHelp();});help.id='settings-help';}
   if(journeyMode&&state&&!demoMode){
     list.append(h('p','settings-group','여정'));
     const title=row('처음 화면으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';

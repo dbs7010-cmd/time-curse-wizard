@@ -1267,3 +1267,4 @@ body[data-mode="journey"] .setting-switch .setting-state{min-width:52px;padding:
 body[data-mode="journey"] .setting-switch[data-on="true"] .setting-state{background:#e3c77c;border-color:#e3c77c;color:#1d2a26}
 body[data-mode="journey"] .settings-group{margin:10px 2px 0;font-size:12px;letter-spacing:.12em;color:#b5bba9}
 body[data-mode="journey"][data-scene="menu"] .chapter-heading .game-name{display:none}
+body[data-mode="journey"] .tabbar{grid-template-columns:repeat(3,1fr)}
