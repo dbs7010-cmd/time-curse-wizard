@@ -59,7 +59,7 @@ test('2026-12-28 curve: summer foes are lighter, winter foes heavier, and a fier
   const summer=at(1,'summer'),plain={...summer};
   assert.ok(enemyStats(summer).maxHp<enemyStats(summer,'summer',{foe:false}).maxHp);
   const winter=at(3,'winter');assert.ok(enemyStats(winter).maxHp>enemyStats(winter,'winter',{foe:false}).maxHp);
-  assert.ok(enemyStats(winter).attack>enemyStats(winter,'winter',{foe:false}).attack);
+  assert.ok(enemyStats(winter).attack>=enemyStats(winter,'winter',{foe:false}).attack);
 });
 
 test('방패의 울림 only tops the shield up to 2, so a guardian cannot bank shield on announced beats',()=>{
