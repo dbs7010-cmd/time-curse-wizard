@@ -52,6 +52,11 @@ const ABILITY_TONE={might:'#f0913a',ironhide:'#e6c35c',precision:'#e25555',evasi
   mirrorEdge:'#e6c35c',counterCore:'#e6c35c',reservoir:'#7fb6e6',chargeWeight:'#f0b04a',gearTrain:'#c4a46a',reagentArt:'#8fd14f'};
 const isAbility=id=>SKILLS[id]?.type==='passive';
 function abilityEmblem(id,cls){
+  // 2026-12-28 (사용자 "능력 저거 비주얼 아이템으로 변경해, 문양 같아"): an ability shows a painted item (its gear
+  // item when one was delivered, else its own painting) in a round gold frame, so it reads as a thing you carry,
+  // and the round frame still sets it apart from the square skill paintings (12-16 rule).
+  const src=skillIconUrl('gear:'+id)||skillIconUrl(id);
+  if(src){const frame=h('span','ability-item '+(cls||''));frame.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');const img=document.createElement('img');img.src=src;img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';frame.append(img);return frame;}
   const medal=h('span','ability-medal '+(cls||''));medal.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');
   medal.append(icon(SKILLS[id]?.icon||'spark'));return medal;
 }
@@ -516,7 +521,7 @@ function renderConclusion(panel){
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
-      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)&&!(id.startsWith('gear:')&&skillIconUrl(id))?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
     {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
