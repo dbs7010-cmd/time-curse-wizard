@@ -1261,3 +1261,9 @@ body[data-menu-step="prologue"] .prologue-skip{min-height:36px}
 /* 2026-12-28 (UI·게임성 점검): the last two 10px labels. */
 body[data-mode="journey"] .enemy-status .status-item .st-name{font-size:11px}
 body[data-mode="journey"] .scene-label{font-size:11px}
+/* 2026-12-28 (설정 정리): name on the left, state on the right; small group labels. */
+body[data-mode="journey"] .setting-switch{display:flex;align-items:center;justify-content:space-between;text-align:left}
+body[data-mode="journey"] .setting-switch .setting-state{min-width:52px;padding:4px 10px;border-radius:999px;font-size:14px;text-align:center;background:#0f1a16;border:1px solid #c9a95e55;color:#cfc6a8}
+body[data-mode="journey"] .setting-switch[data-on="true"] .setting-state{background:#e3c77c;border-color:#e3c77c;color:#1d2a26}
+body[data-mode="journey"] .settings-group{margin:10px 2px 0;font-size:12px;letter-spacing:.12em;color:#b5bba9}
+body[data-mode="journey"][data-scene="menu"] .chapter-heading .game-name{display:none}

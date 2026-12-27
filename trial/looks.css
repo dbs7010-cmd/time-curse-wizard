@@ -1,0 +1,58 @@
+/* 2026-12-28 (사용자 "싹 비주얼 업그레이드"): two visual directions, previewed with ?look=a / ?look=b.
+   Nothing here applies unless body[data-look] is set, so the shipped look is unchanged until one is chosen. */
+
+/* ── A · 양피지와 황금: warm storybook. Parchment cards, gold buttons, soft rounded panels. ── */
+body[data-look="a"]{--a-gold:#e2bf6e;--a-gold2:#b88a3a;--a-ink:#2a1d0c;--a-parch:#f1e4c3;--a-parch2:#dcc896;--a-wood:#2a2117;--a-wood2:#1b150e}
+body[data-look="a"] .chapter-heading{background:linear-gradient(#2a2117f2,#1b150ef2)!important;border-bottom:1px solid #e2bf6e55}
+body[data-look="a"] .chapter-heading h1{color:#f6e6bd;letter-spacing:.04em}
+body[data-look="a"] dialog{background:linear-gradient(#2c2318,#1c160f)!important;border:1px solid var(--a-gold)!important;border-radius:18px!important;box-shadow:0 18px 40px #000a,inset 0 0 0 1px #ffffff0d}
+body[data-look="a"] dialog header{border-bottom-color:#e2bf6e44!important}
+body[data-look="a"] dialog h2{color:#f6e6bd;letter-spacing:.06em}
+body[data-look="a"] .primary,body[data-look="a"] .setting-button{background:linear-gradient(#ecd08a,#c69a48)!important;border:1px solid #f6e3a8!important;color:var(--a-ink)!important;border-radius:14px!important;font-weight:700;box-shadow:0 3px 0 #7a5a24,0 6px 14px #0006}
+body[data-look="a"] .setting-switch{background:#2f261b!important;color:#f6e6bd!important;border:1px solid #e2bf6e55!important;box-shadow:none}
+body[data-look="a"] .setting-switch .setting-state{background:#1b150e;border-color:#e2bf6e66;color:#dcc896}
+body[data-look="a"] .setting-switch[data-on="true"] .setting-state{background:var(--a-gold);color:var(--a-ink)}
+body[data-look="a"] .setting-button.danger{background:linear-gradient(#a8543f,#7b3526)!important;color:#fff3e6!important;border-color:#f0b49d!important}
+body[data-look="a"] .reward-options .reward-option{background:linear-gradient(var(--a-parch),var(--a-parch2))!important;border:2px solid var(--a-gold2)!important;border-radius:14px!important;color:var(--a-ink)!important;box-shadow:0 6px 16px #0007}
+body[data-look="a"] .reward-options .reward-option strong,body[data-look="a"] .reward-options .reward-option span{color:var(--a-ink)!important}
+body[data-look="a"] .reward-options .reward-option .reward-rarity{color:#8a5a1c!important;font-weight:700}
+body[data-look="a"] .reward-extra{background:#2f261b!important;border:1px solid #e2bf6e66!important;border-radius:12px!important}
+body[data-look="a"] .reward-extra svg{color:var(--a-gold)!important}
+body[data-look="a"] .tabbar{background:linear-gradient(#2a2117,#17120c)!important;border-top:1px solid #e2bf6e66!important}
+body[data-look="a"] .tabbar .tab{color:#dcc896}
+body[data-look="a"] .talent-card{border-radius:14px!important;border-color:#e2bf6e55!important;background:#2a2117!important}
+body[data-look="a"] .talent-card[aria-checked="true"]{border-color:var(--a-gold)!important;box-shadow:0 0 0 2px #e2bf6e88,0 0 22px #e2bf6e66!important}
+body[data-look="a"] .talent-card[aria-checked="true"] .talent-card-name{background:var(--a-gold)!important;color:var(--a-ink)!important}
+body[data-look="a"] .skill-grid .skill{border-radius:12px!important;border-color:#e2bf6e88!important}
+body[data-look="a"] #turn-log .prose-tell{background:#2c2318!important;border-color:#e2bf6e66!important;border-left-color:var(--a-gold)!important;border-radius:12px!important}
+body[data-look="a"] .herb-chip,body[data-look="a"] .sand-chip,body[data-look="a"] .identity .status-item{border-radius:999px!important}
+body[data-look="a"] .shop-buy{background:linear-gradient(#ecd08a,#c69a48)!important;color:var(--a-ink)!important;border-radius:12px!important}
+
+/* ── B · 밤하늘 유리: clean dark glass. Thin light borders, blur, one cool accent. ── */
+body[data-look="b"]{--b-acc:#7fd6e8;--b-acc2:#3c9fb4;--b-glass:rgba(14,22,30,.72);--b-line:rgba(170,220,235,.22)}
+body[data-look="b"] .chapter-heading{background:rgba(8,14,20,.6)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--b-line)}
+body[data-look="b"] .chapter-heading h1{font-weight:700;letter-spacing:.02em}
+body[data-look="b"] dialog{background:var(--b-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--b-line)!important;border-radius:22px!important;box-shadow:0 20px 50px #000b}
+body[data-look="b"] dialog::backdrop{background:rgba(2,6,10,.6)}
+body[data-look="b"] dialog header{border-bottom-color:var(--b-line)!important}
+body[data-look="b"] .primary{background:linear-gradient(#4fb6cb,#2f8597)!important;border:0!important;color:#06141a!important;border-radius:16px!important;font-weight:700;box-shadow:0 8px 20px #2f859755}
+body[data-look="b"] .setting-button{background:rgba(255,255,255,.04)!important;border:0!important;border-bottom:1px solid var(--b-line)!important;border-radius:0!important;box-shadow:none!important;color:#e8f3f6!important;font-weight:600}
+body[data-look="b"] .settings-list .setting-button:last-of-type{border-bottom:0!important}
+body[data-look="b"] .settings-list{border:1px solid var(--b-line);border-radius:16px;overflow:hidden;gap:0!important}
+body[data-look="b"] .setting-switch .setting-state{background:rgba(255,255,255,.06);border:1px solid var(--b-line);color:#a9c4cc}
+body[data-look="b"] .setting-switch[data-on="true"] .setting-state{background:var(--b-acc);border-color:var(--b-acc);color:#06141a}
+body[data-look="b"] .setting-button.danger{color:#ff9d8a!important;background:rgba(255,120,100,.08)!important}
+body[data-look="b"] .settings-group{color:#8fb3bd}
+body[data-look="b"] .reward-options .reward-option{background:linear-gradient(160deg,rgba(40,60,74,.85),rgba(12,20,28,.9))!important;border:1px solid var(--b-line)!important;border-radius:18px!important;box-shadow:0 10px 24px #0008,inset 0 1px 0 rgba(255,255,255,.08)}
+body[data-look="b"] .reward-options .reward-option .reward-rarity{color:var(--b-acc)!important}
+body[data-look="b"] .reward-extra{background:rgba(255,255,255,.04)!important;border:1px solid var(--b-line)!important;border-radius:14px!important}
+body[data-look="b"] .reward-extra svg{color:var(--b-acc)!important}
+body[data-look="b"] .tabbar{background:rgba(8,14,20,.7)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--b-line)!important}
+body[data-look="b"] .tabbar .tab{color:#a9c4cc}
+body[data-look="b"] .talent-card{border-radius:18px!important;border:1px solid var(--b-line)!important;background:rgba(14,22,30,.8)!important}
+body[data-look="b"] .talent-card[aria-checked="true"]{border-color:var(--b-acc)!important;box-shadow:0 0 0 2px #7fd6e866,0 0 24px #7fd6e855!important}
+body[data-look="b"] .talent-card[aria-checked="true"] .talent-card-name{background:var(--b-acc)!important;color:#06141a!important}
+body[data-look="b"] .skill-grid .skill{border-radius:16px!important;border-color:var(--b-line)!important}
+body[data-look="b"] #turn-log .prose-tell{background:rgba(14,22,30,.8)!important;border:1px solid var(--b-line)!important;border-left:3px solid var(--b-acc)!important;border-radius:14px!important}
+body[data-look="b"] .herb-chip,body[data-look="b"] .sand-chip,body[data-look="b"] .identity .status-item{border-radius:999px!important;background:rgba(255,255,255,.05)!important;border-color:var(--b-line)!important}
+body[data-look="b"] .shop-buy{background:linear-gradient(#4fb6cb,#2f8597)!important;color:#06141a!important;border-radius:14px!important;border:0!important}

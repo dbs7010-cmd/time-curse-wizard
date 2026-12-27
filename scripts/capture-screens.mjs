@@ -2,7 +2,7 @@
 // Plays trial/play.html with visible buttons and saves a picture and the visible text of each screen.
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
-const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'screens',PLAY=ROOT+'/trial/play.html?debug=1';
+const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'screens',PLAY=ROOT+'/trial/play.html?debug=1'+(process.env.LOOK?'&look='+process.env.LOOK:'');
 const [VW,VH]=(process.env.VIEWPORT||'390x844').split('x').map(Number);
 await mkdir(OUT,{recursive:true});
 const browser=await chromium.launch(),report={screens:[],errors:[]};

@@ -76,6 +76,8 @@ function icon(name,glyph=false){
   svg.setAttribute('viewBox',glyph?'0 0 48 48':'0 0 24 24');svg.setAttribute('aria-hidden','true');
   if(glyph)svg.classList.add('spell-emblem');use.setAttribute('href',(glyph?GLYPHS:ICONS)+'#'+name);svg.append(use);return svg;
 }
+// 2026-12-28 (비주얼 업그레이드 시안): ?look=a or ?look=b previews a visual direction; no saved setting.
+{const look=new URL(location.href).searchParams.get('look');if(look==='a'||look==='b')document.body.dataset.look=look;}
 const settings={muted:false,music:.16,effects:.45,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
 let restored=null;
 if(journeyMode&&!demoMode)try{
@@ -928,13 +930,17 @@ $('#history-open').onclick=()=>{
 $('#settings-open').onclick=()=>{
   const content=dialog('설정'),list=h('div','settings-list');content.append(list);
   const row=(text,run)=>{const b=button('','setting-button',()=>run(b));b.textContent=typeof text==='function'?text():text;b.dataset.label=b.textContent;list.append(b);return b;};
-  const toggle=(label,get,set)=>{const b=row(()=>label(get()),()=>{set(!get());b.textContent=label(get());sound.update(settings);persistSettings();void sound.unlock();});};
-  toggle(on=>on?'배경음악 끄기':'배경음악 켜기',()=>settings.music>0,on=>{settings.music=on?.16:0;if(on)settings.muted=false;});
-  toggle(on=>on?'효과음 끄기':'효과음 켜기',()=>settings.effects>0,on=>{settings.effects=on?.45:0;if(on)settings.muted=false;});
-  toggle(on=>on?'전투 속도 빠름':'전투 속도 보통',()=>settings.fast,on=>{settings.fast=on;});
-  toggle(on=>on?'움직임 줄이기 켬':'움직임 줄이기 끔',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
+  // 2026-12-28 (사용자 "자잘한 부분도 정리하고 깔끔하게"): each switch is its name with its state beside it,
+  // not an action label ("배경음악 끄기" read as if it were off). The duplicate 닫기 row is gone; × closes.
+  const toggle=(name,get,set,on='켬',off='끔')=>{const b=button('','setting-button setting-switch',()=>{set(!get());paint();sound.update(settings);persistSettings();void sound.unlock();});
+    const state=h('span','setting-state');b.append(h('span','setting-name',name),state);const paint=()=>{const v=get();state.textContent=v?on:off;b.dataset.on=String(v);b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',name+' '+(v?on:off));};paint();list.append(b);return b;};
+  toggle('배경음악',()=>settings.music>0,on=>{settings.music=on?.16:0;if(on)settings.muted=false;});
+  toggle('효과음',()=>settings.effects>0,on=>{settings.effects=on?.45:0;if(on)settings.muted=false;});
+  toggle('전투 속도',()=>settings.fast,on=>{settings.fast=on;},'빠름','보통');
+  toggle('움직임 줄이기',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
   if(journeyMode&&state&&!demoMode){
-    const title=row('여정 선택으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
+    list.append(h('p','settings-group','여정'));
+    const title=row('처음 화면으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
     // Restarting throws the whole run away, so it asks twice.
     const again=row('다시 시작하기',()=>{
       if(again.dataset.sure!=='yes'){again.dataset.sure='yes';again.textContent='처음부터 다시 할까요? 한 번 더 누르면 이 여정은 사라져요';again.classList.add('danger');return;}
@@ -943,6 +949,7 @@ $('#settings-open').onclick=()=>{
   }
   // App builds: sign out, and delete the account with its journey and rights (both stores require this).
   if(signIn.user&&!demoMode){
+    list.append(h('p','settings-group','계정'));
     row('로그아웃',async()=>{await account.signOut().catch(()=>{});signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
       if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제할까요? 여정·보석·구매 기록이 모두 사라져요';remove.classList.add('danger');return;}
@@ -950,7 +957,6 @@ $('#settings-open').onclick=()=>{
       catch{remove.textContent='삭제하지 못했어요. 연결을 확인하고 다시 눌러 주세요.';}
     });remove.id='delete-account';
   }
-  const close=row('닫기',()=>$('#details').close());close.classList.add('quiet');
 };
 document.addEventListener('keydown',event=>{
   if(event.repeat||busy||menu||$('#details').open||state?.scene!=='battle'||/INPUT|SELECT|TEXTAREA/.test(event.target.tagName))return;
