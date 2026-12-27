@@ -52,13 +52,16 @@ const ABILITY_TONE={might:'#f0913a',ironhide:'#e6c35c',precision:'#e25555',evasi
   mirrorEdge:'#e6c35c',counterCore:'#e6c35c',reservoir:'#7fb6e6',chargeWeight:'#f0b04a',gearTrain:'#c4a46a',reagentArt:'#8fd14f'};
 const isAbility=id=>SKILLS[id]?.type==='passive';
 const ABILITY_ITEM_ART={resonance:'gear:capacitor',precision:'gear:focusLens'};
-function abilityEmblem(id,cls){
+function abilityEmblem(id,cls,gain=0){
   // 2026-12-28 (사용자 "능력 저거 비주얼 아이템으로 변경해, 문양 같아"): an ability shows a painted item (its gear
   // item when one was delivered, else its own painting) in a round gold frame, so it reads as a thing you carry,
   // and the round frame still sets it apart from the square skill paintings (12-16 rule).
   // 공명 and 치명 had only a symbol painting; they borrow the unused items of two retired abilities (a glowing vial, a lens).
   const src=skillIconUrl(ABILITY_ITEM_ART[id]||'gear:'+id)||skillIconUrl(id);
-  if(src){const frame=h('span','ability-item '+(cls||''));frame.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');const img=document.createElement('img');img.src=src;img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';frame.append(img);return frame;}
+  if(src){const frame=h('span','ability-item '+(cls||''));frame.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');const img=document.createElement('img');img.src=src;img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';frame.append(img);
+    // 2026-12-28 (사용자 "능력치 + 1~3, 색으로 등급 나눠서"): how many levels this card adds, coloured by grade (+1 green, +2 blue, +3 purple).
+    if(gain>0){const g=Math.min(3,gain);frame.dataset.grade=String(g);const plus=h('span','ability-plus','+'+gain);const wrap=h('span','ability-wrap '+(cls||''));wrap.dataset.grade=String(g);frame.classList.remove(...String(cls||'').split(' ').filter(Boolean));wrap.append(frame,plus);return wrap;}
+    return frame;}
   const medal=h('span','ability-medal '+(cls||''));medal.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');
   medal.append(icon(SKILLS[id]?.icon||'spark'));return medal;
 }
@@ -465,8 +468,8 @@ function renderOpening(panel){
     const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
     choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
     // 2026-12-11 user: no effect line under the card; long-press shows it.
-    const copy=h('span');copy.append(h('strong','',data.title));choice.dataset.tip=data.skill||id;
-    choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+    const copy=h('span');copy.append(h('strong','',data.skill&&isAbility(data.skill)?SKILLS[data.skill].name:data.title));choice.dataset.tip=data.skill||id;
+    choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',data.next-(data.level||0)):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
   });
   view.append(offers);
   const more=h('div','reward-more');more.dataset.count='1';const used=(state.shardRoll||0)>=1;
@@ -523,7 +526,7 @@ function renderConclusion(panel){
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
-      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art'):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',Number.isInteger(data.next)?data.next-(data.level||0):1):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
     {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
