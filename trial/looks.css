@@ -78,6 +78,6 @@ body[data-look="b"][data-mode="journey"][data-scene="battle"] .skill-grid .skill
 body[data-look="b"][data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{color:#cfe6ec!important}
 body[data-look="b"][data-mode="journey"] .identity .status-item,body[data-look="b"][data-mode="journey"] .sand-chip,body[data-look="b"][data-mode="journey"] .herb-chip{background:rgba(255,255,255,.05)!important;border-color:var(--b-line)!important;color:#e8f3f6!important}
 body[data-look="b"][data-mode="journey"] .boss-open{background:rgba(255,120,100,.12)!important;color:#ffb8a8!important;border-color:rgba(255,140,120,.5)!important;border-radius:12px!important}
-body[data-look="a"][data-mode="journey"][data-overlay="true"] .conclusion{background:linear-gradient(#2c2318f2,#1c160ff2)!important;border:1px solid var(--a-gold)!important;border-radius:20px!important;box-shadow:0 14px 34px #000a!important}
+body[data-look="a"][data-mode="journey"][data-overlay="true"] #action-panel{background:linear-gradient(#2c2318f2,#1c160ff2)!important;border:1px solid var(--a-gold)!important;border-radius:20px!important;box-shadow:0 14px 34px #000a!important}
 body[data-look="a"][data-mode="journey"][data-overlay="true"] .conclusion>h2{color:#f6e6bd!important;letter-spacing:.06em}
-body[data-look="b"][data-mode="journey"][data-overlay="true"] .conclusion{background:var(--b-glass)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--b-line)!important;border-radius:22px!important}
+body[data-look="b"][data-mode="journey"][data-overlay="true"] #action-panel{background:var(--b-glass)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--b-line)!important;border-radius:22px!important}
