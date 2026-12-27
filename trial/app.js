@@ -51,11 +51,13 @@ const ABILITY_TONE={might:'#f0913a',ironhide:'#e6c35c',precision:'#e25555',evasi
   corpseLord:'#c9d6b4',corpseThrone:'#c9d6b4',resonance:'#8f9cf0',echoRune:'#8f9cf0',pairedRunes:'#8f9cf0',edgeDrive:'#d9e2ec',linkArt:'#d9e2ec',
   mirrorEdge:'#e6c35c',counterCore:'#e6c35c',reservoir:'#7fb6e6',chargeWeight:'#f0b04a',gearTrain:'#c4a46a',reagentArt:'#8fd14f'};
 const isAbility=id=>SKILLS[id]?.type==='passive';
+const ABILITY_ITEM_ART={resonance:'gear:capacitor',precision:'gear:focusLens'};
 function abilityEmblem(id,cls){
   // 2026-12-28 (사용자 "능력 저거 비주얼 아이템으로 변경해, 문양 같아"): an ability shows a painted item (its gear
   // item when one was delivered, else its own painting) in a round gold frame, so it reads as a thing you carry,
   // and the round frame still sets it apart from the square skill paintings (12-16 rule).
-  const src=skillIconUrl('gear:'+id)||skillIconUrl(id);
+  // 공명 and 치명 had only a symbol painting; they borrow the unused items of two retired abilities (a glowing vial, a lens).
+  const src=skillIconUrl(ABILITY_ITEM_ART[id]||'gear:'+id)||skillIconUrl(id);
   if(src){const frame=h('span','ability-item '+(cls||''));frame.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');const img=document.createElement('img');img.src=src;img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';frame.append(img);return frame;}
   const medal=h('span','ability-medal '+(cls||''));medal.style.setProperty('--tone',ABILITY_TONE[id]||'#c9b27a');
   medal.append(icon(SKILLS[id]?.icon||'spark'));return medal;
