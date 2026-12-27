@@ -175,10 +175,10 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     corpses=new Map();wisps=[];stopAllyIdle();
     const list=(encounter?.minions||[]).slice(0,3),slow=fx.lite();
     // Two or three stand in a staggered line: the one nearer the viewer lower, larger and drawn in front.
-    const slots=[{x:.47,t:.42,s:1},{x:.66,t:.12,s:.86},{x:.3,t:.7,s:1.08}];
+    const slots=[{x:.5,t:.2,s:1},{x:.69,t:.02,s:.86},{x:.33,t:.5,s:1.1}];
     list.forEach((m,i)=>{
       const raw=enemyKey(m.id,stage,false);if(!raw||!scene.textures.exists(raw))return;const key=undead(raw),slot=slots[i];
-      const base=Math.round(ground+(height-ground)*slot.t),box={w:200*slot.s,h:Math.min(height*.24,230)*slot.s},depth=5.2+slot.t;
+      const base=Math.round(ground+(height-ground)*slot.t),box={w:320*slot.s,h:Math.min(height*.34,330)*slot.s},depth=5.2+slot.t;
       const sprite=keep(scene.add.image(W*slot.x,base,key).setOrigin(.5,1).setFlipX(true).setDepth(depth));
       const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);sprite.setScale(scale).setData('scale',scale);
       const shadow=keep(scene.add.ellipse(sprite.x,base-2,sprite.displayWidth*.85,Math.max(14,sprite.displayWidth*.12),0x05080a,.5).setDepth(depth-.02));
