@@ -330,8 +330,8 @@ function renderStatus(){
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
     herb.disabled=busy||Boolean(why);herb.title=why||'약초 · 체력 '+potionHeal(state)+' 회복 · 해독';
     herb.setAttribute('aria-label','약초 '+state.player.potions+'개 · 체력 '+potionHeal(state)+' 회복');herb.dataset.skill='potion';
-    herb.append(icon('potion'),h('span','','약초 '+state.player.potions));states.append(herb);
-  }else{const herb=button('','herb-chip',()=>{});herb.disabled=true;herb.setAttribute('aria-label','약초 '+state.player.potions+'개');herb.append(icon('potion'),h('span','','약초 '+state.player.potions));states.append(herb);}
+    herb.append(icon('potion'),h('span','herb-word','약초'),h('span','',' '+state.player.potions));states.append(herb);
+  }else{const herb=button('','herb-chip',()=>{});herb.disabled=true;herb.setAttribute('aria-label','약초 '+state.player.potions+'개');herb.append(icon('potion'),h('span','herb-word','약초'),h('span','',' '+state.player.potions));states.append(herb);}
   name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));
   if(journeyMode&&(state.scene==='reward'||startShardOffers(state).length))player.append(slotBar(state,true));
 }

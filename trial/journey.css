@@ -1312,3 +1312,4 @@ body[data-mode="journey"] :is(p,strong,small){text-wrap:pretty}
   body[data-mode="journey"] #player-status .status-item,body[data-mode="journey"] #player-status :is(.herb-chip,.sand-chip){padding:2px 5px;font-size:12px;flex:none}
   body[data-mode="journey"] #player-status .identity h2{font-size:14px;white-space:nowrap}
 }
+@media (max-width:380px){body[data-mode="journey"] #player-status :is(.sand-word,.herb-word){display:none}}

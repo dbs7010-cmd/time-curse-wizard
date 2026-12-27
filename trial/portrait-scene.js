@@ -46,10 +46,10 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:96)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*150:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
-    const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
-    const minor=label&&typeof amount!=='string'?keep(scene.add.text(p.x+offset,p.y+4,label,{fontFamily:'Pretendard, sans-serif',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
+    const nx=Math.max(120,Math.min(W-120,p.x+offset));const text=keep(scene.add.text(nx,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
+    const minor=label&&typeof amount!=='string'?keep(scene.add.text(nx,p.y+4,label,{fontFamily:'Pretendard, sans-serif',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
     if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(critical?150:110),ease:'Back.easeOut'});}
-    if(critical&&!heal&&target==='enemy')fx.stars(p.x+offset,p.y-60);
+    if(critical&&!heal&&target==='enemy')fx.stars(nx,p.y-60);
     scene.tweens.add({targets:minor?[text,minor]:[text],...(motion()?{y:'-=46'}:{}),alpha:0,duration:motion()?380/speed():160,delay:motion()?300/speed():380,onComplete:()=>{discard(text);if(minor)discard(minor);}});
   }
 
