@@ -57,11 +57,10 @@ try{
   while(n++<400){const s=await state(page);if(!s||['death','chapter','finale'].includes(s.scene))break;
     const key=s.scene+(s.scene==='reward'?(':'+(s.reward?.kind||'')):'')+(s.scene==='battle'&&(s.battle?.turn||0)>2?':mid':'');
     if(!seen.has(key)){seen.add(key);await shot(page,String(10+seen.size).padStart(2,'0')+'-'+key.replace(/[:]/g,'-'));
-      if(s.scene==='reward'&&!seen.has('grades')&&await page.locator('#grade-odds').count()){seen.add('grades');
+      if(s.scene==='reward'&&!seen.has('grades')&&await page.locator('#action-panel .ability-wrap').count()>=2){seen.add('grades');
         // Preview only: dress the three cards as 일반 / 레어 / 레전더리 to show all grades in one shot.
         await page.evaluate(()=>{const names=['일반','레어','레전더리'];[...document.querySelectorAll('#action-panel .reward-option')].slice(0,3).forEach((c,i)=>{const g=String(i+1);c.dataset.grade=g;const t=c.querySelector('.reward-rarity');if(t)t.textContent=names[i];const w=c.querySelector('.ability-wrap');if(w){w.dataset.grade=g;w.querySelector('.ability-item').dataset.grade=g;w.querySelector('.ability-plus').textContent='+'+g;}});});
         await page.waitForTimeout(300);await shot(page,'17-grade-preview','grades preview');
-        await page.locator('#grade-odds').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,'18-grade-odds','grade odds');
         await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
       if(!seen.has('tabs')&&s.scene==='reward'){seen.add('tabs');await tab(page,'bag','40-tab-info');await tab(page,'shop','41-tab-shop');await tab(page,'help','43-tab-help');await tab(page,'settings','44-tab-settings');}}
     const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}

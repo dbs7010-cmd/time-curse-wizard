@@ -179,14 +179,14 @@ if(journeyMode){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }
-// 2026-12-28 (확률형 표시): ability grade odds now and with each refresh; labels only.
-function showGradeOdds(){
-  const c=dialog('능력 등급 확률'),steps=(state?.reward?.refreshes||0)+(state?.reward?.elite?1:0),table=h('div','grade-odds');
+// 2026-12-28 (사용자 "그건 안내칸있던거에 고지해"): ability grade odds, base and after each refresh, in 안내.
+function gradeOddsTable(){
+  const table=h('div','grade-odds');table.id='grade-odds-table';
   const row=(cells,cls='')=>{const r=h('div','grade-row '+cls);for(const t of cells)r.append(h('span','',t));table.append(r);};
   const pct=v=>Math.round(v*100)+'%';
-  row(['등급','지금','새로고침 1','2','3+'],'head');
-  for(const [key,name,plus,g] of [['common','일반','+1',1],['rare','레어','+2',2],['legend','레전더리','+3',3]]){const r=[name+' '+plus,pct(gradeOdds(steps)[key]),pct(gradeOdds(steps+1)[key]),pct(gradeOdds(steps+2)[key]),pct(gradeOdds(steps+3)[key])];row(r,'g'+g);}
-  c.append(table,h('p','grade-odds-note','능력 카드마다 따로 · 보석·무료 새로고침 같음 · 사나운 적 보상은 새로고침 1번만큼'));
+  row(['등급','기본','새로고침 1','2','3+'],'head');
+  for(const [key,name,plus,g] of [['common','일반','+1',1],['rare','레어','+2',2],['legend','레전더리','+3',3]])row([name+' '+plus,...[0,1,2,3].map(n=>pct(gradeOdds(n)[key]))],'g'+g);
+  return table;
 }
 function showHelp(){
   const c=dialog('안내');
@@ -195,6 +195,7 @@ function showHelp(){
   part('전투',['큰 공격 · 막기','빠른 연타 · 피하기','힘 모으기 · 두 번 때려 끊기','기술 · 모래 ⧗ 사용 · 기본 공격은 무료','금색 버튼 · 조합']);
   part('보상',['새로고침 · 첫 계절 무료','포기 · 최대 체력 +']);
   part('쓰러지면',['첫 봄부터 다시']);
+  {const box=h('section','help-part');box.append(h('h3','','능력 등급 확률'),gradeOddsTable(),h('p','grade-odds-note','능력 카드마다 · 무료·보석 새로고침 같음 · 사나운 적 보상은 새로고침 1번만큼 · 시간의 조각은 +3'));c.append(box);}
 }
 
 function persist(next=state,enemyId=lastEnemyId){
@@ -571,8 +572,6 @@ function renderConclusion(panel){
     more.append(reroll,pass);more.dataset.count='2';
     if(shop){const leave=button('행상과 헤어진다','primary shop-leave',()=>{void sound.effect('tap');act({type:'leave'});});leave.id='leave-shop';leave.disabled=busy;view.append(leave);}
     else if(!storyReward&&!state.reward.offers.some(id=>id.startsWith('path:')))view.append(more);
-    // 2026-12-28: refreshing raises the chance of better ability grades, and a refresh can cost gems, so the odds are one tap away.
-    if(!shop&&state.reward.offers.some(id=>EQUIPMENT[id])){const odds=button('확률','text-button grade-odds-open',()=>showGradeOdds());odds.id='grade-odds';view.append(odds);}
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 능력, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);
