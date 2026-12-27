@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5 } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5 } from './content.js';
 import { hasLine,linesOf,PATH_STARTS,guardChoices,GUARD_STANCES,SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
@@ -46,6 +46,16 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
 
+// Ability grades (ABILITY_GRADES): each ability card in a battle or story reward rolls 1 (일반), 2 (레어) or 3 (레전더리) levels.
+function rollGrades(state){
+  const r=state.reward;if(!r||!['item','legacy','skill'].includes(r.kind))return;
+  const odds=gradeOdds((r.refreshes||0)+(r.elite?1:0)),grades={};
+  // Its own hash of the run, place, refresh count and card, so the main random stream (and every recorded run) is untouched.
+  for(const id of r.offers)if(EQUIPMENT[id]){const roll=gradeRoll(state.id+'|'+state.rng+'|'+state.stage+'|'+state.node+'|'+(r.refreshes||0)+'|'+id);grades[id]=roll<odds.legend?3:roll<odds.legend+odds.rare?2:1;}
+  if(Object.keys(grades).length)r.grades=grades;else delete r.grades;
+}
+function gradeRoll(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return (h>>>0)/4294967296;}
+export function rewardGrade(state,id){const g=state.reward&&state.reward.kind!=='shop'?state.reward.grades?.[id]:null;return [1,2,3].includes(g)?g:1;}
 function random(state) {
   let x = state.rng >>> 0;
   x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
@@ -464,6 +474,7 @@ function win(state, events) {
   const node=currentNode(state),ordinal=chapter(state).nodes.slice(0,state.node+1).filter(n=>n.type==='battle').length;
   const kind=node.rewardKind||(boss||ordinal%2===1?'skill':'item');
   state.reward = { offers: offers(state,[],kind,state.battle.elite&&kind!=='item'?{ownedBoost:ELITE.ownedBoost}:{}),kind,boss,rerolls: 1,...(state.battle.elite?{elite:true}:{}) };
+  rollGrades(state);
   if(state.talent==='necromancer'){
     // Corpses that survive a battle grow stronger and mend a little.
     for(const m of state.minions||[]){m.shield=0;m.next=0;if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
@@ -723,7 +734,7 @@ function battleAction(state, id, events) {
 function proceed(state,{encounter,reward,skip},events){
   state.outcome=null;
   if(encounter)startBattle(state,encounter,events,true);
-  else if(reward){state.reward={offers:offers(state,[],reward),kind:reward,boss:false,rerolls:['skill','item'].includes(reward)?1:0,...(reward==='shop'?{sold:[]}:{}),...(skip?{skip}:{})};state.scene='reward';}
+  else if(reward){state.reward={offers:offers(state,[],reward),kind:reward,boss:false,rerolls:['skill','item'].includes(reward)?1:0,...(reward==='shop'?{sold:[]}:{}),...(skip?{skip}:{})};rollGrades(state);state.scene='reward';}
   else{state.node+=1+(skip||0);beginNode(state,events);}
 }
 export function step(previous, action) {
@@ -789,6 +800,7 @@ export function step(previous, action) {
     const corpse=state.reward.offers.includes(CORPSE_OFFER);
     state.reward.offers=offers(state,state.reward.offers,undefined,action.gems?{ownedBoost:GEM_REFRESH.ownedBoost}:{});
     if(corpse)state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];
+    state.reward.refreshes=Math.min(10,(state.reward.refreshes||0)+1);rollGrades(state);
     events.push({type:'choice'});
   } else if (action.type === 'take' || action.type === 'restReward') {
     if (state.scene !== 'reward' || !state.reward) throw new Error('이미 보상을 선택했어요.');
@@ -815,7 +827,7 @@ export function step(previous, action) {
       else{
       const reward=rewardInfo(state,id);if(!reward)throw new Error('존재하지 않는 보상이에요.');
       const skill=rewardSkill(id);
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<SPELLS[passive].maxLevel;n++)learnSkill(state,passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
       }
     }
@@ -918,6 +930,8 @@ export function validRun(s) {
     } else if (s.battle !== null) return false;
     if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
+    if(s.reward&&s.reward.refreshes!==undefined&&(!Number.isInteger(s.reward.refreshes)||s.reward.refreshes<0||s.reward.refreshes>10))return false;
+    if(s.reward&&s.reward.grades!==undefined&&(!s.reward.grades||typeof s.reward.grades!=='object'||Object.entries(s.reward.grades).some(([id,g])=>!EQUIPMENT[id]||!s.reward.offers.includes(id)||![1,2,3].includes(g))))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
     if (s.scene==='finale' && s.stage!==lastStage(s)) return false;

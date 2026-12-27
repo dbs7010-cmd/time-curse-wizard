@@ -86,6 +86,11 @@ export const DEFAULT_DIFFICULTY=2;
 // (about 7–10 turns) while the damage a hero takes over a whole fight stays similar.
 // A gem refresh makes upgrades of owned skills this many times likelier (free refreshes do not).
 export const GEM_REFRESH={ownedBoost:3};
+// 2026-12-28 (사용자 "능력치 + 1~3 · 일반~레어~레전더리 · 새로고침 하면 더 좋은 거 뜨게 확률"): an ability card from a
+// battle or story reward rolls its grade: 일반 +1 / 레어 +2 / 레전더리 +3 levels. Each refresh of that reward (free or gems),
+// and a fierce foe's reward, raises the rare and legendary chances up to a cap. Shown in game under 확률.
+export const ABILITY_GRADES={base:{rare:.25,legend:.05},step:{rare:.1,legend:.05},cap:{rare:.45,legend:.2}};
+export function gradeOdds(steps=0){const n=Math.max(0,Math.min(10,Math.floor(steps)||0)),{base,step,cap}=ABILITY_GRADES;const legend=Math.min(cap.legend,base.legend+step.legend*n),rare=Math.min(cap.rare,base.rare+step.rare*n);return {common:Math.round((1-rare-legend)*100)/100,rare,legend};}
 export const FIGHT_PACE={hp:2.6,attack:.55,firstHp:1.7,firstAttack:.5};
 export const ENCOUNTER_SCALING={normal:{hp:14,hpCurve:3,attack:2,attackCurve:2},guardian:{hp:35,hpCurve:9,attack:2,attackCurve:2}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).

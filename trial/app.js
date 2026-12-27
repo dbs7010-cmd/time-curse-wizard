@@ -3,7 +3,7 @@ import { comboActions, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engin
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { styleOf } from './talent-fx.js';
@@ -51,6 +51,7 @@ const ABILITY_TONE={might:'#f0913a',ironhide:'#e6c35c',precision:'#e25555',evasi
   corpseLord:'#c9d6b4',corpseThrone:'#c9d6b4',resonance:'#8f9cf0',echoRune:'#8f9cf0',pairedRunes:'#8f9cf0',edgeDrive:'#d9e2ec',linkArt:'#d9e2ec',
   mirrorEdge:'#e6c35c',counterCore:'#e6c35c',reservoir:'#7fb6e6',chargeWeight:'#f0b04a',gearTrain:'#c4a46a',reagentArt:'#8fd14f'};
 const isAbility=id=>SKILLS[id]?.type==='passive';
+const GRADE_NAMES={1:'일반',2:'레어',3:'레전더리'};
 const ABILITY_ITEM_ART={resonance:'gear:capacitor',precision:'gear:focusLens'};
 function abilityEmblem(id,cls,gain=0){
   // 2026-12-28 (사용자 "능력 저거 비주얼 아이템으로 변경해, 문양 같아"): an ability shows a painted item (its gear
@@ -177,6 +178,15 @@ if(journeyMode){
   for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
+}
+// 2026-12-28 (확률형 표시): ability grade odds now and with each refresh; labels only.
+function showGradeOdds(){
+  const c=dialog('능력 등급 확률'),steps=(state?.reward?.refreshes||0)+(state?.reward?.elite?1:0),table=h('div','grade-odds');
+  const row=(cells,cls='')=>{const r=h('div','grade-row '+cls);for(const t of cells)r.append(h('span','',t));table.append(r);};
+  const pct=v=>Math.round(v*100)+'%';
+  row(['등급','지금','새로고침 1','2','3+'],'head');
+  for(const [key,name,plus,g] of [['common','일반','+1',1],['rare','레어','+2',2],['legend','레전더리','+3',3]]){const r=[name+' '+plus,pct(gradeOdds(steps)[key]),pct(gradeOdds(steps+1)[key]),pct(gradeOdds(steps+2)[key]),pct(gradeOdds(steps+3)[key])];row(r,'g'+g);}
+  c.append(table,h('p','grade-odds-note','능력 카드마다 따로 · 보석·무료 새로고침 같음 · 사나운 적 보상은 새로고침 1번만큼'));
 }
 function showHelp(){
   const c=dialog('안내');
@@ -469,7 +479,8 @@ function renderOpening(panel){
     choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
     // 2026-12-11 user: no effect line under the card; long-press shows it.
     const copy=h('span');copy.append(h('strong','',data.skill&&isAbility(data.skill)?SKILLS[data.skill].name:data.title));choice.dataset.tip=data.skill||id;
-    choice.append(h('small','reward-rarity',data.skill?'능력 강화':'전투 시작'),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',data.next-(data.level||0)):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+    const gain=data.skill&&isAbility(data.skill)?Math.min(3,data.next-(data.level||0)):0;if(gain)choice.dataset.grade=String(gain);
+    choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:data.skill?'능력 강화':'전투 시작'),gain?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
   });
   view.append(offers);
   const more=h('div','reward-more');more.dataset.count='1';const used=(state.shardRoll||0)>=1;
@@ -526,7 +537,9 @@ function renderConclusion(panel){
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
-      choice.append(h('small','reward-rarity',tag),data.skill&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',Number.isInteger(data.next)?data.next-(data.level||0):1):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+      // 2026-12-28 (사용자 "위에 일반~레어~레전더리"): an ability card names its grade above the item.
+      const gain=data.skill&&isAbility(data.skill)?Math.min(3,Number.isInteger(data.next)?data.next-(data.level||0):1):0;if(gain)choice.dataset.grade=String(gain);
+      choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:tag),gain?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
     {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
@@ -558,6 +571,8 @@ function renderConclusion(panel){
     more.append(reroll,pass);more.dataset.count='2';
     if(shop){const leave=button('행상과 헤어진다','primary shop-leave',()=>{void sound.effect('tap');act({type:'leave'});});leave.id='leave-shop';leave.disabled=busy;view.append(leave);}
     else if(!storyReward&&!state.reward.offers.some(id=>id.startsWith('path:')))view.append(more);
+    // 2026-12-28: refreshing raises the chance of better ability grades, and a refresh can cost gems, so the odds are one tap away.
+    if(!shop&&state.reward.offers.some(id=>EQUIPMENT[id])){const odds=button('확률','text-button grade-odds-open',()=>showGradeOdds());odds.id='grade-odds';view.append(odds);}
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 능력, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);

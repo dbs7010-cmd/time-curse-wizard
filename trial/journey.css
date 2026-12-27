@@ -1281,3 +1281,25 @@ body[data-mode="journey"] .ability-plus{position:absolute;right:-8px;bottom:-4px
 body[data-mode="journey"] .ability-wrap[data-grade="1"] .ability-plus{background:#4f9a43}
 body[data-mode="journey"] .ability-wrap[data-grade="2"] .ability-plus{background:#2f7fd0}
 body[data-mode="journey"] .ability-wrap[data-grade="3"] .ability-plus{background:#8a4fd0}
+/* 2026-12-28 (사용자 "능력치마다 1~3으로 아이콘 다르게, 위에 일반~레어~레전더리"): each grade dresses the same item more richly. */
+body[data-mode="journey"] .ability-item[data-grade="2"] img{filter:saturate(1.15) brightness(1.06)}
+body[data-mode="journey"] .ability-item[data-grade="2"]{border-width:3px;background:radial-gradient(circle,#1d3a5a,#0a1420)}
+body[data-mode="journey"] .ability-wrap[data-grade="2"]::before{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px dashed #8cc4f7;opacity:.85;pointer-events:none}
+body[data-mode="journey"] .ability-item[data-grade="3"] img{filter:saturate(1.3) brightness(1.1) drop-shadow(0 0 4px #e6c35c)}
+body[data-mode="journey"] .ability-item[data-grade="3"]{border-width:3px;border-color:#e6c35c;background:radial-gradient(circle,#4a2a6a,#120a1c);box-shadow:0 0 0 2px #b77cf0,0 0 18px #b77cf0,0 0 30px #e6c35c66}
+body[data-mode="journey"] .ability-wrap[data-grade="3"]::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,#e6c35c,#b77cf0,#e6c35c,#b77cf0,#e6c35c);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:legend-spin 6s linear infinite;pointer-events:none}
+body[data-mode="journey"] .ability-wrap[data-grade="3"]::after{content:'✦';position:absolute;left:-6px;top:-6px;font-size:16px;color:#ffe9a8;text-shadow:0 0 6px #e6c35c;pointer-events:none}
+@keyframes legend-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"] .ability-wrap[data-grade="3"]::before{animation:none}}
+body[data-mode="journey"] .reward-option[data-grade="1"] .reward-rarity{color:#5f9a4f!important;font-weight:800}
+body[data-mode="journey"] .reward-option[data-grade="2"] .reward-rarity{color:#2f7fd0!important;font-weight:800}
+body[data-mode="journey"] .reward-option[data-grade="3"] .reward-rarity{color:#8a4fd0!important;font-weight:800;letter-spacing:.08em}
+body[data-mode="journey"] .reward-option[data-grade="3"]{box-shadow:0 0 0 1px #b77cf0,0 6px 18px #b77cf066!important}
+/* 2026-12-28 능력 등급 확률 표 */
+body[data-mode="journey"] .grade-odds{display:grid;gap:4px;margin:4px 0 8px}
+body[data-mode="journey"] .grade-row{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:4px;align-items:center;padding:7px 8px;border-radius:10px;background:#0f0b07;font-size:14px;font-variant-numeric:tabular-nums}
+body[data-mode="journey"] .grade-row span{text-align:center}body[data-mode="journey"] .grade-row span:first-child{text-align:left;font-weight:700}
+body[data-mode="journey"] .grade-row.head{background:none;font-size:12px;color:#b5bba9}
+body[data-mode="journey"] .grade-row.g1 span:first-child{color:#7cc46a}body[data-mode="journey"] .grade-row.g2 span:first-child{color:#5aa6ee}body[data-mode="journey"] .grade-row.g3 span:first-child{color:#c89af5}
+body[data-mode="journey"] .grade-odds-note{font-size:12px;color:#b5bba9;margin:4px 0 0}
+body[data-mode="journey"] .grade-odds-open{display:block;margin:6px auto 0;font-size:13px;color:#dcc896;text-decoration:underline;min-height:32px}

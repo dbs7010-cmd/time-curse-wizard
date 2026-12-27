@@ -323,8 +323,9 @@ export function rewardInfo(state,id) {
   }
   if(EQUIPMENT[id]){const item=EQUIPMENT[id],level=state.build.passives[item.passive]||0;if(item.retired||SKILLS[item.passive]?.retired||(item.talent!==state.talent&&item.talent!=='common')||level>=SKILLS[item.passive].maxLevel)return null;
     // An ability card: what it makes stronger, before → after.
-    const line=(level?passiveBrief(item.passive,level)+' → ':'새 능력 · ')+passiveBrief(item.passive,level+1);
-    return {...item,title:SKILLS[item.passive].name,type:'equipment',kind:'능력',rarity:'고급',skill:item.passive,level,text:line,brief:line};}
+    const g=state.reward&&state.reward.kind!=='shop'&&[1,2,3].includes(state.reward.grades?.[id])?state.reward.grades[id]:1,next=Math.min(SKILLS[item.passive].maxLevel,level+g);
+    const line=(level?passiveBrief(item.passive,level)+' → ':'새 능력 · ')+passiveBrief(item.passive,next);
+    return {...item,title:SKILLS[item.passive].name,type:'equipment',kind:'능력',rarity:'고급',skill:item.passive,level,next,grade:g,text:line,brief:line};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id);let data=SKILLS[key];if(!data)return null;
   const level=skillLevel(state,key),branchKey=rewardBranch(id),form=branchKey&&BRANCHES[key]?.[branchKey];
