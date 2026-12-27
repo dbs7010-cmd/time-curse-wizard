@@ -1258,3 +1258,6 @@ body[data-mode="journey"] .game-name{font-size:11px}
 body[data-mode="journey"] .text-button{min-width:44px}
 body[data-menu-step="prologue"] .prologue-skip{min-height:36px}
 @media (max-width:380px){body[data-mode="journey"] .identity .status-list{gap:4px}body[data-mode="journey"] .identity .status-item{padding:2px 5px}body[data-mode="journey"] .herb-chip,body[data-mode="journey"] .sand-chip{padding:2px 7px}}
+/* 2026-12-28 (UI·게임성 점검): the last two 10px labels. */
+body[data-mode="journey"] .enemy-status .status-item .st-name{font-size:11px}
+body[data-mode="journey"] .scene-label{font-size:11px}
