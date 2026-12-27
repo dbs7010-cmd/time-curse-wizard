@@ -85,24 +85,24 @@ export function createTalentFx(k){
   // On a slow phone (the scene runs under 40 fps) the extra particles drop to a third.
   const lite=()=>{const f=S()?.game?.loop?.actualFps;return typeof f==='number'&&f>0&&f<40;};
   async function fly(kind,color,{from=anchor('player','hand'),to=anchor('enemy'),ms=210,arc=36,wave=0,size=16}={}){
-    const s=S(),slow=lite(),flight=Math.max(260,Math.min(320,ms+70)),big=size*1.5;let body,core=null,mates=[];
+    const s=S(),slow=lite(),flight=Math.max(260,Math.min(320,ms+70)),big=size*2.6;let body,core=null,mates=[];
     const angle=Math.atan2(to.y-from.y,to.x-from.x);
-    if(kind==='shard'){body=keep(s.add.triangle(from.x,from.y,0,0,96,13,0,26,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));core=keep(s.add.triangle(from.x,from.y,0,0,70,6,0,12,0xffffff,1).setDepth(23));body.setRotation(angle);core.setRotation(angle);}
-    else if(kind==='vial'){body=keep(s.add.rectangle(from.x,from.y,24,36,color,1).setDepth(22).setStrokeStyle(4,0xfff4dc,.95));}
+    if(kind==='shard'){body=keep(s.add.triangle(from.x,from.y,0,0,190,22,0,44,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));core=keep(s.add.triangle(from.x,from.y,0,0,140,11,0,22,0xffffff,1).setDepth(23));body.setRotation(angle);core.setRotation(angle);}
+    else if(kind==='vial'){body=keep(s.add.rectangle(from.x,from.y,36,54,color,1).setDepth(22).setStrokeStyle(5,0xfff4dc,.95));}
     else{body=keep(s.add.circle(from.x,from.y,big,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));core=keep(s.add.circle(from.x,from.y,big*.45,0xffffff,1).setDepth(23));
       if(motion()&&!slow)mates=[0,1].map(()=>keep(s.add.circle(from.x,from.y,big*.32,0xffffff,.95).setDepth(23).setBlendMode(Phaser.BlendModes.ADD)));}
-    const halo=glow(from.x,from.y,big*2.6,color,.34,21);
-    if(motion()){const flash=glow(from.x,from.y,big*1.4,0xffffff,.8,24);fade(flash,140,{scale:2.4});}
+    const halo=glow(from.x,from.y,(kind==='shard'?60:big)*2.6,color,.42,21),bloom=glow(from.x,from.y,(kind==='shard'?60:big)*4.2,color,.16,20);
+    if(motion()){const flash=glow(from.x,from.y,Math.max(big,40)*1.4,0xffffff,.9,24);fade(flash,160,{scale:3});}
     const p={t:0};let n=0;
     await tween(p,{t:1,duration:flight,ease:kind==='shard'?'Quad.easeIn':'Sine.easeIn',onUpdate:()=>{
       const t=p.t,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*arc+Math.sin(t*Math.PI*3)*wave;
-      body.setPosition(x,y);halo.setPosition(x,y);if(core)core.setPosition(x,y);if(kind==='vial')body.setAngle(t*540);
+      body.setPosition(x,y);halo.setPosition(x,y);bloom.setPosition(x,y);if(core)core.setPosition(x,y);if(kind==='vial')body.setAngle(t*540);
       mates.forEach((m,i)=>{const a=t*Math.PI*6+i*Math.PI;m.setPosition(x+Math.cos(a)*big*1.3,y+Math.sin(a)*big*1.3);});
       if(!motion())return;n++;
-      if(!slow||n%3===0){const d=glow(x,y,big*.75,color,.5,20);fade(d,200,{scale:.25});}
-      if(kind==='shard'&&(!slow&&n%2===0)){const dust=keep(s.add.circle(x+(Math.random()-.5)*20,y+(Math.random()-.5)*20,2+Math.random()*2,0xffffff,.9).setDepth(22));tween(dust,{y:dust.y+30,alpha:0,duration:300}).then(()=>discard(dust));}
+      if(!slow||n%3===0){const d=glow(x,y,(kind==='shard'?34:big)*.8,color,.55,20);fade(d,240,{scale:.25});}
+      if(kind==='shard'&&!slow){for(let q=0;q<2;q++){const dust=keep(s.add.circle(x+(Math.random()-.5)*40,y+(Math.random()-.5)*40,3+Math.random()*3,0xffffff,.95).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));tween(dust,{y:dust.y+40,alpha:0,scale:.3,duration:340}).then(()=>discard(dust));}}
     }});
-    discard(body);discard(halo);if(core)discard(core);for(const m of mates)discard(m);
+    discard(body);discard(halo);discard(bloom);if(core)discard(core);for(const m of mates)discard(m);
   }
   // Spikes, bones or ice rising from the ground under the enemy.
   async function rise(color,{count=5,tall=150,spread=220,shape='spike'}={}){
@@ -127,6 +127,10 @@ export function createTalentFx(k){
     discard(g);
   }
   // A soft wash of the style's colour over the stage (a camera flash is too harsh for every cast).
+  function zoom(amount=1.06,ms=220){if(!motion())return;const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*amount);S().tweens.add({targets:cam,zoom:z,duration:duration(ms),ease:'Quad.easeOut'});}
+  // A burst of star shapes: critical hits.
+  function stars(x,y,color=0xffd27a){if(!motion())return;const s=S(),n=lite()?3:7;{const big=keep(s.add.star(x,y,8,40,110,0xfff2c0,1).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));big.setScale(.3);tween(big,{scale:1.6,angle:40,alpha:0,duration:320,ease:'Quad.easeOut'}).then(()=>discard(big));}
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.4,st=keep(s.add.star(x,y,5,9,22,Math.random()<.5?0xffffff:color,1).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));tween(st,{x:x+Math.cos(a)*220,y:y+Math.sin(a)*220,angle:180,scale:.4,alpha:0,duration:420,ease:'Quad.easeOut'}).then(()=>discard(st));}}
   function tint(color,ms=120,alpha=.22){if(!motion())return;const r=keep(S().add.rectangle(0,0,k.width,k.height(),color,alpha).setOrigin(0).setDepth(29).setBlendMode(Phaser.BlendModes.ADD));fade(r,ms*2);}
   // 2026-12-15 (user: 이펙트 대규모 업그레이드): every blow lands with sparks, a shockwave, a white
   // flash on the enemy, a short hit-stop, and for big blows a camera punch and a coloured wash.
@@ -162,7 +166,11 @@ export function createTalentFx(k){
     const e=k.actor('enemy');
     if(!motion())return;
     const land=FAMILY_LAND[style]||'spark';
-    {const pop=glow(to.x,to.y,big?70:46,color,.85,24);fade(pop,lite()?120:170,{scale:big?3.2:2.6});}
+    {const pop=glow(to.x,to.y,big?90:64,color,.9,24);fade(pop,lite()?120:180,{scale:big?3.6:3});}
+    // 2026-12-28 (user: "더 화려하게"): a wide shockwave in white and the element's colour, and a quick white flash.
+    void ring(to.x,to.y,0xffffff,{from:20,to:big?340:240,width:big?16:11,ms:big?300:240});
+    if(!lite())void ring(to.x,to.y,color,{from:40,to:big?400:290,width:big?10:7,ms:big?360:300});
+    tint(0xffffff,big?90:60,big?.34:.2);
     void ring(to.x,to.y,land==='dark'?color:0xffffff,{from:land==='dark'?(big?220:150):8,to:land==='dark'?10:big?200:130,width:big?10:6,ms:big?260:200});
     if(land==='spark'){sparks(to.x,to.y,color,{n:big?26:14,dist:big?260:170,size:big?9:7});embers(to.x,to.y,color,{n:big?16:8});}
     else if(land==='ice')debris(to.x,to.y,color,{n:big?16:9,shape:'shard',size:9,up:90});
@@ -173,8 +181,8 @@ export function createTalentFx(k){
     else if(land==='arcane'){sparks(to.x,to.y,color,{n:big?18:10,dist:big?220:140,size:5});void ring(to.x,to.y,color,{from:4,to:big?160:100,width:3,ms:420});}
     if(e?.visible){e.setTintFill(0xffffff);const s=e.getData('scale')||e.scaleX;e.setScale(s*1.04,s*.96);
       await wait(big?90:55);e.clearTint();e.setScale(s);}
-    if(big){tint(color,160,.3);shake(.02,220);const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*1.045);S().tweens.add({targets:cam,zoom:z,duration:duration(260),ease:'Quad.easeOut'});}
-    else shake(.006,90);
+    if(big){tint(color,160,.3);shake(.022,220);zoom(1.08,240);}
+    else shake(.009,100);
   }
   // Light gathering into the hero's hand before a spell.
   function gather(color){
@@ -310,5 +318,5 @@ export function createTalentFx(k){
     }});
   }
   function reset(){auras=[];frozenTint=false;stopPulse();}
-  return {attack,guard,pop,aura,reset,styleOf,impact,gather,heal};
+  return {attack,guard,pop,aura,reset,styleOf,impact,gather,heal,stars,zoom};
 }

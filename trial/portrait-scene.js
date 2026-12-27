@@ -46,9 +46,10 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:74)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*80:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
-    const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'98px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
+    const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
     const minor=label&&typeof amount!=='string'?keep(scene.add.text(p.x+offset,p.y+4,label,{fontFamily:'Pretendard, sans-serif',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
-    if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(110),ease:'Back.easeOut'});}
+    if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(critical?150:110),ease:'Back.easeOut'});}
+    if(critical&&!heal&&target==='enemy')fx.stars(p.x+offset,p.y-60);
     scene.tweens.add({targets:minor?[text,minor]:[text],...(motion()?{y:'-=46'}:{}),alpha:0,duration:motion()?380/speed():160,delay:motion()?300/speed():380,onComplete:()=>{discard(text);if(minor)discard(minor);}});
   }
 
@@ -111,7 +112,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const progress={t:0},frames=fxFrames('firebolt').length||1;
     // 2026-12-28: a bigger bolt, a flash at the hand and a trail of embers behind it.
     {const flash=keep(scene.add.circle(from.x,from.y,30,0xffffff,.8).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));scene.tweens.add({targets:flash,scale:2.4,alpha:0,duration:duration(140),onComplete:()=>discard(flash)});}
-    if(key)core.setScale(core.scaleX*1.3);
+    if(key)core.setScale(core.scaleX*2);glow.setRadius(70).setAlpha(.38);
     const slow=(scene.game.loop.actualFps||60)<40;let n=0;
     await tween(progress,{t:1,duration:260,ease:'Sine.easeIn',onUpdate:()=>{
       const t=progress.t,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*36;
@@ -282,7 +283,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
         onImpact();number(event.target,event.amount,event);
-        if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy)scene.cameras.main.flash(duration(90),120,20,10);}
+        if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy){scene.cameras.main.flash(duration(90),120,20,10);fx.zoom(1.06,220);}}
         await recoil(event.target,{heavy});
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
       }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});fx.heal(target);onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
