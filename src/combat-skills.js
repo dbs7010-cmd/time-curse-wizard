@@ -332,21 +332,21 @@ function enterLine(state,id){
     return;}
 }
 export function learnSkill(state,id,replace) {
-  const data=SKILLS[id];if(!data)throw new Error('알 수 없는 기술이에요.');
-  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&(data.type!=='active'||isTalentStart(id)||data.bound))throw new Error('이 재능의 기술이 아니에요.');
-  if(data.book&&!state.player.books.includes(data.book))throw new Error('아직 그 계절의 책을 찾지 못했어요.');
+  const data=SKILLS[id];if(!data)throw new Error('알 수 없는 기술');
+  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&(data.type!=='active'||isTalentStart(id)||data.bound))throw new Error('이 재능의 기술 아님');
+  if(data.book&&!state.player.books.includes(data.book))throw new Error('그 계절의 책 없음');
   if(data.type==='basic'){
     state.build.basics??={};
-    const level=state.build.basics[id]||1;if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
+    const level=state.build.basics[id]||1;if(level>=data.maxLevel)throw new Error('이미 최대 단계');
     state.build.basics[id]=level+1;state.supplies.guard+=3;
     return;
   }
   const pool=data.type==='passive'?state.build.passives:state.build.actives;
   const level=pool[id]||0;
-  if(level>=data.maxLevel)throw new Error('이미 최대로 다듬은 기술이에요.');
-  if(data.type==='passive'&&!level&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('능력은 6종까지 가질 수 있어요. 가진 능력은 계속 올릴 수 있어요.');
+  if(level>=data.maxLevel)throw new Error('이미 최대 단계');
+  if(data.type==='passive'&&!level&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('능력 최대 6종 · 가진 능력은 계속 강화');
   if(data.type==='active'&&!level&&Object.keys(pool).length>=ACTIVE_LIMIT){
-    if(!replace||replace===talentOf(state).start||!pool[replace])throw new Error('교체할 기존 기술을 먼저 골라주세요.');
+    if(!replace||replace===talentOf(state).start||!pool[replace])throw new Error('교체할 기술 먼저 선택');
     delete pool[replace];delete state.build.uses[replace];if(state.build.legend)delete state.build.legend[replace];if(state.build.branch)delete state.build.branch[replace];
   }
   pool[id]=level+1;

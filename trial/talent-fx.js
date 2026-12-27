@@ -82,8 +82,8 @@ export function createTalentFx(k){
   // core, a flash at the hand, a continuous trail in the element's colour and, per kind, its own shape:
   // orbs carry two orbiting sparks, shards are long lances shedding frost dust, vials spin.
   // Each flight lasts 0.26–0.32 s, so a cast stays inside about half a second.
-  // On a slow phone (the scene runs under 40 fps) the extra particles drop to a third.
-  const lite=()=>{const f=S()?.game?.loop?.actualFps;return typeof f==='number'&&f>0&&f<40;};
+  // On a slow phone (the stage falls well under its own frame rate) the extra particles drop to a third.
+  const lite=()=>{const loop=S()?.game?.loop,f=loop?.actualFps,t=loop?.targetFps||60;return typeof f==='number'&&f>0&&f<t*.72;};
   async function fly(kind,color,{from=anchor('player','hand'),to=anchor('enemy'),ms=210,arc=36,wave=0,size=16}={}){
     const s=S(),slow=lite(),flight=Math.max(260,Math.min(320,ms+70)),big=size*2.6;let body,core=null,mates=[];
     const angle=Math.atan2(to.y-from.y,to.x-from.x);
@@ -128,6 +128,25 @@ export function createTalentFx(k){
   }
   // A soft wash of the style's colour over the stage (a camera flash is too harsh for every cast).
   function zoom(amount=1.06,ms=220){if(!motion())return;const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*amount);S().tweens.add({targets:cam,zoom:z,duration:duration(ms),ease:'Quad.easeOut'});}
+  // A green claw of three strokes: a raised corpse's blow.
+  async function claw(x,y,color){
+    if(!motion())return;const s=S();
+    for(let i=0;i<3;i++){const g=keep(s.add.graphics().setDepth(25).setBlendMode(Phaser.BlendModes.ADD));const ox=(i-1)*34,len=170;
+      g.lineStyle(14,color,.5);g.lineBetween(x+ox-len*.35,y-len*.5,x+ox+len*.35,y+len*.5);g.lineStyle(5,0xffffff,1);g.lineBetween(x+ox-len*.35,y-len*.5,x+ox+len*.35,y+len*.5);
+      g.setScale(.2).setAlpha(1);tween(g,{scale:1,duration:90,delay:i*30,ease:'Quad.easeOut'}).then(()=>fade(g,160));}
+    await wait(120);await impact({x,y},color,false,'bone');
+  }
+  function burstMotes(x,y,color,{n=10,spread=160,rise=160}={}){
+    if(!motion())return;const s=S();if(lite())n=Math.ceil(n/3);
+    for(let i=0;i<n;i++){const m=keep(s.add.circle(x+(Math.random()-.5)*spread,y,3+Math.random()*4,Math.random()<.5?color:0x9be8c4,1).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
+      tween(m,{y:y-rise*(.6+Math.random()*.6),x:m.x+(Math.random()-.5)*40,alpha:0,duration:520+Math.random()*260,ease:'Sine.easeOut'}).then(()=>discard(m));}
+  }
+  // Life pulled back from the enemy to the hero: green motes along a curve (0.4 s).
+  function drain(color){
+    if(!motion())return;const from=anchor('enemy'),to=anchor('player','hand'),s=S(),n=lite()?4:10;
+    for(let i=0;i<n;i++){const m=keep(s.add.circle(from.x,from.y,4+Math.random()*3,color,1).setDepth(24).setBlendMode(Phaser.BlendModes.ADD));const p={t:0},bend=(Math.random()-.5)*160;
+      tween(p,{t:1,duration:380,delay:i*22,ease:'Sine.easeIn',onUpdate:()=>{const t=p.t;m.setPosition(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*(60+bend));}}).then(()=>discard(m));}
+  }
   // A burst of star shapes: critical hits.
   function stars(x,y,color=0xffd27a){if(!motion())return;const s=S(),n=lite()?3:7;{const big=keep(s.add.star(x,y,8,40,110,0xfff2c0,1).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));big.setScale(.3);tween(big,{scale:1.6,angle:40,alpha:0,duration:320,ease:'Quad.easeOut'}).then(()=>discard(big));}
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.4,st=keep(s.add.star(x,y,5,9,22,Math.random()<.5?0xffffff:color,1).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));tween(st,{x:x+Math.cos(a)*220,y:y+Math.sin(a)*220,angle:180,scale:.4,alpha:0,duration:420,ease:'Quad.easeOut'}).then(()=>discard(st));}}
@@ -235,7 +254,7 @@ export function createTalentFx(k){
       case 'thornBig':await rise(color,{count:8,tall:230,spread:300});shake(.012,150);break;
       case 'charge':void ring(to.x,to.y+70,color,{from:30,to:220,width:12,ms:260,squash:.35});shake(.012,150);break;
       case 'chargeBig':void ring(to.x,to.y+70,color,{from:30,to:300,width:16,ms:300,squash:.35});void ring(to.x,to.y,0xffd0a0,{from:20,to:200,width:10});tint(color,110);shake(.018,200);break;
-      case 'dark':await fly('orb',color,{size:15,ms:240,arc:80,wave:18});break;
+      case 'dark':await fly('orb',color,{size:15,ms:240,arc:80,wave:18});if(['drainThread','bloodPact','wither'].includes(spell))void drain(0x9be8c4);break;
       case 'bone':await rise(color,{count:4,tall:140,spread:180,shape:'bone'});break;
       case 'boneBig':await rise(color,{count:8,tall:210,spread:280,shape:'bone'});void ring(to.x,to.y,color,{to:240});shake(.014,170);break;
       case 'wisp':await fly('orb',color,{size:12,ms:260,arc:110,wave:30});break;
@@ -318,5 +337,5 @@ export function createTalentFx(k){
     }});
   }
   function reset(){auras=[];frozenTint=false;stopPulse();}
-  return {attack,guard,pop,aura,reset,styleOf,impact,gather,heal,stars,zoom};
+  return {attack,guard,pop,aura,reset,styleOf,impact,gather,heal,stars,zoom,claw,burstMotes,lite,ringAt:ring,flyFrom:(from,color,o={})=>fly('orb',color,{from,...o})};
 }

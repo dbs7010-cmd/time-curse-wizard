@@ -33,9 +33,9 @@ export const partOf=s=>s?.part===2?2:1;
 export const lastStage=s=>partOf(s)===2?CHAPTERS.length-1:PART_ONE_LAST;
 export const firstStage=s=>partOf(s)===2?PART_ONE_LAST+1:0;
 export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY, part = 1) {
-  if(!DIFFICULTIES[difficulty])throw new Error('존재하지 않는 난이도예요.');
+  if(!DIFFICULTIES[difficulty])throw new Error('없는 난이도');
   seed = (seed >>> 0) || 712423;
-  if(!TALENTS[talent])throw new Error('존재하지 않는 재능이에요.');
+  if(!TALENTS[talent])throw new Error('없는 재능');
   const base=TALENTS[talent];
   const state = {
     version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:6, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
@@ -180,7 +180,7 @@ export const GUARDIAN_BOOST={hp:1.3,attack:1.1};
 export const phaseAt=id=>id==='final'?.35:.5;
 export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=true}={}) {
   const base = ENEMIES[id];
-  if (!base) throw new Error('존재하지 않는 적이에요.');
+  if (!base) throw new Error('없는 적');
   const season=ROUTE[state.stage];
   const names={thorn:{spring:'뒤엉킨 가시뿌리',summer:'번지는 가시덩굴',autumn:'낙엽 속 가시뿌리',winter:'서리 감긴 가시뿌리'},mushroom:{spring:'이끼등불 버섯',summer:'초록등불 버섯',autumn:'낙엽등불 버섯',winter:'푸른등불 버섯'}};
   // Part 2 starts a fresh hero, so it scales like part 1 again; its foes are the later lands' own.
@@ -252,8 +252,8 @@ function effect(state, values = {}) {
 // 시간의 조각: an ability shard raises that ability three levels and gives its item stat;
 // a battle shard is kept and acts at the start of every battle.
 function applyShard(state,id,events){
-  const info=rewardInfo(state,id);if(!info)throw new Error('지금 고를 수 없는 조각이에요.');const ability=shardAbility(id);
-  if(ability){const pool=state.build.passives;if(!pool[ability]&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('능력은 6종까지 가질 수 있어요.');for(let n=0;n<SHARD_LEVELS&&(pool[ability]||0)<SPELLS[ability].maxLevel;n++)learnSkill(state,ability);}
+  const info=rewardInfo(state,id);if(!info)throw new Error('지금 고를 수 없는 조각');const ability=shardAbility(id);
+  if(ability){const pool=state.build.passives;if(!pool[ability]&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('능력 최대 6종');for(let n=0;n<SHARD_LEVELS&&(pool[ability]||0)<SPELLS[ability].maxLevel;n++)learnSkill(state,ability);}
   else effect(state,BATTLE_SHARDS[id.slice(6)].effect||{});
   state.shards=[...(state.shards||[]),id.slice(6)];events.push({type:'upgrade'});
 }
@@ -295,11 +295,11 @@ function beginNode(state, events) {
   // The camp before a guardian always mends first; the fork then offers more rest or the hourglass.
   if(raw?.camp&&!state.flags['camp:'+key]){state.flags['camp:'+key]=true;const before=state.player.hp;effect(state,{heal:Math.ceil(state.player.maxHp*CAMP_HEAL*(state.omen==='backflow'?OMEN_RULES.backflowRest:1))});const got=state.player.hp-before;if(got>0){state.lastResult='숨을 돌린다. 체력 +'+got+'.';events.push({type:'heal',amount:got});}}
   const node = currentNode(state);
-  if (!node) throw new Error('다음 장면을 찾지 못했어요.');
+  if (!node) throw new Error('다음 장면 없음');
   if (node.type === 'battle') {
     let id = state.pendingEnemy || node.enemy;
     if(!state.pendingEnemy&&state.stage>0&&NORMAL_ENEMIES.includes(id)){const all=SEASON_ROSTERS[ROUTE[state.stage]]||NORMAL_ENEMIES,met=Array.isArray(state.flags.met)?state.flags.met:[],fresh=all.filter(e=>!met.includes(e)),pool=fresh.length?fresh:all;id=pool[Math.floor(random(state)*pool.length)];state.flags.met=[...met.filter(e=>e!==id),id].slice(-40);}
-    if(id !== node.enemy && !node.alternates?.includes(id)&&!(state.stage>0&&NORMAL_ENEMIES.includes(id))) throw new Error('이 길에서 만날 수 없는 적이에요.');
+    if(id !== node.enemy && !node.alternates?.includes(id)&&!(state.stage>0&&NORMAL_ENEMIES.includes(id))) throw new Error('이 길에 없는 적');
     startBattle(state,id,events);
   } else state.scene = 'story';
 }
@@ -350,7 +350,7 @@ function choosePath(state,path){
 }
 function raiseCorpse(state,events,replace){
   state.minions??=[];
-  if(state.minions.length>=corpseLimit(state)){if(!Number.isInteger(replace)||!state.minions[replace])throw new Error('보낼 시체를 먼저 골라주세요.');state.minions.splice(replace,1);}
+  if(state.minions.length>=corpseLimit(state)){if(!Number.isInteger(replace)||!state.minions[replace])throw new Error('보낼 시체 먼저 선택');state.minions.splice(replace,1);}
   // A corpse's health follows the creature's own size, not the stretched fight length.
   // and the standard difficulty: a harder world does not hand out stronger corpses.
   const plain={...state,difficulty:DEFAULT_DIFFICULTY},e=enemyStats(plain,state.reward.corpse),size=Math.min(e.maxHp,Math.round(enemyStats(plain,state.reward.corpse,{paced:false}).maxHp*1.4)),hp=Math.max(1,Math.round(size*TALENT_RULES.corpseHp));
@@ -497,17 +497,17 @@ export function comboReady(state,id){
 }
 export const comboActions=state=>Object.keys(SPELLS).filter(id=>SPELLS[id].type==='combo'&&comboReady(state,id));
 export function actionAvailability(state, id) {
-  if (state.scene !== 'battle' || !state.battle) return '지금은 전투 중이 아니에요.';
-  if (id === 'guard') return state.supplies.guard>0?'':'이번 계절의 방어 횟수를 모두 썼어요.';
-  if (id === 'potion') return state.player.potions <= 0 ? '남은 약초가 없어요.' : state.player.hp >= state.player.maxHp && state.battle.poison === 0 ? '체력이 가득해요.' : '';
-  if (SPELLS[id]?.type==='combo') return comboReady(state,id)?'':'지금은 쓸 수 없어요.';
-  if (!knownSpells(state).includes(id)) return '아직 배우지 않은 마법이에요.';
+  if (state.scene !== 'battle' || !state.battle) return '전투 중 아님';
+  if (id === 'guard') return state.supplies.guard>0?'':'이번 계절 방어 소진';
+  if (id === 'potion') return state.player.potions <= 0 ? '약초 없음' : state.player.hp >= state.player.maxHp && state.battle.poison === 0 ? '체력 가득' : '';
+  if (SPELLS[id]?.type==='combo') return comboReady(state,id)?'':'지금 사용 불가';
+  if (!knownSpells(state).includes(id)) return '배우지 않은 마법';
   if (state.battle.cooldowns[id] > 0) return state.battle.cooldowns[id] + '턴 후 사용 가능';
-  if (sandShort(state,id)&&state.player.hp<=sandHp(state,id)) return '모래도 체력도 모자라요.';
-  if(SPELLS[id].healthCost&&state.player.hp<=SPELLS[id].healthCost)return '대가를 치를 체력이 부족해요.';
-  if(id==='mend'&&state.player.hp>=state.player.maxHp&&!state.battle.poison)return '체력이 가득해요.';
-  if((id==='corpseBlast'||id==='boneArmor')&&!(state.minions||[]).some(m=>m.hp>0))return '일으킨 시체가 없어요.';
-  if (id === 'bloom' && state.player.hp >= state.player.maxHp && !state.battle.poison) return '체력이 가득해요.';
+  if (sandShort(state,id)&&state.player.hp<=sandHp(state,id)) return '모래·체력 부족';
+  if(SPELLS[id].healthCost&&state.player.hp<=SPELLS[id].healthCost)return '대가로 낼 체력 부족';
+  if(id==='mend'&&state.player.hp>=state.player.maxHp&&!state.battle.poison)return '체력 가득';
+  if((id==='corpseBlast'||id==='boneArmor')&&!(state.minions||[]).some(m=>m.hp>0))return '일으킨 시체 없음';
+  if (id === 'bloom' && state.player.hp >= state.player.maxHp && !state.battle.poison) return '체력 가득';
   return '';
 }
 
@@ -590,7 +590,7 @@ function battleAction(state, id, events) {
    else if(strikes>=2&&b.eDevices>0){b.eDevices--;lines.push('잇단 일격에 장치 하나가 부서졌다.');}}
   if(quick){
     b.stanceGuard=guard;b.stanceCounter=counter;b.stanceSkip=skip;
-    b.turnLog=[{side:'hero',icon:SPELLS[id].icon,text:SPELLS[id].name+' · 즉시'},{side:'enemy',icon:'clock',text:'예고 유지 · 행동을 이어가세요'}];
+    b.turnLog=[{side:'hero',icon:SPELLS[id].icon,text:SPELLS[id].name+' · 즉시'},{side:'enemy',icon:'clock',text:'예고 유지 · 계속'}];
     b.log=[...b.log,...lines,'틈을 주지 않고 곧장 이어 간다.'].slice(-40);events.push({type:'quick'});return state;
   }
   if(priority){
@@ -742,16 +742,16 @@ export function step(previous, action) {
   const state = normalizeRun(previous), events = [];
   state.revision++;
   if(state.battle?.fallen){
-    if(action.type==='revive'){if(revivesLeft(state)<=0)throw new Error('더는 일어설 수 없어요.');state.revives=(state.revives||0)+1;state.battle.fallen=false;state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*reviveHp(state)));state.lastResult='다시 일어선다.';events.push({type:'revive',hp:state.player.hp,left:revivesLeft(state)});return {state,events};}
+    if(action.type==='revive'){if(revivesLeft(state)<=0)throw new Error('더는 일어설 수 없음');state.revives=(state.revives||0)+1;state.battle.fallen=false;state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*reviveHp(state)));state.lastResult='다시 일어선다.';events.push({type:'revive',hp:state.player.hp,left:revivesLeft(state)});return {state,events};}
     if(action.type==='giveUp')return {state:dieForGood(state,events),events};
-    throw new Error('쓰러졌어요. 일어서거나 여정을 내려놓아야 해요.');
+    throw new Error('쓰러짐 · 일어서기 또는 여정 내려놓기');
   }
-  if(action.type==='revive'||action.type==='giveUp')throw new Error('지금은 할 수 없어요.');
+  if(action.type==='revive'||action.type==='giveUp')throw new Error('지금 불가');
   if (action.type === 'choose') {
-    if (state.scene !== 'story') throw new Error('지금은 선택할 수 없어요.');
+    if (state.scene !== 'story') throw new Error('지금 선택 불가');
     const choice = currentNode(state)?.choices[action.index];
-    if (!choice||choice.legacy) throw new Error('존재하지 않는 선택이에요.');
-    if (choice.requires?.coins > state.player.coins) throw new Error('은화가 부족해요.');
+    if (!choice||choice.legacy) throw new Error('없는 선택');
+    if (choice.requires?.coins > state.player.coins) throw new Error('은화 부족');
     const before = {...state.player};
     effect(state, choice.effect);
     if(state.player.hp>before.hp)events.push({type:'heal',amount:state.player.hp-before.hp,hp:state.player.hp});
@@ -772,62 +772,62 @@ export function step(previous, action) {
     // Flow v3: no result screen. The choice leads straight to its reward or the next scene.
     proceed(state,state.outcome,events);
   } else if(action.type === 'rerollShard') {
-    if(!startShardOffers(state).length)throw new Error('지금은 조각을 고를 수 없어요.');
-    if((state.shardRoll||0)>=1)throw new Error('조각 새로고침은 한 번이에요.');
+    if(!startShardOffers(state).length)throw new Error('지금 조각 선택 불가');
+    if((state.shardRoll||0)>=1)throw new Error('조각 새로고침 1회');
     state.shardRoll=1;events.push({type:'choice'});
   } else if(action.type === 'startShard') {
-    const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금은 조각을 고를 수 없어요.');
+    const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금 조각 선택 불가');
     applyShard(state,id,events);
   } else if(action.type === 'continue') {
     // Flow v3 has no result screen: a stray 'continue' (older client, old test script) changes nothing.
     if(state.scene==='outcome')proceed(state,state.outcome,events);
   } else if (action.type === 'battle') {
-    if (state.scene !== 'battle') throw new Error('지금은 전투 중이 아니에요.');
+    if (state.scene !== 'battle') throw new Error('전투 중 아님');
     return { state: battleAction(state, action.id, events), events };
   } else if(action.type === 'raise') {
-    if(state.scene!=='reward'||!state.reward?.corpse||state.talent!=='necromancer')throw new Error('일으킬 시체가 없어요.');
-    if(state.reward.offers.includes(CORPSE_OFFER)||state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('시체 일으키기는 보상 카드에서 고르세요.');
+    if(state.scene!=='reward'||!state.reward?.corpse||state.talent!=='necromancer')throw new Error('일으킬 시체 없음');
+    if(state.reward.offers.includes(CORPSE_OFFER)||state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('시체 일으키기 · 보상 카드에서');
     raiseCorpse(state,events,action.replace);
   } else if(action.type === 'reroll') {
-    if(state.scene!=='reward'||!state.reward||['shop','train','passive','shard'].includes(state.reward.kind))throw new Error('지금은 보상을 바꿀 수 없어요.');
+    if(state.scene!=='reward'||!state.reward||['shop','train','passive','shard'].includes(state.reward.kind))throw new Error('지금 보상 변경 불가');
     // One free refresh per reward (first spring, or an active monthly pass); refreshes paid with gems are unlimited.
     if(!action.gems){
-      if((state.reward.rerolls??1)<1)throw new Error('무료 새로고침은 한 번이에요. 보석으로 더 바꿀 수 있어요.');
-      if(state.stage>0&&!action.adRewarded&&!action.paid)throw new Error('첫 번째 봄이 지나면 보석으로 바꿀 수 있어요. 현재 선물은 그대로 고를 수 있습니다.');
+      if((state.reward.rerolls??1)<1)throw new Error('무료 새로고침 1회 · 이후 보석');
+      if(state.stage>0&&!action.adRewarded&&!action.paid)throw new Error('첫 번째 봄 이후 보석으로 변경 · 지금 보상은 그대로 선택 가능');
       state.reward.rerolls=0;
     }
-    if(state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('길 고르기는 바꿀 수 없어요.');
+    if(state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('길 선택 변경 불가');
     const corpse=state.reward.offers.includes(CORPSE_OFFER);
     state.reward.offers=offers(state,state.reward.offers,undefined,action.gems?{ownedBoost:GEM_REFRESH.ownedBoost}:{});
     if(corpse)state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];
     state.reward.refreshes=Math.min(10,(state.reward.refreshes||0)+1);rollGrades(state);
     events.push({type:'choice'});
   } else if (action.type === 'take' || action.type === 'restReward') {
-    if (state.scene !== 'reward' || !state.reward) throw new Error('이미 보상을 선택했어요.');
+    if (state.scene !== 'reward' || !state.reward) throw new Error('이미 보상 선택함');
     const boss = state.reward.boss;
     if(state.reward.kind==='shop'){
-      if(action.type!=='take')throw new Error('상점에서는 물건을 고르거나 떠날 수 있어요.');
-      const id=state.reward.offers[action.index];if(!id||state.reward.sold.includes(action.index))throw new Error('이미 팔린 물건이에요.');
-      const price=shopPrice(id);if(state.player.coins<price)throw new Error('은화가 부족해요.');
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');learnSkill(state,EQUIPMENT[id].passive);state.inventory.push(id);}
-      else if(rewardSkill(id)){if(!rewardInfo(state,id))throw new Error('지금 배울 수 없는 패시브예요.');learnSkill(state,rewardSkill(id));}
+      if(action.type!=='take')throw new Error('상점 · 물건 고르기 또는 떠나기');
+      const id=state.reward.offers[action.index];if(!id||state.reward.sold.includes(action.index))throw new Error('이미 팔림');
+      const price=shopPrice(id);if(state.player.coins<price)throw new Error('은화 부족');
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');learnSkill(state,EQUIPMENT[id].passive);state.inventory.push(id);}
+      else if(rewardSkill(id)){if(!rewardInfo(state,id))throw new Error('지금 배울 수 없는 패시브');learnSkill(state,rewardSkill(id));}
       else{effect(state,REWARDS[id].effect);if(id!=='potion')state.perks.push(id);}
       state.player.coins-=price;state.reward.sold.push(action.index);
       events.push({type:'reward'});if(id==='potion')events.push({type:'itemGain',amount:1});
       return {state,events};
     }
-    if(action.type==='restReward'&&STORY_REWARDS.includes(state.reward.kind))throw new Error('지금은 호흡을 고를 수 없어요.');
+    if(action.type==='restReward'&&STORY_REWARDS.includes(state.reward.kind))throw new Error('지금 호흡 선택 불가');
     if(action.type==='restReward')effect(state,{maxHp:20,heal:20});
     else{
       const id=state.reward.offers[action.index];
       if(id===CORPSE_OFFER){raiseCorpse(state,events,Number.isInteger(action.replace)?action.replace:weakestCorpse(state));}
       else if(id?.startsWith('shard:'))applyShard(state,id,events);
-      else if(id?.startsWith('guardForm:')){if(!rewardInfo(state,id))throw new Error('지금은 그 방어로 바꿀 수 없어요.');state.build.guard=id.slice(10);events.push({type:'upgrade'});}
-      else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금은 길을 고를 수 없어요.');choosePath(state,id.slice(5));if(state.reward.corpse)raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
+      else if(id?.startsWith('guardForm:')){if(!rewardInfo(state,id))throw new Error('지금 그 방어로 변경 불가');state.build.guard=id.slice(10);events.push({type:'upgrade'});}
+      else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금 길 선택 불가');choosePath(state,id.slice(5));if(state.reward.corpse)raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
       else{
-      const reward=rewardInfo(state,id);if(!reward)throw new Error('존재하지 않는 보상이에요.');
+      const reward=rewardInfo(state,id);if(!reward)throw new Error('없는 보상');
       const skill=rewardSkill(id);
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비예요.');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<SPELLS[passive].maxLevel;n++)learnSkill(state,passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<SPELLS[passive].maxLevel;n++)learnSkill(state,passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
       }
     }
@@ -848,30 +848,30 @@ export function step(previous, action) {
       state.scene = 'chapter';state.tomes={offers:tomeOffers(state),taken:false};
     } else { state.node+=1+skipAfter; beginNode(state, events); }
   } else if (action.type === 'leave') {
-    if(state.scene!=='reward'||state.reward?.kind!=='shop')throw new Error('지금은 떠날 수 없어요.');
+    if(state.scene!=='reward'||state.reward?.kind!=='shop')throw new Error('지금 떠날 수 없음');
     state.reward=null;events.push({type:'choice'});state.node++;beginNode(state,events);
   } else if (action.type === 'ascend') {
-    if(state.scene!=='threshold'||partOf(state)!==2)throw new Error('아직 탑에 오를 수 없어요.');
+    if(state.scene!=='threshold'||partOf(state)!==2)throw new Error('아직 탑에 오를 수 없음');
     state.player.hp=state.player.maxHp;restock(state,true);
     startBattle(state,'final',events);state.battle.finale=true;
     events.push({type:'chapter'});
   } else if (action.type === 'tome') {
     // One spellbook may be taken at a season's end; leaving without one is allowed.
-    if(state.scene!=='chapter'||!state.tomes||state.tomes.taken)throw new Error('지금은 마법서를 고를 수 없어요.');
-    const id=state.tomes.offers[action.index],info=id&&tomeInfo(state,id);if(!info)throw new Error('존재하지 않는 마법서예요.');
+    if(state.scene!=='chapter'||!state.tomes||state.tomes.taken)throw new Error('지금 마법서 선택 불가');
+    const id=state.tomes.offers[action.index],info=id&&tomeInfo(state,id);if(!info)throw new Error('없는 마법서');
     if(info.type==='fusion'){
-      const option=info.options[action.legend];if(!option)throw new Error('레전더리 형태를 하나 골라주세요.');
+      const option=info.options[action.legend];if(!option)throw new Error('레전더리 형태 선택');
       state.build.legend??={};state.build.legend[info.skill]=option.key;
       if(option.key==='echo'&&Number.isFinite(remainingUses(state,info.skill)))state.build.uses[info.skill]=Math.min(maxUses(state,info.skill),remainingUses(state,info.skill)+2);
     }else learnAtGrade(state,info.skill,info.next,action.replace);
     state.tomes.taken=true;events.push({type:'upgrade'});
   } else if (action.type === 'travel') {
-    if (state.scene !== 'chapter') throw new Error('아직 다음 계절로 갈 수 없어요.');
+    if (state.scene !== 'chapter') throw new Error('아직 다음 계절로 갈 수 없음');
     delete state.tomes;
     if (state.stage>=lastStage(state)){ if(partOf(state)===2)state.scene = 'threshold'; else state.scene='finale'; }
     else { state.stage++; state.node = 0; state.lastResult = '';state.player.hp=state.player.maxHp;restock(state,true);beginNode(state, events); }
     events.push({ type: 'chapter' });
-  } else throw new Error('알 수 없는 행동이에요.');
+  } else throw new Error('알 수 없는 행동');
   return { state, events };
 }
 

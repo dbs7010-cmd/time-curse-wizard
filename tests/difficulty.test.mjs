@@ -46,7 +46,7 @@ test('one free refresh per reward; gem refreshes are unlimited after the first s
   if(s.scene!=='reward')return;
   assert.throws(()=>go(s,{type:'reroll'}),/보석/);
   let r=go(s,{type:'reroll',paid:true}).state;assert.equal(r.reward.rerolls,0);
-  assert.throws(()=>go(r,{type:'reroll',paid:true}),/무료 새로고침은 한 번/);
+  assert.throws(()=>go(r,{type:'reroll',paid:true}),/무료 새로고침 1회/);
   for(let i=0;i<5;i++)r=go(r,{type:'reroll',gems:true}).state;
   assert.equal(r.scene,'reward');const plain=o=>o.filter(id=>!id.startsWith('guardForm:')).length;assert.equal(plain(r.reward.offers),plain(s.reward.offers));
 });

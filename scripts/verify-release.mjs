@@ -176,7 +176,7 @@ try{
   const {context,page,errors}=await open(DEMO,{clock:true});
   await perform(page,{type:'battle',id:'guard'});
   await page.clock.fastForward(181000);await page.waitForTimeout(300);
-  check('D9 the demo ends when three minutes pass',await page.evaluate('document.body.dataset.demoEnd')==='time'&&(await page.locator('.demo-end-title').innerText())==='3분이 지났어요'&&(await page.locator('#demo-timer').innerText())==='체험 끝');
+  check('D9 the demo ends when three minutes pass',await page.evaluate('document.body.dataset.demoEnd')==='time'&&(await page.locator('.demo-end-title').innerText())==='3분 종료'&&(await page.locator('#demo-timer').innerText())==='체험 끝');
   await page.screenshot({path:OUT+'/d-time.png'});
   await page.locator('.demo-again').click();await ready(page);
   check('D10 retry after time-out shows 3:00 again',(await page.locator('#demo-timer').innerText())==='3:00'&&!(await page.evaluate('document.body.dataset.demoEnd')));

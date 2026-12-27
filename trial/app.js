@@ -103,7 +103,7 @@ const sound=new Soundscape(settings);
 const commerce=new CommerceServices(nativeServices());
 // App builds: the player signs in with Google/Apple; rights and the journey live on the server.
 const signIn={user:null,checked:!isNative,msg:'',needed:()=>isNative&&account.available&&signIn.checked&&!signIn.user,platform,message:()=>signIn.msg,
-  async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인하지 못했어요. 다시 시도해 주세요.'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
+  async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인 실패 · 다시 시도'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
 async function syncAccount(){
   if(demoMode||!signIn.user)return;
   try{const remote=await cloud.profile();if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
@@ -201,7 +201,7 @@ function showHelp(){
 function persist(next=state,enemyId=lastEnemyId){
   if(!journeyMode||demoMode||!next)return;
   try{const encoded=encodeSpringSave(next,{enemyId});const at=Date.now();localStorage.setItem(SPRING_SAVE_KEY,encoded);localStorage.setItem('tcw.saved-at',String(at));cloudSave(encoded,at);}
-  catch{notice='이 기기에 여정을 저장하지 못했어요. 창을 닫기 전에 저장 공간을 확인해 주세요.';}
+  catch{notice='저장 실패 · 저장 공간 확인';}
 }
 function persistSettings(){if(journeyMode&&!demoMode)try{localStorage.setItem(SPRING_SETTINGS_KEY,JSON.stringify(settings));}catch{}}
 // The battle stage follows the screen height; refit it when the window changes size.
@@ -324,7 +324,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
-  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='기술 모래\n기술을 쓰면 ⧗ 숫자만큼 모래가 줄어요. 기본 공격과 방어는 모래가 들지 않아요.\n모래가 없으면 체력으로 내요. 계절이 바뀌거나 쉼터에 들르면 다시 차요.';chip.setAttribute('aria-label','기술 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word','기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
+  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='기술 모래\n기술 · ⧗ 숫자만큼 모래 사용 · 기본 공격·방어는 무료\n모래 없으면 체력 사용 · 계절·쉼터에서 다시 참';chip.setAttribute('aria-label','기술 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word','기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
@@ -372,7 +372,7 @@ function renderLog(lines){
     for(const text of lines.slice(-1))feed.append(h('p','prose-line',text));
     // 2026-12-15 (user: 텍스트에 힌트가 너무 약해): the enemy's move opens with a short tag that says
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
-    if(shown){const move=intent(state),tag=move.preparing?['끊기','2번 이상 때리면 끊겨요','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술이 껍질을 뚫어요','pierce']:move.heavy?['막기','방어하면 크게 줄어요','guard']:move.hits>=3?['연타','막아도 절반만 줄어요','flurry']:['기회','지금 공격하세요','open'];
+    if(shown){const move=intent(state),tag=move.preparing?['끊기','2번 이상 때리면 끊김','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술로 껍질 뚫기','pierce']:move.heavy?['막기','방어하면 크게 줄어듦','guard']:move.hits>=3?['연타','막아도 절반만 줄어듦','flurry']:['기회','지금 공격','open'];
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
@@ -382,7 +382,7 @@ function renderLog(lines){
   }
   delete feed.dataset.prose;
   for(const line of lines.slice(-2)){const p=h('p');p.append(icon(line.icon||'spark'),h('span','',line.text));feed.append(p);}
-  if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고를 보고 행동을 고르세요.'));
+  if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고 보고 행동 선택'));
 }
 function skillTip(id){
   const data=SKILLS[id];if(!data)return '';
@@ -554,7 +554,7 @@ function renderConclusion(panel){
     }
     const needsSlot=candidate?.type==='active'&&!state.build.actives[candidate.skill]&&knownSpells(state).length>=4;
     if(needsSlot){
-      const list=h('div','replace-list');list.id='replace-skill';list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','어느 기술을 내려놓을까요?'));
+      const list=h('div','replace-list');list.id='replace-skill';list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','내려놓을 기술 선택'));
       for(const id of knownSpells(state).filter(id=>id!==talentOf(state).start)){const b=button('','replace-option',()=>{replacement=id;void sound.effect('tap');renderActions();});b.setAttribute('aria-pressed',String(replacement===id));b.disabled=busy;b.append(skillArt(id,icon(SKILLS[id].icon||'spark'),'slot-art'),h('span','',SKILLS[id].name));list.append(b);}
       view.append(list);
     }
@@ -565,7 +565,7 @@ function renderConclusion(panel){
     const more=h('div','reward-more'),mode=refreshMode(state,profile),free=mode!=='gems';
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
     const reroll=extra('clock','새로고침',mode==='pass'?'여행권 · 무료':free?'무료':'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
-    if(!free){reroll.title='보석 새로고침 · 가진 기술 강화가 더 자주, 최소 하나 나와요';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술 강화가 더 자주, 최소 하나 나와요');}
+    if(!free){reroll.title='보석 새로고침 · 가진 기술 강화 더 자주, 최소 하나';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술 강화 더 자주, 최소 하나');}
     // No stat pick here: growth comes from levels, rewards are about rules.
     // Skipping the pick gives maximum health instead.
     const pass=extra('heart','포기','최대 체력 +20','reward-pass',()=>act({type:'restReward'}));pass.id='pass-reward';
@@ -576,7 +576,7 @@ function renderConclusion(panel){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 능력, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);
   }else{
-    view.append(h('span','eyebrow','봄의 마법서 획득'),h('h2','','숲이 길을 열었다'),h('p','','수호자 전투 시험을 마쳤어요.'));
+    view.append(h('span','eyebrow','봄의 마법서 획득'),h('h2','','숲이 길을 열었다'),h('p','','수호자 전투 시험 완료'));
     const retry=button('한 번 더','primary',restart);retry.id='retry';view.append(retry);
   }
   if(notice)view.append(h('p','notice',notice));panel.append(view);
@@ -653,9 +653,9 @@ const GUIDE_KEY='tcw.coach.v1';
 const GUIDE=[
   {id:'attack',when:s=>s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'눌러서 공격',tap:true},
   {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적이 다음에 할 행동'},
-  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격이 와요 · 방어',tap:true},
-  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술은 모래를 써요 · 없으면 체력'},
-  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나를 골라요 · 꾹 누르면 설명',tap:true},
+  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격 · 방어',tap:true},
+  {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술 · 모래 사용 · 없으면 체력'},
+  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나 고르기 · 꾹 눌러 설명',tap:true},
   {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길 고르기',tap:true},
 ];
 const guideSeen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(GUIDE_KEY)||'[]'));}catch{return new Set();}})();
@@ -734,9 +734,9 @@ function renderDemo(){
   if(!demo.result){delete document.body.dataset.demoEnd;return;}
   document.body.dataset.demoEnd=demo.result;
   const panel=$('#action-panel'),box=h('section','demo-end'),m=demo.moves;
-  box.append(h('strong','demo-end-title',demo.result==='win'?'수호자를 넘었어요':demo.result==='lose'?'이번엔 쓰러졌어요':'3분이 지났어요'),
+  box.append(h('strong','demo-end-title',demo.result==='win'?'수호자 돌파':demo.result==='lose'?'쓰러짐':'3분 종료'),
     h('p','demo-end-moves','공격 '+m.attack+' · 기술 '+m.skill+' · 방어 '+m.guard+' · 약초 '+m.potion),
-    h('p','demo-end-line',demo.result==='win'?'같은 보스, 같은 시작이에요. 다른 방법으로도 넘을 수 있을까요?':'같은 보스, 같은 시작이에요. 예고를 보고 다르게 골라 볼까요?'),
+    h('p','demo-end-line',demo.result==='win'?'같은 보스, 같은 시작 · 다른 방법으로 다시':'같은 보스, 같은 시작 · 예고 보고 다르게'),
     button('같은 보스 다시','demo-again',demoReset));
   panel.replaceChildren(box);
 }
@@ -809,7 +809,7 @@ async function reviveWith(how,cost=0){
   busy=false;
   if(result.status==='spent'&&result.profile){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
   if(result.status==='earned'||result.status==='spent'){await act({type:'revive'});return;}
-  notice=result.message||'일어서지 못했어요.';render();
+  notice=result.message||'일어서기 실패';render();
 }
 async function requestReroll(){
   if(busy||state.scene!=='reward')return;
@@ -933,7 +933,7 @@ function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMen
 $('#history-open').onclick=()=>{
   const content=dialog('전투 기록');
   if(!history.length&&state?.battle?.log.length){for(const line of state.battle.log)content.append(h('p','history-line',line));}
-  else if(!history.length)content.append(h('p','','아직 아무 행동도 하지 않았어요.'));
+  else if(!history.length)content.append(h('p','','아직 행동 없음'));
   for(const entry of history){content.append(h('p','history-line','T'+entry.turn+' · '+entry.lines.map(line=>line.text).join(' / ')));}
   // Achievements earned at endings on this device (gems for them are paid in the app).
   const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
@@ -943,15 +943,15 @@ $('#history-open').onclick=()=>{
   const rank=h('div','rank-list');rank.append(h('p','achievement-head','랭킹'));content.append(rank);
   const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'')+(e.part===2?' · 2부':'');
   const mine=localScores().slice(0,5);const local=h('div','rank-group');local.append(h('p','rank-sub','내 최고 기록'));
-  if(!mine.length)local.append(h('p','rank-empty','아직 기록이 없어요.'));
+  if(!mine.length)local.append(h('p','rank-empty','기록 없음'));
   mine.forEach((e,i)=>{const row=h('p','rank-row');row.append(h('span','rank-no',String(i+1)),h('span','rank-name',label(e)+(e.ended?' · 엔딩':'')),h('strong','rank-score',e.score.toLocaleString('ko-KR')));local.append(row);});
   rank.append(local);
   const shared=h('div','rank-group');shared.append(h('p','rank-sub','전체 랭킹'));rank.append(shared);
-  if(!cloud.leaderboard||!signIn.user)shared.append(h('p','rank-empty','앱에서 로그인하면 전체 랭킹에 올라가요.'));
+  if(!cloud.leaderboard||!signIn.user)shared.append(h('p','rank-empty','앱 로그인 시 전체 랭킹 등록'));
   else{const wait=h('p','rank-empty','불러오는 중…');shared.append(wait);cloud.leaderboard().then(r=>{wait.remove();
     for(const [i,e] of (r?.top||[]).entries()){const row=h('p','rank-row'+(e.me?' me':''));row.append(h('span','rank-no',String(i+1)),h('span','rank-name',e.name+' · '+label(e)),h('strong','rank-score',Number(e.best).toLocaleString('ko-KR')));shared.append(row);}
     if(r?.mine)shared.append(h('p','rank-mine','내 순위 '+r.mine.rank+'위 · '+Number(r.mine.best).toLocaleString('ko-KR')+'점'));
-  }).catch(()=>{wait.textContent='랭킹을 불러오지 못했어요.';});}
+  }).catch(()=>{wait.textContent='랭킹 불러오기 실패';});}
 };
 {const b=$('#boss-open');if(b)b.onclick=()=>showBossInfo();}
 $('#settings-open').onclick=()=>{
@@ -971,7 +971,7 @@ $('#settings-open').onclick=()=>{
     const title=row('처음 화면으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
     // Restarting throws the whole run away, so it asks twice.
     const again=row('다시 시작하기',()=>{
-      if(again.dataset.sure!=='yes'){again.dataset.sure='yes';again.textContent='처음부터 다시 할까요? 한 번 더 누르면 이 여정은 사라져요';again.classList.add('danger');return;}
+      if(again.dataset.sure!=='yes'){again.dataset.sure='yes';again.textContent='처음부터 다시? 한 번 더 누르면 여정 삭제';again.classList.add('danger');return;}
       $('#details').close();void restart();
     });again.id='restart-run';
   }
@@ -980,9 +980,9 @@ $('#settings-open').onclick=()=>{
     list.append(h('p','settings-group','계정'));
     row('로그아웃',async()=>{await account.signOut().catch(()=>{});signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
-      if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제할까요? 여정·보석·구매 기록이 모두 사라져요';remove.classList.add('danger');return;}
+      if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제? 여정·보석·구매 기록 모두 삭제';remove.classList.add('danger');return;}
       try{await cloud.deleteAccount();await account.signOut().catch(()=>{});localStorage.removeItem(SPRING_SAVE_KEY);localStorage.removeItem(PROFILE_KEY);profile=emptyProfile();signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
-      catch{remove.textContent='삭제하지 못했어요. 연결을 확인하고 다시 눌러 주세요.';}
+      catch{remove.textContent='삭제 실패 · 연결 확인 후 다시';}
     });remove.id='delete-account';
   }
 };

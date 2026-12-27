@@ -9,16 +9,16 @@ import { choosePolicy } from '../tests/policy.mjs';
 import { encodeSpringSave, SPRING_SAVE_KEY } from '../trial/journey.js';
 const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'fx',PLAY=ROOT+'/trial/play.html?debug=1&look=a';
 await mkdir(OUT,{recursive:true});
-const PLAN={mage:['arcaneBolt','iceLance','comet'],spellblade:['runeEdge','flurry','finishCut']},START={mage:'fireball',spellblade:'arcslash'};
+const PLAN={mage:['arcaneBolt','iceLance','comet'],spellblade:['runeEdge','flurry','finishCut'],necromancer:['darkBolt','wispCall','drainThread']},START={mage:'fireball',spellblade:'arcslash',necromancer:'boneCharge'};
 function save(talent){
   let s=newRun(12,talent,2,1);
-  for(let i=0;i<800;i++){if(s.scene==='battle'&&s.battle.turn<=1&&enemyStats(s).boss)break;s=step(s,s.scene==='threshold'?{type:'ascend'}:choosePolicy(s,0,{revive:true})).state;}
+  for(let i=0;i<800;i++){if(s.scene==='battle'&&s.battle.turn<=1&&enemyStats(s).boss&&(talent!=='necromancer'||(s.minions||[]).filter(m=>m.hp>0).length>=2))break;s=step(s,s.scene==='threshold'?{type:'ascend'}:choosePolicy(s,0,{revive:true})).state;}
   for(const id of PLAN[talent]){if(s.build.actives[id])continue;const keys=Object.keys(s.build.actives);if(keys.length<4)learnSkill(s,id);else learnSkill(s,id,keys.find(k=>k!==START[talent]&&!PLAN[talent].includes(k)));}
   s.player.hp=s.player.maxHp;return encodeSpringSave(s);
 }
 const ready=page=>page.waitForFunction("document.body.dataset.phase==='ready'&&!document.querySelector('#scene-curtain.on')",null,{timeout:30000});
 const browser=await chromium.launch(),report=[];
-for(const talent of ['mage','spellblade'])for(const mode of ['video','slow']){
+for(const talent of (process.env.TALENTS||'mage,spellblade,necromancer').split(','))for(const mode of ['video','slow']){
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'no-preference',...(mode==='video'?{recordVideo:{dir:`${OUT}/${talent}`,size:{width:390,height:844}}}:{})});
   const encoded=save(talent);
   await context.addInitScript(([k,v])=>{if(!sessionStorage.getItem('fx-seeded')){localStorage.setItem(k,v);localStorage.setItem('tcw.saved-at',String(Date.now()));sessionStorage.setItem('fx-seeded','1');}
@@ -29,7 +29,7 @@ for(const talent of ['mage','spellblade'])for(const mode of ['video','slow']){
   await page.goto(PLAY,{waitUntil:'networkidle'});await ready(page);
   await page.locator('#resume-journey').click();await ready(page);await page.waitForTimeout(900);
   const casts=[];
-  for(const id of [START[talent],...PLAN[talent],'guard','potion',START[talent]]){
+  for(const id of [START[talent],...PLAN[talent],'guard','potion',START[talent],...(talent==='necromancer'?PLAN[talent]:[])]){
     const sel=`#action-panel [data-skill="${id}"], #player-status [data-skill="${id}"]`;const b=page.locator(sel).first();
     if(!await b.count()||await b.isDisabled().catch(()=>true)){casts.push({id,skipped:true});continue;}
     await page.evaluate(()=>{window.__ft=[];});const t0=Date.now();await b.click();await ready(page);const ms=Date.now()-t0;

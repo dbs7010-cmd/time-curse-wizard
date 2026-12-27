@@ -38,7 +38,7 @@ with sync_playwright() as p:
             assert page.locator('[data-product]').count()==6
             assert all(page.locator('[data-product]').nth(i).is_disabled() for i in range(6))
             page.get_by_role('button',name='광고 보기',exact=True).click()
-            page.locator('#toast').get_by_text('보석 광고를 준비하고 있습니다.',exact=False).wait_for()
+            page.locator('#toast').get_by_text('보석 광고 준비 중',exact=False).wait_for()
             assert page.locator('.shop-wallet strong').inner_text()=='0'
             page.screenshot(path=str(OUT/'polished-shop.png'),full_page=True)
             page.get_by_role('button',name='닫기',exact=True).click()
@@ -86,7 +86,7 @@ with sync_playwright() as p:
             page.evaluate("""async key=>{const {newRun,step}=await import('./src/engine.js');const {learnSkill}=await import('./src/combat-skills.js');let s=newRun(3014,'mage');for(const a of [{type:'choose',index:0},{type:'continue'},{type:'choose',index:1},{type:'continue'}])s=step(s,a).state;for(const id of ['comet','splitSpark','ashBrand','mend'])learnSkill(s,id);s.stage=1;s.node=3;s.scene='reward';s.battle=null;s.reward={offers:['skill:wardWeave','skill:renewal','heart'],boss:false,rerolls:1};localStorage.setItem(key,JSON.stringify(s));}""",KEY)
             resume(page);before=saved(page)
             page.locator('#reroll-reward').click()
-            page.locator('#toast').get_by_text('광고를 불러올 수 없어요.',exact=False).wait_for()
+            page.locator('#toast').get_by_text('광고 불러오기 실패',exact=False).wait_for()
             assert saved(page)==before
             page.locator('[data-reward="skill:wardWeave"]').click()
             assert page.locator('#confirm-reward').is_disabled()
@@ -102,7 +102,7 @@ with sync_playwright() as p:
             passed('fixture: the ad-removal entitlement skips an ad while keeping the one-redraw limit')
             page.get_by_role('button',name='설정',exact=True).click()
             page.get_by_role('button',name='구매 권한 복원' ,exact=True).click()
-            page.locator('#toast').get_by_text('구매 복원 서비스가 아직 연결되지 않았습니다.',exact=False).wait_for()
+            page.locator('#toast').get_by_text('구매 복원 미연결',exact=False).wait_for()
             page.get_by_role('button',name='닫기',exact=True).click()
             passed('fixture: real-store restore is clearly unavailable without granting rights')
             profile={'version':1,'gems':12,'unlockedTalents':['mage','spellblade','guardian'],'removeAds':True,'monthlyPass':None}

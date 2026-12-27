@@ -69,7 +69,7 @@ test('an ad gives one proof and a proof pays once, up to the daily cap',()=>{
 
 test('the app shows pending and other-account purchases plainly, and never enables a button without a store price',async()=>{
   const pending=await new CommerceServices({store:{purchaseVerified:async()=>({pending:true})}}).purchase('tcw.gems550');
-  assert.equal(pending.status,'pending');assert.match(pending.message,/결제가 끝나면/);
+  assert.equal(pending.status,'pending');assert.match(pending.message,/완료되면 보석/);
   const other=await new CommerceServices({store:{purchaseVerified:async()=>({verified:false,otherAccount:true})}}).purchase('tcw.gems550');
   assert.equal(other.status,'failed');assert.match(other.message,/다른 계정/);
   const none=await new CommerceServices({store:{products:async()=>[{id:'tcw.gems550'},{id:'tcw.gems210',localizedPrice:'₩1,900'}]}}).products();

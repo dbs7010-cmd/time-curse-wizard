@@ -45,7 +45,7 @@ test('guard prepared in a priority window protects against the following enemy r
 
 test('guard is a finite basic action that cannot be farmed',()=>{
   let s=battle();s.supplies.guard=0;
-  assert.throws(()=>step(s,{type:'battle',id:'guard'}),/횟수/);assert.doesNotThrow(()=>step(s,{type:'battle',id:'fireball'}));
+  assert.throws(()=>step(s,{type:'battle',id:'guard'}),/방어 소진/);assert.doesNotThrow(()=>step(s,{type:'battle',id:'fireball'}));
 });
 
 test('passing a reward is a max-health growth choice that cannot be claimed twice',()=>{

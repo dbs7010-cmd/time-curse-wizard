@@ -68,7 +68,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
     }
     const full=chosen?.type==='tome'&&!chosen.level&&chosen.skill!=='guard'&&Object.keys(state.build.actives).length>=ACTIVE_LIMIT;
     if(full){
-      const list=h('div','replace-list');list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','어느 기술을 내려놓을까요?'));
+      const list=h('div','replace-list');list.setAttribute('role','radiogroup');list.setAttribute('aria-label','바꿀 기술');list.append(h('p','replace-note','내려놓을 기술 선택'));
       for(const id of Object.keys(state.build.actives).filter(id=>id!==primarySkill(state))){const b=button('','replace-option',()=>{replace=id;rerender();});b.setAttribute('aria-pressed',String(replace===id));b.disabled=isBusy();b.append(skillArt(id)||icon(SKILLS[id].icon||'spark'),h('span','',SKILLS[id].name));list.append(b);}
       view.append(list);
     }
@@ -160,7 +160,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       const marks=h('div','difficulty-marks');
       const set=n=>{if(!openLevels.includes(n)){n=Math.max(...openLevels.filter(v=>v<=n),openLevels[0]);}level=n;range.value=String(n);box.dataset.level=String(n);name.textContent=DIFFICULTIES[n].name;range.setAttribute('aria-valuetext',DIFFICULTIES[n].name);for(const m of marks.children)m.setAttribute('aria-current',String(Number(m.dataset.level)===n));};
       range.oninput=()=>set(Number(range.value));
-      for(const {n,open} of levels){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);if(!open){mark.dataset.locked='true';mark.title='앞 난이도를 깨면 열려요';mark.append(icon('lock'));}mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
+      for(const {n,open} of levels){const mark=button(DIFFICULTIES[n].name,'difficulty-mark',()=>set(n));mark.dataset.level=String(n);if(!open){mark.dataset.locked='true';mark.title='앞 난이도 클리어 시 열림';mark.append(icon('lock'));}mark.tabIndex=-1;mark.setAttribute('aria-hidden','true');mark.setAttribute('aria-current',String(n===level));marks.append(mark);}
       box.append(name,range,marks);view.append(box);
       // After clearing 종말, a second story opens: the road back through the four lands to the tower.
       if(partTwoOpen()){const parts=h('div','part-pick');parts.setAttribute('role','radiogroup');parts.setAttribute('aria-label','이야기');
@@ -230,8 +230,8 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
       if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
         const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);
-        if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받았어요.':'이미 받은 보상이에요.'):r?.status==='unavailable'?'보석은 앱에서 로그인하면 받아요.':'보석을 받지 못했어요. 나중에 다시 엔딩을 보면 함께 받아요.';});}
-      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장이 열렸어요. 난이도 화면에서 고를 수 있어요.':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도가 열렸어요.':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도가 열렸어요.':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
+        if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받음':'이미 받은 보상'):r?.status==='unavailable'?'보석 · 앱 로그인 시 지급':'보석 지급 실패 · 다음 엔딩 때 함께 지급';});}
+      const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장 열림 · 난이도 화면에서 선택':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도 열림':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도 열림':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
     else{
       const season=SEASONS[chapter(state).season],returning=chapter(state).reverse;view.append(h('span','eyebrow',returning?'돌아오는 '+season.name+' 통과':season.name+'의 마법서 획득'),h('h2','',returning?'다시 열린 길':season.book),h('p','season-end',SEASON_ENDS[state.stage]||''));if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)view.append(h('p','season-end','몸이 무거워졌다. 최대 체력 −'+TALENT_FADE.guardian));
