@@ -331,9 +331,11 @@ export const SEASON_ENDS=[
 // One short line, shown on the land's title card and the season-end screen.
 export const SEASON_RULES=[
   null,
-  {name:'한낮의 열기',text:'7턴째부터 적의 공격이 세진다',heatTurn:7,heat:1.15},
+  // 2026-12-28 (user "A와 B 둘 다"): the first chapter's curve rose to the summer guardian and fell after it.
+  // Summer eases (later heat, foes a little lighter); winter foes grow a little so the chapter does not end at its easiest.
+  {name:'한낮의 열기',text:'10턴째부터 적의 공격이 세진다',heatTurn:10,heat:1.1,foe:{hp:.9,attack:.92}},
   {name:'수확 철',text:'전투 은화 1.5배, 행상이 자주 선다',coinMul:1.5,shopBias:true},
-  {name:'혹한',text:'쉬어도 덜 회복한다. 적의 첫 공격은 얼어 약하다',restMul:.5,frostOpen:true},
+  {name:'혹한',text:'쉬어도 덜 회복한다. 적의 첫 공격은 얼어 약하다',restMul:.5,frostOpen:true,foe:{hp:1.08,attack:1.05}},
   {name:'얼음 폭풍',text:'쉬어도 덜 회복한다. 사나운 적이 둘',restMul:.5},
   {name:'시든 들판',text:'전투 은화 1.5배, 사나운 적이 둘',coinMul:1.5,shopBias:true},
   {name:'가뭄',text:'7턴째부터 적의 공격이 세진다. 사나운 적이 둘',heatTurn:7,heat:1.15},
@@ -342,7 +344,9 @@ export const SEASON_RULES=[
 // Which battle nodes hold a fiercer foe: the last fight before the guardian from the second land,
 // and two from the way back.
 export function ELITE_NODES(stage){return stage===0?[]:stage<4?[7]:[5,7];}
-export const ELITE={hp:1.2,attack:1.08,coins:8};
+// 2026-12-28 (user "A와 B 둘 다"): a fierce foe is a real fight (it played like any other), and its reward leans to upgrades.
+export const ELITE={hp:1.45,attack:1.12,coins:8,ownedBoost:2.5};
+export const ELITE_V5={hp:1.2};
 export const LAND_CARDS=['첫 번째 땅','두 번째 땅','세 번째 땅','네 번째 땅','돌아오는 길','돌아오는 길','돌아오는 길','돌아오는 길'];
 
 // What the hero sees before the enemy acts. The prose is the only clue: no tier label or

@@ -23,7 +23,7 @@ test('real runs pass the ranking check at every save; forged jumps, skipped land
     let s=newRun(seed,talent,1),track=null,t=0;
     for(let n=0;n<3000&&s.scene!=='finale'&&!s.dead;n++){
       s=step(s,choosePolicy(s,1)).state;t+=RANK_RULES.msPerLand;track=trackRun(track,s,t);
-      if(s.dead||s.scene==='dead')break;
+      if(s.dead||s.scene==='dead'||s.scene==='death')break;
       const r=rankCheck(s,track,t);assert.ok(r.ok,talent+' stage '+s.stage+' node '+s.node+' '+r.reason);passed++;
     }
     if(s.scene==='finale')ended=true;
