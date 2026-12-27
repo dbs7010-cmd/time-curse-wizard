@@ -29,7 +29,7 @@ for(const talent of ['mage','spellblade'])for(const mode of ['video','slow']){
   await page.goto(PLAY,{waitUntil:'networkidle'});await ready(page);
   await page.locator('#resume-journey').click();await ready(page);await page.waitForTimeout(900);
   const casts=[];
-  for(const id of [START[talent],...PLAN[talent],'guard',START[talent]]){
+  for(const id of [START[talent],...PLAN[talent],'guard','potion',START[talent]]){
     const sel=`#action-panel [data-skill="${id}"], #player-status [data-skill="${id}"]`;const b=page.locator(sel).first();
     if(!await b.count()||await b.isDisabled().catch(()=>true)){casts.push({id,skipped:true});continue;}
     await page.evaluate(()=>{window.__ft=[];});const t0=Date.now();await b.click();await ready(page);const ms=Date.now()-t0;

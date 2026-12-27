@@ -109,9 +109,15 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     if(key){const f=fxFrames('firebolt')[0];core.setScale(150/Math.max(f[2],f[3]));core.setRotation(Math.atan2(to.y-from.y,to.x-from.x));}
     const glow=keep(scene.add.circle(from.x,from.y,34,tint,.28).setDepth(20).setBlendMode(Phaser.BlendModes.ADD));
     const progress={t:0},frames=fxFrames('firebolt').length||1;
-    await tween(progress,{t:1,duration:200,ease:'Sine.easeIn',onUpdate:()=>{
+    // 2026-12-28: a bigger bolt, a flash at the hand and a trail of embers behind it.
+    {const flash=keep(scene.add.circle(from.x,from.y,30,0xffffff,.8).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));scene.tweens.add({targets:flash,scale:2.4,alpha:0,duration:duration(140),onComplete:()=>discard(flash)});}
+    if(key)core.setScale(core.scaleX*1.3);
+    const slow=(scene.game.loop.actualFps||60)<40;let n=0;
+    await tween(progress,{t:1,duration:260,ease:'Sine.easeIn',onUpdate:()=>{
       const t=progress.t,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*36;
       core.setPosition(x,y);glow.setPosition(x,y);if(key)core.setFrame(String(Math.floor(t*frames*1.5)%frames));
+      if(slow&&++n%3)return;const e=keep(scene.add.circle(x+(Math.random()-.5)*18,y+(Math.random()-.5)*18,4+Math.random()*5,Math.random()<.4?0xfff0c0:tint,.9).setDepth(20).setBlendMode(Phaser.BlendModes.ADD));
+      scene.tweens.add({targets:e,y:e.y-20-Math.random()*20,scale:.2,alpha:0,duration:duration(240),onComplete:()=>discard(e)});
     }});
     discard(core);discard(glow);
   }
@@ -279,7 +285,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy)scene.cameras.main.flash(duration(90),120,20,10);}
         await recoil(event.target,{heavy});
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
-      }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
+      }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});fx.heal(target);onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
       else if(event.type==='guard'){await fx.guard(encounter?.talent,event.spellShield?lastCast:null);}
       // The enemy shows its next move: a short beat so the player reads it before answering.
       else if(event.type==='enemyTell'){await wait(320);if(motion()){const sx=enemy.scaleX,sy=enemy.scaleY;await tween(enemy,{scaleX:sx*1.035,scaleY:sy*1.035,duration:170,yoyo:true});}await wait(180);}
