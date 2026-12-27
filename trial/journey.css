@@ -1200,11 +1200,11 @@ body[data-mode="journey"] input,body[data-mode="journey"] textarea{-webkit-user-
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{position:fixed!important;left:0;right:0;top:calc(50px + var(--frame) - 30px);height:30px;margin:0!important;padding:7px 12px 0!important;z-index:5;background:linear-gradient(rgba(8,14,12,0),rgba(8,14,12,.88) 55%)!important;color:#e6ece0!important;font-size:13.5px!important;text-shadow:0 1px 2px #000;pointer-events:none;max-width:none}
 body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{min-height:0!important}
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell{margin-top:0!important}
-body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){left:auto!important;right:6px!important;top:calc(50px + var(--frame) - 34px)!important;transform:translateY(-100%);flex-direction:column;gap:3px;width:122px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){left:6px!important;right:auto!important;top:142px!important;transform:none;flex-direction:column;gap:3px;width:150px}
 body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-card{flex:none;padding:2px 6px 2px 2px;gap:4px;border-radius:8px;opacity:.94}
 body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-art{width:24px;height:24px}
-body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-name{font-size:10.5px}
-body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-line{font-size:10px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-name{font-size:11px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-line{font-size:11px}
 body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-bar{height:3px}
 /* Combo-changed buttons: gold frame, gold name, small ribbon. */
 body[data-mode="journey"] .skill.combo-on{border-color:#e6c35c!important;box-shadow:0 0 0 1px #e6c35c,0 0 12px rgba(230,195,92,.45)!important}
@@ -1303,3 +1303,12 @@ body[data-mode="journey"] .grade-row.head{background:none;font-size:12px;color:#
 body[data-mode="journey"] .grade-row.g1 span:first-child{color:#7cc46a}body[data-mode="journey"] .grade-row.g2 span:first-child{color:#5aa6ee}body[data-mode="journey"] .grade-row.g3 span:first-child{color:#c89af5}
 body[data-mode="journey"] .grade-odds-note{font-size:12px;color:#b5bba9;margin:4px 0 0}
 body[data-mode="journey"] .grade-odds-open{display:block;margin:6px auto 0;font-size:13px;color:#dcc896;text-decoration:underline;min-height:32px}
+/* 2026-12-28 (사용자 "텍스트 잘리는거"): Korean words never split mid-word, no one-syllable last line,
+   and the hero's chip row stays on one line on a 360-wide phone so the skill row is never pushed off screen. */
+body[data-mode="journey"] :is(p,h2,h3,strong,small,span,button,li){word-break:keep-all;overflow-wrap:break-word}
+body[data-mode="journey"] :is(p,strong,small){text-wrap:pretty}
+@media (max-width:380px){
+  body[data-mode="journey"] #player-status .status-list{flex-wrap:nowrap;gap:3px;min-width:0;overflow:hidden}
+  body[data-mode="journey"] #player-status .status-item,body[data-mode="journey"] #player-status :is(.herb-chip,.sand-chip){padding:2px 5px;font-size:12px;flex:none}
+  body[data-mode="journey"] #player-status .identity h2{font-size:14px;white-space:nowrap}
+}

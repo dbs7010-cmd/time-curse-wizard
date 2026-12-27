@@ -43,7 +43,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
   const lanes={player:[],enemy:[]},columns0=h=>Math.min(h||1,3);
   function number(target,amount,{heal=false,critical=false,absorbed=0,hit=0,hits=1,label='',poison=false}={}){
     const now=performance.now(),lane=(lanes[target]=(lanes[target]||[]).filter(t=>now-t<700)).length;lanes[target].push(now);
-    const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:74)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*80:0,blocked=!heal&&amount===0&&absorbed>0;
+    const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:96)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*150:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
     const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
@@ -175,7 +175,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     corpses=new Map();wisps=[];stopAllyIdle();
     const list=(encounter?.minions||[]).slice(0,3),slow=fx.lite();
     // Two or three stand in a staggered line: the one nearer the viewer lower, larger and drawn in front.
-    const slots=[{x:.5,t:.2,s:1},{x:.69,t:.02,s:.86},{x:.33,t:.5,s:1.1}];
+    const slots=[{x:.5,t:.2,s:1},{x:.64,t:.62,s:1.1},{x:.76,t:.34,s:.95}];
     list.forEach((m,i)=>{
       const raw=enemyKey(m.id,stage,false);if(!raw||!scene.textures.exists(raw))return;const key=undead(raw),slot=slots[i];
       const base=Math.round(ground+(height-ground)*slot.t),box={w:320*slot.s,h:Math.min(height*.34,330)*slot.s},depth=5.2+slot.t;
@@ -186,7 +186,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       const aura=keep(scene.add.ellipse(sprite.x,base-sprite.displayHeight*.45,sprite.displayWidth*1.05,sprite.displayHeight*1.05,0x9a7cf0,.13).setDepth(depth-.01).setBlendMode(Phaser.BlendModes.ADD));
       const ally={sprite,shadow,grave,aura,base,x:sprite.x};corpses.set(m.name,ally);
       if(motion()){
-        allyIdle.push(scene.tweens.add({targets:sprite,scaleY:scale*1.025,y:base-3,duration:1500+i*230,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+        allyIdle.push(scene.tweens.add({targets:sprite,scaleY:scale*1.022,duration:1400+i*370,delay:i*530+Math.random()*300,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
         allyIdle.push(scene.tweens.add({targets:[aura,grave],alpha:'+=.08',duration:1100+i*170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
         if(!slow)allyIdle.push(scene.time.addEvent({delay:520+i*140,loop:true,callback:()=>{if(!sprite.active||!sprite.visible)return;const mote=keep(scene.add.circle(sprite.x+(Math.random()-.5)*sprite.displayWidth*.6,base-10,2+Math.random()*3,Math.random()<.5?0x9be8c4:0xc6a6ff,.9).setDepth(depth+.01).setBlendMode(Phaser.BlendModes.ADD));
           scene.tweens.add({targets:mote,y:mote.y-sprite.displayHeight*(.6+Math.random()*.5),alpha:0,duration:1200+Math.random()*500,onComplete:()=>discard(mote)});}}));
@@ -210,17 +210,24 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     await tween(sprite,{scaleY:s,alpha:1,duration:300,ease:'Back.easeOut'});
     scene.tweens.add({targets:aura,alpha:.13,duration:duration(300)});
   }
+  // 2026-12-28 (user: "시체들 어색한 움직임도 고쳐"): steps, not a slide. A crouch, a short leap on an arc that
+  // lands with a squash, the claw, then two small hops back to the exact spot it left. The shadow stays
+  // on the ground and shrinks while the body is in the air. About 0.55 s in all.
+  async function hop(ally,toX,height,ms){
+    const {sprite,shadow,grave,aura,base}=ally,s=sprite.getData('scale'),fromX=sprite.x,w0=shadow.width,p={t:0};
+    await tween(p,{t:1,duration:ms,ease:'Sine.easeInOut',onUpdate:()=>{const t=p.t,x=fromX+(toX-fromX)*t,lift=Math.sin(t*Math.PI)*height;
+      sprite.setPosition(x,base-lift);shadow.setPosition(x,base-2).setDisplaySize(w0*(1-lift/(height*3||1)),shadow.displayHeight);grave.x=x;aura.setPosition(x,base-lift-sprite.displayHeight*.45);}});
+    sprite.setScale(s,s*.93);await tween(sprite,{scaleY:s,duration:70,ease:'Quad.easeOut'});
+  }
   async function corpseStrike(name){
     const ally=corpses.get(name)||[...corpses.values()][0];if(!ally||!motion())return;
-    const {sprite,shadow,grave,aura,base,x}=ally,to=anchor('enemy'),y=base,dx=(to.x-x)*.5,dy=Math.min(0,(to.y+40-y)*.25);
-    // Wind-up: a short step back and a crouch; then the lunge; the claw lands; back to its place.
-    const s=sprite.getData('scale');
-    await tween(sprite,{x:x-16,scaleY:s*.94,duration:90,ease:'Quad.easeOut'});
-    const follow=[shadow,grave,aura];scene.tweens.add({targets:follow,x:x+dx,duration:duration(120),ease:'Quad.easeIn'});
-    await tween(sprite,{x:x+dx,y:y+dy,scaleY:s,duration:120,ease:'Quad.easeIn'});
+    const {sprite,x}=ally,to=anchor('enemy'),s=sprite.getData('scale'),reach=x+(to.x-x)*.42;
+    await tween(sprite,{scaleY:s*.9,duration:80,ease:'Quad.easeOut'});
+    await hop(ally,reach,34,170);
     void fx.claw(to.x,to.y,0x9be8c4);
-    scene.tweens.add({targets:sprite,x,y,duration:duration(220),ease:'Quad.easeOut'});
-    scene.tweens.add({targets:follow,x,duration:duration(220),ease:'Quad.easeOut'});
+    await wait(60);
+    await hop(ally,x+(reach-x)*.45,12,120);await hop(ally,x,10,120);
+    sprite.setPosition(x,ally.base);
   }
   async function corpseHurt(name,lost=false){
     const ally=corpses.get(name);if(!ally)return;const {sprite,shadow,grave,aura,base}=ally;
