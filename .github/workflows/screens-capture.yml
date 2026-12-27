@@ -22,7 +22,7 @@ jobs:
           for vp in ${VIEWPORTS:-390x844}; do VIEWPORT=$vp OUT=screens/$vp node scripts/capture-screens.mjs || true; done
           for look in $LOOKS; do VIEWPORT=390x844 LOOK=$look OUT=screens/look-$look node scripts/capture-screens.mjs || true; done
         env:
-          VIEWPORTS: '390x844'
+          VIEWPORTS: '360x640 390x844'
           LOOKS: ''
       - if: always()
         run: |

@@ -40,6 +40,10 @@ for(const talent of (process.env.TALENTS||'mage,spellblade,necromancer').split('
   }
   const label=talent+'-'+mode;report.push({label,casts,errors});console.log(label,JSON.stringify(casts));
   if(mode==='video')await page.screenshot({path:`${OUT}/${talent}-end.png`});
+  // Text cut off on the battle screen (ellipsis or hidden overflow), with the corpse cards in view.
+  const clipped=await page.evaluate(()=>{const out=[];for(const el of document.querySelectorAll('body *')){const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;const cs=getComputedStyle(el),r=el.getBoundingClientRect();if(!r.width||cs.display==='none'||cs.visibility==='hidden'||el.closest('[hidden]'))continue;
+    if((cs.overflow==='hidden'||cs.textOverflow==='ellipsis'||cs.overflowX==='hidden'||cs.webkitLineClamp!=='none')&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2))out.push((el.id?'#'+el.id:'')+'.'+String(el.className||'').split(' ')[0]+' '+el.textContent.trim().slice(0,30));}return [...new Set(out)];});
+  report[report.length-1].clipped=clipped;console.log(label,'clipped',JSON.stringify(clipped));
   await context.close();
 }
 await browser.close();
