@@ -35,7 +35,8 @@ import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 // while the panel sits at the bottom of the real layout box. In the Android WebView 100dvh and the
 // layout box did not agree, so the painting ran over the enemy's tell. Measure the box itself.
 // 2026-12-29 시안 (1.0.27 폰 피드백 '정리'): ?plain=1 or tcw.plain shows the simpler layout for a before/after look.
-const plainUI=(()=>{try{return new URLSearchParams(location.search).has('plain')||localStorage.getItem('tcw.plain')==='1';}catch{return false;}})();document.body.dataset.plain=String(plainUI);
+// 2026-12-29 05:43 (user: 통과나오게 … 제출해): the simpler layout is the default from 1.0.28; ?plain=0 or tcw.plain=0 shows the old one.
+const plainUI=(()=>{try{return new URLSearchParams(location.search).get('plain')!=='0'&&localStorage.getItem('tcw.plain')!=='0';}catch{return true;}})();document.body.dataset.plain=String(plainUI);
 {const setAppH=()=>document.documentElement.style.setProperty('--app-h',document.documentElement.clientHeight+'px');setAppH();addEventListener('resize',setAppH);visualViewport?.addEventListener('resize',setAppH);}
 
 const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
@@ -1033,7 +1034,9 @@ function rankInto(content){
       const mineList=localScores().slice(0,10).map(e=>({name:label(e),score:e.score,talent:e.talent}));
       const showMine=()=>{view.replaceChildren(podium(mineList),rows(mineList,3));if(!mineList.length)view.append(h('p','pr-empty','첫 여정을 끝내면 기록돼요'));view.append(pin('내 최고',mineList[0]?Number(mineList[0].score).toLocaleString('ko-KR'):'—'));};
       const showAll=()=>{view.replaceChildren();if(!cloud.leaderboard||!signIn.user){view.append(podium([]),h('p','pr-empty','로그인하면 참여'),pin('내 순위','—'));return;}
-        const wait=h('p','pr-empty','불러오는 중');view.append(wait);cloud.leaderboard().then(r=>{const top=(r?.top||[]).map(e=>({name:e.name,score:e.best,talent:e.talent,me:e.me}));view.replaceChildren(podium(top),rows(top,3),pin(r?.mine?'내 순위 '+r.mine.rank+'위':'내 순위',r?.mine?Number(r.mine.best).toLocaleString('ko-KR'):'—'));}).catch(()=>{wait.textContent='불러오기 실패';});};
+        const wait=h('p','pr-empty','불러오는 중');view.append(wait);cloud.leaderboard().then(r=>{const top=(r?.top||[]).map(e=>({name:e.name,score:e.best,talent:e.talent,me:e.me}));// The pinned row also says how far the run just above is, when that run is in the list.
+          const above=r?.mine&&r.mine.rank>1?top[r.mine.rank-2]:null,gap=above?Math.max(0,Number(above.score)-Number(r.mine.best)):null;
+          view.replaceChildren(podium(top),rows(top,3),pin(r?.mine?'내 순위 '+r.mine.rank+'위'+(gap!==null?' · 위와 '+gap.toLocaleString('ko-KR')+'점':''):'내 순위',r?.mine?Number(r.mine.best).toLocaleString('ko-KR'):'—'));}).catch(()=>{wait.textContent='불러오기 실패';});};
       for(const [name,run] of [['전체',showAll],['내 기록',showMine]]){const b=button(name,'pr-seg-btn',()=>{for(const x of seg.children)x.dataset.on=String(x===b);run();});seg.append(b);}
       seg.firstChild.dataset.on='true';showAll();};
     const showBadges=()=>{body.replaceChildren();const held=heldAchievements();const head=h('div','pr-ach-head');head.append(h('span','','모은 업적'),h('strong','',held.length+' / '+ACHIEVEMENTS.length));const bar=h('div','pr-bar'),fill=h('span','pr-fill');fill.style.width=Math.round(100*held.length/Math.max(1,ACHIEVEMENTS.length))+'%';bar.append(fill);
