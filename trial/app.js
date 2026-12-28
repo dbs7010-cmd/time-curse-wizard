@@ -324,7 +324,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
-  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';chip.dataset.tipText='기술 모래\n기술 · ⧗ 숫자만큼 모래 사용 · 기본 공격·방어는 무료\n모래 없으면 체력 사용 · 계절·쉼터에서 다시 참';chip.setAttribute('aria-label','기술 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word','기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
+  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';const word=ROTATION.on?'궁극':'기술';chip.dataset.tipText=ROTATION.on?'궁극 모래\n궁극기 1번 · 모래 '+ROTATION.ultSand+'\n계절·쉼터에서 다시 참':'기술 모래\n기술 · ⧗ 숫자만큼 모래 사용 · 기본 공격·방어는 무료\n모래 없으면 체력 사용 · 계절·쉼터에서 다시 참';chip.setAttribute('aria-label',word+' 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word',ROTATION.on?'궁극':'기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
