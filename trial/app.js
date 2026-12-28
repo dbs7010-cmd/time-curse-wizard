@@ -932,7 +932,7 @@ async function act(action){
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
       // 2026-12-29 (민건님 지시): a blocked blow thuds, a counter rings, a won fight has its own figure.
-      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='habit'?(event.ok?'riposte':'boss-phase'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));

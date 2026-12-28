@@ -335,6 +335,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       // A blow taken by a corpse: the enemy lunges, the corpse card shakes (app.js).
       else if(event.type==='minionHit'){if(!event.hit&&motion()){const x=enemy.x;await tween(enemy,{x:x-34,duration:110,yoyo:true});}await corpseHurt(event.name);}
       else if(event.type==='minionLost'){await corpseHurt(event.name,true);}
+      // 2026-12-29: a guardian's second-act habit answered (or not), said over the field in one word.
+      else if(event.type==='habit'){number(event.ok?'enemy':'player',event.ok?'대응':'실패');await wait(260);}
       else if(event.type==='dodge'){number('player','회피');if(motion())await tween(hero,{alpha:.5,x:hero.x-30,duration:80,yoyo:true});}
       else if(event.type==='stun'){number('enemy','저지');}
       else if(event.type==='death'&&motion())await tween(hero,{alpha:.25,duration:260});

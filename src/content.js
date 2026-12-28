@@ -115,20 +115,22 @@ Object.assign(ENEMIES,{
 // At low health each guardian changes decisions, rather than only inflating damage.
 // 2026-12-29 (HQ 06:36: 보스별 예고 연출·공략 변화, 공격 배수만 올리지 말 것): each guardian's second act
 // adds one habit of its own, with its own tag, that asks for a different answer:
-// 봄 · 만개 = break the bloom or it heals; 여름 · 정오 = guard the glare or the next attack is halved;
-// 가을 · 흡수 = guard to starve the drain, 망령 = break or scatter; 겨울 · 얼음 거울 = do not guard, it thickens its armour.
+// 봄 · 만개 = break the bloom (two blows or one heavy blow) or it heals, half if it burns;
+// 여름 · 정오 = guard the glare or the next turn's attack is halved (a guard turn waits it out);
+// 가을 · 흡수 = guard to starve the drain, or keep it burning/poisoned for half; 망령 = break or scatter;
+// 겨울 · 얼음 거울 = meet it head on, or answer with a guard that strikes back (되받기, 수호자) to shatter it.
 ENEMIES.spring.phaseTwo=[
- {name:'꽃이 만개한다',multiplier:0,shield:10,preparing:true,bloom:.1,tag:['끊기','끊지 않으면 회복','break']},
+ {name:'꽃이 만개한다',multiplier:0,shield:10,preparing:true,bloom:.1,tag:['끊기','연타나 큰 한 방 · 놔두면 회복','break']},
  {name:'엇갈린 꽃뿔',multiplier:1.45,hits:2,heavy:true},
  {name:'가시의 물결',multiplier:.65,hits:3},
 ];
 ENEMIES.summer.phaseTwo=[
  {name:'쏟아지는 금빛',multiplier:.75,hits:3},
- {name:'눈부신 정오',multiplier:1.9,hits:1,heavy:true,blind:.5,tag:['막기','안 막으면 다음 공격 절반','guard']},
+ {name:'눈부신 정오',multiplier:1.9,hits:1,heavy:true,blind:.5,tag:['막기','맞으면 한 턴 공격 절반','guard']},
  {name:'날개를 접는다',multiplier:0,shield:12,preparing:true},
 ];
 ENEMIES.autumn.phaseTwo=[
- {name:'메마른 흡수',multiplier:1.15,hits:1,drain:.5,tag:['흡수','막으면 회복도 줄어듦','guard']},
+ {name:'메마른 흡수',multiplier:1.15,hits:1,drain:.5,tag:['흡수','막기 · 불·독이면 절반','guard']},
  {name:'망령을 부른다',multiplier:0,shield:6,preparing:true},
  {name:'가을의 마지막 바람',multiplier:1.8,hits:1,heavy:true,poison:2},
  {name:'흩어진 잎날',multiplier:.5,hits:3},
@@ -137,7 +139,7 @@ ENEMIES.winter.phaseTwo=[
  {name:'서리가 맺힌다',multiplier:0,shield:14,preparing:true},
  {name:'얼음을 뚫는 날개',multiplier:2.2,hits:1,heavy:true,pierce:.25},
  {name:'쌍서리 깃',multiplier:.7,hits:2},
- {name:'얼음 거울',multiplier:1,hits:1,frostGuard:2,tag:['맞서기','막으면 적 갑옷이 두꺼워짐','open']},
+ {name:'얼음 거울',multiplier:1,hits:1,frostGuard:2,tag:['맞서기','막으면 갑옷 · 되받기는 깸','open']},
 ];
 
 // 2026-12-15 (user: 보스 패턴 규칙을 알려 줘야): each guardian's habit in one line, shown on

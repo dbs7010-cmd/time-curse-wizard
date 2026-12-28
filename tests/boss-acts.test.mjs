@@ -4,8 +4,8 @@ import { ENEMIES } from '../src/content.js';
 import { newRun, step, intent, enemyStats, chapter } from '../src/engine.js';
 
 // 2026-12-29 (HQ 06:36): each guardian's second act has one habit of its own that asks for a different answer.
-function act2(id,moveName,seed=41){
-  let s=newRun(seed,'mage');s=step(s,{type:'choose',index:0}).state;
+function act2(id,moveName,seed=41,talent='mage'){
+  let s=newRun(seed,talent);s=step(s,{type:'choose',index:0}).state;
   s.node=chapter(s).nodes.length-1;s.battle.enemyId=id;s.battle.maxHp=enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.4);
   s.player.hp=s.player.maxHp=999;s.supplies.guard=9;
   s.battle.index=ENEMIES[id].phaseTwo.findIndex(m=>m.name===moveName);s.battle.telegraphed=true;s.battle.enemyShield=0;
@@ -27,4 +27,25 @@ test('겨울 · guarding the ice mirror thickens its armour',()=>{
   let fed=0;for(let seed=41;seed<56;seed++){const g=step(act2('winter','얼음 거울',seed),{type:'battle',id:'guard'}).state;if(g.battle.enemyShield>0)fed++;
     assert.equal(step(act2('winter','얼음 거울',seed),{type:'battle',id:'fireball'}).state.battle.enemyShield,0);}
   assert.ok(fed>0,'guard should feed the shield');
+});
+
+// 2026-12-29 (HQ 07:26): a second answer for each habit, so one-shot and shield builds are not locked out.
+test('봄 · one heavy blow also knocks the bloom off',()=>{
+  const s=act2('spring','꽃이 만개한다');s.battle.maxHp=120;s.battle.hp=50;
+  const next=step(s,{type:'battle',id:'fireball'}).state;
+  assert.ok(next.battle.log.some(l=>l.includes('꽃잎이 떨어졌다')),next.battle.log.slice(-3).join(' / '));
+  assert.ok(!next.battle.log.some(l=>l.includes('만개했다')));
+});
+test('봄 · a burning guardian blooms for half',()=>{
+  const plain=step(act2('spring','꽃이 만개한다'),{type:'battle',id:'guard'}).state,burnt=act2('spring','꽃이 만개한다');burnt.battle.burn=3;burnt.battle.burnTurns=3;
+  const before=burnt.battle.hp,after=step(burnt,{type:'battle',id:'guard'}).state;
+  assert.ok(after.battle.log.some(l=>l.includes('시든 꽃')));assert.ok(after.battle.hp-before<plain.battle.hp-Math.floor(plain.battle.maxHp*.4)+1);
+});
+test('여름 · the glare lasts one turn: a guard turn waits it out',()=>{
+  const hit=step(act2('summer','눈부신 정오'),{type:'battle',id:'fireball'}).state;assert.equal(hit.battle.dazzled,1);
+  const waited=step(hit,{type:'battle',id:'guard'}).state;assert.ok(!waited.battle.dazzled);
+});
+test('겨울 · a guard that strikes back shatters the mirror instead of feeding it',()=>{
+  let broke=0;for(let seed=41;seed<56;seed++){const g=step(act2('winter','얼음 거울',seed,'guardian'),{type:'battle',id:'guard'}).state;if(g.battle.log.some(l=>l.includes('거울이 깨졌다')))broke++;}
+  assert.ok(broke>0,'guardian riposte should shatter the mirror');
 });
