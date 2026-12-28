@@ -10,6 +10,9 @@ import { styleOf } from './talent-fx.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded, refreshMode, gemShortfall } from '../src/services.js';
 import { createCommerceView } from './commerce-view.js';
 import { createMetrics, runEvents } from './metrics-queue.js';
+import { createTelemetry } from './telemetry-log.js';
+import { TELEMETRY, sceneStage } from '../src/telemetry.js';
+import { BUILD_ID } from './build-info.js';
 import { GEM_COSTS } from '../src/catalog.js';
 import { createTrial } from './fixture.js';
 import { isNative, platform, account, cloud, nativeServices } from '../src/native.js';
@@ -115,7 +118,13 @@ let cloudTimer=0;function cloudSave(encoded,revision){if(!signIn.user)return;cle
 let profile=emptyProfile();
 try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
 // 2026-12-26 (개선진행 전부): play counters for launch week (src/metrics.js), app and signed in only.
-const metrics=createMetrics({send:events=>cloud.metric(events),enabled:()=>isNative&&!demoMode&&Boolean(signIn.user)});
+// 2026-12-29 (민건님 지시): counters go out only when TELEMETRY.send is on, which waits for the privacy
+// policy and store data form to match central collection. Until then they stay queued on the device.
+const metrics=createMetrics({send:events=>cloud.metric(events),enabled:()=>TELEMETRY.send&&isNative&&!demoMode&&Boolean(signIn.user)});
+// Progress telemetry JSON v1 (src/telemetry.js): recorded on this device only, exported for QA.
+const telemetry=createTelemetry({buildId:BUILD_ID,source:'qa',bossOf:s=>{try{return Boolean(s?.battle&&enemyStats(s).boss);}catch{return false;}}});
+telemetry.record('session_start','app_open');
+let telemetryDied=false;
 const FIRST_BUY_KEY='tcw.metrics.first-purchase.v1';
 const shop=createCommerceView({onOpen:reason=>{if(state)metrics.track({name:'shop_open',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,reason});},onPurchased:id=>{try{if(localStorage.getItem(FIRST_BUY_KEY))return;localStorage.setItem(FIRST_BUY_KEY,id);}catch{return;}if(state)metrics.track({name:'purchase_first',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,stage:state.stage||0,product:id});},h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
 sound.desired=journeyMode?'title':'boss';
@@ -854,7 +863,7 @@ async function act(action){
     result=step(previous,action);
     // A guardian's entrance: a title card with its name and habit before the fight shows.
     if(journeyMode&&result.state.scene==='battle'&&previous.scene!=='battle'&&!result.state.battle?.finale){const foe=enemyStats(result.state);if(foe.boss){const r=BOSS_RULES[result.state.battle.enemyId];curtain=raiseCurtain('수호자',foe.name,currentNode(result.state).location,chapter(result.state).season,3000,r?{name:'규칙',text:r.rule}:null);await curtain.held;}}
-    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){lastRecap=runRecap(previous,localScores());lastScore=recordScore(previous);}if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);if(journeyMode)for(const e of runEvents(previous,result.state))metrics.track(e);render();
+    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){lastRecap=runRecap(previous,localScores());lastScore=recordScore(previous);}if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);if(journeyMode)for(const e of runEvents(previous,result.state))metrics.track(e);if(journeyMode){telemetry.progress(previous,result.state);if(result.state.scene==='death')telemetryDied=true;}render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){
@@ -919,7 +928,7 @@ async function startJourney(talent,difficulty,part=1){
   // scene appears behind it, so the story never cuts straight from the prologue to play.
   let made=null;try{made=createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);}catch{}
   const omen=OMENS[made?.omen];const curtain=part===2?raiseCurtain('제2장','되짚는 겨울',CHAPTERS[4].location,'winter',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null):raiseCurtain('제1장 · 첫 번째 땅','봄',CHAPTERS[0].location,'spring',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null);
-  try{const next=made||createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);await Promise.all([renderer.prepare(portraitEpisode(talent,next.stage)),curtain.held]);state=next;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
+  try{const next=made||createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);await Promise.all([renderer.prepare(portraitEpisode(talent,next.stage)),curtain.held]);state=next;telemetry.record('core_start','run_start');telemetry.record('milestone','talent_'+next.talent,{once:true,runId:next.id});if(telemetryDied){telemetry.record('retry','restart_after_death');telemetryDied=false;}menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
   finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
@@ -1006,3 +1015,9 @@ try{
 
 // Explicit, read-only diagnostics for automated playtests. No account or mutation API.
 if(new URL(location.href).searchParams.has('debug'))Object.defineProperty(window,'trialInspection',{value:Object.freeze({state:()=>structuredClone(state),audio:()=>({state:sound.context?.state||'locked',played:[...sound.played],error:sound.error}),settings:()=>({...settings}),renderer:()=>renderer.inspect()})});
+// Telemetry heartbeats (2026-12-29): a hidden app is only paused, never counted as quitting.
+setInterval(()=>{if(document.visibilityState==='visible')telemetry.record('heartbeat',state?sceneStage(state):'scene_title');},60000).unref?.();
+document.addEventListener('visibilitychange',()=>telemetry.record('heartbeat',document.visibilityState==='hidden'?'app_background':'app_foreground'));
+addEventListener('pagehide',event=>{if(!event.persisted)telemetry.record('session_end','page_exit');});
+// QA export: {schemaVersion:1,events:[...]} for this device only. Nothing here sends it anywhere.
+Object.defineProperty(window,'tcwTelemetry',{value:Object.freeze({export:()=>telemetry.export(),clear:()=>telemetry.clear()})});

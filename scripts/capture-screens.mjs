@@ -66,6 +66,7 @@ try{
     if(s.scene==='battle'&&!seen.has('late')&&Object.keys(s.build?.actives||{}).length>=3){seen.add('late');await shot(page,'18-battle-skills');}
     if(s.scene==='battle'&&!seen.has('ult')&&(s.battle?.ult||0)>=5&&(s.supplies?.sand??0)>=4){seen.add('ult');await shot(page,'19-battle-ult');}
     const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}
+  try{const t=await page.evaluate(()=>window.tcwTelemetry?.export());if(t){const fs=await import('node:fs');fs.writeFileSync(OUT+'/telemetry.json',JSON.stringify(t,null,1));}}catch(e){console.log('telemetry export',e.message);}
   const s=await state(page);await shot(page,'50-end-'+(s?.scene||'none'));
   // A fall: hardest level, attack only, then the fallen window and the death screen.
   const {page:p2}=await open(99);

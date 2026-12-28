@@ -24,7 +24,7 @@ jobs:
         env:
           VIEWPORTS: '360x640 390x844'
           LOOKS: ''
-          TALENT: spellblade
+          TALENT: mage
       - if: always()
         run: |
           rm -rf /tmp/v && cp -r screens /tmp/v && cd /tmp/v

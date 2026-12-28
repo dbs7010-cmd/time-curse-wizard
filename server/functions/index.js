@@ -157,12 +157,20 @@ const handlers={
   },
   // Play counters (src/metrics.js): each valid event adds 1 to that Korean day's counter. The account
   // id is used only to check sign-in; it is not stored with the counters.
+  // 2026-12-29: events carry an id; an id already counted is acknowledged again but not counted twice,
+  // so a retry after a lost reply cannot double a counter. The ack lists every id the server took.
   async metric(uid,{events}){
-    const keys=(Array.isArray(events)?events.slice(0,METRIC_BATCH):[]).map(metricKey).filter(Boolean);
-    if(!keys.length)return {counted:0};
-    const counts={};for(const k of keys)counts[k]=(counts[k]||0)+1;
-    await db.collection('stats').doc(String(koreaDay(Date.now()))).set(Object.fromEntries(Object.entries(counts).map(([k,n])=>[k,FieldValue.increment(n)])),{merge:true});
-    return {counted:keys.length};
+    const list=(Array.isArray(events)?events.slice(0,METRIC_BATCH):[]).map(e=>({e,key:metricKey(e),id:typeof e?.id==='string'&&/^[a-z0-9-]{6,40}$/.test(e.id)?e.id:null})).filter(x=>x.key);
+    if(!list.length)return {counted:0,ack:[]};
+    return db.runTransaction(async tx=>{
+      const withId=list.filter(x=>x.id),seenRefs=withId.map(x=>db.collection('metricSeen').doc(x.id));
+      const snaps=seenRefs.length?await tx.getAll(...seenRefs):[],old=new Set(snaps.filter(d=>d.exists).map(d=>d.id));
+      const fresh=list.filter(x=>!x.id||!old.has(x.id)),day=koreaDay(Date.now()),counts={};
+      for(const x of fresh)counts[x.key]=(counts[x.key]||0)+1;
+      if(fresh.length)tx.set(db.collection('stats').doc(String(day)),Object.fromEntries(Object.entries(counts).map(([k,n])=>[k,FieldValue.increment(n)])),{merge:true});
+      for(const x of fresh)if(x.id)tx.set(db.collection('metricSeen').doc(x.id),{day,expireAt:new Date(Date.now()+30*864e5)}); // expireAt: for a Firestore TTL policy (not set up yet)
+      return {counted:fresh.length,ack:withId.map(x=>x.id)};
+    });
   },
   async claimAdReward(uid,{proof}){
     const hit=await db.collection('adViews').where('uid','==',uid).where('proof','==',String(proof)).where('proofUsed','==',false).limit(1).get();
