@@ -82,7 +82,12 @@ try{
     if(s.scene==='battle'&&!seen.has('break')&&await page.locator('#turn-log .prose-tell[data-answer="break"]').count()){seen.add('break');const tight=await page.evaluate(()=>document.body.dataset.tight||'none');await shot(page,'20-battle-break','enemy charges (끊기) · tight '+tight);}
     if(s.scene==='battle'&&!seen.has('late')&&Object.keys(s.build?.actives||{}).length>=3){seen.add('late');await shot(page,'18-battle-skills');}
     if(s.scene==='battle'&&!seen.has('ult')&&(s.battle?.ult||0)>=5&&(s.supplies?.sand??0)>=4){seen.add('ult');await shot(page,'19-battle-ult');}
-    const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}
+    const a=await policy(page,s);if(a.type==='giveUp')break;
+    // 2026-12-29: a guardian's second-act card shows only while the turn plays, so watch for it during the turn.
+    let watch=null;if(s.scene==='battle'&&!seen.has('phase')&&['spring','summer','autumn','winter'].includes(s.battle?.enemyId)){
+      watch=page.waitForFunction("Boolean(document.querySelector('#scene-curtain.on'))&&document.querySelector('#scene-curtain .curtain-eyebrow')?.textContent==='2막'",null,{timeout:9000})
+        .then(async()=>{seen.add('phase');await page.waitForTimeout(450);await page.screenshot({path:OUT+'/22-boss-phase.png'});report.screens.push({name:'22-boss-phase',note:'guardian second act card',issues:{offscreen:[],clipped:[]}});}).catch(()=>{});}
+    await perform(page,a);if(watch)await Promise.race([watch,page.waitForTimeout(60)]);}
   try{const t=await page.evaluate(()=>window.tcwTelemetry?.export());if(t){const fs=await import('node:fs');fs.writeFileSync(OUT+'/telemetry.json',JSON.stringify(t,null,1));}}catch(e){console.log('telemetry export',e.message);}
   // 2026-12-29: which sounds really played in this run (ambience, music, effects), as evidence.
   try{const a=await page.evaluate(()=>window.trialInspection?.audio?.());if(a){const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio.json',JSON.stringify(a,null,1));}}catch(e){console.log('audio',e.message);}

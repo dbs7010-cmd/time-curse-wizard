@@ -3,7 +3,7 @@ const MUSIC = new Set(['title','spring','summer','autumn','winter','battle','bos
 // Decoders that ignore the gapless header keep it, which left a short gap and click at every loop.
 const MP3_DELAY = 1105/32000;
 const AMBIENCE = new Set(['spring','summer','autumn','winter']);
-const SFX = new Set(['riposte','guard-block','victory','tap','choice','cast','blade-cast','blade-hit','foe-blade','foe-mage','foe-guard','foe-necro','foe-alch','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus','cast-mage','cast-guard','cast-necro','cast-alch','sfx-fire','sfx-ice','sfx-shatter','sfx-arcane','sfx-rune','sfx-bash','sfx-charge','sfx-thorn','sfx-bone','sfx-dark','sfx-wisp','sfx-zap','sfx-venom','sfx-blast','sfx-combo']);
+const SFX = new Set(['boss-phase','riposte','guard-block','victory','tap','choice','cast','blade-cast','blade-hit','foe-blade','foe-mage','foe-guard','foe-necro','foe-alch','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus','cast-mage','cast-guard','cast-necro','cast-alch','sfx-fire','sfx-ice','sfx-shatter','sfx-arcane','sfx-rune','sfx-bash','sfx-charge','sfx-thorn','sfx-bone','sfx-dark','sfx-wisp','sfx-zap','sfx-venom','sfx-blast','sfx-combo']);
 export class Soundscape {
   constructor(settings) { this.settings = settings; this.context = null; this.buffers = new Map(); this.loading = new Map(); this.current = null; this.desired = 'title'; this.generation = 0; this.played = new Set(); this.error = null; }
   async unlock() {

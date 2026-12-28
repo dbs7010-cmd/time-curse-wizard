@@ -223,7 +223,8 @@ export function intent(state) {
   // take it on the chin; guarding still cuts it the usual way. Ignoring the tell is what hurts.
   if((move.heavy||charged)&&!move.preparing)boost*=(DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY]).heavy||1;
   if(state.omen==='redMoon')boost*=OMEN_RULES.redMoonAttack;
-  const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
+  // 2026-12-29 (민건님: 진행이 분명한 시즌 보스): a difficulty may make the second act hit harder than the default 1.15.
+  const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? ((DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY]).enraged||1.15) : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
   const tier=move.preparing?'준비':move.heavy||burst||charged?'강공':move.multiplier<1?'약공':'중공';
   return { ...move, heavy:Boolean(move.heavy||charged), tell:charged?'모아 둔 힘을 한꺼번에 싣는다.':(move.tell||'')+cue, damage, hits: move.hits || 0, enraged,pressure,tier,burst,linked,minion,minions:move.preparing?0:b.eMinions||0,school:enemy.school };

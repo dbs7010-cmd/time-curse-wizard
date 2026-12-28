@@ -11,6 +11,7 @@ no samples, no recordings, no third-party audio, no paid service.
   riposte.wav     a parry ring and a quick counter swish (되받기)
   guard-block.wav a dull shield thud for a blow that was blocked
   victory.wav     a short rising harp and bell figure for a won fight
+  boss-phase.wav  a low rising swell and dark bell when a guardian enters its second act
 Each ambience loop is 24 s with a crossfaded seam, so it loops without a click.
 Run: python3 scripts/make_ambience.py   (needs numpy, scipy, ffmpeg)
 """
@@ -145,6 +146,19 @@ def victory():
     return filt(out, 'low', 5200)
 
 
+def boss_phase():
+    # A guardian's second act: a low swell that rises a fifth, then a dark bell.
+    t = np.arange(int(1.8*SR))/SR
+    f0 = 55*2**((t/1.1).clip(0, 1)*7/12)
+    sweep = np.sin(2*np.pi*np.cumsum(f0)/SR)+.5*np.sin(2*np.pi*np.cumsum(f0*2.01)/SR)
+    swell = sweep*np.minimum(1, t/.9)*np.exp(-np.clip(t-1.0, 0, None)*4)
+    rumble = filt(noise(1.8), 'low', 180)*np.minimum(1, t/.6)*np.exp(-np.clip(t-1.0, 0, None)*3)*.6
+    f = 440*2**((50-69)/12)
+    s = np.clip(t-.95, 0, None)
+    bell = sum(a*np.sin(2*np.pi*f*r*s)*np.exp(-s*d) for r, a, d in ((1, 1, 2.2), (2.4, .45, 3.0), (3.9, .2, 4.5)))*(t >= .95)
+    return filt(swell*.6+rumble+bell*.8, 'low', 3600)
+
+
 def normalize(x, level):
     return x/(np.max(np.abs(x))+1e-9)*level
 
@@ -171,11 +185,12 @@ def main():
     write_wav('riposte', riposte(), .75)
     write_wav('guard-block', guard_block(), .7)
     write_wav('victory', victory(), .7)
+    write_wav('boss-phase', boss_phase(), .75)
     score = OUT/'score.json'
     data = json.loads(score.read_text()) if score.exists() else []
     data = [e for e in data if not e['file'].startswith('amb-')] + meta
     score.write_text(json.dumps(data, ensure_ascii=False, indent=1)+'\n')
-    print('wrote', [m['file'] for m in meta], 'riposte.wav guard-block.wav victory.wav')
+    print('wrote', [m['file'] for m in meta], 'riposte.wav guard-block.wav victory.wav boss-phase.wav')
 
 
 if __name__ == '__main__':

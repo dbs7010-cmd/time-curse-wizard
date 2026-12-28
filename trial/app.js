@@ -306,7 +306,7 @@ function renderStatus(){
   if(state.battle)enemyStates.append(status('shield',state.battle.enemyShield||0,'보호막 '+(state.battle.enemyShield||0)+' · 피해를 먼저 막는다.','stat'));
   // Every status from the shared dictionary (src/statuses.js): same names on both sides.
   for(const st of enemyStatuses(state)){const c=status(st.icon,st.n,st.label);c.dataset.st=st.id;c.append(h('span','st-name',st.name));enemyStates.append(c);}
-  if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','↑','격노 · 공격 패턴이 바뀌고 더 세진다'));
+  if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','2막','2막 · 공격 패턴이 바뀌고 더 세짐'));
   // The enemy's own units.
   {const b=state.battle;if(b){
     if(b.eMinions)enemyStates.append(status('skull',b.eMinions,'망령 '+b.eMinions+' · 적과 함께 덤벼든다. 연타로 하나씩 부순다.'));
@@ -957,6 +957,11 @@ async function act(action){
       history.push({turn:previous.battle.turn,lines});
       lastEnemyHp=result.events.filter(event=>event.type==='hit'&&event.target==='enemy').at(-1)?.hp??previous.battle.hp;
       if(result.state.scene!=='battle')await sleep(230);
+      // 2026-12-29 (민건님: 진행이 분명한 시즌 보스): the moment a guardian drops past its half, a short
+      // second-act card names its new big blow, so the change of habit is seen, not only read in the log.
+      if(journeyMode&&result.state.scene==='battle'&&previous.battle&&result.state.battle){const pb=previous.battle,nb=result.state.battle,foe=enemyStats(result.state);
+        if(foe.boss&&nb.enemyId===pb.enemyId){const line=phaseAt(nb.enemyId);if(pb.hp>pb.maxHp*line&&nb.hp>0&&nb.hp<=nb.maxHp*line){const big=(foe.phaseTwo||[]).find(m=>m.heavy);
+          void sound.effect('boss-phase');const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'winter':chapter(result.state).season,1500,big?{name:'큰 공격',text:big.name}:null);await c.held;}}}
     }else{
       for(const event of result.events)if(effectNames[event.type])void sound.effect(effectNames[event.type]);
       if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
