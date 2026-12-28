@@ -744,7 +744,8 @@ function placeCoach(){
   bubble.style.top=(below?r.bottom+pad+12:r.top-pad-12-bubble.offsetHeight)+'px';
 }
 function maybeGuide(){
-  if(menu||!state||busy){closeCoach(false);return;}
+  // 2026-12-29: never over the fallen window (a bubble there covered its buttons).
+  if(menu||!state||busy||state.battle?.fallen){closeCoach(false);return;}
   if(coach){placeCoach();return;}
   // 2026-12-15 (user): the tutorial belongs to the first run on this device only, never a restart.
   let first='';try{first=localStorage.getItem(GUIDE_KEY+'.run')||'';if(!first&&state.id){first=String(state.id);localStorage.setItem(GUIDE_KEY+'.run',first);}}catch{}

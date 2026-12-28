@@ -140,7 +140,7 @@ try{
     await perform(p4,{type:'battle',id:mode==='fall'?'fireball':'guard'});await ready(p4).catch(()=>{});await p4.waitForTimeout(900);
     const after=await p4.evaluate(()=>({...trialInspection.audio(),muted:trialInspection.settings().muted}));
     audioBoss[mode]={muted:after.muted,context:after.state,newSounds:after.played.filter(x=>!before.includes(x)),error:after.error};
-    if(mode==='fall')await shot(p4,'63-death-act2','fall recap after a second-act blow');
+    if(mode==='fall'){await shot(p4,'63-fallen-act2','fallen window, no coach bubble');if(await p4.locator('#give-up').count()){await p4.locator('#give-up').click();await ready(p4).catch(()=>{});await p4.waitForTimeout(900);}await shot(p4,'64-death-act2','fall recap after a second-act blow');}
     await c4.close();}
   {const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio-boss.json',JSON.stringify(audioBoss,null,1));}
 }catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}
