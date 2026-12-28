@@ -28,3 +28,9 @@ export function claimClear(held,clears,talent,difficulty){
   const fresh=earned(next).filter(id=>!have.has(id));
   return {clears:next,achievements:[...have,...fresh],fresh,gems:fresh.reduce((n,id)=>n+achievement(id).gems,0)};
 }
+
+// 2026-12-28 (user: 매일 첫 클리어 보석): the first ending of each Korean day pays extra gems, on top of
+// any new achievement. Once a day per account; the server keeps the last paid day.
+export const DAILY_CLEAR_GEMS=50;
+export const kstDay=now=>new Date(now+9*3600e3).toISOString().slice(0,10);
+export function dailyClear(lastDay,now){const day=kstDay(now);return {day,gems:day===lastDay?0:DAILY_CLEAR_GEMS};}

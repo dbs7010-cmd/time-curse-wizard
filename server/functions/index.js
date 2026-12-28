@@ -12,7 +12,7 @@ import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
 import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
 import { metricKey, METRIC_BATCH } from './metrics.js';
-import { claimClear } from './achievements.js';
+import { claimClear, dailyClear } from './achievements.js';
 import { runScore, trackRun, rankCheck } from './score.js';
 
 initializeApp();
@@ -113,10 +113,10 @@ const handlers={
     const saved=await runs(uid).get();if(!saved.exists)throw new Fail('no-run');
     let state;try{state=JSON.parse(saved.data().run).state;}catch{throw new Fail('bad-run');}
     if(!runId||state?.id!==runId||state.scene!=='finale')throw new Fail('not-finished');
-    return changeProfile(uid,p=>{
-      const done=Array.isArray(p.clearedRuns)?p.clearedRuns:[];if(done.includes(runId))return {already:true,fresh:[],gems:0,achievements:p.achievements||[]};
-      const r=claimClear(p.achievements,p.clears,state.talent,state.difficulty);
-      return {fresh:r.fresh,gems:r.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
+    return changeProfile(uid,(p,tx,now)=>{
+      const done=Array.isArray(p.clearedRuns)?p.clearedRuns:[];if(done.includes(runId))return {already:true,fresh:[],gems:0,daily:0,achievements:p.achievements||[]};
+      const r=claimClear(p.achievements,p.clears,state.talent,state.difficulty),d=dailyClear(p.dailyClearDay,now);
+      return {fresh:r.fresh,gems:r.gems+d.gems,daily:d.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems+d.gems,dailyClearDay:d.day,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
     });
   },
   // Top runs and this player's own place.

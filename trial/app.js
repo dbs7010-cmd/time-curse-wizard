@@ -4,7 +4,7 @@ import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
-import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax } from '../src/resources.js';
+import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { styleOf } from './talent-fx.js';
 import { CommerceServices, PROFILE_KEY, emptyProfile, validProfile, normalizeProfile, refreshIncluded, refreshMode, gemShortfall } from '../src/services.js';
@@ -438,12 +438,12 @@ function renderActions(){
     const linked=state.talent==='spellblade'&&state.battle.lastKind&&data.base>0&&data.kind!==state.battle.lastKind;
     action.dataset.linked=String(Boolean(linked));
     action.disabled=busy||Boolean(unavailable);action.title=unavailable||data.name;
-    action.setAttribute('aria-label',(legendOf(state,id)?legendName(id,legendOf(state,id)):data.name)+' · '+gradeName(state,id)+' · '+(cd?cd+'턴 대기':sandCost(id)?'모래 '+sandCost(id):'모래 없이'));
+    action.setAttribute('aria-label',(legendOf(state,id)?legendName(id,legendOf(state,id)):data.name)+' · '+gradeName(state,id)+' · '+(cd?cd+'턴 대기':sandCostFor(state,id)?'모래 '+sandCostFor(state,id):'모래 없이'));
     const emblem=skillArt(id,icon(symbols[data.icon]||'star',true));emblem.classList.add('skill-emblem');
     // In battle a skill is just its icon: uses left as a corner badge, cooldown as a dark veil.
     // The name stays in aria-label/title; holding the button opens the full description.
     action.append(emblem);
-    const sand=sandCost(id);if(sand){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':''));const mini=h('img','sand-mini');mini.src=SAND_ART;mini.alt='';badge.append(mini,h('span','',sandShort(state,id)?'체력':String(sand)));action.append(badge);}
+    const sand=sandCostFor(state,id);if(sandCost(id)){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':'')+(sandFlow(state,id)?' flow':''));const mini=h('img','sand-mini');mini.src=SAND_ART;mini.alt='';badge.append(mini,h('span','',sandShort(state,id)?'체력':String(sand)));action.append(badge);}
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;

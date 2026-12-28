@@ -350,6 +350,9 @@ export const SEASON_RULES=[
 // and two from the way back.
 export function ELITE_NODES(stage){return stage===0?[]:stage<4?[7]:[5,7];}
 // 2026-12-28 (user "A와 B 둘 다"): a fierce foe is a real fight (it played like any other), and its reward leans to upgrades.
+// 2026-12-28 (user: 일반 전투 긴장감): road foes (not guardians) are a little sturdier and hit harder,
+// so a normal fight costs a real share of health and an unread heavy blow hurts.
+export const ROAD_FOE={hp:1.1,attack:1.18};
 export const ELITE={hp:1.45,attack:1.12,coins:8,ownedBoost:2.5};
 export const ELITE_V5={hp:1.2};
 export const LAND_CARDS=['첫 번째 땅','두 번째 땅','세 번째 땅','네 번째 땅','돌아오는 길','돌아오는 길','돌아오는 길','돌아오는 길'];

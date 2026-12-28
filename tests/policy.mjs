@@ -132,9 +132,11 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban='',revive=false}={
   if(ready('sunburst')&&b.hp>60)return act('sunburst');
   // Corpse and wisp paths: the starting skill commands the corpses or calls a wisp, worth more than its number.
   if(s.talent==='necromancer'&&s.build.path!=='dark'&&!(b.tired>=1)&&ready(primary)&&((s.minions||[]).some(m=>m.hp>0)||s.build.path==='wisp'&&(b.summons||0)<3))return act(primary);
+  // 빛결 베기 dulls when repeated (2026-12-28): a tired cut gives way to any other ready attack.
+  const dulled=s.talent==='spellblade'&&b.lastStrike===primary;
   const alternatives=knownSpells(s).filter(id=>ready(id)&&SKILLS[id].base>0&&id!==primary&&!SKILLS[id].summon&&!SKILLS[id].device&&!SKILLS[id].detonate&&!(id==='counterRush'&&(b.stack||0)<3)&&!(SKILLS[id].summonSpend&&(b.summons||0)<2));
   alternatives.sort((a,b)=>(SKILLS[b].base*(SKILLS[b].hits||1))/(SKILLS[b].cost||1)-(SKILLS[a].base*(SKILLS[a].hits||1))/(SKILLS[a].cost||1));
-  if(alternatives.length&&SKILLS[alternatives[0]].base*(SKILLS[alternatives[0]].hits||1)>SKILLS[primary].base*(SKILLS[primary].hits||1))return act(alternatives[0]);
+  if(alternatives.length&&(dulled||SKILLS[alternatives[0]].base*(SKILLS[alternatives[0]].hits||1)>SKILLS[primary].base*(SKILLS[primary].hits||1)))return act(alternatives[0]);
   if(ready(primary))return act(primary);
   for(const id of knownSpells(s))if(ready(id)&&SKILLS[id].base>0)return act(id);
   return act(primary);

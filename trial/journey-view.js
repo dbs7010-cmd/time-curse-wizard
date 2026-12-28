@@ -230,7 +230,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
       if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
         const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);
-        if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+' 받음':'이미 받은 보상'):r?.status==='unavailable'?'보석 · 앱 로그인 시 지급':'보석 지급 실패 · 다음 엔딩 때 함께 지급';});}
+        if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+(r.daily?' · 오늘 첫 클리어 +'+r.daily:''):'이미 받은 보상'):r?.status==='unavailable'?'보석 · 앱 로그인 시 지급':'보석 지급 실패 · 다음 엔딩 때 함께 지급';});}
       const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장 열림 · 난이도 화면에서 선택':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도 열림':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도 열림':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
     else{

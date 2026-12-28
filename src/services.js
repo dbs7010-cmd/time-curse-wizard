@@ -74,7 +74,7 @@ export class CommerceServices {
   // Gems for achievements at an ending: only the server ledger grants them.
   async claimClear(runId){
     if(!this.ledger?.claimClear)return {status:'unavailable'};
-    try{const r=await this.ledger.claimClear({runId});if(!validProfile(r?.profile))throw new Error('bad');return {status:'granted',gems:r.gems||0,fresh:r.fresh||[],profile:normalizeProfile(r.profile)};}
+    try{const r=await this.ledger.claimClear({runId});if(!validProfile(r?.profile))throw new Error('bad');return {status:'granted',gems:r.gems||0,daily:r.daily||0,fresh:r.fresh||[],profile:normalizeProfile(r.profile)};}
     catch(_){return {status:'failed'};}
   }
   async restore(){

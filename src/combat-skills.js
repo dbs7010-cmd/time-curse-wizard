@@ -3,7 +3,7 @@ import { hasCombo } from './combos.js';
 import { branchOf } from './branches.js';
 import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
-import { maxUses,remainingUses,sandHp,sandShort } from './resources.js';
+import { maxUses,remainingUses,sandHp,sandShort,sandCostFor,sandFlow } from './resources.js';
 import { ENEMIES } from './content.js';
 
 // Tunable numbers for the five talents' combat rules (balance lives here, not in the code paths).
@@ -106,7 +106,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   // Branches (branches.js) reshape the skill's numbers before it resolves.
   const shieldBranch={runeWard:2,heavyBash:0,thornWall:.7,solidWall:1.4,sapWall:.6,spikes:0,stable:2,redline:0}[branch]??1;
   const healSkill=amount=>{const before=p.hp;heal(Math.round(amount*healMul));if(legend==='ward')gainShield(state,p.hp-before);};
-  const sand=sandCost(id);if(sand){if(sandShort(state,id)){const cost=sandHp(state,id);p.hp=Math.max(1,p.hp-cost);lines.push('모래가 없다. 저주가 체력을 '+cost+' 가져간다.');events.push({type:'sandBlood',amount:cost,hp:p.hp});}else state.supplies.sand-=sand;}
+  const sand=sandCostFor(state,id);if(sandFlow(state,id))lines.push('검결 잇기 · 모래 −1');if(sand){if(sandShort(state,id)){const cost=sandHp(state,id);p.hp=Math.max(1,p.hp-cost);lines.push('모래가 없다. 저주가 체력을 '+cost+' 가져간다.');events.push({type:'sandBlood',amount:cost,hp:p.hp});}else state.supplies.sand-=sand;}
   if(data.cooldown)b.cooldowns[id]=branch==='solidWall'?data.cooldown+1:branch==='steady'?data.cooldown-1:data.cooldown;
   events.push({type:'cast',spell:id});
   const healthCost=branch==='noCost'?0:branch==='deepPact'?6:data.healthCost||0;
@@ -239,6 +239,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='heavyBash')boost+=.4;
     if(branch==='heavyCharge')boost+=.3;
     if(id==='arcslash'&&hasLine(state,'blade'))boost+=TALENT_RULES.bladeBoost+TALENT_RULES.bladeCore*coreLevel(state);
+    if(id==='arcslash'&&state.talent==='spellblade')boost-=.25*(b.edgeTired||0);
     if(id==='sparkcoil'&&hasLine(state,'blast'))boost+=TALENT_RULES.blastCoil;
     if(kind==='blade')boost+=.1*passiveLevel(state,'swordSense');
     if(state.omen==='drySand'&&id!==talentOf(state).start)boost+=OMEN_RULES.drySandBoost;

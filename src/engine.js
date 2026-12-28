@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5 } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
 import { hasLine,linesOf,PATH_STARTS,guardChoices,GUARD_STANCES,SKILLS as SPELLS,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
@@ -38,7 +38,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   if(!TALENTS[talent])throw new Error('없는 재능');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:6, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:7, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     omen: OMEN_KEYS[Math.floor(seed/7)%OMEN_KEYS.length], scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
@@ -148,18 +148,22 @@ export function normalizeRun(input){
     // Balance v4 retuned enemy growth: a battle saved under v3 keeps its health proportion.
     const b=s.battle,previous=balanceV3MaxHp(s),current=enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
+  }else if(s.battle&&s.balanceVersion===6&&ENEMIES[s.battle.enemyId]){
+    // Balance v7 (2026-12-28) made road foes sturdier: a battle saved under v6 keeps its health proportion.
+    const b=s.battle,base=enemyStats(s,b.enemyId,{road:false}).maxHp,previous=b.elite?Math.round(base*ELITE.hp):base,current=b.elite?Math.round(enemyStats(s).maxHp*ELITE.hp):enemyStats(s).maxHp;
+    if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }else if(s.battle&&s.balanceVersion===5&&ENEMIES[s.battle.enemyId]){
     // Balance v6 (2026-12-28) reshaped the first chapter's seasons and fierce foes: a battle saved under v5 keeps its health proportion.
-    const b=s.battle,base=enemyStats(s,b.enemyId,{foe:false}).maxHp,previous=b.elite?Math.round(base*ELITE_V5.hp):base,current=b.elite?Math.round(enemyStats(s).maxHp*ELITE.hp):enemyStats(s).maxHp;
+    const b=s.battle,base=enemyStats(s,b.enemyId,{foe:false,road:false}).maxHp,previous=b.elite?Math.round(base*ELITE_V5.hp):base,current=b.elite?Math.round(enemyStats(s).maxHp*ELITE.hp):enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }else if(s.battle&&s.balanceVersion===4&&ENEMIES[s.battle.enemyId]){
     // Balance v5 lengthened fights (sturdier enemies): a battle saved under v4 keeps its health proportion.
-    const b=s.battle,previous=enemyStats(s,b.enemyId,{paced:false,foe:false}).maxHp,current=enemyStats(s).maxHp;
+    const b=s.battle,previous=enemyStats(s,b.enemyId,{paced:false,foe:false,road:false}).maxHp,current=enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }
   // Before the bestiary every ambush fork hid the spring needleRoot; later seasons now hide their own.
   if(s.stage>0&&s.outcome?.encounter==='needleRoot'){const e=currentNode(s)?.choices?.[s.outcome.index]?.encounter;if(e)s.outcome.encounter=e;}
-  s.rulesVersion??=2;s.balanceVersion=6;s.skillBar=2;
+  s.rulesVersion??=2;s.balanceVersion=7;s.skillBar=2;
   if(s.battle)normalizeCombat(s.battle,s.talent);
   return s;
 }
@@ -178,7 +182,7 @@ export const PART_TWO_START={spellblade:{core:3}};
 function applyPartTwoStart(state){const start=PART_TWO_START[state.talent];if(start?.core)state.build.passives[CORE_ABILITY[state.talent]]=start.core;}
 export const GUARDIAN_BOOST={hp:1.3,attack:1.1};
 export const phaseAt=id=>id==='final'?.35:.5;
-export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=true}={}) {
+export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=true,road=true}={}) {
   const base = ENEMIES[id];
   if (!base) throw new Error('없는 적');
   const season=ROUTE[state.stage];
@@ -192,7 +196,8 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=tr
   const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY],level=partOf(state)===2&&picked.two?{...picked,...picked.two}:picked;
   const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
   const seasonFoe=foe&&partOf(state)!==2&&SEASON_RULES[state.stage]?.foe||{hp:1,attack:1};
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)*seasonFoe.hp), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)*seasonFoe.attack) };
+  const roadFoe=road&&!base.boss?ROAD_FOE:{hp:1,attack:1};
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)*seasonFoe.hp*roadFoe.hp), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)*seasonFoe.attack*roadFoe.attack) };
 }
 export function intent(state) {
   if (!state.battle) return null;
@@ -523,6 +528,10 @@ function battleAction(state, id, events) {
   // tires them, 20% weaker each repeat (down to 40%). Any other action lets them recover.
   if(state.talent==='necromancer'&&(hasLine(state,'corpse')||hasLine(state,'wisp'))){const start=talentOf(state).start;b.tired=id===start&&b.lastSpell===start?Math.min(2,(b.tired||0)+1):0;
     if(b.tired)lines.push(hasLine(state,'corpse')?'시체들이 지쳐 간다.':'망령이 흐려진다.');}
+  // 2026-12-28 (user: 마법기사 반복 줄이기): 빛결 베기 turn after turn dulls, 25% each repeat (down to 50%).
+  // 방어 in between does not rest the blade: only another attack skill resets the dull edge.
+  if(state.talent==='spellblade'){const start=talentOf(state).start;b.edgeTired=id===start&&b.lastStrike===start?Math.min(2,(b.edgeTired||0)+1):id===start||id==='guard'||id==='potion'?(b.edgeTired||0)*(id===start?0:1):0;
+    if(b.edgeTired&&id===start)lines.push('빛결 베기 반복 · 위력 −'+25*b.edgeTired+'%');}
   let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0;
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
@@ -583,7 +592,7 @@ function battleAction(state, id, events) {
 
   if(hasCombo(state,'runeSeal')&&hasLine(state,'link')&&(b.stack||0)>=5){b.stack-=5;b.freeAct=1;lines.push('룬이 새겨졌다. 다음 행동은 숨 쉴 틈 없이 이어진다.');}
   if(SPELLS[id]?.detonate&&hasCombo(state,'chainReaction')&&b.devices>0&&b.hp>0){const dealt=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.spell===id).reduce((n,e)=>n+e.amount,0);let extra=0;for(let d=0;d<b.devices&&b.hp>0;d++)extra+=hurtEnemy(Math.max(1,Math.round(dealt*.4)),'device');lines.push('장치 '+b.devices+'개가 연쇄로 터진다. '+extra+' 피해.');b.devices=0;}
-  b.lastSpell=id;
+  b.lastSpell=id;if(state.talent==='spellblade'&&id!=='guard'&&id!=='potion')b.lastStrike=id;
   if (b.hp <= 0) { win(state, events); return state; }
   {const strikes=events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.amount>0).length;
    if(strikes>=2&&b.eMinions>0){b.eMinions--;lines.push('흩어진 일격에 망령 하나가 부서졌다.');}
@@ -884,7 +893,7 @@ export function validRun(s) {
     if(s.build?.path!==undefined&&!PATHS[s.talent]?.[s.build.path])return false;
     if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
     if(s.reward?.offers?.includes('corpse:raise')&&!s.reward.corpse)return false;
-    if(s.balanceVersion!==undefined&&s.balanceVersion!==6)return false;
+    if(s.balanceVersion!==undefined&&s.balanceVersion!==7)return false;
     if(s.part!==undefined&&s.part!==2)return false;
     if (!Number.isInteger(s.stage) || s.stage < firstStage(s) || s.stage > lastStage(s) || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;

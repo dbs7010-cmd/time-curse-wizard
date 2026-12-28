@@ -948,6 +948,7 @@ body[data-mode="journey"] .sand-chip.low{border-color:#c0584d;color:#ffd0c4}
 body[data-mode="journey"] .sand-glyph{font-size:14px;line-height:1}
 body[data-mode="journey"] .skill-badge.sand-badge{background:#3a2f17;color:#f3e3b8;border-color:#b89a5a}
 body[data-mode="journey"] .skill-badge.sand-badge.blood{background:#5a1f1c;color:#ffd0c4;border-color:#c0584d}
+body[data-mode="journey"] .skill-badge.sand-badge.flow{background:#1f4a32;color:#d6f5dc;border-color:#6fbf8a}
 
 /* v21 (2026-12-15, user: 겨울의 탑처럼 눈에 확 들어오고 심플하게): battle text is one dim line of what
    happened and the enemy's next move, on the dark floor instead of a parchment box; bigger skill buttons. */
