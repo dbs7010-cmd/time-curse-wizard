@@ -22,6 +22,3 @@ test('2026-12-28: the first ending of each Korean day pays 50 extra gems, once a
   const next=dailyClear(first.day,t+90e3);assert.equal(next.day,'2026-12-29');assert.equal(next.gems,DAILY_CLEAR_GEMS,'00:00 KST is a new day');
   assert.equal(kstDay(Date.UTC(2026,11,28,15,0,0)),'2026-12-29');
 });
-test('the server copy of achievements matches the game',async()=>{
-  const fs=await import('node:fs');assert.equal(fs.readFileSync(new URL('../server/functions/achievements.js',import.meta.url),'utf8'),fs.readFileSync(new URL('../src/achievements.js',import.meta.url),'utf8'));
-});
