@@ -542,7 +542,7 @@ function battleAction(state, id, events) {
   // 방어 in between does not rest the blade: only another attack skill resets the dull edge.
   if(state.talent==='spellblade'&&!rotates('spellblade')){const start=talentOf(state).start;b.edgeTired=id===start&&b.lastStrike===start?Math.min(2,(b.edgeTired||0)+1):id===start||id==='guard'||id==='potion'?(b.edgeTired||0)*(id===start?0:1):0;
     if(b.edgeTired&&id===start)lines.push('빛결 베기 반복 · 위력 −'+25*b.edgeTired+'%');}
-  let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0,dazzledUsed=false;
+  let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0,dazzledUsed=false,habitTail='';
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
   if(rotates(state.talent)&&!quick){const k=SPELLS[id]?.alternate?(b.lastKind==='magic'?'blade':'magic'):SPELLS[id]?.kind;b.ult=Math.min(ROTATION.ultMax,(b.ult||0)+(k&&b.lastKind&&k!==b.lastKind&&SPELLS[id]?.type==='active'?ROTATION.linkFill:1));}
@@ -677,7 +677,7 @@ function battleAction(state, id, events) {
   } else {
     attacked=true;
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
-    let blocked=0,held=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
+    let blocked=0,held=0,habitLine='',total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     const dodgeCombos=()=>{
       if(hasCombo(state,'afterimage')&&b.hp>0){const damage=hurtEnemy(Math.round(attackOf(state)*.8+2*(b.stack||0)),'counter');addStack(state,1,null);lines.push('잔상이 되벤다. '+damage+' 피해.');}
       if(hasCombo(state,'venomDance')){b.toxin=Math.min(30,(b.toxin||0)+3);if(b.toxin>=20){b.skipNext=true;b.toxin=Math.floor(b.toxin/2);lines.push('독 안개에 '+foe+josa(foe,'이','가')+' 휘청인다.');}}
@@ -726,10 +726,10 @@ function battleAction(state, id, events) {
     }
     if(p.hp>0&&b.hp>0&&move.drain&&total>0){const old=b.hp,sick=foeAfflicted(b);b.hp=Math.min(b.maxHp,b.hp+Math.round(total*move.drain*(sick?.5:1)));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push((sick?'타는 몸 · 흡수 절반 · ':'흡수 · ')+(b.hp-old)+' 회복');}}
     b.charged=false;
-    if(move.blind&&p.hp>0){if(landed&&!guard&&total>0){b.dazzled=1;events.push({type:'habit',ok:false});lines.push('눈이 부시다 · 다음 공격 절반');}else if(guard||!landed){events.push({type:'habit',ok:true});lines.push('빛을 막았다');}}
+    if(move.blind&&p.hp>0){if(landed&&!guard&&total>0){b.dazzled=1;events.push({type:'habit',ok:false});habitLine='눈이 부시다 · 다음 공격 절반';}else if(guard||!landed){events.push({type:'habit',ok:true});habitLine='빛을 막았다';}}
     // 겨울 수호자 2막: guarding (even a dodging guard) mirrors the frost into its armour; meeting it head on does not.
-    if(move.frostGuard&&guard&&b.hp>0&&reflectedOnce){events.push({type:'habit',ok:true});lines.push('거울이 깨졌다 · 되받기');}
-    else if(move.frostGuard&&guard&&b.hp>0){events.push({type:'habit',ok:false});const add=Math.round(move.damage*move.frostGuard);b.enemyShield+=add;lines.push('막아 낸 서리가 갑옷이 된다 · 껍질 +'+add);}
+    if(move.frostGuard&&guard&&b.hp>0&&reflectedOnce){events.push({type:'habit',ok:true});habitLine='거울이 깨졌다 · 되받기';}
+    else if(move.frostGuard&&guard&&b.hp>0){events.push({type:'habit',ok:false});const add=Math.round(move.damage*move.frostGuard);b.enemyShield+=add;habitLine='막아 낸 서리가 갑옷이 된다 · 껍질 +'+add;}
     if(guard&&blocked>0&&hasCombo(state,'backflow')){b.arcane=Math.min(10,(b.arcane||0)+Math.ceil(blocked/4));if(b.arcane>=5){b.surge=true;lines.push('막아 낸 힘이 거꾸로 차오른다.');}}
     if(shieldBroke&&hasCombo(state,'shatterThorns')&&(b.heroThorns||0)>0&&b.hp>0){const damage=hurtEnemy(Math.round(b.heroThorns*3*atkScale(state)),'counter',false,{pierce:true});b.heroThorns=0;lines.push('깨진 방패에서 가시가 터져 나간다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
     if(p.hp>0&&reflectedOnce&&hasSynergy(state,'mirrorReply'))heal(3);
@@ -745,6 +745,7 @@ function battleAction(state, id, events) {
     if(move.arcane)b.eCharge=move.burst?0:Math.min(2,(b.eCharge||0)+1);
     if(move.edge)b.eLast=move.edge;
     lines.push(foe+josa(foe,'의','의')+' '+move.name+'! '+(corpseTotal&&!total?'시체가 대신 '+corpseTotal+' 피해를 받았다.':total?(guard?'막아 내고 '+total+' 피해만 입었다.':total+' 피해를 입었다.'):'상처 없이 버텼다.'));
+    habitTail=habitLine;
     if (p.hp <= 0) return die(state, events);
     if (b.hp <= 0) {win(state,events);return state;}
   }
@@ -769,6 +770,8 @@ function battleAction(state, id, events) {
   // One player action, one enemy action: the next move is shown at once, so there is never an empty 'reveal' turn.
   if(striking){b.index=nextMoveIndex(state,move);b.telegraphed=true;}
   if(b.frozen>0)b.frozen--;
+  // A second-act habit's outcome comes last, so the one line the battle shows is the one that matters.
+  if(habitTail)lines.push(habitTail);
   b.turn++; b.log = [...b.log, ...lines].slice(-40);
   return state;
 }
