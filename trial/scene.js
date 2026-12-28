@@ -24,12 +24,12 @@ export function createRenderer(host,{motion=()=>true,speed=()=>1,journey=false,i
     const columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*90:heal?90:0;
     const blocked=!heal&&amount===0&&absorbed>0;
     const text=keep(scene.add.text(p.x+offset,p.y-65+(label?70:heal?35:0),blocked?'막음 '+absorbed:(heal?'+':'−')+amount,{
-      fontFamily:'Arial, sans-serif',fontSize:blocked?'32px':label?'39px':critical?'62px':'52px',fontStyle:'bold',
+      fontFamily:'Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:blocked?'32px':label?'39px':critical?'62px':'52px',fontStyle:'bold',
       color:heal?'#d6eab1':target==='enemy'?'#fff5df':'#ffd0ba',stroke:'#28352c',strokeThickness:6,
     }).setOrigin(.5).setDepth(20));
     tween(text,{y:motion()?text.y-75:text.y,alpha:0,duration:460,delay:duration(160)}).then(()=>discard(text));
     if(absorbed&&!blocked){
-      const label=keep(scene.add.text(p.x,p.y-3,'막음 '+absorbed,{fontFamily:'Arial',fontSize:'23px',color:'#d8e9dc',stroke:'#243b35',strokeThickness:3}).setOrigin(.5).setDepth(20));
+      const label=keep(scene.add.text(p.x,p.y-3,'막음 '+absorbed,{fontFamily:'Arial',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'23px',color:'#d8e9dc',stroke:'#243b35',strokeThickness:3}).setOrigin(.5).setDepth(20));
       tween(label,{alpha:0,duration:380,delay:duration(180)}).then(()=>discard(label));
     }
   }

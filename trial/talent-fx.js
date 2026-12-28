@@ -292,7 +292,7 @@ export function createTalentFx(k){
     if(!motion())return;const p=anchor(target),s=S(),n=lite()?4:10,color=0xa8f08a;
     {const r=glow(p.x,p.y,80,color,.35,21);fade(r,300,{scale:2});}
     for(let i=0;i<n;i++){const x=p.x+(Math.random()-.5)*200,y=p.y+40+Math.random()*80,plus=i%3===0;
-      const m=keep(plus?s.add.text(x,y,'+',{fontFamily:'Pretendard, sans-serif',fontSize:'40px',fontStyle:'900',color:'#d8ffc4'}).setOrigin(.5):s.add.circle(x,y,3+Math.random()*3,color,1).setBlendMode(Phaser.BlendModes.ADD));
+      const m=keep(plus?s.add.text(x,y,'+',{fontFamily:'Pretendard, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'40px',fontStyle:'900',color:'#d8ffc4'}).setOrigin(.5):s.add.circle(x,y,3+Math.random()*3,color,1).setBlendMode(Phaser.BlendModes.ADD));
       m.setDepth(25);tween(m,{y:y-140-Math.random()*80,alpha:0,duration:420+Math.random()*120,delay:i*18,ease:'Sine.easeOut'}).then(()=>discard(m));}
   }
   // Floating words when a status lands or grows: "화상 +3", "빙결".
@@ -300,7 +300,7 @@ export function createTalentFx(k){
     const s=S();if(!s)return;const base=anchor('enemy');
     list.slice(0,3).forEach((item,i)=>{
       const onHero=item.side==='hero',at=onHero?anchor('player','face'):base,x=at.x+(onHero?90:-40),y=at.y-30-i*48;
-      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0));
+      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0));
       tween(text,{alpha:1,y:y-14,duration:140,delay:i*90}).then(()=>tween(text,{alpha:0,y:y-50,duration:420,delay:420})).then(()=>discard(text));
       if(item.id==='frozen'&&motion())void ring(at.x,at.y,AURA.frozen,{from:40,to:200,width:12});
     });
