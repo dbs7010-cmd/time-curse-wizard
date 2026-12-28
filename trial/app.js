@@ -174,9 +174,8 @@ function showBossInfo(){
 // 2026-12-29 (user: 정보창에서 꾹누르니까 나가지고): a long-press explanation opens in its own small
 // window on top, so the window under it (캐릭터 정보, 상점) stays where it was.
 let tipMode=false;
-$('#tip-close').onclick=()=>$('#tip').close();
-$('#tip').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close();});
-function dialog(title){if(tipMode){$('#tip-title').textContent=title;$('#tip-content').replaceChildren();$('#tip').showModal();return $('#tip-content');}$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
+if($('#tip')){$('#tip-close').onclick=()=>$('#tip').close();$('#tip').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close();});}
+function dialog(title){if(tipMode&&$('#tip')){$('#tip-title').textContent=title;$('#tip-content').replaceChildren();$('#tip').showModal();return $('#tip-content');}$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
 $('#dialog-close').onclick=()=>$('#details').close();
 $('#details').onclick=event=>{if(event.target===$('#details')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}};
 $('#settings-open').replaceChildren(icon('settings'));
