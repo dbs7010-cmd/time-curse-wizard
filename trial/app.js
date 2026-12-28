@@ -670,7 +670,10 @@ function fitFrame(){
   // the box drops the answer line, then the move to one line, then shrinks the skill row, until it fits.
   const box=document.querySelector('.commands');delete document.body.dataset.tight;
   if(!box||document.body.dataset.scene!=='battle')return;
-  for(const level of ['1','2','3']){if(box.scrollHeight-box.clientHeight<=1)break;document.body.dataset.tight=level;}
+  // The box pins the hero row to its bottom, so a too-tall box spills upward under the painting, where
+  // scrollHeight does not see it: compare the top of the first child with the top of the box too.
+  const spill=()=>{const top=box.getBoundingClientRect().top,kids=[...box.children].filter(el=>el.offsetParent!==null&&getComputedStyle(el).position!=='fixed'),first=Math.min(top,...kids.map(el=>el.getBoundingClientRect().top));return Math.max(box.scrollHeight-box.clientHeight,top-first);};
+  for(const level of ['1','2','3']){if(spill()<=1)break;document.body.dataset.tight=level;}
   box.scrollTop=0;
 }
 // 2026-12-15 (user: 튜토리얼은 클릭에 따른 상호작용으로 핵심만 딱 하고 사라지게): a coach mark
