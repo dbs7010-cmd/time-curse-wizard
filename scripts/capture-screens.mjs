@@ -49,7 +49,7 @@ try{
   await shot(page,'01-title');
   await page.locator('#new-journey').click();await shot(page,'02-talent');
   await page.locator('.talent-card[data-talent="guardian"]').click();await shot(page,'03-talent-locked');
-  await page.locator('.talent-card[data-talent="mage"]').click();await page.locator('#talent-next').click();await shot(page,'04-difficulty');
+  await page.locator('.talent-card[data-talent="'+(process.env.TALENT||'mage')+'"]').click();await page.locator('#talent-next').click();await shot(page,'04-difficulty');
   await page.locator('#start-journey').click();await page.waitForTimeout(600);await shot(page,'05-prologue');
   for(let i=0;i<40;i++){if(await page.evaluate("Boolean(trialInspection.state()?.scene)"))break;const b=page.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await page.waitForTimeout(500);}
   await ready(page);await shot(page,'06-first-scene');
