@@ -24,8 +24,9 @@ export function runRecap(previous,scoresBefore=[]){
       // 2026-12-29 (HQ 08:23: 다음 시도에서 바꿀 수 있는 원인): the move that actually landed, and its answer as the tag said it.
       const b=previous.battle,landed=(()=>{try{return b.telegraphed?intent(previous):null;}catch{return null;}})();
       // A burn or poison that finishes the hero is the lesson, not the blow: it only sticks when the hit is not guarded.
-      const tick=b.poison>0&&previous.player.hp<=b.poison+Math.max(0,(landed?.damage||0));
-      if(tick&&b.poison>=previous.player.hp)hint={move:b.poisonKind==='ember'?'화상':'독',tell:'',answer:'막기 · 막은 공격은 '+(b.poisonKind==='ember'?'화상':'독')+'이 안 남음',act2:Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId))};
+      // The blow comes first in the turn, so it is the cause whenever it alone is enough.
+      const blowKills=Boolean(landed&&landed.multiplier>0&&(landed.damage||0)*(landed.hits||1)>=previous.player.hp);
+      if(!blowKills&&b.poison>0&&b.poison>=previous.player.hp)hint={move:b.poisonKind==='ember'?'화상':'독',tell:'',answer:'막기 · 막은 공격은 '+(b.poisonKind==='ember'?'화상':'독')+'이 안 남음',act2:Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId))};
       else if(landed&&landed.multiplier>0){const tag=tellTag(landed,b.enemyShield);hint={move:landed.name,tell:landed.tell,pierce:Boolean(landed.pierce),answer:tag?tag[0]+' · '+tag[1]:'',act2:Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId))};}
       else{const move=dangerMove(enemy);if(move)hint={move:move.name,tell:move.tell,pierce:Boolean(move.pierce)};}}
   }

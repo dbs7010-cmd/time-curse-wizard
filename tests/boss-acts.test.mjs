@@ -60,3 +60,8 @@ test('a fall to a burn names the burn and how to avoid it',()=>{
   const s=act2('summer','날개를 접는다');s.player.hp=3;s.battle.poison=4;s.battle.poisonKind='ember';
   const r=runRecap(s,[]);assert.equal(r.hint.move,'화상');assert.match(r.hint.answer,/막기/);
 });
+
+test('a blow that alone is enough is the cause, even with a burn on',()=>{
+  const s=act2('summer','눈부신 정오');s.player.hp=3;s.battle.poison=4;s.battle.poisonKind='ember';
+  assert.equal(runRecap(s,[]).hint.move,'눈부신 정오');
+});
