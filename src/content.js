@@ -120,7 +120,7 @@ Object.assign(ENEMIES,{
 // 가을 · 흡수 = guard to starve the drain, or keep it burning/poisoned for half; 망령 = break or scatter;
 // 겨울 · 얼음 거울 = meet it head on, or answer with a guard that strikes back (되받기, 수호자) to shatter it.
 ENEMIES.spring.phaseTwo=[
- {name:'꽃이 만개한다',multiplier:0,shield:10,preparing:true,bloom:.1,tag:['끊기','연타나 큰 한 방 · 놔두면 회복','break']},
+ {name:'꽃이 만개한다',multiplier:0,shield:10,preparing:true,bloom:.06,tag:['끊기','연타나 큰 한 방 · 놔두면 회복','break']},
  {name:'엇갈린 꽃뿔',multiplier:1.45,hits:2,heavy:true},
  {name:'가시의 물결',multiplier:.65,hits:3},
 ];
