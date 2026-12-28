@@ -122,7 +122,7 @@ try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(s
 // policy and store data form to match central collection. Until then they stay queued on the device.
 const metrics=createMetrics({send:events=>cloud.metric(events),enabled:()=>TELEMETRY.send&&isNative&&!demoMode&&Boolean(signIn.user)});
 // Progress telemetry JSON v1 (src/telemetry.js): recorded on this device only, exported for QA.
-const telemetry=createTelemetry({buildId:BUILD_ID,source:'qa',bossOf:s=>{try{return Boolean(s?.battle&&enemyStats(s).boss);}catch{return false;}}});
+const telemetry=createTelemetry({storage:demoMode?null:globalThis.localStorage,buildId:BUILD_ID,source:'qa',bossOf:s=>{try{return Boolean(s?.battle&&enemyStats(s).boss);}catch{return false;}}});
 telemetry.record('session_start','app_open');
 let telemetryDied=false;
 const FIRST_BUY_KEY='tcw.metrics.first-purchase.v1';

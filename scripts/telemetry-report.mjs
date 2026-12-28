@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { validTelemetry } from '../src/telemetry.js';
 const args=process.argv.slice(2),idleAt=args.indexOf('--idle'),idle=(idleAt>=0?Number(args[idleAt+1]):30)*60e3;
-const files=args.filter((a,i)=>!a.startsWith('--')&&i!==idleAt+1);
+const files=args.filter((a,i)=>!a.startsWith('--')&&(idleAt<0||i!==idleAt+1));
 const events=files.flatMap(f=>{const d=JSON.parse(readFileSync(f,'utf8'));return d?.schemaVersion===1&&Array.isArray(d.events)?d.events:[];}).filter(validTelemetry);
 const unique=[...new Map(events.map(e=>[e.eventId,e])).values()].sort((a,b)=>a.ts<b.ts?-1:1);
 const sessions=new Map();for(const e of unique){if(!sessions.has(e.sessionId))sessions.set(e.sessionId,[]);sessions.get(e.sessionId).push(e);}
