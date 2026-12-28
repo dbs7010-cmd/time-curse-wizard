@@ -2,7 +2,7 @@ import { COMBOS, hasCombo as comboOn, comboOnTake, slotCombos } from '../src/com
 import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
+import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -171,7 +171,12 @@ function showBossInfo(){
   body.append(h('p','boss-info-phase',finale?'체력 35% 아래로 가면이 벗겨진다.':'체력 절반 아래로 격노한다.'));
   card.append(pic,body);content.append(card);
 }
-function dialog(title){$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
+// 2026-12-29 (user: 정보창에서 꾹누르니까 나가지고): a long-press explanation opens in its own small
+// window on top, so the window under it (캐릭터 정보, 상점) stays where it was.
+let tipMode=false;
+$('#tip-close').onclick=()=>$('#tip').close();
+$('#tip').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close();});
+function dialog(title){if(tipMode){$('#tip-title').textContent=title;$('#tip-content').replaceChildren();$('#tip').showModal();return $('#tip-content');}$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
 $('#dialog-close').onclick=()=>$('#details').close();
 $('#details').onclick=event=>{if(event.target===$('#details')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}};
 $('#settings-open').replaceChildren(icon('settings'));
@@ -256,7 +261,7 @@ function syncPainting(){
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
   else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle&&enemyStats(state,id).boss&&state.battle.hp<=state.battle.maxHp*(state.battle.finale?.35:.5)),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
-  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'봄으로 가는 길':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
+  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'마을로 가는 길':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
 function health(target,hp,max){
@@ -408,7 +413,7 @@ function skillTip(id){
 // Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
 // disabled buttons included (they let the press through to their cell).
 let tipHold=0,tipHeld=false;
-document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(!el.dataset.tipText&&BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}else if(el.dataset.tipText){const [name,...rest]=el.dataset.tipText.split('\n');dialog(name).append(h('p','skill-tip',rest.join(' ')));}},450);});
+document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;tipMode=true;try{const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(!el.dataset.tipText&&BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}else if(el.dataset.tipText){const [name,...rest]=el.dataset.tipText.split('\n');dialog(name).append(h('p','skill-tip',rest.join(' ')));}}finally{tipMode=false;}},450);});
 for(const end of ['pointerup','pointercancel','pointermove'])document.addEventListener(end,event=>{if(end!=='pointermove'||Math.abs(event.movementX)+Math.abs(event.movementY)>6)clearTimeout(tipHold);});
 document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
@@ -543,6 +548,7 @@ function renderConclusion(panel){
       // 2026-12-11 user (comment): no line under any card; long-press shows it.
       choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
       // A card that opens a follow-up, or one that a past pick opened, wears a small link mark.
+      {const g=data.skill&&guardAfter(state,data.skill);if(g){choice.append(h('span','combo-mark guard-swap','방어 → '+g.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n방어가 '+g.name+'(으)로 바뀜 · '+g.text;}}
       {const c=data.skill&&comboOnTake(state,data.skill);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+c.name+': '+c.text;}}
       if(data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
@@ -655,11 +661,14 @@ function announceBuilds(before,after){
 function fitFrame(){
   // 2026-12-14 user ("화면 규격 왔다갔다"): the painting keeps one height on every screen; long text
   // scrolls inside its own box instead of shrinking the picture.
-  if(!journeyMode)return;document.body.style.removeProperty('--frame');return;
-  const spill=Math.max(0,...[...document.querySelectorAll('.commands,#action-panel')].map(box=>box.scrollHeight-box.clientHeight));
-  if(spill<=1)return;
-  const stage=$('#battle-painting').getBoundingClientRect().height;
-  body.style.setProperty('--frame',Math.max(110,Math.floor(stage-spill-2))+'px');
+  if(!journeyMode)return;document.body.style.removeProperty('--frame');
+  // 2026-12-29 (user: 텍스트는 짤려있고): on a short phone the enemy's move card pushed the battle
+  // box past the bottom and its first line slid under the painting. The painting keeps its height;
+  // the box drops the answer line, then the move to one line, then shrinks the skill row, until it fits.
+  const box=document.querySelector('.commands');delete document.body.dataset.tight;
+  if(!box||document.body.dataset.scene!=='battle')return;
+  for(const level of ['1','2','3']){if(box.scrollHeight-box.clientHeight<=1)break;document.body.dataset.tight=level;}
+  box.scrollTop=0;
 }
 // 2026-12-15 (user: 튜토리얼은 클릭에 따른 상호작용으로 핵심만 딱 하고 사라지게): a coach mark
 // lights the real button with a dim around it and a one-line bubble. 'tap' steps end when that
@@ -756,6 +765,9 @@ function renderDemo(){
   panel.replaceChildren(box);
 }
 if(demoMode)setInterval(()=>{if(demo.result||!demo.ends)return;if(Date.now()>=demo.ends){demo.result='time';render();}else renderDemo();},1000);
+// 2026-12-29 (user: 봄은 장소가 아닌데): the header names the place you stand in; the season shows in
+// the art and the colours. Battles and stories name their spot, other screens the season's town.
+function placeName(state){return (['battle','story','outcome','reward'].includes(state.scene)&&currentNode(state)?.location)||chapter(state).location;}
 function render(){
   comboCheck();
   document.body.dataset.scene=menu?'menu':startShardOffers(state).length?'reward':state.scene;document.body.dataset.phase=busy?'resolving':'ready';
@@ -766,7 +778,7 @@ function render(){
   if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));{const mark=$('.trial-mark'),total=menu?0:chapter(state).nodes.length,at=menu?0:Math.min(state.node+1,total),label=menu?'':tower?'마지막':state.scene==='threshold'?'탑 앞':at+' / '+total;
     // v23 (user: 상단 진행 막대·보스 정보): a bar of the land's steps plus the text.
     mark.replaceChildren();if(label){const bar=h('span','mark-bar'),fill=h('span','mark-fill');fill.style.width=(tower||state.scene==='threshold'?100:Math.round(100*at/Math.max(1,total)))+'%';bar.append(fill);mark.append(bar,h('span','mark-text',label));}
-    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}{const gn=document.querySelector('.chapter-heading .game-name');if(gn)gn.hidden=!menu;}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':state.stage===0?'첫 번째 봄':(chapter(state).reverse?'돌아오는 ':'')+SEASONS[chapter(state).season].name;document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}{const gn=document.querySelector('.chapter-heading .game-name');if(gn)gn.hidden=!menu;}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':placeName(state);document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();

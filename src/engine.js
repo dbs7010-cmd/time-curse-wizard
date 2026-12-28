@@ -549,7 +549,7 @@ function battleAction(state, id, events) {
     // A guardian-school shell strikes back once per action while it holds; it never kills outright.
     if(absorbed>0&&b.eThorns&&!thorned&&!['burn','curse','toxin','summon','corpse','device'].includes(spell)){thorned=true;const sting=Math.min(p.hp-1,b.eThorns);if(sting>0){p.hp-=sting;events.push({type:'hit',target:'player',amount:sting,hp:p.hp,thorns:true});lines.push('가시 껍질이 되찔렀다. '+sting+' 피해.');}}
     if(b.enemyShield<=0)b.eThorns=0;
-    events.push({ type: 'hit', target: 'enemy', amount: damage, hp: b.hp, spell, critical, absorbed, ...details, label:{burn:'잔불',curse:'저주',summon:'소환수',device:'장치',counter:'반격',echo:'되울림'}[spell] });
+    events.push({ type: 'hit', target: 'enemy', amount: damage, hp: b.hp, spell, critical, absorbed, ...details, label:details.label||{burn:'잔불',curse:'저주',summon:'소환수',device:'장치',counter:'반격',echo:'되울림'}[spell] });
     return damage;
   };
   if (id === 'guard') {
@@ -707,7 +707,7 @@ function battleAction(state, id, events) {
       const riposte=state.talent==='guardian'&&absorbed>0?Math.round((TALENT_RULES.shieldCounter+2*(coreLevel(state)-1))*defScale(state)):0;
       const baseReflection=counter+riposte+(b.heroThorns||0)+(damage>0?passiveLevel(state,'thorns')*3:0);
       const reflected=baseReflection+(baseReflection>0&&hasSynergy(state,'woundedThorns')&&p.hp<=p.maxHp*.65?3:0);
-      if(reflected){reflectedOnce=true;const damage=hurtEnemy(reflected,'counter');lines.push('되받아쳤다. '+damage+' 피해.');if(state.talent==='spellblade'&&hasLine(state,'counter')&&damage>0)addStack(state,1,null);if(damage>0&&(hasCombo(state,'mirrorWall')||hasCombo(state,'rootCounter')))heal(2);if(b.rally)heal(2);if(b.hp<=0)break;}
+      if(reflected){reflectedOnce=true;const stance=state.build.guard==='riposte'&&counter>0;const damage=hurtEnemy(reflected,'counter',false,stance?{label:'되받기'}:{});lines.push((stance?'되받기. ':'되받아쳤다. ')+damage+' 피해.');if(state.talent==='spellblade'&&hasLine(state,'counter')&&damage>0)addStack(state,1,null);if(damage>0&&(hasCombo(state,'mirrorWall')||hasCombo(state,'rootCounter')))heal(2);if(b.rally)heal(2);if(b.hp<=0)break;}
     }
     if(p.hp>0&&b.hp>0&&move.drain&&total>0){const old=b.hp;b.hp=Math.min(b.maxHp,b.hp+Math.round(total*move.drain));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push('흡수 · '+(b.hp-old)+' 회복');}}
     b.charged=false;

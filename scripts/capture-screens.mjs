@@ -41,7 +41,11 @@ async function perform(page,a){const panel='#action-panel',click=async sel=>{con
     case 'travel':await click('[data-travel]');break;case 'ascend':await click('[data-ascend]');break;default:throw new Error('unsupported '+a.type);}
   await ready(page);}
 async function tab(page,id,name){const ok=await page.evaluate(id=>{const t=document.querySelector(`#tabbar [data-tab="${id}"]`);if(!t)return false;t.click();return true;},id);if(!ok){console.log('SKIP',name);return;}
-  await page.waitForTimeout(400);await shot(page,name,'tab '+id);if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');}
+  await page.waitForTimeout(400);await shot(page,name,'tab '+id);
+  // 2026-12-29: a long press on a chip in 캐릭터 정보 opens its note on top; closing it leaves the info open.
+  if(id==='bag'&&await page.locator('#details .info-chip').count()){const chip=page.locator('#details .info-chip').first();const b=await chip.boundingBox();if(b){await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(700);await page.mouse.up();await page.waitForTimeout(300);
+    await shot(page,name+'-tip','long press on a chip');await page.locator('#tip-close').click().catch(()=>{});await page.waitForTimeout(250);const still=await page.evaluate(()=>document.querySelector('#details')?.open&&!document.querySelector('#tip')?.open);await shot(page,name+'-after-tip','info still open: '+still);}}
+  if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');}
   if(id==='settings'&&await page.locator('#settings-help').count()){await page.locator('#settings-help').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,'43-settings-help','guide from settings');}
   await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
 try{
@@ -63,6 +67,8 @@ try{
         await page.waitForTimeout(300);await shot(page,'17-grade-preview','grades preview');
         await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
       if(!seen.has('tabs')&&s.scene==='reward'){seen.add('tabs');await tab(page,'bag','40-tab-info');await tab(page,'shop','41-tab-shop');await tab(page,'help','43-tab-help');await tab(page,'settings','44-tab-settings');}}
+    if(s.scene==='story'&&!seen.has('portrait')&&await page.locator('.npc-portrait:visible').count()){seen.add('portrait');await shot(page,'15-story-portrait','story with a portrait');}
+    if(s.scene==='battle'&&!seen.has('break')&&await page.locator('#turn-log .prose-tell[data-answer="break"]').count()){seen.add('break');const tight=await page.evaluate(()=>document.body.dataset.tight||'none');await shot(page,'20-battle-break','enemy charges (끊기) · tight '+tight);}
     if(s.scene==='battle'&&!seen.has('late')&&Object.keys(s.build?.actives||{}).length>=3){seen.add('late');await shot(page,'18-battle-skills');}
     if(s.scene==='battle'&&!seen.has('ult')&&(s.battle?.ult||0)>=5&&(s.supplies?.sand??0)>=4){seen.add('ult');await shot(page,'19-battle-ult');}
     const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}

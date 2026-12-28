@@ -30,6 +30,13 @@ export const TALENT_GUARDS={
   alchemist:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
 };
 export const guardOf=state=>PATHS[state?.talent]?.[state?.build?.path]?.guard||TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
+// 2026-12-29 (user: 방어스킬은 갑자기 선택도 안했는데 바뀌어있고): the first line a skill card enters
+// brings that line's defence. The card says so ('방어 → …') so the swap is a choice, not a surprise.
+export function guardAfter(state,id){
+  if(!state?.build||state.build.path)return null;const paths=PATHS[state.talent];if(!paths)return null;
+  for(const p of Object.values(paths)){if(((p.start===id&&TALENTS[state.talent]?.start!==id)||p.ability===id)&&p.guard&&p.guard.name!==guardOf(state).name)return p.guard;}
+  return null;
+}
 // 2026-12-15 (user: 방어도 선택지가 있어야 빌드폭이 넓어지지): the path's defence stays (each path is
 // tuned around it), and on top the hero picks one stance from a reward card ('guardForm:<key>').
 // One stance at a time; a later card swaps it. One line, one number.

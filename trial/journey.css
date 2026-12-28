@@ -1330,3 +1330,18 @@ body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint,
 body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell .skill{height:calc(100% - 18px)!important}
 body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{height:18px;line-height:18px;margin-top:0;position:relative;z-index:2;overflow:visible clip}
 body[data-mode="journey"] .skill-badge,body[data-mode="journey"] .skill-cooldown{line-height:1.25}
+/* 2026-12-29 (1.0.27 폰 피드백): long-press explanations float over the window they came from. */
+dialog#tip{width:min(88vw,380px);max-height:60dvh;padding:14px 16px 16px}
+dialog#tip header{margin-bottom:10px}
+dialog#tip .skill-tip{margin:0;font-size:14.5px;line-height:1.5}
+dialog#tip::backdrop{background:#0006}
+/* The battle box fits without hiding under the painting (fitFrame sets data-tight). */
+body[data-mode="journey"][data-scene="battle"][data-tight] #turn-log .prose-tell .tell-hint{display:none!important}
+body[data-mode="journey"][data-scene="battle"]:is([data-tight="2"],[data-tight="3"]) #turn-log .prose-tell .tell{-webkit-line-clamp:1!important}
+body[data-mode="journey"][data-scene="battle"][data-tight="3"] .skill-grid{max-width:300px;margin-inline:auto}
+/* Status chips stay on one row on every phone: numbers and icons only below 440px. */
+@media (max-width:440px){body[data-mode="journey"] #player-status :is(.sand-word,.herb-word){display:none}}
+.season-end-face{display:block;width:92px;height:92px;margin:4px auto 6px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid #d8b96a;box-shadow:0 0 14px #d8b96a55;background:#1c1710}
+body[data-mode="journey"] .chapter-heading h1{min-width:0}
+.combo-mark.guard-swap{background:linear-gradient(#d7ebfa,#7fb6e6);color:#0d1d2b}
+.combo-ready .combo-mark.guard-swap{bottom:12px}
