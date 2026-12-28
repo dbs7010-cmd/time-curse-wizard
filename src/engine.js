@@ -538,7 +538,7 @@ function battleAction(state, id, events) {
   // 방어 in between does not rest the blade: only another attack skill resets the dull edge.
   if(state.talent==='spellblade'&&!rotates('spellblade')){const start=talentOf(state).start;b.edgeTired=id===start&&b.lastStrike===start?Math.min(2,(b.edgeTired||0)+1):id===start||id==='guard'||id==='potion'?(b.edgeTired||0)*(id===start?0:1):0;
     if(b.edgeTired&&id===start)lines.push('빛결 베기 반복 · 위력 −'+25*b.edgeTired+'%');}
-  let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0;
+  let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0,dazzledUsed=false;
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
   if(rotates(state.talent)&&!quick){const k=SPELLS[id]?.alternate?(b.lastKind==='magic'?'blade':'magic'):SPELLS[id]?.kind;b.ult=Math.min(ROTATION.ultMax,(b.ult||0)+(k&&b.lastKind&&k!==b.lastKind&&SPELLS[id]?.type==='active'?ROTATION.linkFill:1));}
@@ -548,6 +548,8 @@ function battleAction(state, id, events) {
   let thorned=false;
   const hurtEnemy = (amount, spell, critical = false, details={}) => {
     if(b.enemyShield>0&&!details.pierce&&spell===talentOf(state).start)amount=Math.max(1,Math.round(amount*TELL_RULES.shellBasic));
+    // 여름 수호자 2막: a glare taken unguarded halves the hero's next attack (every blow of it).
+    if(b.dazzled>0&&spell!=='counter'){amount=Math.max(1,Math.round(amount*.5));if(!dazzledUsed)lines.push('눈이 부셔 · 피해 절반');dazzledUsed=true;}
     const absorbed = details.pierce?0:Math.min(b.enemyShield, amount); b.enemyShield -= absorbed;
     const damage = Math.min(b.hp,Math.max(0, amount - absorbed)); b.hp = Math.max(0, b.hp - damage);
     // A guardian-school shell strikes back once per action while it holds; it never kills outright.
@@ -645,6 +647,7 @@ function battleAction(state, id, events) {
   // the hero answers, and only then does the move land. A stun on the first beat delays the reading.
   let attacked=false;
   const striking=Boolean(b.telegraphed);
+  if(dazzledUsed)b.dazzled=0;
   const frozen=b.skipNext;if(frozen){skip=true;b.skipNext=false;}
   if (skip) { events.push({ type: 'stun' }); lines.push(frozen?foe+josa(foe,'이','가')+(b.frozen>0?' 얼어붙어 움직이지 못한다.':' 움직이지 못한다.'):id==='gale'?'소용돌이가 '+foe+josa(foe,'의','의')+' 움직임을 묶었다.':foe+josa(foe,'이','가')+' 이번 턴 움직이지 못한다.'); }
   else if (!striking) {
@@ -663,10 +666,12 @@ function battleAction(state, id, events) {
     if(move.thorns&&b.enemyShield>0){b.eThorns=Math.max(1,Math.round(attack*R.thorns));lines.push('단단해진 껍질에 가시가 돋았다.');}
     if(move.raise&&b.eMinions<R.minionCap){b.eMinions++;lines.push('쓰러진 것들의 그림자가 일어나 곁에 선다.');}
     if(move.device&&b.eDevices<R.deviceCap){b.eDevices++;lines.push('딸깍거리는 장치가 자리를 잡았다.');}
+    // 봄 수호자 2막: an unbroken bloom heals, but never back over the half line (the act stays the act).
+    if(move.bloom){const old=b.hp,cap=Math.max(old,Math.floor(b.maxHp*phaseAt(b.enemyId)));b.hp=Math.min(cap,b.hp+Math.round(b.maxHp*move.bloom));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push('꽃이 만개했다 · '+(b.hp-old)+' 회복');}}
   } else {
     attacked=true;
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
-    let blocked=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
+    let blocked=0,held=0,total = 0,reflectedOnce=false,shieldBroke=false,landed=0,corpseTotal=0;
     const dodgeCombos=()=>{
       if(hasCombo(state,'afterimage')&&b.hp>0){const damage=hurtEnemy(Math.round(attackOf(state)*.8+2*(b.stack||0)),'counter');addStack(state,1,null);lines.push('잔상이 되벤다. '+damage+' 피해.');}
       if(hasCombo(state,'venomDance')){b.toxin=Math.min(30,(b.toxin||0)+3);if(b.toxin>=20){b.skipNext=true;b.toxin=Math.floor(b.toxin/2);lines.push('독 안개에 '+foe+josa(foe,'이','가')+' 휘청인다.');}}
@@ -703,7 +708,7 @@ function battleAction(state, id, events) {
       // 여러 번 빠르게 (2026-12-11): a guard only half-works against a flurry; dodge or answer it instead.
       if (guard){const before=damage,factor=move.hits>=3&&TELL_RULES.flurry&&state.talent!=='guardian'?(1+guardFactor(state))/2:guardFactor(state);damage = Math.max(0, Math.ceil(damage * factor));blocked+=before-damage;}
       const piercing=Math.ceil(damage*(move.pierce||0));
-      const absorbed = Math.min(b.shield, damage-piercing); b.shield -= absorbed; damage -= absorbed;if(absorbed>0&&b.shield===0)shieldBroke=true;
+      const absorbed = Math.min(b.shield, damage-piercing); b.shield -= absorbed; damage -= absorbed;if(absorbed>0&&b.shield===0)shieldBroke=true;if(guard)held+=absorbed;
       p.hp = Math.max(0, p.hp - damage); total += damage;
       events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, absorbed, hit: i, hits: move.hits, guarded: guard });
       if(p.hp<=0)break;
@@ -715,6 +720,9 @@ function battleAction(state, id, events) {
     }
     if(p.hp>0&&b.hp>0&&move.drain&&total>0){const old=b.hp;b.hp=Math.min(b.maxHp,b.hp+Math.round(total*move.drain));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push('흡수 · '+(b.hp-old)+' 회복');}}
     b.charged=false;
+    if(move.blind&&landed&&!guard&&total>0&&p.hp>0){b.dazzled=1;lines.push('눈이 부시다 · 다음 공격 절반');}
+    // 겨울 수호자 2막: guarding (even a dodging guard) mirrors the frost into its armour; meeting it head on does not.
+    if(move.frostGuard&&guard&&b.hp>0){const add=Math.round(move.damage*move.frostGuard);b.enemyShield+=add;lines.push('막아 낸 서리가 갑옷이 된다 · 껍질 +'+add);}
     if(guard&&blocked>0&&hasCombo(state,'backflow')){b.arcane=Math.min(10,(b.arcane||0)+Math.ceil(blocked/4));if(b.arcane>=5){b.surge=true;lines.push('막아 낸 힘이 거꾸로 차오른다.');}}
     if(shieldBroke&&hasCombo(state,'shatterThorns')&&(b.heroThorns||0)>0&&b.hp>0){const damage=hurtEnemy(Math.round(b.heroThorns*3*atkScale(state)),'counter',false,{pierce:true});b.heroThorns=0;lines.push('깨진 방패에서 가시가 터져 나간다. '+damage+' 피해.');if(b.hp<=0){win(state,events);return state;}}
     if(p.hp>0&&reflectedOnce&&hasSynergy(state,'mirrorReply'))heal(3);

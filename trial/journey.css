@@ -1466,3 +1466,18 @@ body[data-mode="journey"][data-plain="true"][data-scene="battle"] #settings-open
 .pr-badge-name{max-width:100%;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3c2}
 .pr-badge:not(.on) .pr-badge-name{color:#8f8470}
 .pr-badge-gem{font-size:10.5px;color:#8fb6d8}
+
+/* 2026-12-29 (HQ 06:36): a guardian's second act is a strip over the battle, not a black screen. */
+.scene-curtain[data-mode="band"]{inset:auto 0;top:22%;padding:14px 18px 16px;gap:4px;background:linear-gradient(90deg,transparent 0%,rgba(14,10,6,.86) 18%,rgba(14,10,6,.86) 82%,transparent 100%)!important;border-block:1px solid rgba(232,196,110,.55);pointer-events:none;transition:opacity .25s ease}
+.scene-curtain[data-mode="band"].on{pointer-events:none}
+.scene-curtain[data-mode="band"] .curtain-eyebrow{font-size:11px;letter-spacing:.3em;color:#f0c46a;transition:opacity .25s ease}
+.scene-curtain[data-mode="band"] .curtain-title{font-size:22px;letter-spacing:.12em;transition:opacity .3s ease .05s,transform .3s ease .05s}
+.scene-curtain[data-mode="band"] .curtain-place{display:none}
+.scene-curtain[data-mode="band"] .curtain-rule{margin-top:2px;font-size:13px;transition:opacity .3s ease .15s}
+.scene-curtain[data-mode="band"][data-tone="spring"]{border-color:rgba(236,150,190,.7)}
+.scene-curtain[data-mode="band"][data-tone="summer"]{border-color:rgba(250,214,110,.8)}
+.scene-curtain[data-mode="band"][data-tone="autumn"]{border-color:rgba(214,120,70,.75)}
+.scene-curtain[data-mode="band"][data-tone="winter"]{border-color:rgba(150,200,240,.75)}
+body[data-act="2"] :is(#battle-painting,#render-host){animation:act-two .9s ease-out}
+@keyframes act-two{0%{filter:none}25%{filter:brightness(1.35) saturate(1.3)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){body[data-act="2"] :is(#battle-painting,#render-host){animation:none}}

@@ -72,7 +72,7 @@ export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   // 2026-12-29 (user: 너무 쉽다 겜이): a warned heavy blow taken unguarded hits ×2. Bot over 1장, 90 runs:
   // reading the tells 92% (was 96%), pressing any attack 39% (was 88%).
-  {name:'보통',hp:1,attack:1,climb:.08,heavy:2,enraged:1.3},
+  {name:'보통',hp:1,attack:1,climb:.08,heavy:2},
   // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
   // 2026-12-15 one story = four lands, so the step is steeper per land; ten nodes a land and mid-boss guardians (bot: ~16% / ~10% / ~4%).
   {name:'어려움',hp:1.25,attack:1.63,climb:.16},
@@ -113,18 +113,23 @@ Object.assign(ENEMIES,{
 });
 
 // At low health each guardian changes decisions, rather than only inflating damage.
+// 2026-12-29 (HQ 06:36: 보스별 예고 연출·공략 변화, 공격 배수만 올리지 말 것): each guardian's second act
+// adds one habit of its own, with its own tag, that asks for a different answer:
+// 봄 · 만개 = break the bloom or it heals; 여름 · 정오 = guard the glare or the next attack is halved;
+// 가을 · 흡수 = guard to starve the drain, 망령 = break or scatter; 겨울 · 얼음 거울 = do not guard, it thickens its armour.
 ENEMIES.spring.phaseTwo=[
- {name:'꽃잎을 거둔다',multiplier:0,shield:10,preparing:true},
+ {name:'꽃이 만개한다',multiplier:0,shield:10,preparing:true,bloom:.1,tag:['끊기','끊지 않으면 회복','break']},
  {name:'엇갈린 꽃뿔',multiplier:1.45,hits:2,heavy:true},
  {name:'가시의 물결',multiplier:.65,hits:3},
 ];
 ENEMIES.summer.phaseTwo=[
  {name:'쏟아지는 금빛',multiplier:.75,hits:3},
- {name:'달아오른 깃',multiplier:2.1,hits:1,heavy:true},
+ {name:'눈부신 정오',multiplier:1.9,hits:1,heavy:true,blind:.5,tag:['막기','안 막으면 다음 공격 절반','guard']},
  {name:'날개를 접는다',multiplier:0,shield:12,preparing:true},
 ];
 ENEMIES.autumn.phaseTwo=[
- {name:'메마른 흡수',multiplier:1.15,hits:1,drain:.5},
+ {name:'메마른 흡수',multiplier:1.15,hits:1,drain:.5,tag:['흡수','막으면 회복도 줄어듦','guard']},
+ {name:'망령을 부른다',multiplier:0,shield:6,preparing:true},
  {name:'가을의 마지막 바람',multiplier:1.8,hits:1,heavy:true,poison:2},
  {name:'흩어진 잎날',multiplier:.5,hits:3},
 ];
@@ -132,6 +137,7 @@ ENEMIES.winter.phaseTwo=[
  {name:'서리가 맺힌다',multiplier:0,shield:14,preparing:true},
  {name:'얼음을 뚫는 날개',multiplier:2.2,hits:1,heavy:true,pierce:.25},
  {name:'쌍서리 깃',multiplier:.7,hits:2},
+ {name:'얼음 거울',multiplier:1,hits:1,frostGuard:2,tag:['맞서기','막으면 적 갑옷이 두꺼워짐','open']},
 ];
 
 // 2026-12-15 (user: 보스 패턴 규칙을 알려 줘야): each guardian's habit in one line, shown on
@@ -390,6 +396,10 @@ export const MOVE_TELLS={
  '가시의 물결':'가시가 물결처럼 여러 겹 잇달아 일어선다.',
  '쏟아지는 금빛':'금빛 깃 여러 개가 비처럼 잇달아 흔들린다.',
  '달아오른 깃':'깃 전체가 달아오른다. 날개를 크게 뒤로 젖힌다.',
+ '꽃이 만개한다':'꽃봉오리를 두르고 뿔 사이로 힘을 모은다.',
+ '눈부신 정오':'온몸의 깃이 하얗게 달아올라 눈이 부시다.',
+ '망령을 부른다':'낙엽 더미에 흐린 얼굴들을 모은다.',
+ '얼음 거울':'날개 앞에 얼음 막이 거울처럼 펼쳐진다.',
  '날개를 접는다':'날개를 접고 웅크려 숨을 고른다.',
  '메마른 흡수':'앙상한 가지를 뻗어 생기를 빨아들이려 한다.',
  '가을의 마지막 바람':'썩은 잎을 휘감은 바람이 온 힘을 모아 부풀어 오른다.',

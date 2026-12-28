@@ -388,7 +388,7 @@ function renderLog(lines){
     for(const text of lines.slice(-1))feed.append(h('p','prose-line',text));
     // 2026-12-15 (user: 텍스트에 힌트가 너무 약해): the enemy's move opens with a short tag that says
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
-    if(shown){const move=intent(state),tag=move.preparing?['끊기','2번 이상 때리면 끊김','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술로 껍질 뚫기','pierce']:move.heavy?['막기','방어하면 크게 줄어듦','guard']:move.hits>=3?['연타','막아도 절반만 줄어듦','flurry']:['기회','지금 공격','open'];
+    if(shown){const move=intent(state),tag=move.tag&&!move.charged?move.tag:move.preparing?['끊기','2번 이상 때리면 끊김','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술로 껍질 뚫기','pierce']:move.heavy?['막기','방어하면 크게 줄어듦','guard']:move.hits>=3?['연타','막아도 절반만 줄어듦','flurry']:['기회','지금 공격','open'];
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
@@ -960,8 +960,8 @@ async function act(action){
       // 2026-12-29 (민건님: 진행이 분명한 시즌 보스): the moment a guardian drops past its half, a short
       // second-act card names its new big blow, so the change of habit is seen, not only read in the log.
       if(journeyMode&&result.state.scene==='battle'&&previous.battle&&result.state.battle){const pb=previous.battle,nb=result.state.battle,foe=enemyStats(result.state);
-        if(foe.boss&&nb.enemyId===pb.enemyId){const line=phaseAt(nb.enemyId);if(pb.hp>pb.maxHp*line&&nb.hp>0&&nb.hp<=nb.maxHp*line){const big=(foe.phaseTwo||[]).find(m=>m.heavy);
-          void sound.effect('boss-phase');const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'winter':chapter(result.state).season,1500,big?{name:'큰 공격',text:big.name}:null);await c.held;c();}}}
+        if(foe.boss&&nb.enemyId===pb.enemyId){const line=phaseAt(nb.enemyId);if(pb.hp>pb.maxHp*line&&nb.hp>0&&nb.hp<=nb.maxHp*line){const habit=(foe.phaseTwo||[]).find(m=>m.tag)||(foe.phaseTwo||[]).find(m=>m.heavy);
+          void sound.effect('boss-phase');document.body.dataset.act='2';const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'tower':chapter(result.state).season,1400,habit?{name:habit.name,text:habit.tag?habit.tag[1]:'큰 공격'}:null,'band');await c.held;c();setTimeout(()=>{delete document.body.dataset.act;},900);}}}
     }else{
       for(const event of result.events)if(effectNames[event.type])void sound.effect(effectNames[event.type]);
       if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
@@ -1000,8 +1000,10 @@ async function startJourney(talent,difficulty,part=1){
   finally{busy=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
 }
-function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600,rule=null){
+function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600,rule=null,mode=''){
   const layer=$('#scene-curtain');if(!layer)return Object.assign(()=>{},{held:Promise.resolve()});layer.dataset.tone=tone;
+  // 'band' (2026-12-29 HQ 06:36): a strip across the battle, so the hero, the foe and the field stay in view.
+  if(mode)layer.dataset.mode=mode;else delete layer.dataset.mode;
   layer.querySelector('.curtain-eyebrow').textContent=eyebrow;layer.querySelector('.curtain-title').textContent=title;layer.querySelector('.curtain-place').textContent=place||'';const ruleLine=layer.querySelector('.curtain-rule');if(ruleLine)ruleLine.textContent=rule?rule.name+' · '+rule.text:'';
   layer.hidden=false;void layer.offsetWidth;layer.classList.add('on');
   // The card is a pause, not a flash: the title finishes fading in at about 1.5s and then stays.
