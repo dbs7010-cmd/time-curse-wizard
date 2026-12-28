@@ -66,7 +66,7 @@ test('legendary saves are checked: only epic skills, only their two forms', () =
 });
 
 test('a season ends with up to three graded spellbooks; one may be taken, or none', () => {
-  let s = newRun(3, 'mage'), checked = 0;
+  let s = newRun(3, 'mage', 1), checked = 0; // 쉬움: the test is about the spellbooks, not surviving 보통's heavier warned blows
   for (let n = 0; n < 900 && s.scene !== 'death' && s.scene !== 'threshold' && checked < 3; n++) {
     if (s.scene === 'chapter' && s.tomes && !s.tomes.taken) {
       assert.ok(s.tomes.offers.length <= 3); // empty once every skill is at Lv3

@@ -70,7 +70,9 @@ export const ENEMIES = {
 // Free-player survival targets (one story = four lands, no gems): 어려움 15–20%, 종말 under 5%.
 export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
-  {name:'보통',hp:1,attack:1,climb:.08},
+  // 2026-12-29 (user: 너무 쉽다 겜이): a warned heavy blow taken unguarded hits ×2. Bot over 1장, 90 runs:
+  // reading the tells 92% (was 96%), pressing any attack 39% (was 88%).
+  {name:'보통',hp:1,attack:1,climb:.08,heavy:2},
   // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
   // 2026-12-15 one story = four lands, so the step is steeper per land; ten nodes a land and mid-boss guardians (bot: ~16% / ~10% / ~4%).
   {name:'어려움',hp:1.25,attack:1.63,climb:.16},

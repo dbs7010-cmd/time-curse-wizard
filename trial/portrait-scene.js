@@ -322,7 +322,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         else if(!dot&&event.target==='enemy')await heroAttack(event.spell,event);
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
-        onImpact();number(event.target,event.amount,event);
+        onImpact();number(event.target,event.amount,event.guarded&&event.target==='player'&&!event.label?{...event,label:'방어'}:event); // 2026-12-29: a blocked blow says so
         if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy){scene.cameras.main.flash(duration(90),120,20,10);fx.zoom(1.06,220);}}
         await recoil(event.target,{heavy});
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});

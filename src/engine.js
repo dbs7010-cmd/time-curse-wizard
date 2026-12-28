@@ -219,6 +219,9 @@ export function intent(state) {
   // Season rule (SEASON_RULES): the heat makes long fights hurt; an elite foe hits harder.
   const rule=SEASON_RULES[state.stage];if(rule?.heatTurn&&b.turn>=rule.heatTurn){boost*=rule.heat;cue=cue||' 열기에 숨이 가빠진다.';}
   if(b.elite)boost*=ELITE.attack;
+  // 2026-12-29 (user: 너무 쉽다 겜이): from 보통 on a blow you were warned of costs more if you
+  // take it on the chin; guarding still cuts it the usual way. Ignoring the tell is what hurts.
+  if((move.heavy||charged)&&!move.preparing)boost*=(DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY]).heavy||1;
   if(state.omen==='redMoon')boost*=OMEN_RULES.redMoonAttack;
   const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? 1.15 : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
