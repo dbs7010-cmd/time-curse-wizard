@@ -2,6 +2,7 @@
 // Clients never write Firestore directly (firestore.rules denies everything); every change goes
 // through these handlers after the Firebase ID token is checked.
 import { onRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -10,8 +11,10 @@ import { createPublicKey, createVerify, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
-import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload } from './rules.js';
-import { claimClear } from './achievements.js';
+import { publicProfile, emptyProfile, productById, grant, revoke, payDebt, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
+import { metricKey, METRIC_BATCH } from './metrics.js';
+import { claimClear, dailyClear } from './achievements.js';
+import { runScore, trackRun, rankCheck } from './score.js';
 
 initializeApp();
 const db=getFirestore(),auth=getAuth();
@@ -36,6 +39,7 @@ async function changeProfile(uid,change){
     const ref=users(uid),snap=await tx.get(ref),now=Date.now();
     let p=payDaily(snap.exists?snap.data():emptyProfile(),now);
     const out=await change(p,tx,now);if(out?.profile)p=out.profile;
+    p=payDebt(p); // a refund's unpaid gems come out of whatever was just gained
     tx.set(ref,{...p,updatedAt:now});
     return {...out,profile:publicProfile(p)};
   });
@@ -48,7 +52,9 @@ async function verifyGoogle(productId,receipt){
   const api=google.androidpublisher({version:'v3',auth:client});
   const token=receipt?.purchaseToken;if(typeof token!=='string'||token.length<10)throw new Fail('bad-receipt');
   const {data}=await api.purchases.products.get({packageName:ANDROID_PACKAGE.value(),productId,token});
-  if(data.purchaseState!==0)throw new Fail('not-purchased');
+  const state=googlePurchaseState(data);
+  if(state==='pending')throw new Fail('purchase-pending',409);
+  if(state!=='purchased')throw new Fail('not-purchased');
   return {key:'g:'+token,test:data.purchaseType===0};
 }
 let appleVerifier=null;
@@ -90,7 +96,16 @@ const handlers={
       const ref=runs(uid),snap=await tx.get(ref),old=snap.exists?snap.data():null;
       if(old&&old.savedAt>=savedAt)return {saved:false,reason:'stale'};
       if(old&&old.deadRun===runId&&!parsed.death)return {saved:false,reason:'dead'};
-      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null)});
+      // The trail of this run's saves (server time, not the device's) for the ranking check.
+      const now=Date.now(),track=trackRun(old?.track,parsed.state,now);
+      // Ranking: each player's best run score, read from the run as saved (src/score.js), only
+      // when rankCheck finds the run plausible. Reads happen before any write in a transaction.
+      const prof=!parsed.death?await tx.get(users(uid)):null,owned=prof?publicProfile(prof.exists?prof.data():emptyProfile()).unlockedTalents:null;
+      const check=parsed.death?{ok:false,reason:'dead'}:rankCheck(parsed.state,track,now,owned);
+      const sref=db.collection('scores').doc(uid),best=check.ok?await tx.get(sref):null;
+      tx.set(ref,{run,savedAt,runId,deadRun:parsed.death?runId:(old?.deadRun===runId?runId:null),track,rank:check.ok?'ok':check.reason});
+      if(check.ok){const score=runScore(parsed.state,{achievements:0});
+        if(score>0&&(!best.exists||score>(best.data().best||0)))tx.set(sref,{best:score,talent:String(parsed.state.talent||''),difficulty:Number(parsed.state.difficulty)||0,part:parsed.state.part===2?2:1,name:'여행자 '+uid.slice(-4).toUpperCase(),updatedAt:Date.now()});}
       return {saved:true};
     });
   },
@@ -100,20 +115,28 @@ const handlers={
     const saved=await runs(uid).get();if(!saved.exists)throw new Fail('no-run');
     let state;try{state=JSON.parse(saved.data().run).state;}catch{throw new Fail('bad-run');}
     if(!runId||state?.id!==runId||state.scene!=='finale')throw new Fail('not-finished');
-    return changeProfile(uid,p=>{
-      const done=Array.isArray(p.clearedRuns)?p.clearedRuns:[];if(done.includes(runId))return {already:true,fresh:[],gems:0,achievements:p.achievements||[]};
-      const r=claimClear(p.achievements,p.clears,state.talent,state.difficulty);
-      return {fresh:r.fresh,gems:r.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
+    return changeProfile(uid,(p,tx,now)=>{
+      const done=Array.isArray(p.clearedRuns)?p.clearedRuns:[];if(done.includes(runId))return {already:true,fresh:[],gems:0,daily:0,achievements:p.achievements||[]};
+      const r=claimClear(p.achievements,p.clears,state.talent,state.difficulty),d=dailyClear(p.dailyClearDay,now);
+      return {fresh:r.fresh,gems:r.gems+d.gems,daily:d.gems,achievements:r.achievements,profile:{...p,gems:p.gems+r.gems+d.gems,dailyClearDay:d.day,clears:r.clears,achievements:r.achievements,clearedRuns:[...done,runId].slice(-50)}};
     });
   },
-  async deleteAccount(uid){await runs(uid).delete();await users(uid).delete();await auth.deleteUser(uid);return {deleted:true};},
+  // Top runs and this player's own place.
+  async leaderboard(uid){
+    const top=await db.collection('scores').orderBy('best','desc').limit(20).get(),mine=await db.collection('scores').doc(uid).get();
+    const best=mine.exists?mine.data().best:0,above=best?(await db.collection('scores').where('best','>',best).count().get()).data().count:null;
+    return {top:top.docs.map(d=>({name:d.data().name,best:d.data().best,talent:d.data().talent,difficulty:d.data().difficulty,part:d.data().part,me:d.id===uid})),mine:best?{best,rank:above+1}:null};
+  },
+  async deleteAccount(uid){await db.collection('scores').doc(uid).delete();await runs(uid).delete();await users(uid).delete();await auth.deleteUser(uid);return {deleted:true};},
   async verifyPurchase(uid,{productId,receipt,platform}){
     const product=productById(productId);if(!product)throw new Fail('unknown-product');
     const checked=platform==='ios'?await verifyApple(productId,receipt):await verifyGoogle(productId,receipt);
     return changeProfile(uid,async(p,tx,now)=>{
       // One receipt grants once. A talent receipt may be "restored" by its owner again (no double grant).
       const ref=db.collection('receipts').doc(checked.key.replace(/\//g,'_').slice(0,1400)),seen=await tx.get(ref);
-      if(seen.exists){if(seen.data().uid!==uid)throw new Fail('receipt-used',409);return {verified:true,already:true};}
+      const decision=receiptDecision(seen.exists?seen.data():null,uid);
+      if(decision==='other-account')throw new Fail('receipt-used',409);
+      if(decision==='already')return {verified:true,already:true};
       tx.set(ref,{uid,productId,at:now,platform});
       return {verified:true,profile:grant(p,product,now)};
     });
@@ -123,18 +146,40 @@ const handlers={
   async spendGems(uid,body){return changeProfile(uid,(p,tx,now)=>{const r=spend(p,body,now);return {spent:true,profile:r.profile};});},
   // The ad finished on the phone; wait briefly for AdMob's own callback before handing out a proof.
   async adReward(uid,{placement}){
-    if(!['daily-gems','reward-redraw'].includes(placement))throw new Fail('bad-placement');
+    if(!['daily-gems','reward-redraw','revive'].includes(placement))throw new Fail('bad-placement');
     for(let i=0;i<8;i++){
       const hit=await db.collection('adViews').where('uid','==',uid).where('placement','==',placement).where('used','==',false).limit(1).get();
-      if(!hit.empty){const doc=hit.docs[0],proof=randomUUID();await doc.ref.update({used:true,proof,proofUsed:placement!=='daily-gems'});return {verified:true,proof};}
+      // Taken in a transaction, so two calls at once can't both hand out a proof for one ad.
+      if(!hit.empty){const ref=hit.docs[0].ref,proof=randomUUID();
+        const took=await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!adViewTake(snap.data(),uid,placement))return false;tx.update(ref,{used:true,proof,proofUsed:placement!=='daily-gems'});return true;});
+        if(took)return {verified:true,proof};continue;}
       await new Promise(r=>setTimeout(r,1000));
     }
     return {verified:false};
   },
+  // Play counters (src/metrics.js): each valid event adds 1 to that Korean day's counter. The account
+  // id is used only to check sign-in; it is not stored with the counters.
+  // 2026-12-29: events carry an id; an id already counted is acknowledged again but not counted twice,
+  // so a retry after a lost reply cannot double a counter. The ack lists every id the server took.
+  async metric(uid,{events}){
+    const list=(Array.isArray(events)?events.slice(0,METRIC_BATCH):[]).map(e=>({e,key:metricKey(e),id:typeof e?.id==='string'&&/^[a-z0-9-]{6,40}$/.test(e.id)?e.id:null})).filter(x=>x.key);
+    if(!list.length)return {counted:0,ack:[]};
+    return db.runTransaction(async tx=>{
+      const withId=list.filter(x=>x.id),seenRefs=withId.map(x=>db.collection('metricSeen').doc(x.id));
+      const snaps=seenRefs.length?await tx.getAll(...seenRefs):[],old=new Set(snaps.filter(d=>d.exists).map(d=>d.id));
+      const fresh=list.filter(x=>!x.id||!old.has(x.id)),day=koreaDay(Date.now()),counts={};
+      for(const x of fresh)counts[x.key]=(counts[x.key]||0)+1;
+      if(fresh.length)tx.set(db.collection('stats').doc(String(day)),Object.fromEntries(Object.entries(counts).map(([k,n])=>[k,FieldValue.increment(n)])),{merge:true});
+      for(const x of fresh)if(x.id)tx.set(db.collection('metricSeen').doc(x.id),{day,expireAt:new Date(Date.now()+30*864e5)}); // expireAt: for a Firestore TTL policy (not set up yet)
+      return {counted:fresh.length,ack:withId.map(x=>x.id)};
+    });
+  },
   async claimAdReward(uid,{proof}){
     const hit=await db.collection('adViews').where('uid','==',uid).where('proof','==',String(proof)).where('proofUsed','==',false).limit(1).get();
     if(hit.empty)throw new Fail('bad-proof');
-    return changeProfile(uid,async(p,tx,now)=>{tx.update(hit.docs[0].ref,{proofUsed:true});return {profile:adGems(p,now)};});
+    // The proof is read again inside the transaction: two claims with one proof pay once.
+    const ref=hit.docs[0].ref;
+    return changeProfile(uid,async(p,tx,now)=>{const snap=await tx.get(ref);if(!proofClaim(snap.data(),uid,String(proof)))throw new Fail('bad-proof');tx.update(ref,{proofUsed:true});return {profile:adGems(p,now)};});
   },
 };
 
@@ -161,4 +206,37 @@ export const admobSsv=onRequest({region:REGION,maxInstances:20},async(req,res)=>
     await db.collection('adViews').doc(tx.slice(0,200)).create({uid,placement,used:false,at:FieldValue.serverTimestamp()}).catch(()=>{});
     res.status(200).send('ok');
   }catch(error){console.error(error);res.status(500).send('error');}
+});
+
+// 2026-12-29: refunds. Google Play lists purchases that were refunded or charged back (Voided Purchases
+// API); each one found in our receipts takes back what it granted, once. Apple refunds need App Store
+// Server Notifications and are not handled yet. Runs every 6 hours; the last time read is kept in jobs/voided.
+const receiptRef=key=>db.collection('receipts').doc(key.replace(/\//g,'_').slice(0,1400));
+export async function revokeVoided(list,now=Date.now()){
+  let done=0;
+  for(const v of list||[]){
+    const token=v?.purchaseToken;if(typeof token!=='string'||token.length<10)continue;
+    const ref=receiptRef('g:'+token);
+    const took=await db.runTransaction(async tx=>{
+      const r=await tx.get(ref);if(!r.exists||r.data().refunded)return false;
+      const {uid,productId}=r.data(),product=productById(productId);if(!product||!uid)return false;
+      const uref=users(uid),u=await tx.get(uref);
+      tx.set(uref,{...revoke(u.exists?u.data():emptyProfile(),product,now),updatedAt:now});
+      tx.update(ref,{refunded:true,refundedAt:now});return true;
+    });
+    if(took)done++;
+  }
+  return done;
+}
+export const voidedPurchases=onSchedule({region:REGION,schedule:'every 6 hours',secrets:[PLAY_SERVICE_ACCOUNT]},async()=>{
+  const key=JSON.parse(PLAY_SERVICE_ACCOUNT.value());
+  const client=new google.auth.GoogleAuth({credentials:key,scopes:['https://www.googleapis.com/auth/androidpublisher']});
+  const api=google.androidpublisher({version:'v3',auth:client}),jobRef=db.collection('jobs').doc('voided');
+  const job=await jobRef.get(),since=job.exists?job.data().since:Date.now()-30*864e5;
+  let token,newest=since,count=0;
+  do{const {data}=await api.purchases.voidedpurchases.list({packageName:ANDROID_PACKAGE.value(),startTime:String(since),maxResults:1000,token});
+    const list=data.voidedPurchases||[];count+=await revokeVoided(list);
+    for(const v of list)newest=Math.max(newest,Number(v.voidedTimeMillis)||0);
+    token=data.tokenPagination?.nextPageToken;}while(token);
+  await jobRef.set({since:newest,checkedAt:Date.now(),revoked:count},{merge:true});
 });

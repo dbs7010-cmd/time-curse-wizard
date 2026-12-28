@@ -3,11 +3,11 @@ import { EQUIPMENT,PASSIVE_LIMIT,PASSIVE_MAX_LEVEL,BATTLE_SHARDS,shardAbility,SH
 import { REWARDS, SPELLS } from './content.js';
 
 export const TALENTS = {
-  mage:{name:'마법사',icon:'fire',start:'fireball',hp:150,atk:16,def:6,crit:10,evade:5,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
+  mage:{name:'마법사',icon:'fire',start:'fireball',hp:138,atk:16,def:6,crit:10,evade:5,mana:6,armor:0,tag:'기본 마법',summary:'공명하는 마법과 원소의 조합',paths:['화염술','비전술','서리술'],signature:'공명 · 세 번째 공격 마법마다 피해 +140%, 잔불'},
   spellblade:{name:'마법기사',icon:'sword',start:'arcslash',hp:132,atk:12,def:9,crit:20,evade:8,mana:6,armor:0,tag:'검의 재능',summary:'검술과 마법을 번갈아 잇는 연계',paths:['연속 검격','방어 반격','검술·마법 연계'],signature:'연계 · 검술과 마법을 번갈아 쓰면 피해 +40%, 보호막 2'},
-  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:140,atk:10,def:16,crit:0,evade:0,mana:5,armor:0,tag:'방어의 재능',summary:'체력이 높아 초반에 강하고, 계절이 지날 때마다 최대 체력이 준다',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
-  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:145,atk:11,def:8,crit:5,evade:5,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
-  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:66,atk:11,def:8,crit:0,evade:15,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
+  guardian:{name:'수호자',icon:'shield',start:'shieldbash',hp:122,atk:10,def:16,crit:0,evade:0,mana:5,armor:0,tag:'방어의 재능',summary:'체력이 높아 초반에 강하고, 계절이 지날 때마다 최대 체력이 준다',paths:['피해 감소','보호막 전환','가시 반격'],signature:'반격 · 보호막으로 받아 낸 타격마다 되받아친다'},
+  necromancer:{name:'네크로맨서',icon:'skull',start:'boneCharge',hp:126,atk:11,def:8,crit:5,evade:5,mana:7,armor:0,tag:'흑마법 재능',summary:'쓰러뜨린 적을 시체로 일으켜 앞세우기',paths:['망령 소환','저주 축적','생명력 흡수'],signature:'시체 · 쓰러뜨린 적을 일으킨다(최대 2, 보스 제외). 시체는 내 명령(시체 돌격)으로 싸우고 앞에서 맞는다. 쓰러지면 영영 사라진다'},
+  alchemist:{name:'연금술사',icon:'gear',start:'sparkcoil',hp:74,atk:11,def:8,crit:0,evade:15,mana:6,armor:0,tag:'약물의 재능',summary:'시약을 쌓아 터뜨리거나, 독과 회피로 말려 죽이기',paths:['폭발 연계','장치 강화','자동 장치'],signature:'약물 · 붉은·푸른 시약을 묻힌 뒤 폭발하면 피해 +120%'},
 };
 
 function active(name,talent,path,icon,base,cost,options={}) {
@@ -26,10 +26,17 @@ export const TALENT_GUARDS={
   mage:{kind:'veil',name:'마력 장막',icon:'book',text:'받는 피해를 줄이고 충전 1.'},
   spellblade:{kind:'parry',name:'받아치기',icon:'sword',text:'받는 피해를 줄이고 맞을 때마다 되벤다.'},
   guardian:{kind:'hold',name:'버티기',icon:'shield',text:'받는 피해를 줄이고 보호막을 쌓는다.'},
-  necromancer:{kind:'boneWall',name:'뼈 방벽',icon:'skull',text:'시체마다 최대 체력 15%의 보호막을 두르고, 시체가 이번 공격을 모두 대신 받는다. 시체가 없으면 피해만 줄인다.'},
+  necromancer:{kind:'boneWall',name:'뼈 방벽',icon:'skull',text:'시체마다 최대 체력 15%의 보호막을 두르고, 이번 공격은 시체가 모두 대신 받는다. 시체가 없으면 피해만 줄인다.'},
   alchemist:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
 };
 export const guardOf=state=>PATHS[state?.talent]?.[state?.build?.path]?.guard||TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
+// 2026-12-29 (user: 방어스킬은 갑자기 선택도 안했는데 바뀌어있고): the first line a skill card enters
+// brings that line's defence. The card says so ('방어 → …') so the swap is a choice, not a surprise.
+export function guardAfter(state,id){
+  if(!state?.build||state.build.path)return null;const paths=PATHS[state.talent];if(!paths)return null;
+  for(const p of Object.values(paths)){if(((p.start===id&&TALENTS[state.talent]?.start!==id)||p.ability===id)&&p.guard&&p.guard.name!==guardOf(state).name)return p.guard;}
+  return null;
+}
 // 2026-12-15 (user: 방어도 선택지가 있어야 빌드폭이 넓어지지): the path's defence stays (each path is
 // tuned around it), and on top the hero picks one stance from a reward card ('guardForm:<key>').
 // One stance at a time; a later card swaps it. One line, one number.
@@ -41,13 +48,19 @@ export const GUARD_STANCES={
 export const stanceOf=state=>GUARD_STANCES[state?.build?.guard]||null;
 // Stances this hero could take now (after the path is chosen; not the one in use).
 export function guardChoices(state){
-  if(!state?.build?.path)return [];
+  if(!state?.build?.path&&!linesOf(state).length)return [];
   return Object.keys(GUARD_STANCES).filter(k=>k!==state.build.guard);
 }
 // Korean particle by the last syllable: josa('가시뿌리','이','가') → '가'.
 export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
-export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id)||Object.values(PATHS).some(paths=>Object.values(paths).some(p=>p.start===id));
+export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
+// 2026-12-15 (user: "길을 따로 잡지 않고 각자 조합하면서 시너지"): no path pick. A line is 'entered' by holding its
+// opening skill or its ability; deeper skills of a line appear once it is entered, and lines mix freely.
+let pathStarts=null;
+export const PATH_STARTS={has:id=>(pathStarts??=new Set(Object.values(PATHS).flatMap(paths=>Object.values(paths).map(p=>p.start)))).has(id)};
+export function hasLine(state,k){const p=PATHS[state?.talent]?.[k];if(!p)return false;const home=TALENTS[state.talent]?.start===p.start;return state.build?.path===k||(!home&&Boolean(state.build?.actives?.[p.start]))||Boolean(state.build?.passives?.[p.ability]);}
+export const linesOf=state=>Object.keys(PATHS[state?.talent]||{}).filter(k=>hasLine(state,k));
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:3,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
   guard:basic('방어','shield','guard','적의 공격을 받아 낸다. 이번 턴 받는 피해를 크게 줄인다.'),
@@ -55,7 +68,7 @@ export const SKILLS = {
   ...Object.fromEntries(Object.entries(SPELLS).map(([id,data])=>[id,{...data,type:'active',rarity:id==='fireball'?'일반':'희귀',maxLevel:3,talent:id==='fireball'?'mage':'common',path:id==='fireball'?'화염술':'사계절',kind:'magic',base:{fireball:15,bloom:0,sunburst:30,gale:19,frost:22}[id],book:{bloom:'spring',sunburst:'summer',gale:'autumn',frost:'winter'}[id]}])),
   comet:active('유리별 낙하','mage','화염술','spark',32,4,{route:'fire',cooldown:2,ignite:true,rarity:'희귀',description:'한 점에 모은 마력을 크게 터뜨린다. 적에게 화상이 있으면 남은 화상 피해의 60%를 지금 한 번에 준다.'}),
   splitSpark:active('세 갈래 불씨','mage','화염술','fire',8,3,{route:'fire',hits:3,cooldown:1,spread:true,description:'작은 불씨 세 개를 연달아 명중시킨다. 적에게 화상이 있으면 맞힌 불씨마다 화상 +1.'}),
-  ashBrand:active('불씨 낙인','mage','화염술','fire',9,2,{route:'fire',burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 줄어들며, 더 걸면 쌓인다.'}),
+  ashBrand:active('불씨 낙인','mage','화염술','fire',9,2,{route:'fire',burn:6,cooldown:2,description:'작은 피해와 화상 6을 남긴다. 화상은 턴이 끝날 때 그 수만큼 피해를 주고 1씩 준다. 거듭 걸면 쌓인다.'}),
   // Each talent's own ability: held from the start at Lv1 and raised to Lv7 by gear and time shards.
   resonance:passive('공명','mage','공명','spark','세 번째 공격 마법마다 피해가 크게 늘어난다.',{core:true}),
   linkArt:passive('연계','spellblade','검술·마법 연계','sword','검술과 마법을 번갈아 쓰면 피해 +40%·보호막 2. 레벨마다 +10%·+1. 검무 길은 빛결 베기가 레벨마다 +15%.',{core:true}),
@@ -82,7 +95,7 @@ export const SKILLS = {
   reservoir:passive('보호막','guardian','보호막 전환','drop','얻는 보호막이 레벨당 15% 증가한다.'),
   thorns:passive('가시','guardian','가시 반격','leaf','체력 피해를 받은 타격마다 레벨당 3 반격. 보호막이 전부 막으면 발동하지 않는다.'),
   chargeWeight:passive('기세','guardian','돌격','sword','기세 하나당 피해가 레벨마다 1 늘어난다.'),
-  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체들에게 공격을 명령한다. 연달아 쓰면 시체가 지쳐 약해진다. 각 시체가 물려받은 다음 공격을 쓴다(시체 군단 길은 +15%). 시체가 없으면 뼛조각만 날린다. 약화된 적에게는 시체 피해 +30%.'}),
+  boneCharge:active('시체 돌격','necromancer','망령 소환','skull',13,0,{kind:'magic',rarity:'일반',description:'시체마다 물려받은 다음 공격을 쓴다(시체 군단 길 +15%). 약화된 적에게 시체 피해 +30%. 연달아 쓰면 시체가 지친다. 시체가 없으면 뼛조각만 날린다.'}),
   arcaneBolt:active('비전 화살','mage','비전술','spark',16,0,{rarity:'일반',arcane:1,description:'마력을 쏘고 충전 1을 얻는다.'}),
   arcaneVolley:active('마력 연사','mage','비전술','spark',6,3,{route:'arcane',hits:3,perHit:true,arcane:1,cooldown:1,description:'마력 화살 세 발. 맞힐 때마다 충전 1.'}),
   manaWard:active('마력 방패','mage','비전술','shield',0,3,{route:'arcane',arcaneShield:3,cooldown:2,description:'보호막 4 + 충전 하나당 3. 충전은 그대로 남는다.'}),
@@ -102,17 +115,17 @@ export const SKILLS = {
   boneArmor:active('뼈 갑주','necromancer','망령 소환','shield',0,3,{bound:true,route:'corpse',cooldown:2,description:'시체마다 최대 체력 30%의 보호막. 적의 다음 공격 2번은 시체들이 피해의 절반을 나눠 받고, 시체가 받는 피해 −30%.'}),
   corpseBlast:active('시체 폭발','necromancer','망령 소환','fire',0,3,{bound:true,route:'corpse',cooldown:1,description:'맨 앞 시체를 터뜨린다. 남은 체력 + 시체 공격력 ×2만큼 피해. 시체는 사라지고, 다음 승리에서 새 시체를 일으킨다.'}),
   wither:active('시드는 매듭','necromancer','저주 축적','skull',24,2,{curse:3,route:'dark',rarity:'일반',description:'피해와 저주 3을 남긴다. 저주는 턴마다 중첩 수만큼 피해, 2턴마다 1 감소. 기본 한도 10.'}),
-  drainThread:active('생명의 실','necromancer','생명력 흡수','drop',16,3,{drain:.3,curseFeed:3,cooldown:1,description:'적의 저주 1마다 피해 +3. 피해의 30%만큼 자신의 체력을 회복한다. 강화마다 5% 추가.'}),
+  drainThread:active('생명의 실','necromancer','생명력 흡수','drop',16,3,{drain:.3,curseFeed:3,cooldown:1,description:'적의 저주 1마다 피해 +3. 준 피해의 30%를 회복한다(강화마다 +5%).'}),
   boneWisp:active('작은 망령','necromancer','망령 소환','skull',8,3,{route:'wisp',summon:1,cooldown:2,description:'망령을 한 기 부른다. 전투 중 턴마다 공격한다.'}),
   bloodPact:active('붉은 잉크의 서약','necromancer','저주 축적','fire',30,3,{healthCost:3,route:'dark',curse:3,cooldown:2,rarity:'희귀',description:'체력 3을 대가로 큰 피해와 저주 3중첩을 남긴다.'}),
   rot:active('쇠약의 숨','necromancer','저주 축적','wind',8,2,{bound:true,route:'dark',weaken:2,curse:1,cooldown:2,description:'피해와 저주 1을 남기고, 적을 약화시킨다(다음 공격 2번 피해 −20%).'}),
   graveCall:active('시체의 부름','necromancer','망령 소환','skull',8,3,{bound:true,route:'corpse',corpseMend:.4,cooldown:3,rarity:'희귀',description:'적을 조금 치고, 일으킨 시체들의 체력을 최대치의 40%만큼 되살린다.'}),
   graveInk:passive('저주','necromancer','저주 축적','skull','저주를 부여할 때 레벨당 1중첩을 더 남긴다.'),
   siphonSeal:passive('흡수','necromancer','생명력 흡수','drop','저주 피해의 레벨당 15%만큼 체력을 회복한다.'),
-  corpseThrone:passive('시체 방패','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받는다(앞 시체가 무너지면 다음 시체가). 레벨당 시체가 받는 피해 −6%, 시체 공격 +8%. 주인공의 체력이 가득해서 넘친 회복의 절반이 시체들에게 간다.',{bound:true}),
+  corpseThrone:passive('시체 방패','necromancer','망령 소환','skull','시체가 타격을 모두 대신 받고, 앞 시체가 무너지면 다음 시체가 받는다. 레벨당 시체가 받는 피해 −6%, 시체 공격 +8%. 체력이 가득 차 넘친 회복은 절반이 시체에게 간다.',{bound:true}),
   wispChorus:passive('망령','necromancer','망령 소환','wind','망령과 시체의 턴당 피해가 레벨당 3 증가한다.'),
   deathPulse:passive('죽음의 맥박','necromancer','저주 축적','skull','저주·망령·시체 피해가 레벨당 10% 증가한다.',{retired:true}),
-  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 코일에 달군 시약도 묻힌다: 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
+  sparkcoil:active('불꽃 코일','alchemist','자동 장치','gear',15,2,{charge:2,reagent:'ab',rarity:'일반',description:'피해를 주고 장치 충전 2를 얻는다. 달군 시약도 묻힌다. 처음엔 붉은 시약, 다음엔 푸른 시약.'}),
   deployTurret:active('황동 새의 둥지','alchemist','자동 장치','gear',5,3,{device:1,cooldown:2,description:'자동 장치를 하나 더 설치한다. 최대 3개.'}),
   toxicMist:active('독 안개','alchemist','장치 강화','leaf',5,3,{bound:true,toxin:8,evade:4,cooldown:2,description:'적에게 독 8을 남기고, 적의 다음 공격 4번을 50% 확률로 피한다. 독은 턴이 끝날 때 쌓인 만큼 피해를 준다.'}),
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'화상 5와 독 3을 더한다.'}),
@@ -129,7 +142,7 @@ export const SKILLS = {
   ironhide:passive('방어','common','방어','shield','방어 +2. 방어는 보호막·방어 기술을 키운다.',{stat:'방어'}),
   renewal:passive('재생','common','재생','leaf','턴이 끝날 때 레벨마다 체력 1 회복.',{stat:'재생'}),
   evasion:passive('회피','common','회피','wind','레벨마다 회피 +4%.',{stat:'회피'}),
-  runeLeech:passive('마력의 순환','common','흡수','drop','직접 공격으로 실제 깎은 적 체력의 레벨당 4%를 회복한다. 지속 피해와 반격에는 발동하지 않는다.',{retired:true}),
+  runeLeech:passive('마력의 순환','common','흡수','drop','직접 공격으로 깎은 적 체력의 레벨당 4%를 회복한다. 지속 피해와 반격은 빼고.',{retired:true}),
   recovery:passive('숨 고르는 걸음','common','생존','leaf','일반 전투 승리 시 최대 체력의 레벨당 2%를 회복한다.',{retired:true}),
   precision:passive('치명','common','치명','spark','레벨마다 치명 +5%.',{stat:'치명'}),
   might:passive('공격','common','공격','spark','레벨마다 공격 +2.',{stat:'공격'}),
@@ -143,6 +156,38 @@ Object.assign(SKILLS,{
   clash:{name:'맞돌진',talent:'guardian',path:'조합',icon:'sword',type:'combo',combo:'clash',maxLevel:1,base:0,cooldown:0,kind:'blade',description:'기세를 모두 실어 들이받는다. 적이 내려치려던 공격이 끊긴다.'},
   sacrifice:{name:'제물',talent:'necromancer',path:'조합',icon:'skull',type:'combo',combo:'sacrifice',maxLevel:1,base:0,cooldown:0,quick:true,kind:'magic',description:'맨 앞 시체를 바쳐 최대 체력의 25%를 회복한다. 다음에 일으키는 시체가 강해진다. 턴을 쓰지 않는다.'},
 });
+// 2026-12-28 시안 (user: 도타식 기술 → "마법기사 고유 전투로 버무려"): only the spellblade fights this way.
+// Its skills cost no sand and each waits its own turns; 빛결 베기 and 방어 are every-turn buttons. Each action
+// fills the 검결 gauge by 1, a blade↔magic switch (연계) by 2; a full gauge opens 천 갈래 빛결 for its sand.
+// Other talents keep the 1.0.23 rules (sand per skill).
+export const ROTATION={on:true,talents:['spellblade'],ultMax:8,ultSand:4,linkFill:2};
+export const rotates=talent=>ROTATION.on&&ROTATION.talents.includes(talent||'mage');
+export function rotationCooldown(data){
+  const power=(data.base||0)*(data.hits||1);
+  // Sand no longer limits these skills, so the waits are what keep the hourglass's old balance.
+  return Math.max(data.cooldown||0,power>=20?3:2);
+}
+Object.assign(SKILLS,{
+  ultMage:{name:'별무리 낙하',talent:'mage',path:'궁극',icon:'star',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'magic',description:'별 셋이 차례로 떨어진다.'},
+  ultSpellblade:{name:'천 갈래 빛결',talent:'spellblade',path:'궁극',icon:'sword',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'blade',description:'빛결 여섯 번이 몰아친다.'},
+  ultGuardian:{name:'불굴의 성벽',talent:'guardian',path:'궁극',icon:'shield',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'blade',description:'큰 방어막과 함께 들이받아 적을 멈춘다.'},
+  ultNecromancer:{name:'망자의 행렬',talent:'necromancer',path:'궁극',icon:'skull',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'magic',description:'망자들이 지나가며 적을 할퀸다. 시체는 다시 선다.'},
+  ultAlchemist:{name:'대폭발 플라스크',talent:'alchemist',path:'궁극',icon:'fire',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'magic',description:'가장 큰 약병을 던진다. 독이 남는다.'},
+});
+export const ULTIMATE=Object.fromEntries(Object.entries({mage:'ultMage',spellblade:'ultSpellblade',guardian:'ultGuardian',necromancer:'ultNecromancer',alchemist:'ultAlchemist'}).filter(([t])=>rotates(t)));
+// One short role word per skill, shown on its button in place of the sand badge.
+export function roleTag(id){
+  const d=SKILLS[id];if(!d)return '';if(d.ultimate)return '궁극';
+  if(d.heal||d.drain)return '회복';
+  if(!d.base&&(d.shield||d.guard||d.arcaneShield||d.stackShield))return '방어막';
+  if(d.summon||d.device||d.commandDevices)return '소환';
+  if(d.stackSpend||d.arcaneSpend||d.shieldSpend||d.summonSpend||d.detonate||d.toxinBurst||d.shatter||d.thornDamage)return '마무리';
+  if(d.counter)return '반격';
+  if(d.chillFeed||d.frozenBoost&&d.chillGain)return '빙결';
+  if((d.hits||1)>=2)return '연타';
+  if(d.burn||d.toxin||d.weaken||d.curse||d.chillGain||d.arcane||d.charge)return '약화';
+  return (d.base||0)>=18?'한 방':'공격';
+}
 // 2026-12-10 redesign: every path builds one state with three skills (쌓기 → 활용 → 마무리).
 // 검기·룬·기세 are one shared counter (battle.stack, max 10) named by the path.
 for(const id of ['swordSense','denseArmor','siphonSeal','capacitor'])if(SKILLS[id])SKILLS[id].retired=true;
@@ -184,54 +229,54 @@ if(SKILLS.drainThread)delete SKILLS.drainThread.route;
 // a skill costs 1, a finisher that spends the path's state 2, the basic attack nothing. With no sand
 // left, the curse takes the price from the hero's health instead (resources.js).
 const SPEND_KEYS=['stackSpend','arcaneSpend','shatter','ignite','detonate','summonSpend','shieldSpend','toxinBurst','thornDamage'];
-export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTalentStart(id))return 0;return SPEND_KEYS.some(k=>d[k])?2:1;}
+export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTalentStart(id)||rotates(d.talent))return 0;return SPEND_KEYS.some(k=>d[k])?2:1;}
 export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
 // Each path has its own basic attack (and defense, see guardOf).
-export function talentOf(state) { const t=TALENTS[state.talent] || TALENTS.mage,start=PATHS[state.talent]?.[state.build?.path]?.start; return start&&start!==t.start?{...t,start}:t; }
-export const corpseLimit=state=>(state.build?.path==='corpse'?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
+export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
+export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
-export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-40,charge:60,corpse:60,dark:120,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
+export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-60,charge:15,corpse:110,dark:90,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
 // The state ability each path feeds first (offers lead with it).
 export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
 export const PATHS={
   mage:{
-    fire:{name:'화염술',icon:'fire',start:'fireball',ability:'embers',guard:{kind:'flameWard',name:'불꽃 장막',icon:'fire',text:'받는 피해를 줄이고 적에게 화상 4를 건다.'},
+    fire:{name:'화염의 마도사',icon:'fire',start:'fireball',ability:'embers',guard:{kind:'flameWard',name:'불꽃 장막',icon:'fire',text:'받는 피해를 줄이고 적에게 화상 4를 건다.'},
       text:'화상을 쌓고 번지게 한 뒤 유리별 낙하로 한 번에 터뜨린다.'},
-    arcane:{name:'비전술',icon:'spark',start:'arcaneBolt',ability:'echoRune',guard:{kind:'veil',name:'마력 장막',icon:'book',text:'받는 피해를 줄이고 공명을 1 채운다.'},
+    arcane:{name:'비전의 학자',icon:'spark',start:'arcaneBolt',ability:'echoRune',guard:{kind:'veil',name:'마력 장막',icon:'book',text:'받는 피해를 줄이고 공명을 1 채운다.'},
       text:'충전을 모아(최대 10) 방패로 쓰거나 붕괴로 한 번에 터뜨린다.'},
-    frost:{name:'서리술',icon:'snow',start:'iceLance',ability:'frostHeart',guard:{kind:'frostArmor',name:'서리 갑옷',icon:'shield',text:'피해를 줄이지 않는 대신 보호막을 두르고 적에게 냉기 2.'},
+    frost:{name:'서리의 술사',icon:'snow',start:'iceLance',ability:'frostHeart',guard:{kind:'frostArmor',name:'서리 갑옷',icon:'shield',text:'피해를 줄이지 않는 대신 보호막을 두르고 적에게 냉기 2.'},
       text:'냉기를 쌓아 적을 얼린다(냉기 5). 얼어붙은 적은 한 번 쉬고, 그동안 깨뜨리면 크게 들어간다.'},
   },
   spellblade:{
-    blade:{name:'검무',ability:'edgeDrive',stackName:'검기',icon:'sword',start:'arcslash',guard:{kind:'sidestep',name:'흘려 베기',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 2번을 70% 확률로 피하고, 다음 검술 피해 +60%.'},
+    blade:{name:'칼춤의 검사',ability:'edgeDrive',stackName:'검기',icon:'sword',start:'arcslash',guard:{kind:'sidestep',name:'흘려 베기',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 2번을 70% 확률로 피하고, 다음 검술 피해 +60%.'},
       text:'기본 공격 빛결 베기가 이 길에서는 세 번 베고 피해 +50%. 방어 흘려 베기는 막지 않고 피하며 다음 검격을 세게 한다. 연속 검격으로 몰아친다.'},
-    link:{name:'마검',ability:'pairedRunes',stackName:'룬',icon:'spark',start:'spellEdge',guard:{kind:'runeWard',name:'룬 방패',icon:'shield',text:'받는 피해를 줄이고 보호막 6을 얻는다.'},
+    link:{name:'룬의 검사',ability:'pairedRunes',stackName:'룬',icon:'spark',start:'spellEdge',guard:{kind:'runeWard',name:'룬 방패',icon:'shield',text:'받는 피해를 줄이고 보호막 6을 얻는다.'},
       text:'기본 공격 마력 검은 검술과 마법을 번갈아 써서 매번 연계가 터진다. 방어 룬 방패는 보호막을 준다.'},
-    counter:{name:'반격검',ability:'mirrorEdge',stackName:'기세',icon:'shield',start:'counterCut',guard:{kind:'parry',name:'받아치기',icon:'sword',text:'받는 피해를 줄이고 맞을 때마다 되벤다.'},
+    counter:{name:'반격의 용사',ability:'mirrorEdge',stackName:'기세',icon:'shield',start:'counterCut',guard:{kind:'parry',name:'받아치기',icon:'sword',text:'받는 피해를 줄이고 맞을 때마다 되벤다.'},
       text:'기본 공격 되받아 베기는 베고 이번 턴 반격 3을 준비한다. 방어 받아치기도 맞을 때마다 되벤다. 연타하는 적일수록 아프다.'},
   },
   guardian:{
-    wall:{name:'철벽',ability:'reservoir',icon:'shield',start:'shieldbash',guard:{kind:'hold',name:'버티기',icon:'shield',text:'받는 피해를 줄이고 보호막을 쌓는다.'},
+    wall:{name:'철벽의 수호자',ability:'reservoir',icon:'shield',start:'shieldbash',guard:{kind:'hold',name:'버티기',icon:'shield',text:'받는 피해를 줄이고 보호막을 쌓는다.'},
       text:'기본 공격 방패의 울림이 보호막을 채운다. 방어 버티기로 보호막을 쌓고, 축적된 파동으로 보호막을 피해로 바꾼다.'},
-    thorns:{name:'가시',ability:'thorns',icon:'leaf',start:'thornBash',guard:{kind:'thornArmor',name:'가시 갑옷',icon:'leaf',text:'받는 피해를 줄이고 가시 +4.'},
+    thorns:{name:'반사의 기사',ability:'thorns',icon:'leaf',start:'thornBash',guard:{kind:'thornArmor',name:'반사 갑옷',icon:'leaf',text:'받는 피해를 줄이고, 맞으면 되돌려 주는 가시 +4.'},
       text:'기본 공격 가시 방패가 가시를 3씩 쌓고(최대 25) 가시 절반만큼 더 세게 친다. 가시는 맞을 때마다 그만큼 되돌려 준다. 맞을수록 강해진다.'},
-    charge:{name:'돌격',ability:'chargeWeight',stackName:'기세',icon:'sword',start:'chargeStrike',guard:{kind:'brace',name:'맞받을 자세',icon:'shield',text:'받는 피해를 줄이고 다음 공격 +60%.'},
+    charge:{name:'돌진하는 투사',ability:'chargeWeight',stackName:'기세',icon:'sword',start:'chargeStrike',guard:{kind:'brace',name:'맞받을 자세',icon:'shield',text:'받는 피해를 줄이고 다음 공격 +60%.'},
       text:'기본 공격 돌진은 크게 한 방. 방어 맞받을 자세는 막고 나서 다음 공격을 60% 세게 한다.'},
   },
   alchemist:{
-    blast:{name:'폭발 약제',ability:'blastSalt',icon:'fire',start:'sparkcoil',guard:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
+    blast:{name:'폭약의 장인',ability:'blastSalt',icon:'fire',start:'sparkcoil',guard:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
       text:'불꽃 코일로 충전과 시약을 쌓고, 압력꽃 폭발로 한꺼번에 터뜨린다.'},
-    venom:{name:'독 연막',ability:'venomGland',icon:'leaf',start:'venomDart',guard:{kind:'smokeVeil',name:'짙은 연막',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 3번을 50% 확률로 피한다.'},
+    venom:{name:'독안개 술사',ability:'venomGland',icon:'leaf',start:'venomDart',guard:{kind:'smokeVeil',name:'짙은 연막',icon:'wind',text:'피해를 줄이지 않는 대신 적의 다음 공격 3번을 50% 확률로 피한다.'},
       text:'독침으로 독을 쌓는다. 독은 줄지 않고 적을 약하게 한다. 연막으로 피한다.'},
-    machine:{name:'기계공',ability:'gearTrain',icon:'gear',start:'deviceCommand',guard:{kind:'deviceWall',name:'장치 방벽',icon:'gear',text:'받는 피해를 줄이고 장치마다 보호막 8.'},
+    machine:{name:'태엽의 기술자',ability:'gearTrain',icon:'gear',start:'deviceCommand',guard:{kind:'deviceWall',name:'장치 방벽',icon:'gear',text:'받는 피해를 줄이고 장치마다 보호막 8.'},
       text:'장치를 늘리고, 장치 명령으로 한꺼번에 쏜다.'},
   },
   necromancer:{
-  corpse:{name:'시체 군단',ability:'corpseThrone',icon:'skull',start:'boneCharge',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 15% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
-  dark:{name:'흑마법',ability:'graveInk',icon:'book',start:'darkBolt',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
-    wisp:{name:'망령술',ability:'wispChorus',icon:'skull',start:'wispCall',guard:{kind:'wispGuard',name:'망령 방패',icon:'skull',text:'받는 피해를 줄이고 망령마다 반격 3.'},text:'기본 공격 망령 부르기가 망령을 하나씩 부른다(이 길에서는 최대 4). 망령은 턴마다 스스로 공격한다(이 길에서는 망령 피해 2.5배). 시체는 탱킹만 한다.'},
+  corpse:{name:'시체의 군주',ability:'corpseThrone',icon:'skull',start:'boneCharge',text:'기본 공격이 시체 돌격: 시체들이 물려받은 공격을 15% 더 세게 쓴다. 시체 셋까지. 뼈 갑주·시체 폭발·시체의 부름이 나온다.'},
+  dark:{name:'어둠의 주술사',ability:'graveInk',icon:'book',start:'darkBolt',text:'기본 공격이 흑마법 화살: 직접 공격하고 저주를 쌓는다. 시체는 공격하지 않고 피해의 35%를 대신 받는다.'},
+    wisp:{name:'망령의 인도자',ability:'wispChorus',icon:'skull',start:'wispCall',guard:{kind:'wispGuard',name:'망령 방패',icon:'skull',text:'받는 피해를 줄이고 망령마다 반격 3.'},text:'기본 공격 망령 부르기로 망령을 하나씩, 최대 4까지 부른다. 망령은 턴마다 스스로 공격하고 피해는 2.5배. 시체는 막기만 한다.'},
   },
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
@@ -317,8 +362,9 @@ export function rewardInfo(state,id) {
   }
   if(EQUIPMENT[id]){const item=EQUIPMENT[id],level=state.build.passives[item.passive]||0;if(item.retired||SKILLS[item.passive]?.retired||(item.talent!==state.talent&&item.talent!=='common')||level>=SKILLS[item.passive].maxLevel)return null;
     // An ability card: what it makes stronger, before → after.
-    const line=(level?passiveBrief(item.passive,level)+' → ':'새 능력 · ')+passiveBrief(item.passive,level+1);
-    return {...item,title:SKILLS[item.passive].name,type:'equipment',kind:'능력',rarity:'고급',skill:item.passive,level,text:line,brief:line};}
+    const g=state.reward&&state.reward.kind!=='shop'&&[1,2,3].includes(state.reward.grades?.[id])?state.reward.grades[id]:1,next=Math.min(SKILLS[item.passive].maxLevel,level+g);
+    const line=(level?passiveBrief(item.passive,level)+' → ':'새 능력 · ')+passiveBrief(item.passive,next);
+    return {...item,title:SKILLS[item.passive].name,type:'equipment',kind:'능력',rarity:'고급',skill:item.passive,level,next,grade:g,text:line,brief:line};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id);let data=SKILLS[key];if(!data)return null;
   const level=skillLevel(state,key),branchKey=rewardBranch(id),form=branchKey&&BRANCHES[key]?.[branchKey];
@@ -340,8 +386,33 @@ export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   if(data.shield||id==='frost'){const shield=id==='frost'?16+(rank-1)*4:data.shield+(rank-1)*3;parts.push('보호막 '+Math.round(shield*(1+.25*passiveLevel(state,'reservoir'))));}
   parts.push(id===talentOf(state).start||!sandCost(id)?'모래 없이 사용':('모래 '+sandCost(id)));if(data.quick)parts.push('즉시 · 턴 소모 없음');if(data.cooldown)parts.push('대기 '+data.cooldown+'턴');parts.push(data.description);return parts.join(' · ');
 }
+// 2026-12-15 (user: "특정 선택의 연관성 알고리즘을 촘촘히"): a payoff only turns up after the pick
+// that feeds it. Each entry lists what opens it: any owned skill/ability, or 'raised' (a corpse
+// raised this run). Path starts are always owned, and a path's own ability stays open (except
+// 시체 방패, which waits for a raised corpse, user 2026-12-15).
+export const UNLOCKS={
+  comet:['ashBrand','splitSpark'],
+  arcaneCollapse:['arcaneVolley','manaWard'],
+  iceShatter:['blizzard','iceCage'],
+  finishCut:['flurry','bladeStorm'],
+  runeBurst:['runeEdge','runeSlash'],
+  counterRush:['riposte','edgeGuard'],
+  shieldCrash:['bulwark','returnStrike'],
+  thornBurst:['bastion','thornGrow'],
+  rampage:['warCry','heavyBlow'],
+  corpseThrone:['raised'],corpseBlast:['raised'],boneArmor:['raised'],graveCall:['raised'],
+  wither:['darkBolt','rot'],bloodPact:['wither','rot'],drainThread:['wither','rot','bloodPact'],
+  wispBurst:['boneWisp','wispVolley'],
+  detonate:['chargeVial','arcFlash'],
+  venomBurst:['toxicMist','emberVial'],
+  fullSalvo:['deployTurret','overclock'],
+};
+const owns=(state,id)=>id==='raised'?Boolean(state.flags?.raised||state.minions?.length):Boolean(state.build?.actives?.[id]||state.build?.passives?.[id]||state.build?.basics?.[id]||talentOf(state)?.start===id);
+export const isUnlocked=(state,id)=>!UNLOCKS[id]||owns(state,id)||UNLOCKS[id].some(k=>owns(state,k));
+// What picking this card would open next (shown on long-press).
+export const opensFrom=(state,id)=>Object.entries(UNLOCKS).filter(([k,need])=>need.includes(id)&&!isUnlocked(state,k)&&SKILLS[k]&&(SKILLS[k].talent===state.talent)&&(!SKILLS[k].route||hasLine(state,SKILLS[k].route)||SKILLS[k].route===state.build?.path)).map(([k])=>k);
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&(!data.necroPath||!state.build.path||data.necroPath===state.build.path)&&(!data.route||data.route===state.build?.path)&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(PATH_STARTS.has(id)||((!data.necroPath||hasLine(state,data.necroPath))&&(!data.route||hasLine(state,data.route))))&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){
@@ -358,3 +429,5 @@ export function passiveBrief(id,level=1){
  };
  return notes[id]||SKILLS[id].description;
 }
+// Rotation 시안: every other skill waits at least one turn (see ROTATION).
+for(const [id,d] of Object.entries(SKILLS))if(d.type==='active'&&rotates(d.talent)&&!isTalentStart(id))d.cooldown=rotationCooldown(d);

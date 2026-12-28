@@ -78,19 +78,31 @@ export function createTalentFx(k){
     g.setScale(.5).setAlpha(0);
     return tween(g,{scale:1,alpha:1,angle:60,duration:ms*.5,ease:'Back.easeOut'}).then(()=>fade(g,ms*.5,{angle:120,scale:1.1}));
   }
-  // Something flying from the hero's hand to the enemy.
+  // 2026-12-28 (user: "효과 넣어", 뿅뿅): projectiles read at a glance on a phone. Bigger body with a white
+  // core, a flash at the hand, a continuous trail in the element's colour and, per kind, its own shape:
+  // orbs carry two orbiting sparks, shards are long lances shedding frost dust, vials spin.
+  // Each flight lasts 0.26–0.32 s, so a cast stays inside about half a second.
+  // On a slow phone (the stage falls well under its own frame rate) the extra particles drop to a third.
+  const lite=()=>{const loop=S()?.game?.loop,f=loop?.actualFps,t=loop?.targetFps||60;return typeof f==='number'&&f>0&&f<t*.72;};
   async function fly(kind,color,{from=anchor('player','hand'),to=anchor('enemy'),ms=210,arc=36,wave=0,size=16}={}){
-    const s=S();let body;
-    if(kind==='shard'){body=keep(s.add.triangle(from.x,from.y,0,0,60,9,0,18,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));body.setRotation(Math.atan2(to.y-from.y,to.x-from.x));}
-    else if(kind==='vial'){body=keep(s.add.rectangle(from.x,from.y,18,28,color,1).setDepth(22).setStrokeStyle(3,0xfff4dc,.9));}
-    else body=keep(s.add.circle(from.x,from.y,size,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));
-    const halo=glow(from.x,from.y,size*2.4,color,.3,21);const p={t:0};let trail=0;
-    await tween(p,{t:1,duration:ms,ease:kind==='shard'?'Quad.easeIn':'Sine.easeIn',onUpdate:()=>{
+    const s=S(),slow=lite(),flight=Math.max(260,Math.min(320,ms+70)),big=size*2.6;let body,core=null,mates=[];
+    const angle=Math.atan2(to.y-from.y,to.x-from.x);
+    if(kind==='shard'){body=keep(s.add.triangle(from.x,from.y,0,0,190,22,0,44,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));core=keep(s.add.triangle(from.x,from.y,0,0,140,11,0,22,0xffffff,1).setDepth(23));body.setRotation(angle);core.setRotation(angle);}
+    else if(kind==='vial'){body=keep(s.add.rectangle(from.x,from.y,36,54,color,1).setDepth(22).setStrokeStyle(5,0xfff4dc,.95));}
+    else{body=keep(s.add.circle(from.x,from.y,big,color,1).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));core=keep(s.add.circle(from.x,from.y,big*.45,0xffffff,1).setDepth(23));
+      if(motion()&&!slow)mates=[0,1].map(()=>keep(s.add.circle(from.x,from.y,big*.32,0xffffff,.95).setDepth(23).setBlendMode(Phaser.BlendModes.ADD)));}
+    const halo=glow(from.x,from.y,(kind==='shard'?60:big)*2.6,color,.42,21),bloom=glow(from.x,from.y,(kind==='shard'?60:big)*4.2,color,.16,20);
+    if(motion()){const flash=glow(from.x,from.y,Math.max(big,40)*1.4,0xffffff,.9,24);fade(flash,160,{scale:3});}
+    const p={t:0};let n=0;
+    await tween(p,{t:1,duration:flight,ease:kind==='shard'?'Quad.easeIn':'Sine.easeIn',onUpdate:()=>{
       const t=p.t,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*arc+Math.sin(t*Math.PI*3)*wave;
-      body.setPosition(x,y);halo.setPosition(x,y);if(kind==='vial')body.setAngle(t*540);
-      if(++trail%2===0&&motion()){const d=glow(x,y,size*.8,color,.45,20);fade(d,180,{scale:.2});}
+      body.setPosition(x,y);halo.setPosition(x,y);bloom.setPosition(x,y);if(core)core.setPosition(x,y);if(kind==='vial')body.setAngle(t*540);
+      mates.forEach((m,i)=>{const a=t*Math.PI*6+i*Math.PI;m.setPosition(x+Math.cos(a)*big*1.3,y+Math.sin(a)*big*1.3);});
+      if(!motion())return;n++;
+      if(!slow||n%3===0){const d=glow(x,y,(kind==='shard'?34:big)*.8,color,.55,20);fade(d,240,{scale:.25});}
+      if(kind==='shard'&&!slow){for(let q=0;q<2;q++){const dust=keep(s.add.circle(x+(Math.random()-.5)*40,y+(Math.random()-.5)*40,3+Math.random()*3,0xffffff,.95).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));tween(dust,{y:dust.y+40,alpha:0,scale:.3,duration:340}).then(()=>discard(dust));}}
     }});
-    discard(body);discard(halo);
+    discard(body);discard(halo);discard(bloom);if(core)discard(core);for(const m of mates)discard(m);
   }
   // Spikes, bones or ice rising from the ground under the enemy.
   async function rise(color,{count=5,tall=150,spread=220,shape='spike'}={}){
@@ -115,30 +127,81 @@ export function createTalentFx(k){
     discard(g);
   }
   // A soft wash of the style's colour over the stage (a camera flash is too harsh for every cast).
+  function zoom(amount=1.06,ms=220){if(!motion())return;const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*amount);S().tweens.add({targets:cam,zoom:z,duration:duration(ms),ease:'Quad.easeOut'});}
+  // A green claw of three strokes: a raised corpse's blow.
+  async function claw(x,y,color){
+    if(!motion())return;const s=S();
+    for(let i=0;i<3;i++){const g=keep(s.add.graphics().setDepth(25).setBlendMode(Phaser.BlendModes.ADD));const ox=(i-1)*34,len=170;
+      g.lineStyle(14,color,.5);g.lineBetween(x+ox-len*.35,y-len*.5,x+ox+len*.35,y+len*.5);g.lineStyle(5,0xffffff,1);g.lineBetween(x+ox-len*.35,y-len*.5,x+ox+len*.35,y+len*.5);
+      g.setScale(.2).setAlpha(1);tween(g,{scale:1,duration:90,delay:i*30,ease:'Quad.easeOut'}).then(()=>fade(g,160));}
+    await wait(120);await impact({x,y},color,false,'bone');
+  }
+  function burstMotes(x,y,color,{n=10,spread=160,rise=160}={}){
+    if(!motion())return;const s=S();if(lite())n=Math.ceil(n/3);
+    for(let i=0;i<n;i++){const m=keep(s.add.circle(x+(Math.random()-.5)*spread,y,3+Math.random()*4,Math.random()<.5?color:0x9be8c4,1).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
+      tween(m,{y:y-rise*(.6+Math.random()*.6),x:m.x+(Math.random()-.5)*40,alpha:0,duration:520+Math.random()*260,ease:'Sine.easeOut'}).then(()=>discard(m));}
+  }
+  // Life pulled back from the enemy to the hero: green motes along a curve (0.4 s).
+  function drain(color){
+    if(!motion())return;const from=anchor('enemy'),to=anchor('player','hand'),s=S(),n=lite()?4:10;
+    for(let i=0;i<n;i++){const m=keep(s.add.circle(from.x,from.y,4+Math.random()*3,color,1).setDepth(24).setBlendMode(Phaser.BlendModes.ADD));const p={t:0},bend=(Math.random()-.5)*160;
+      tween(p,{t:1,duration:380,delay:i*22,ease:'Sine.easeIn',onUpdate:()=>{const t=p.t;m.setPosition(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*(60+bend));}}).then(()=>discard(m));}
+  }
+  // A burst of star shapes: critical hits.
+  function stars(x,y,color=0xffd27a){if(!motion())return;const s=S(),n=lite()?3:7;{const big=keep(s.add.star(x,y,8,40,110,0xfff2c0,1).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));big.setScale(.3);tween(big,{scale:1.6,angle:40,alpha:0,duration:320,ease:'Quad.easeOut'}).then(()=>discard(big));}
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.4,st=keep(s.add.star(x,y,5,9,22,Math.random()<.5?0xffffff:color,1).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));tween(st,{x:x+Math.cos(a)*220,y:y+Math.sin(a)*220,angle:180,scale:.4,alpha:0,duration:420,ease:'Quad.easeOut'}).then(()=>discard(st));}}
   function tint(color,ms=120,alpha=.22){if(!motion())return;const r=keep(S().add.rectangle(0,0,k.width,k.height(),color,alpha).setOrigin(0).setDepth(29).setBlendMode(Phaser.BlendModes.ADD));fade(r,ms*2);}
   // 2026-12-15 (user: 이펙트 대규모 업그레이드): every blow lands with sparks, a shockwave, a white
   // flash on the enemy, a short hit-stop, and for big blows a camera punch and a coloured wash.
   function sparks(x,y,color,{n=14,dist=170,size=7,ms=360}={}){
-    if(!motion())return;const s=S();
+    if(!motion())return;const s=S();if(lite())n=Math.ceil(n/3);
     for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=dist*(.45+Math.random()*.7),len=size*(1.5+Math.random()*2.2);
       const line=keep(s.add.rectangle(x,y,len,size*.55,Math.random()<.35?0xffffff:color,1).setDepth(25).setRotation(a).setBlendMode(Phaser.BlendModes.ADD));
       tween(line,{x:x+Math.cos(a)*d,y:y+Math.sin(a)*d+30,scaleX:.2,alpha:0,duration:ms*(.7+Math.random()*.5),ease:'Quad.easeOut'}).then(()=>discard(line));}
   }
   function embers(x,y,color,{n=10,spread=160,ms=900}={}){
-    if(!motion())return;const s=S();
+    if(!motion())return;const s=S();if(lite())n=Math.ceil(n/3);
     for(let i=0;i<n;i++){const c=keep(s.add.circle(x+(Math.random()-.5)*spread,y+(Math.random()-.3)*spread*.5,2+Math.random()*3,color,1).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
       tween(c,{y:c.y-60-Math.random()*90,x:c.x+(Math.random()-.5)*60,alpha:0,duration:ms*(.6+Math.random()*.6),ease:'Sine.easeOut'}).then(()=>discard(c));}
   }
-  async function impact(to,color,big){
+  // Falling pieces with weight (bone chips, ice shards, drips, leaves): they arc up and drop.
+  function debris(x,y,color,{n=10,shape='chip',size=8,ms=620,up=120}={}){
+    if(!motion())return;const s=S();if(lite())n=Math.ceil(n/3);
+    for(let i=0;i<n;i++){const dx=(Math.random()-.5)*260,top=y-up*(.4+Math.random()*.8),w=size*(.7+Math.random()*.8);
+      const p=keep(shape==='shard'?s.add.triangle(x,y,0,0,w*2.4,w*.4,0,w*.8,color,1):shape==='drop'?s.add.ellipse(x,y,w*.7,w*1.2,color,1):shape==='leaf'?s.add.ellipse(x,y,w*1.6,w*.6,color,1):s.add.rectangle(x,y,w,w*.7,color,1));
+      p.setDepth(25).setRotation(Math.random()*6);if(shape!=='chip')p.setBlendMode(Phaser.BlendModes.ADD);
+      tween(p,{x:x+dx*.5,y:top,rotation:p.rotation+(Math.random()-.5)*4,duration:ms*.35,ease:'Quad.easeOut'}).then(()=>tween(p,{x:x+dx,y:y+140+Math.random()*80,alpha:0,duration:ms*.65,ease:'Quad.easeIn'})).then(()=>discard(p));}
+  }
+  // Dark and spirit blows pull inward instead of bursting out.
+  function implode(x,y,color,{n=12,r=190,ms=320}={}){
+    if(!motion())return;const s=S();
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.3,c=keep(s.add.circle(x+Math.cos(a)*r,y+Math.sin(a)*r,4+Math.random()*4,color,.9).setDepth(25).setBlendMode(Phaser.BlendModes.ADD));
+      tween(c,{x,y,scale:.2,alpha:.2,duration:ms*(.8+Math.random()*.4),ease:'Cubic.easeIn'}).then(()=>discard(c));}
+  }
+  // Each family lands differently (2026-12-15, user: 너무 원패턴으로 보이는 이펙트는 수정).
+  const FAMILY_LAND={ice:'ice',blizzard:'ice',iceCage:'ice',shatter:'ice',dark:'dark',wisp:'dark',wispBig:'dark',bone:'bone',boneBig:'bone',
+    venom:'venom',mist:'venom',mistBig:'venom',thorn:'thorn',thornBig:'thorn',arcane:'arcane',arcaneBig:'arcane',rune:'arcane',runeBig:'arcane',vial:'venom'};
+  async function impact(to,color,big,style){
     const e=k.actor('enemy');
     if(!motion())return;
-    void ring(to.x,to.y,0xffffff,{from:8,to:big?200:130,width:big?10:6,ms:big?260:200});
-    sparks(to.x,to.y,color,{n:big?26:14,dist:big?260:170,size:big?9:7});
-    embers(to.x,to.y,color,{n:big?16:8});
+    const land=FAMILY_LAND[style]||'spark';
+    {const pop=glow(to.x,to.y,big?90:64,color,.9,24);fade(pop,lite()?120:180,{scale:big?3.6:3});}
+    // 2026-12-28 (user: "더 화려하게"): a wide shockwave in white and the element's colour, and a quick white flash.
+    void ring(to.x,to.y,0xffffff,{from:20,to:big?340:240,width:big?16:11,ms:big?300:240});
+    if(!lite())void ring(to.x,to.y,color,{from:40,to:big?400:290,width:big?10:7,ms:big?360:300});
+    tint(0xffffff,big?90:60,big?.34:.2);
+    void ring(to.x,to.y,land==='dark'?color:0xffffff,{from:land==='dark'?(big?220:150):8,to:land==='dark'?10:big?200:130,width:big?10:6,ms:big?260:200});
+    if(land==='spark'){sparks(to.x,to.y,color,{n:big?26:14,dist:big?260:170,size:big?9:7});embers(to.x,to.y,color,{n:big?16:8});}
+    else if(land==='ice')debris(to.x,to.y,color,{n:big?16:9,shape:'shard',size:9,up:90});
+    else if(land==='dark'){implode(to.x,to.y,color,{n:big?18:11});embers(to.x,to.y,color,{n:big?10:5,ms:1200});}
+    else if(land==='bone')debris(to.x,to.y,color,{n:big?14:8,shape:'chip',size:10,up:150});
+    else if(land==='venom'){debris(to.x,to.y+20,color,{n:big?12:7,shape:'drop',size:9,up:60,ms:800});embers(to.x,to.y,color,{n:big?10:6,ms:1300});}
+    else if(land==='thorn')debris(to.x,to.y,color,{n:big?14:8,shape:'leaf',size:9,up:130});
+    else if(land==='arcane'){sparks(to.x,to.y,color,{n:big?18:10,dist:big?220:140,size:5});void ring(to.x,to.y,color,{from:4,to:big?160:100,width:3,ms:420});}
     if(e?.visible){e.setTintFill(0xffffff);const s=e.getData('scale')||e.scaleX;e.setScale(s*1.04,s*.96);
       await wait(big?90:55);e.clearTint();e.setScale(s);}
-    if(big){tint(color,160,.3);shake(.02,220);const cam=S().cameras.main,z=cam.zoom;cam.setZoom(z*1.045);S().tweens.add({targets:cam,zoom:z,duration:duration(260),ease:'Quad.easeOut'});}
-    else shake(.006,90);
+    if(big){tint(color,160,.3);shake(.022,220);zoom(1.08,240);}
+    else shake(.009,100);
   }
   // Light gathering into the hero's hand before a spell.
   function gather(color){
@@ -191,7 +254,7 @@ export function createTalentFx(k){
       case 'thornBig':await rise(color,{count:8,tall:230,spread:300});shake(.012,150);break;
       case 'charge':void ring(to.x,to.y+70,color,{from:30,to:220,width:12,ms:260,squash:.35});shake(.012,150);break;
       case 'chargeBig':void ring(to.x,to.y+70,color,{from:30,to:300,width:16,ms:300,squash:.35});void ring(to.x,to.y,0xffd0a0,{from:20,to:200,width:10});tint(color,110);shake(.018,200);break;
-      case 'dark':await fly('orb',color,{size:15,ms:240,arc:80,wave:18});break;
+      case 'dark':await fly('orb',color,{size:15,ms:240,arc:80,wave:18});if(['drainThread','bloodPact','wither'].includes(spell))void drain(0x9be8c4);break;
       case 'bone':await rise(color,{count:4,tall:140,spread:180,shape:'bone'});break;
       case 'boneBig':await rise(color,{count:8,tall:210,spread:280,shape:'bone'});void ring(to.x,to.y,color,{to:240});shake(.014,170);break;
       case 'wisp':await fly('orb',color,{size:12,ms:260,arc:110,wave:30});break;
@@ -207,13 +270,16 @@ export function createTalentFx(k){
       default:await fly('orb',color);
     }
     void burst(sheet,to.x,to.y,{size:big?520:later?300:400,tint:sheet==='fire-impact'?null:color});
-    await impact(to,color,big);
+    await impact(to,color,big,style);
     return true;
   }
   // A shield-type cast (spellShield) or the talent's guard, drawn on the hero.
   async function guard(talent,spell){
     const style=styleOf(spell),g=GUARD[talent]||GUARD.mage,color=style?COLOR[style]:g.color,p=anchor('player');
     if(!motion()){void burst(g.sheet,p.x,p.y,{size:420,tint:color});return;}
+    // 2026-12-28: a quick shield bubble closes around the hero before the talent's own guard look.
+    {const b=keep(S().add.ellipse(p.x,p.y-20,300,360).setStrokeStyle(8,color,.9).setDepth(24).setBlendMode(Phaser.BlendModes.ADD));const f=glow(p.x,p.y-20,150,color,.18,20);
+      b.setScale(1.35).setAlpha(0);tween(b,{scale:1,alpha:1,duration:140,ease:'Quad.easeOut'}).then(()=>fade(b,220,{scale:1.06}));fade(f,320);}
     if(talent==='spellblade'){void crescent(p.x+30,p.y,color,{angle:-1.2,size:150,thick:14,ms:180});void crescent(p.x+30,p.y,color,{angle:.4,size:150,thick:14,ms:180,flip:true});}
     else if(talent==='guardian'){void ring(p.x,p.y,color,{from:180,to:120,width:14,ms:240});}
     else if(talent==='necromancer'){void ring(p.x,p.y+40,color,{to:200,squash:.35});}
@@ -221,29 +287,55 @@ export function createTalentFx(k){
     else void runeCircle(p.x,p.y,color,{size:130,ms:420});
     await burst(g.sheet,p.x,p.y,{size:420,tint:color});
   }
+  // 2026-12-28: green motes and small crosses rise around whoever heals (0.5 s).
+  function heal(target='player'){
+    if(!motion())return;const p=anchor(target),s=S(),n=lite()?4:10,color=0xa8f08a;
+    {const r=glow(p.x,p.y,80,color,.35,21);fade(r,300,{scale:2});}
+    for(let i=0;i<n;i++){const x=p.x+(Math.random()-.5)*200,y=p.y+40+Math.random()*80,plus=i%3===0;
+      const m=keep(plus?s.add.text(x,y,'+',{fontFamily:'Pretendard, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'40px',fontStyle:'900',color:'#d8ffc4'}).setOrigin(.5):s.add.circle(x,y,3+Math.random()*3,color,1).setBlendMode(Phaser.BlendModes.ADD));
+      m.setDepth(25);tween(m,{y:y-140-Math.random()*80,alpha:0,duration:420+Math.random()*120,delay:i*18,ease:'Sine.easeOut'}).then(()=>discard(m));}
+  }
   // Floating words when a status lands or grows: "화상 +3", "빙결".
   function pop(list){
     const s=S();if(!s)return;const base=anchor('enemy');
     list.slice(0,3).forEach((item,i)=>{
       const onHero=item.side==='hero',at=onHero?anchor('player','face'):base,x=at.x+(onHero?90:-40),y=at.y-30-i*48;
-      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0));
+      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0));
       tween(text,{alpha:1,y:y-14,duration:140,delay:i*90}).then(()=>tween(text,{alpha:0,y:y-50,duration:420,delay:420})).then(()=>discard(text));
       if(item.id==='frozen'&&motion())void ring(at.x,at.y,AURA.frozen,{from:40,to:200,width:12});
     });
   }
   // Lingering marks: embers, bubbles, smoke, frost on the enemy while a status stays on it.
   let auras=[],timer=null,frozenTint=false;
+  // 2026-12-15 (user: 상태이상 걸리면 몬스터가 걸린 티가 나게): the enemy's body pulses in the
+  // colour of its strongest status, a glow sits under its feet, and motes rise more often.
+  const AURA_ORDER=['frozen','burn','toxin','curse','chill','weaken','reagent'];
+  let pulse=null,ground=null,pulseColor=null;
+  function stopPulse(){pulse?.remove?.();pulse=null;if(ground){discard(ground);ground=null;}pulseColor=null;}
+  function silhouette(key,color){
+    const id='sil:'+key+':'+color.toString(16),tx=S().textures;if(tx.exists(id))return id;
+    const src=tx.get(key).getSourceImage(),c=tx.createCanvas(id,src.width,src.height),ctx=c.getContext();
+    ctx.drawImage(src,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,src.width,src.height);c.refresh();return id;
+  }
   function aura(list){
     auras=list.filter(id=>AURA[id]);const e=k.actor('enemy');
-    const frozen=list.includes('frozen');if(e?.visible&&frozen!==frozenTint){frozenTint=frozen;frozen?e.setTint(0xa8dcff):e.clearTint();}
-    if(!timer&&S())timer=S().time.addEvent({delay:320,loop:true,callback:()=>{
+    frozenTint=list.includes('frozen');
+    const main=AURA_ORDER.find(id=>auras.includes(id)),color=main?AURA[main]:null;
+    if(!color||!e?.visible||!S())stopPulse();
+    else if(color!==pulseColor){stopPulse();pulseColor=color;
+      // The renderer is Canvas (no tint), so a colour silhouette of the enemy is drawn once per
+      // sprite and colour, then laid on top with additive blending and a slow pulse.
+      ground=keep(S().add.image(e.x,e.y,silhouette(e.texture.key,color)).setOrigin(e.originX,e.originY).setDisplaySize(e.displayWidth,e.displayHeight).setFlipX(e.flipX).setBlendMode(Phaser.BlendModes.ADD).setDepth((e.depth||6)+.05).setAlpha(.2));
+      pulse=S().tweens.addCounter({from:0,to:1,duration:main==='burn'?520:900,yoyo:true,repeat:-1,onUpdate:tw=>{const v=tw.getValue(),en=k.actor('enemy');if(!en?.visible||!ground){if(ground)ground.setAlpha(0);return;}const want=silhouette(en.texture.key,color);if(ground.texture.key!==want)ground.setTexture(want);ground.setPosition(en.x,en.y).setDisplaySize(en.displayWidth,en.displayHeight).setFlipX(en.flipX).setAlpha((main==='frozen'?.28:.16)+.22*v);}});
+    }
+    if(!timer&&S())timer=S().time.addEvent({delay:170,loop:true,callback:()=>{
       const en=k.actor('enemy');if(!auras.length||!motion()||!en?.visible)return;
       const id=auras[Math.floor(Math.random()*auras.length)],color=AURA[id],left=en.x-en.displayWidth*.3,w=en.displayWidth*.6,top=en.y-en.displayHeight*.75;
       const x=left+Math.random()*w,y=top+Math.random()*en.displayHeight*.6;
-      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,3,8,color,.9).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?9:5,color,id==='curse'||id==='weaken'?.4:.85).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
+      const mote=id==='chill'||id==='frozen'?keep(S().add.star(x,y,6,5,12,color,.95).setDepth(9)):keep(S().add.circle(x,y,id==='curse'||id==='weaken'?13:8,color,id==='curse'||id==='weaken'?.5:.9).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
       tween(mote,{y:y-(id==='chill'||id==='frozen'?-30:70),x:x+(Math.random()-.5)*30,alpha:0,scale:id==='curse'?2.2:1,duration:1100}).then(()=>discard(mote));
     }});
   }
-  function reset(){auras=[];frozenTint=false;}
-  return {attack,guard,pop,aura,reset,styleOf,impact,gather};
+  function reset(){auras=[];frozenTint=false;stopPulse();}
+  return {attack,guard,pop,aura,reset,styleOf,impact,gather,heal,stars,zoom,claw,burstMotes,lite,ringAt:ring,flyFrom:(from,color,o={})=>fly('orb',color,{from,...o})};
 }

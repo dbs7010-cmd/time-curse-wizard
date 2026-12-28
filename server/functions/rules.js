@@ -4,7 +4,7 @@ import { PRODUCTS, TALENT_PRODUCTS, GEM_COSTS, DAILY_GEMS } from './catalog.js';
 
 export const PAID_TALENTS=['guardian','necromancer','alchemist'];
 export const FREE_TALENTS=['mage','spellblade'];
-export const AD_GEMS_PER_DAY=10; // claims per day for the "광고 보고 보석" button (server cap)
+export const AD_GEMS_PER_DAY=DAILY_GEMS.limit; // claims per day for the "광고 보고 보석" button (server cap, from the catalog)
 export const DAY_MS=86400000;
 
 // Korean calendar day, so daily rewards reset at midnight in Korea.
@@ -27,6 +27,19 @@ export function grant(profile,product,now){
   else throw new Error('unknown-product');
   return p;
 }
+// 2026-12-29: a refunded purchase takes back what it gave. Gems already spent become a debt that the
+// next gems the player gains pay first (payDebt), so the balance never shows below zero.
+export function revoke(profile,product,now){
+  const p={...emptyProfile(),...profile,unlockedTalents:[...(profile?.unlockedTalents||FREE_TALENTS)]};
+  const take=n=>{const have=Math.max(0,p.gems||0),t=Math.min(have,n);p.gems=have-t;p.gemDebt=(p.gemDebt||0)+(n-t);};
+  if(product.kind==='gems')take(product.gems+product.bonus);
+  else if(product.kind==='pass'){take(product.gems);if(p.monthlyPass)p.monthlyPass={...p.monthlyPass,expiresAt:Math.max(now,p.monthlyPass.expiresAt-product.days*DAY_MS)};}
+  else if(product.kind==='talents')p.unlockedTalents=p.unlockedTalents.filter(t=>FREE_TALENTS.includes(t)||!product.talents.includes(t));
+  else if(product.kind==='talent'){if(!FREE_TALENTS.includes(product.talent))p.unlockedTalents=p.unlockedTalents.filter(t=>t!==product.talent);}
+  else throw new Error('unknown-product');
+  return p;
+}
+export function payDebt(profile){const d=profile?.gemDebt||0;if(!d||!(profile.gems>0))return profile;const t=Math.min(d,profile.gems);return {...profile,gems:profile.gems-t,gemDebt:d-t};}
 // An active pass pays its daily gems once per Korean day, on the first visit of that day.
 export function payDaily(profile,now){
   const pass=profile.monthlyPass;if(!pass||pass.expiresAt<=now)return profile;
@@ -40,9 +53,11 @@ export function unlockWithGems(profile,talent){
   if(profile.gems<GEM_COSTS.talent)throw new Error('not-enough-gems');
   return {...profile,gems:profile.gems-GEM_COSTS.talent,unlockedTalents:[...profile.unlockedTalents,talent]};
 }
-// Only the reward refresh spends gems, at the catalog price; an active pass makes it free.
+// The reward refresh and a rise after falling spend gems, at the catalog price; an active pass
+// makes both free.
 export function spend(profile,{purpose,amount},now){
-  if(purpose!=='reward-redraw'||amount!==GEM_COSTS.refresh)throw new Error('invalid-spend');
+  const ok=purpose==='reward-redraw'?amount===GEM_COSTS.refresh:purpose==='revive'?GEM_COSTS.revive.includes(amount):false;
+  if(!ok)throw new Error('invalid-spend');
   if(profile.monthlyPass?.expiresAt>now)return {profile,spent:0};
   if(profile.gems<amount)throw new Error('not-enough-gems');
   return {profile:{...profile,gems:profile.gems-amount},spent:amount};
@@ -56,4 +71,39 @@ export function adGems(profile,now){
 export function validRunPayload(run){
   if(typeof run!=='string'||run.length>300000)return false;
   try{const v=JSON.parse(run);return v?.format===1&&typeof v.death==='boolean'&&v.state&&typeof v.state==='object';}catch{return false;}
+}
+
+// ---- Receipts and ad proofs (pure decisions; index.js does the Firestore reads and writes) ----
+// Google Play purchases.products.get: 0 purchased, 1 cancelled, 2 pending. Only a purchased
+// receipt grants anything; a pending one is answered so the app can wait for the store.
+export function googlePurchaseState(data){return data?.purchaseState===0?'purchased':data?.purchaseState===2?'pending':data?.purchaseState===1?'cancelled':'unknown';}
+// One receipt grants once. The same account asking again (a retry or a restore) gets nothing new;
+// another account presenting a receipt that already granted is refused.
+export function receiptDecision(seen,uid){if(!seen)return 'new';return seen.uid===uid?'already':'other-account';}
+// A rewarded-ad record (written by AdMob's server callback) hands out one proof, once, to the
+// account and placement it was shown for.
+export function adViewTake(view,uid,placement){return Boolean(view&&view.uid===uid&&view.placement===placement&&view.used===false);}
+// A daily-gems proof pays once: it must belong to this account and not be used yet.
+export function proofClaim(view,uid,proof){return Boolean(view&&view.uid===uid&&typeof proof==='string'&&proof.length>0&&view.proof===proof&&view.proofUsed===false);}
+
+// ---- Draft (2026-12-25, not used by the server yet): a pass pays a fixed number of daily rewards ----
+// Today payDaily pays once per Korean day while the pass is active. A pass bought at 20:00 KST runs
+// 30×24h and touches 31 Korean days, so it can pay 31 times (300 + 31×30 = 1,230 gems). This draft
+// caps it at one payout per day bought (30 for the 30-day pass), so the most a pass can pay matches
+// "N + 30×daily". A pass bought while one is active adds its days to the allowance; one bought after
+// the last ended starts a fresh count. To use it, index.js would call grantCapped/payDailyCapped in
+// place of grant/payDaily. Older passes without a count are treated as fresh 30-day passes.
+export function grantCapped(profile,product,now){
+  const before=profile?.monthlyPass,active=Boolean(before&&before.expiresAt>now),p=grant(profile,product,now);
+  if(product.kind!=='pass')return p;
+  const left=active?(before.allowance??product.days)-(before.paid??0):0;
+  p.monthlyPass={...p.monthlyPass,paid:0,allowance:Math.max(0,left)+product.days};
+  return p;
+}
+export function payDailyCapped(profile,now){
+  const pass=profile.monthlyPass;if(!pass||pass.expiresAt<=now)return profile;
+  const today=koreaDay(now);if(pass.lastDaily===today)return profile;
+  const product=PRODUCTS.find(p=>p.kind==='pass'),allowance=pass.allowance??product?.days??30,paid=pass.paid??0;
+  if(paid>=allowance)return profile;
+  return {...profile,gems:profile.gems+(product?.dailyGems||0),monthlyPass:{...pass,lastDaily:today,paid:paid+1,allowance}};
 }

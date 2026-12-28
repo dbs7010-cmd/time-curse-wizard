@@ -550,8 +550,8 @@
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
       "seconds": 1.428,
       "loop": false,
-      "bytes": 182816,
-      "sha256": "3f5fbfe0c3ac18075afbc4d35ea580f3b910a4767c072ddd4f44f3bc993ea818"
+      "bytes": 70444,
+      "sha256": "7f86a66da7a96c3970b2f67863f9ade3079d74aa2f74c451708fedc91fcc2f39"
     },
     {
       "file": "assets/audio/foe-guard.wav",
@@ -660,8 +660,8 @@
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
       "seconds": 2.899,
       "loop": false,
-      "bytes": 371096,
-      "sha256": "bbf8a75ebee1665dcf5c0ade2dd01cf8e1696c44caa562c7a61be07018aad2e0"
+      "bytes": 64044,
+      "sha256": "f95ac652ee2034a9f69e0f866492c3d2038ee14616aab4342d9ec691d12fc24a"
     },
     {
       "file": "assets/audio/upgrade.wav",
@@ -671,8 +671,8 @@
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
       "seconds": 2.813,
       "loop": false,
-      "bytes": 360148,
-      "sha256": "d688c2010108efa3e592032745141e362243388b36afff76aa75b4a175d09f35"
+      "bytes": 89644,
+      "sha256": "d78c055885231f667c0c7d363325639257811618a82b7ccc2aa8f349d1ecb4db"
     },
     {
       "file": "assets/audio/boss-intro.wav",
@@ -715,8 +715,8 @@
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
       "seconds": 2.982,
       "loop": false,
-      "bytes": 381768,
-      "sha256": "06e1308727df66dec041793a81785b93c6fe92e4ac8b53b3ecf477548ef7dee5"
+      "bytes": 115244,
+      "sha256": "93d4dd40105398ad4cecd4e8e0ded0c000b109f6a329c91e3e5afb46ad7fc73b"
     },
     {
       "file": "assets/audio/guard.wav",
@@ -726,8 +726,8 @@
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
       "seconds": 1.112,
       "loop": false,
-      "bytes": 142400,
-      "sha256": "7be928cb2315097114f240e3b3c39b1005bff5954965da0b4656920d9803d819"
+      "bytes": 51244,
+      "sha256": "77ed4995084eae5f8ced311d60599decec0afacab363e48d25cb2d236dfab95d"
     },
     {
       "file": "assets/audio/focus.wav",
@@ -737,8 +737,8 @@
       "rights": "Original notes, additive synthesis and procedural sound design; no third-party samples",
       "seconds": 2.189,
       "loop": false,
-      "bytes": 280196,
-      "sha256": "84cd6c4a49c33dfa669f4ce9e14e1c8464314575d1cd6eaf2fb4a03d1c665c23"
+      "bytes": 76844,
+      "sha256": "c32b0e0684ab2535bbc336b86099833cb62d3493bf5896867cb8483100387a6a"
     },
     {
       "file": "assets/audio/blade-cast.wav",
@@ -876,8 +876,8 @@
       "usedAt": "Game interface, app identity and atmospheric foreground",
       "origin": "Original vector/CSS design for this project; PNG icons are rendered from app-icon.svg",
       "rights": "Project original design; no extracted game UI",
-      "bytes": 93195,
-      "sha256": "2b9d1721ebfd986c91eed086ceb225ace79dbd21985564dcdbb06ae08ebb0f50"
+      "bytes": 131492,
+      "sha256": "9d0703de2e31bc3a12a03aa76aaebd0a1c26058b72e7fb1eba2997b0dda727c5"
     },
     {
       "file": "assets/fonts/Pretendard-Regular.woff2",

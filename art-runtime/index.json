@@ -130,6 +130,31 @@
    "file": "bg/scene-spring-bridge.webp",
    "w": 1200,
    "h": 800
+  },
+  "scene-water-clock": {
+   "file": "bg/scene-water-clock.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-spring-trail": {
+   "file": "bg/scene-spring-trail.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-summer-trail": {
+   "file": "bg/scene-summer-trail.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-autumn-trail": {
+   "file": "bg/scene-autumn-trail.webp",
+   "w": 720,
+   "h": 900
+  },
+  "scene-winter-trail": {
+   "file": "bg/scene-winter-trail.webp",
+   "w": 720,
+   "h": 900
   }
  },
  "heroes": {
@@ -969,6 +994,42 @@
    "kind": "final-boss",
    "returned": false,
    "season": null
+  },
+  "guardian-spring-rage": {
+   "file": "monster/guardian-spring-rage.webp",
+   "w": 900,
+   "h": 842,
+   "name": "봄 수호자 격노",
+   "season": "spring",
+   "kind": "rage",
+   "returned": false
+  },
+  "guardian-summer-rage": {
+   "file": "monster/guardian-summer-rage.webp",
+   "w": 900,
+   "h": 768,
+   "name": "여름 수호자 격노",
+   "season": "summer",
+   "kind": "rage",
+   "returned": false
+  },
+  "guardian-autumn-rage": {
+   "file": "monster/guardian-autumn-rage.webp",
+   "w": 900,
+   "h": 822,
+   "name": "가을 수호자 격노",
+   "season": "autumn",
+   "kind": "rage",
+   "returned": false
+  },
+  "guardian-winter-rage": {
+   "file": "monster/guardian-winter-rage.webp",
+   "w": 900,
+   "h": 822,
+   "name": "겨울 수호자 격노",
+   "season": "winter",
+   "kind": "rage",
+   "returned": false
   }
  },
  "fx": {
@@ -2319,131 +2380,6 @@
    "w": 112,
    "h": 112
   },
-  "gear:focusLens": {
-   "file": "skill/gear-focusLens.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:echoRune": {
-   "file": "skill/gear-echoRune.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:embers": {
-   "file": "skill/gear-embers.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:edgeDrive": {
-   "file": "skill/gear-edgeDrive.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:mirrorEdge": {
-   "file": "skill/gear-mirrorEdge.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:pairedRunes": {
-   "file": "skill/gear-pairedRunes.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:denseArmor": {
-   "file": "skill/gear-denseArmor.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:reservoir": {
-   "file": "skill/gear-reservoir.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:thorns": {
-   "file": "skill/gear-thorns.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:graveInk": {
-   "file": "skill/gear-graveInk.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:siphonSeal": {
-   "file": "skill/gear-siphonSeal.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:wispChorus": {
-   "file": "skill/gear-wispChorus.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:gearTrain": {
-   "file": "skill/gear-gearTrain.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:blastSalt": {
-   "file": "skill/gear-blastSalt.webp",
-   "w": 112,
-   "h": 112
-  },
-  "gear:capacitor": {
-   "file": "skill/gear-capacitor.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilForesight": {
-   "file": "sigil/sigilForesight.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilCalm": {
-   "file": "sigil/sigilCalm.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilBreaker": {
-   "file": "sigil/sigilBreaker.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilScatter": {
-   "file": "sigil/sigilScatter.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilEmber": {
-   "file": "sigil/sigilEmber.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilEcho": {
-   "file": "sigil/sigilEcho.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilWard": {
-   "file": "sigil/sigilWard.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilHunger": {
-   "file": "sigil/sigilHunger.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilPure": {
-   "file": "sigil/sigilPure.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilFirst": {
-   "file": "sigil/sigilFirst.webp",
-   "w": 112,
-   "h": 112
-  },
   "arcFlash": {
    "file": "skill/arcFlash.webp",
    "w": 112,
@@ -2688,6 +2624,135 @@
    "file": "skill/wispVolley.webp",
    "w": 112,
    "h": 112
+  },
+  "guard-boneWall": {
+   "file": "skill/guard-boneWall.webp"
+  },
+  "guard-brace": {
+   "file": "skill/guard-brace.webp"
+  },
+  "guard-default": {
+   "file": "skill/guard-default.webp"
+  },
+  "guard-deviceWall": {
+   "file": "skill/guard-deviceWall.webp"
+  },
+  "guard-flameWard": {
+   "file": "skill/guard-flameWard.webp"
+  },
+  "guard-frostArmor": {
+   "file": "skill/guard-frostArmor.webp"
+  },
+  "guard-hold": {
+   "file": "skill/guard-hold.webp"
+  },
+  "guard-parry": {
+   "file": "skill/guard-parry.webp"
+  },
+  "guard-runeWard": {
+   "file": "skill/guard-runeWard.webp"
+  },
+  "guard-sidestep": {
+   "file": "skill/guard-sidestep.webp"
+  },
+  "guard-smoke": {
+   "file": "skill/guard-smoke.webp"
+  },
+  "guard-smokeVeil": {
+   "file": "skill/guard-smokeVeil.webp"
+  },
+  "guard-thornArmor": {
+   "file": "skill/guard-thornArmor.webp"
+  },
+  "guard-veil": {
+   "file": "skill/guard-veil.webp"
+  },
+  "guard-wispGuard": {
+   "file": "skill/guard-wispGuard.webp"
+  },
+  "stance-firm": {
+   "file": "skill/stance-firm.webp"
+  },
+  "stance-poise": {
+   "file": "skill/stance-poise.webp"
+  },
+  "stance-riposte": {
+   "file": "skill/stance-riposte.webp"
+  },
+  "gear:focusLens": {
+   "file": "skill/gear-focusLens.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:echoRune": {
+   "file": "skill/gear-echoRune.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:embers": {
+   "file": "skill/gear-embers.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:edgeDrive": {
+   "file": "skill/gear-edgeDrive.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:mirrorEdge": {
+   "file": "skill/gear-mirrorEdge.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:pairedRunes": {
+   "file": "skill/gear-pairedRunes.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:denseArmor": {
+   "file": "skill/gear-denseArmor.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:reservoir": {
+   "file": "skill/gear-reservoir.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:thorns": {
+   "file": "skill/gear-thorns.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:graveInk": {
+   "file": "skill/gear-graveInk.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:siphonSeal": {
+   "file": "skill/gear-siphonSeal.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:wispChorus": {
+   "file": "skill/gear-wispChorus.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:gearTrain": {
+   "file": "skill/gear-gearTrain.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:blastSalt": {
+   "file": "skill/gear-blastSalt.webp",
+   "w": 112,
+   "h": 112
+  },
+  "gear:capacitor": {
+   "file": "skill/gear-capacitor.webp",
+   "w": 112,
+   "h": 112
   }
  },
  "skillFx": {
@@ -2744,56 +2809,5 @@
   "emberVial": "fire-impact",
   "rot": "curse"
  },
- "sigils": {
-  "sigilForesight": {
-   "file": "sigil/sigilForesight.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilCalm": {
-   "file": "sigil/sigilCalm.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilBreaker": {
-   "file": "sigil/sigilBreaker.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilScatter": {
-   "file": "sigil/sigilScatter.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilEmber": {
-   "file": "sigil/sigilEmber.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilEcho": {
-   "file": "sigil/sigilEcho.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilWard": {
-   "file": "sigil/sigilWard.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilHunger": {
-   "file": "sigil/sigilHunger.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilPure": {
-   "file": "sigil/sigilPure.webp",
-   "w": 112,
-   "h": 112
-  },
-  "sigilFirst": {
-   "file": "sigil/sigilFirst.webp",
-   "w": 112,
-   "h": 112
-  }
- }
+ "sigils": {}
 }

@@ -1,0 +1,103 @@
+// Screen-by-screen capture for the plain-UI review (CI only: .github/workflows/screens-capture.yml).
+// Plays trial/play.html with visible buttons and saves a picture and the visible text of each screen.
+import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'screens',PLAY=ROOT+'/trial/play.html?debug=1'+(process.env.LOOK?'&look='+process.env.LOOK:'')+(process.env.PLAIN?'&plain=1':'');
+const [VW,VH]=(process.env.VIEWPORT||'390x844').split('x').map(Number);
+await mkdir(OUT,{recursive:true});
+const browser=await chromium.launch(),report={screens:[],errors:[]};
+const ready=page=>page.waitForFunction("document.body.dataset.phase==='ready'&&!document.querySelector('#scene-curtain.on')",null,{timeout:30000});
+const state=page=>page.evaluate('trialInspection.state()');
+const policy=(page,s)=>page.evaluate(async s=>{const {choosePolicy}=await import('../tests/policy.mjs');return choosePolicy(s,0,{revive:false});},s);
+const texts=page=>page.evaluate(()=>{const out=[];for(const el of document.querySelectorAll('body *')){if(el.closest('[hidden],[aria-hidden="true"],.sr-only'))continue;
+  const own=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean).join(' ').trim();if(!own)continue;
+  const r=el.getBoundingClientRect(),cs=getComputedStyle(el);if(!r.width||!r.height||cs.visibility==='hidden'||cs.display==='none'||+cs.opacity===0)continue;
+  const dialog=el.closest('dialog');if(dialog&&!dialog.open)continue;
+  out.push({tag:el.tagName.toLowerCase(),id:el.id||'',cls:String(el.className||'').slice(0,40),text:own.slice(0,400),len:own.length,y:Math.round(r.y)});}return out;});
+const audit=page=>page.evaluate(()=>{const vw=innerWidth,vh=innerHeight,out={offscreen:[],clipped:[],overlap:[],smallTap:[],smallFont:[]};
+  const vis=el=>{if(el.closest('[hidden],[aria-hidden="true"]'))return false;const d=el.closest('dialog');if(d&&!d.open)return false;const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05;};
+  const name=el=>(el.id?'#'+el.id:'')+'.'+String(el.className||'').split(' ')[0]+' '+(el.innerText||el.getAttribute('aria-label')||'').trim().slice(0,24);
+  const btns=[...document.querySelectorAll('button,a,input,[role="radio"]')].filter(vis);
+  for(const b of btns){const r=b.getBoundingClientRect();if(r.left<-1||r.right>vw+1)out.offscreen.push(name(b)+' x'+Math.round(r.left)+'..'+Math.round(r.right));
+    if((r.height<32||r.width<32)&&!b.matches('input[type=range]'))out.smallTap.push(name(b)+' '+Math.round(r.width)+'x'+Math.round(r.height));}
+  for(let i=0;i<btns.length;i++)for(let j=i+1;j<btns.length;j++){const a=btns[i],b=btns[j];if(a.contains(b)||b.contains(a))continue;const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();
+    const w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>2&&h>2){const area=w*h,small=Math.min(p.width*p.height,q.width*q.height);if(area>small*.15)out.overlap.push(name(a)+' ⟂ '+name(b));}}
+  for(const el of document.querySelectorAll('body *')){if(!vis(el))continue;const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;const cs=getComputedStyle(el);
+    if(parseFloat(cs.fontSize)<11)out.smallFont.push(name(el)+' '+cs.fontSize);
+    if((cs.overflow==='hidden'||cs.textOverflow==='ellipsis'||cs.overflowX==='hidden')&&el.scrollWidth>el.clientWidth+1)out.clipped.push(name(el)+' '+el.scrollWidth+'>'+el.clientWidth);
+    const r=el.getBoundingClientRect();if(r.right>vw+1||r.left<-1)out.offscreen.push('text '+name(el));}
+  for(const k of Object.keys(out))out[k]=[...new Set(out[k])].slice(0,20);return out;});
+async function shot(page,name,note=''){await page.waitForTimeout(350);await page.screenshot({path:OUT+'/'+name+'.png'});const t=await texts(page);
+  const long=t.filter(x=>x.len>=28);const issues=await audit(page);report.screens.push({name,note,issues,chars:t.reduce((n,x)=>n+x.len,0),items:t.length,long:long.map(x=>({cls:x.cls,id:x.id,len:x.len,text:x.text})),all:t});console.log('SHOT',name,t.length,'items',long.length,'long',JSON.stringify(Object.fromEntries(Object.entries(issues).map(([k,v])=>[k,v.length]))));}
+async function open(seed=12){const context=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  await context.addInitScript(`crypto.getRandomValues=a=>{a.fill(${seed});return a;}`);await context.addInitScript('globalThis.process??={env:{}};');
+  const page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e)));await page.goto(PLAY,{waitUntil:'networkidle'});await ready(page);return {context,page};}
+async function perform(page,a){const panel='#action-panel',click=async sel=>{const l=page.locator(sel).first();await l.waitFor({state:'visible',timeout:10000});await l.click({timeout:8000});};
+  switch(a.type){case 'battle':await click(`${panel} [data-skill="${a.id}"], #player-status [data-skill="${a.id}"]`);break;case 'continue':await click('[data-continue]');break;
+    case 'choose':await click(`[data-choice="${a.index}"]`);break;case 'startShard':await page.locator(`${panel} .reward-option`).nth(a.index).click();break;
+    case 'take':await page.locator(`${panel} .reward-option`).nth(a.index).click();if(await page.locator('#confirm-reward:not([disabled])').count())await click('#confirm-reward');break;
+    case 'reroll':await click('#reroll-reward');break;case 'rerollShard':await click('#reroll-shard');break;case 'restReward':await click('#pass-reward');break;
+    case 'leave':await click('#leave-shop');break;case 'raise':await click('#raise-corpse');break;case 'tome':await page.locator('.tome-option').nth(a.index).click();break;
+    case 'travel':await click('[data-travel]');break;case 'ascend':await click('[data-ascend]');break;default:throw new Error('unsupported '+a.type);}
+  await ready(page);}
+async function tab(page,id,name){const ok=await page.evaluate(id=>{const t=document.querySelector(`#tabbar [data-tab="${id}"]`);if(!t)return false;t.click();return true;},id);if(!ok){console.log('SKIP',name);return;}
+  await page.waitForTimeout(400);await shot(page,name,'tab '+id);
+  // 2026-12-29: a long press on a chip in 캐릭터 정보 opens its note on top; closing it leaves the info open.
+  if(id==='bag'&&await page.locator('#details .info-chip, #details .pi-tile').count()){const chip=page.locator('#details .info-chip, #details .pi-tile').first();const b=await chip.boundingBox();if(b){await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(700);await page.mouse.up();await page.waitForTimeout(300);
+    await shot(page,name+'-tip','long press on a chip');await page.locator('#tip-close').click().catch(()=>{});await page.waitForTimeout(250);const still=await page.evaluate(()=>document.querySelector('#details')?.open&&!document.querySelector('#tip')?.open);await shot(page,name+'-after-tip','info still open: '+still);}}
+  if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');
+    if(process.env.PLAIN){
+      const reopen=async()=>{await page.evaluate(()=>{document.querySelector('#details')?.close();document.querySelector('#tabbar [data-tab="bag"]')?.click();});await page.waitForTimeout(400);};
+      // Preview only: 14 abilities, to show how the 능력 row folds (+N) and opens.
+      await reopen();const many=await page.evaluate(()=>{const g=document.querySelectorAll('#details .pi-grid')[1];if(!g||!window.__tcwFold)return false;const t=g.querySelector('.pi-tile:not(.pi-more)');for(let i=0;i<13;i++)g.append(t.cloneNode(true));window.__tcwFold(g,10);return true;});
+      if(many){await shot(page,name+'-many','preview: 14 abilities fold to +N');await page.locator('#details .pi-more').click().catch(()=>{});await page.waitForTimeout(250);await shot(page,name+'-many-open','preview: +N opened');}
+      // Preview only: sample local records so the podium shows (removed right after).
+      await page.evaluate(()=>{localStorage.setItem('tcw.scores.backup',localStorage.getItem('tcw.scores.v1')||'');const t=['mage','spellblade','mage','spellblade','mage'];localStorage.setItem('tcw.scores.v1',JSON.stringify([12400,9800,7650,5200,3100].map((score,i)=>({id:'sample'+i,score,talent:t[i],difficulty:2+(i%2),part:1,stage:7-i,ended:i===0,at:Date.now()}))));});
+      await reopen();if(await page.locator('#info-rank').count()){await page.locator('#info-rank').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-rank','ranking 전체 (signed out)');
+        await page.locator('.pr-seg-btn').nth(1).click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-rank-mine','ranking 내 기록 (sample records)');
+        await page.locator('.pr-tab').nth(1).click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-badges','achievements');}
+      await page.evaluate(()=>{const b=localStorage.getItem('tcw.scores.backup');if(b)localStorage.setItem('tcw.scores.v1',b);else localStorage.removeItem('tcw.scores.v1');localStorage.removeItem('tcw.scores.backup');});}}
+  if(id==='settings'&&await page.locator('#settings-help').count()){await page.locator('#settings-help').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,'43-settings-help','guide from settings');}
+  await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
+try{
+  const {page}=await open();
+  await shot(page,'01-title');
+  await page.locator('#new-journey').click();await shot(page,'02-talent');
+  await page.locator('.talent-card[data-talent="guardian"]').click();await shot(page,'03-talent-locked');
+  await page.locator('.talent-card[data-talent="'+(process.env.TALENT||'mage')+'"]').click();await page.locator('#talent-next').click();await shot(page,'04-difficulty');
+  await page.locator('#start-journey').click();await page.waitForTimeout(600);await shot(page,'05-prologue');
+  for(let i=0;i<40;i++){if(await page.evaluate("Boolean(trialInspection.state()?.scene)"))break;const b=page.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await page.waitForTimeout(500);}
+  await ready(page);await shot(page,'06-first-scene');
+  const seen=new Set();let n=0;
+  while(n++<400){const s=await state(page);if(!s||['death','chapter','finale'].includes(s.scene))break;
+    const key=s.scene+(s.scene==='reward'?(':'+(s.reward?.kind||'')):'')+(s.scene==='battle'&&(s.battle?.turn||0)>2?':mid':'');
+    if(!seen.has(key)){seen.add(key);await shot(page,String(10+seen.size).padStart(2,'0')+'-'+key.replace(/[:]/g,'-'));
+      if(s.scene==='reward'&&!seen.has('grades')&&await page.locator('#action-panel .ability-wrap').count()>=2){seen.add('grades');
+        // Preview only: dress the three cards as 일반 / 레어 / 레전더리 to show all grades in one shot.
+        await page.evaluate(()=>{const names=['일반','레어','레전더리'];[...document.querySelectorAll('#action-panel .reward-option')].slice(0,3).forEach((c,i)=>{const g=String(i+1);c.dataset.grade=g;const t=c.querySelector('.reward-rarity');if(t)t.textContent=names[i];const w=c.querySelector('.ability-wrap');if(w){w.dataset.grade=g;w.querySelector('.ability-item').dataset.grade=g;w.querySelector('.ability-plus').textContent='+'+g;}});});
+        await page.waitForTimeout(300);await shot(page,'17-grade-preview','grades preview');
+        await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
+      if(!seen.has('tabs')&&s.scene==='reward'){seen.add('tabs');await tab(page,'bag','40-tab-info');await tab(page,'shop','41-tab-shop');await tab(page,'help','43-tab-help');await tab(page,'settings','44-tab-settings');}}
+    if(s.scene==='story'&&!seen.has('portrait')&&await page.locator('.npc-portrait:visible').count()){seen.add('portrait');await shot(page,'15-story-portrait','story with a portrait');}
+    if(s.scene==='battle'&&!seen.has('break')&&await page.locator('#turn-log .prose-tell[data-answer="break"]').count()){seen.add('break');const tight=await page.evaluate(()=>document.body.dataset.tight||'none');await shot(page,'20-battle-break','enemy charges (끊기) · tight '+tight);}
+    if(s.scene==='battle'&&!seen.has('late')&&Object.keys(s.build?.actives||{}).length>=3){seen.add('late');await shot(page,'18-battle-skills');}
+    if(s.scene==='battle'&&!seen.has('ult')&&(s.battle?.ult||0)>=5&&(s.supplies?.sand??0)>=4){seen.add('ult');await shot(page,'19-battle-ult');}
+    const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}
+  try{const t=await page.evaluate(()=>window.tcwTelemetry?.export());if(t){const fs=await import('node:fs');fs.writeFileSync(OUT+'/telemetry.json',JSON.stringify(t,null,1));}}catch(e){console.log('telemetry export',e.message);}
+  // 2026-12-29: which sounds really played in this run (ambience, music, effects), as evidence.
+  try{const a=await page.evaluate(()=>window.trialInspection?.audio?.());if(a){const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio.json',JSON.stringify(a,null,1));}}catch(e){console.log('audio',e.message);}
+  const s=await state(page);await shot(page,'50-end-'+(s?.scene||'none'));
+  // A fall: hardest level, attack only, then the fallen window and the death screen.
+  const {page:p2}=await open(99);
+  await p2.locator('#new-journey').click();await p2.locator('.talent-card[data-talent="mage"]').click();await p2.locator('#talent-next').click();
+  await p2.evaluate(()=>{const r=document.querySelector('#difficulty');if(r){r.value=r.max;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}));}});
+  await shot(p2,'60-difficulty-max');await p2.locator('#start-journey').click();
+  for(let i=0;i<40;i++){if(await p2.evaluate("Boolean(trialInspection.state()?.scene)"))break;const b=p2.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await p2.waitForTimeout(500);}
+  await ready(p2);
+  for(let i=0;i<300;i++){const st=await state(p2);if(!st||st.scene==='death')break;
+    if(st.battle?.fallen){await shot(p2,'61-fallen');await p2.locator('#give-up').click();await ready(p2);continue;}
+    let a=await policy(p2,st);if(st.scene==='battle'){const atk=await p2.locator('#action-panel [data-skill]:not([disabled])').first();if(await atk.count()){await atk.click();await ready(p2);continue;}}
+    if(a.type==='giveUp')break;await perform(p2,a);}
+  await p2.waitForTimeout(800);await shot(p2,'62-death');
+}catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}
+await writeFile(OUT+'/report.json',JSON.stringify(report,null,1));await browser.close();

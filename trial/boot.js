@@ -23,12 +23,12 @@ try{
       if(!changed&&(registration.installing||registration.waiting)){
         if(note)note.textContent='새 버전을 준비하는 중…';
         await new Promise((resolve,reject)=>{
-          const timer=setTimeout(()=>reject(new Error('업데이트 연결을 확인해주세요.')),20000);
+          const timer=setTimeout(()=>reject(new Error('업데이트 · 연결 확인')),20000);
           navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});
         });
       }
       if(changed)await new Promise(()=>{});
-      if(!await compatibleController())throw new Error('현재 캐시의 버전을 확인하지 못했어요.');
+      if(!await compatibleController())throw new Error('캐시 버전 확인 실패');
     }else{
       void navigator.serviceWorker.register(new URL('../sw.js',import.meta.url),{scope:new URL('../',import.meta.url).href,updateViaCache:'none'}).catch(()=>{});
     }
@@ -36,7 +36,7 @@ try{
   await import('./app.js');
   navigator.serviceWorker?.removeEventListener('controllerchange',onChange);
 }catch{
-  if(note)note.textContent='새 여정을 불러오지 못했어요. 연결을 확인하고 다시 시도해주세요.';
+  if(note)note.textContent='새 여정 불러오기 실패 · 연결 확인 후 다시';
   const retry=document.createElement('button');retry.className='primary';retry.textContent='다시 불러오기';retry.onclick=()=>location.reload();note?.after(retry);
   document.body.dataset.phase='error';
 }

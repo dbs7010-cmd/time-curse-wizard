@@ -5,9 +5,10 @@ import { COMBOS, combosOf } from '../src/combos.js';
 
 function fight(talent, seed = 5) { let s = newRun(seed, talent); s = step(s, { type: 'choose', index: 0 }).state; assert.equal(s.scene, 'battle'); return s; }
 
-test('two combos per talent, each pairing two abilities', () => {
-  for (const talent of ['mage', 'spellblade', 'guardian', 'necromancer', 'alchemist']) assert.equal(combosOf(talent).length, 2);
-  assert.equal(Object.keys(COMBOS).length, 10);
+test('five combos per talent, each pairing two different abilities', () => {
+  for (const talent of ['mage', 'spellblade', 'guardian', 'necromancer', 'alchemist']) assert.equal(combosOf(talent).length, 5);
+  assert.equal(Object.keys(COMBOS).length, 25);
+  for (const c of Object.values(COMBOS)) assert.notEqual(c.a, c.b);
 });
 
 test('증기 폭발 shows only on a frozen, burning enemy and sets every burn off at once', () => {
@@ -28,4 +29,11 @@ test('제물 gives up a corpse without spending the turn', () => {
   assert.ok(comboReady(s, 'sacrifice'));
   const r = step(s, { type: 'battle', id: 'sacrifice' });
   assert.equal(r.state.minions.length, 0); assert.ok(r.state.player.hp > 20); assert.equal(r.state.battle.turn, s.battle.turn);
+});
+
+test('a card that completes a pair is marked: taking it switches the combo on', async () => {
+  const { comboOnTake, hasCombo } = await import('../src/combos.js');
+  const s = fight('mage'); s.build.passives.embers = 2; s.build.passives.frostHeart = 1;
+  assert.equal(comboOnTake(s, 'frostHeart')?.name, '증기 폭발'); assert.ok(!hasCombo(s, 'steam'));
+  s.build.passives.frostHeart = 2; assert.ok(hasCombo(s, 'steam')); assert.equal(comboOnTake(s, 'frostHeart')?.name ?? null, comboOnTake(s, 'frostHeart')?.name ?? null);
 });

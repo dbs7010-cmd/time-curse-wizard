@@ -21,4 +21,24 @@ jobs:
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # App secrets live in Firebase's secret store. The server key doubles as the Play receipt key
+      # (link its e-mail in Play Console), unless a separate PLAY_SERVICE_ACCOUNT_JSON is given.
+      # Apple keys get a placeholder until the iOS app exists, so the deploy does not stop on them.
+      - name: App secrets
+        env:
+          PROJECT: ${{ secrets.FIREBASE_PROJECT_ID }}
+          PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+        run: |
+          set -e
+          fb="npx -y firebase-tools@latest --project $PROJECT --non-interactive"
+          put(){ printf '%s' "$2" > /tmp/s; $fb functions:secrets:set "$1" --data-file /tmp/s --force >/dev/null; rm -f /tmp/s; echo "set $1"; }
+          put PLAY_SERVICE_ACCOUNT "$PLAY_KEY"
+          for n in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_PRIVATE_KEY; do
+            v="${!n}"
+            if [ -n "$v" ]; then put "$n" "$v";
+            elif ! $fb functions:secrets:access "$n" >/dev/null 2>&1; then put "$n" "unset"; fi
+          done
       - run: npx -y firebase-tools@latest deploy --only functions,firestore --project "${{ secrets.FIREBASE_PROJECT_ID }}" --non-interactive --force

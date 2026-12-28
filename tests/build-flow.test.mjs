@@ -6,14 +6,14 @@ import { EQUIPMENT } from '../src/builds.js';
 import { SKILLS } from '../src/skills.js';
 
 // A fork whose pair is fixed: FORK_PAIRS index → the two options shown.
-const fork=(stage,node,pair,talent='mage')=>{const s=newRun(5150,talent);s.stage=stage;s.node=node;s.scene='story';s.build.path='fire';s.build.actives={fireball:1};if(stage>0)s.player.books=['spring'];s.events[stage+':'+node]=pair;return s;};
+const fork=(stage,node,pair,talent='mage')=>{const s=newRun(5150,talent);delete s.omen;s.stage=stage;s.node=node;s.scene='story';s.build.path='fire';s.build.actives={fireball:1};if(stage>0)s.player.books=['spring'];s.events[stage+':'+node]=pair;return s;};
 const pick=(s,key)=>currentNode(s).choices.findIndex(c=>c.fork===key);
 const pairOf=(a,b)=>FORK_PAIRS.findIndex(p=>p.includes(a)&&p.includes(b));
 
-test('every season runs fork → battle → fork → battle → fork → battle → camp → guardian',()=>{
+test('every season runs fork → battle ×4 (the guardian\'s trail before the fourth) → camp → guardian',()=>{
   for(const chapter of CHAPTERS){
-    assert.deepEqual(chapter.nodes.map(n=>n.type),['story','battle','story','battle','story','battle','story','battle']);
-    assert.ok(chapter.nodes[6].camp);assert.equal(chapter.nodes.at(-1).enemy,chapter.season);
+    assert.deepEqual(chapter.nodes.map(n=>n.type),['story','battle','story','battle','story','battle','story','battle','story','battle']);
+    assert.ok(chapter.nodes[8].camp);assert.equal(chapter.nodes[6].title,'수호자의 흔적');assert.equal(chapter.nodes.at(-1).enemy,chapter.season);
   }
 });
 
@@ -68,7 +68,12 @@ test('potions from the pedlar never appear in ordinary rewards',()=>{
 
 test('a save from the 12-step layout lands on the matching fork or battle once',()=>{
   const old=newRun(77);old.contentVersion=2;old.stage=1;old.node=9;old.scene='story';old.player.books=['spring'];old.events={'1:2':1};
-  const s=normalizeRun(old);assert.equal(s.node,6);assert.equal(s.contentVersion,3);assert.ok(currentNode(s).camp);assert.deepEqual(s.events,{});assert.ok(validRun(s));
+  const s=normalizeRun(old);assert.equal(s.node,8);assert.equal(s.contentVersion,4);assert.ok(currentNode(s).camp);assert.deepEqual(s.events,{});assert.ok(validRun(s));
   const fight=newRun(77);fight.contentVersion=2;fight.stage=1;fight.node=11;fight.scene='chapter';fight.player.books=['spring','summer'];
-  assert.equal(normalizeRun(fight).node,7);
+  assert.equal(normalizeRun(fight).node,9);
+});
+
+test('a flow-v3 save (8 nodes) moves its camp and guardian to nodes 8 and 9, keeping their fork draws',()=>{
+  const old=newRun(78);old.contentVersion=3;old.stage=1;old.node=7;old.scene='story';old.events={'1:2':1,'1:6':10};
+  const s=normalizeRun(old);assert.equal(s.node,9);assert.equal(s.contentVersion,4);assert.deepEqual(s.events,{'1:2':1,'1:8':10});
 });

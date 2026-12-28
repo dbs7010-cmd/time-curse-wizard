@@ -58,13 +58,13 @@ test('the final demon draws on all five schools across its two phases',()=>{
   assert.ok(SCHOOL_RULES.minionCap===2);
 });
 
-import {BRANCHES,SIGILS} from '../src/branches.js';
+import {BRANCHES} from '../src/branches.js';
 import {REWARDS} from '../src/content.js';
 import {rewardInfo,skillOffers,SKILLS,SKILL_USES} from '../src/skills.js';
 
-test('stat items are retired: battle item rewards now offer sigils that change rules',()=>{
+test('stat items are retired and sigils are gone',()=>{
   for(const id of ['ember','heart','cinder','bark','well','dew'])assert.ok(REWARDS[id].retired);
-  for(const id of Object.keys(SIGILS))assert.ok(REWARDS[id].sigil);
+  assert.ok(!Object.values(REWARDS).some(r=>r.sigil));
 });
 
 test('branches kept for old saves have three forms; common skills have none',()=>{

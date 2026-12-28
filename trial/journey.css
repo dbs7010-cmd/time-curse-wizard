@@ -69,6 +69,9 @@ body[data-reverse="true"] .trial-mark{color:#a7b9cb}
 .shop-offer:first-child{grid-column:1/-1}
 .shop-offer h3{font-size:14px;margin:0 0 7px}
 .shop-offer p,.shop-note,.shop-message{font-size:12px;line-height:1.7;color:#c3cbb7}
+.shop-need{margin:10px 0 0;padding:8px 10px;border:1px solid #d9b26a66;border-radius:8px;font-size:12.5px;line-height:1.6;color:#f0d9a4;background:#d9b26a14}
+.shop-ad-left{display:block;margin-top:4px;font-size:11px;color:#c3cbb7}
+.shop-buy.free:disabled{opacity:.55}
 .shop-offer button{font-size:11px;min-height:38px;width:100%;padding:7px}
 .shop-actions{display:flex;gap:8px}.shop-actions button{font-size:12px;flex:1}
 .shop-message:empty{display:none}.shop-talents{margin-top:14px}
@@ -112,7 +115,7 @@ body[data-mode="journey"] .chapter-heading{gap:8px}
 /* Battle always fits one screen: header, enemy panel, the painted stage (takes what is left),
    then the commands. Text sits on solid panels, never over the painting. */
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]){padding:0}
-body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .chapter-heading{flex:none;height:50px;padding-block:4px}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) .chapter-heading h1{font-size:18px}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"]) #enemy-status{position:relative;top:auto;flex:none;z-index:2;padding:8px 14px 9px;background:#0e1a1f;border-bottom:1px solid #d8c99a33;box-shadow:none}
@@ -268,7 +271,7 @@ body[data-mode="journey"][data-scene="battle"] #player-status{display:block;marg
 
 /* v6 choice window: after a win the same field stays, blurs, and the choice rises over it as a
    window. The season's spellbooks open the same way over the guardian's arena. */
-body[data-mode="journey"][data-overlay="true"] .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+body[data-mode="journey"][data-overlay="true"] .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
 body[data-mode="journey"][data-overlay="true"] .game>header{position:relative;z-index:3;background:linear-gradient(#0e1a1ff2,#0e1a1fcc)}
 body[data-mode="journey"][data-overlay="true"] #battle-painting{position:absolute;left:0;right:0;top:69px;bottom:0;height:auto;max-height:none;min-height:0;aspect-ratio:auto;z-index:0;background:#0e1a1f}
 body[data-mode="journey"][data-overlay="true"] #battle-painting .painting,body[data-mode="journey"][data-overlay="true"] #render-host{object-fit:cover;animation:field-blur .55s ease-out both}
@@ -356,7 +359,7 @@ body[data-mode="journey"][data-scene="menu"] .journey-menu[data-step="difficulty
 .difficulty-mark{flex:1;min-height:36px;border:0;background:none;color:#c9c1a6;font-size:13px}
 .difficulty-mark[aria-current="true"]{color:var(--accent);font-weight:700}
 /* Start pages fit one screen: the painting takes what the choices leave. */
-body[data-mode="journey"][data-scene="menu"] .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body[data-mode="journey"][data-scene="menu"] .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body[data-mode="journey"][data-scene="menu"] #battle-painting{flex:1 1 auto;height:auto;min-height:150px;aspect-ratio:auto}
 body[data-mode="journey"][data-scene="menu"] #battle-painting .painting{object-fit:cover}
 body[data-mode="journey"][data-scene="menu"] .commands{flex:0 0 auto;padding-top:12px;padding-bottom:12px}
@@ -469,7 +472,7 @@ body[data-menu-step="prologue"] #battle-painting::after{content:'';position:abso
 
 /* v11: bottom tab bar and button-list settings */
 body[data-mode="journey"] #shop-open,body[data-mode="journey"] #bag-open,body[data-mode="journey"] #history-open,body[data-mode="journey"] #settings-open{display:none}
-.tabbar{position:sticky;bottom:0;z-index:40;flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(#101c19,#0b1411);border-top:1px solid #c9a95e55;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar{position:sticky;bottom:0;z-index:40;flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(#101c19,#0b1411);border-top:1px solid #c9a95e55;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .tabbar[hidden]{display:none}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:6px 2px;border:0;background:none;color:#d3c9a6;font-size:12.5px;font-weight:600;border-radius:6px;transition:background .15s,color .15s,transform .12s}
 .tab svg{width:26px;height:26px;color:#c9a95e;filter:drop-shadow(0 0 5px #c9a95e55)}
@@ -536,7 +539,7 @@ body[data-menu-step="title"] .journey-menu .menu-save{color:#efe3c2;text-shadow:
 .choice-detail{display:block;margin-top:4px;font-size:12px;color:#c9bf9f}
 
 /* v14: story-type screens fill the phone height: the painting grows instead of leaving a gap below. */
-body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) .game{min-height:100dvh;display:flex;flex-direction:column}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) .game{min-height:var(--app-h,100dvh);display:flex;flex-direction:column}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) #battle-painting{flex:1 1 0;aspect-ratio:auto;min-height:min(62vw,300px)}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) #render-host canvas{width:100%!important;height:100%!important;object-fit:cover}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="death"],[data-scene="threshold"],[data-scene="finale"]) .commands{flex:none}
@@ -561,7 +564,7 @@ body[data-scene="death"] .chapter-heading{opacity:.35;transition:opacity 2s}
    journey screen, so choosing something never makes the screen shrink or grow. Only the
    content under the painting changes, and it scrolls inside its own box when it is long. */
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]){--frame:clamp(190px,40dvh,400px);padding:0}
-body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .game>header{order:0;flex:none;height:50px;padding-block:4px}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) #battle-painting{order:1;flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"]) .commands{order:3;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
@@ -597,7 +600,7 @@ body[data-mode="journey"][data-scene="battle"] .result-strip{flex:1 1 auto;heigh
    screens (header 50px, painting --frame, content below). Picking a talent or a difficulty, or
    turning a prologue page, never resizes the painting or moves the buttons. */
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]){--frame:clamp(190px,40dvh,400px)}
-body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .game>header{flex:none;height:50px;padding-block:4px}
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) #battle-painting{flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
 body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]) .commands{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -700,7 +703,7 @@ body[data-mode="journey"] #enemy-status .identity{display:flex;flex-wrap:wrap;al
    the painting a little more on very short screens if anything would still spill. */
 body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]),body[data-mode="journey"][data-scene="menu"]:not([data-menu-step="title"]){--frame:clamp(150px,36dvh,360px)}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]){padding:0}
-body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .game{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
+body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .game{height:var(--app-h,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) #battle-painting{flex:none;height:var(--frame);min-height:0;max-height:none;aspect-ratio:auto;margin:0}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .commands{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body[data-mode="journey"]:is([data-scene="death"],[data-scene="finale"]) .trial-footer{display:none}
@@ -739,7 +742,7 @@ body[data-mode="journey"][data-scene="chapter"] .conclusion>.primary,body[data-m
 body[data-mode="journey"][data-scene="chapter"] :is(#action-panel,.conclusion){flex:1 0 auto;display:flex;flex-direction:column}
 body[data-scene="menu"]:is([data-menu-step="prologue"],[data-menu-step="talent"],[data-menu-step="difficulty"]) #scene-label{display:none}
 /* v18 info window: tall enough for a phone, compact rows, no build ledger (the rows say it). */
-body[data-mode="journey"] dialog#details{max-height:calc(100dvh - 20px);width:min(94vw,420px)}
+body[data-mode="journey"] dialog#details{max-height:calc(var(--app-h,100dvh) - 20px);width:min(94vw,420px)}
 body[data-mode="journey"] #details .bag-builds{display:none}
 body[data-mode="journey"] #details .bag-list{gap:0;margin:6px 0}
 body[data-mode="journey"] #details .bag-list details{padding:5px 0}
@@ -827,7 +830,7 @@ body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] #render-hos
 body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] .game{position:relative}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="title"] #battle-painting{position:absolute;inset:0;height:auto;min-height:0;z-index:0}
 /* 2026-12-10 프롤로그: 그림을 화면 가득 보여 주고, 글은 아래쪽 두세 줄만. 넓은 그림은 잘리지 않게 통째로. */
-body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game{position:relative;height:100dvh;overflow:hidden}
+body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game{position:relative;height:var(--app-h,100dvh);overflow:hidden}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] .game>header{position:relative;z-index:3;background:linear-gradient(#0b151ccc,#0b151c00)}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #battle-painting{position:absolute;inset:0;height:auto!important;min-height:0;max-height:none;margin:0;z-index:0}
 body[data-mode="journey"][data-scene="menu"][data-menu-step="prologue"] #battle-painting::after{background:linear-gradient(#0b151c00 45%,#0b151cf5 78%)}
@@ -930,7 +933,7 @@ body[data-mode="journey"] .ending-gems{color:#c9c1a6;font-size:12px;margin:4px 0
    battle, story, rewards, shards, season end. Below it the same dark green floor. Windows
    (rewards, shards, season end) float over a blurred copy of the same-size painting, and the
    hero bar at the bottom looks the same as in battle. */
-body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]){--frame:clamp(220px,calc(100dvh - 435px),480px)!important}
+body[data-mode="journey"]:is([data-scene="battle"],[data-scene="reward"],[data-scene="story"],[data-scene="outcome"],[data-scene="chapter"],[data-scene="threshold"],[data-scene="death"],[data-scene="finale"]){--frame:clamp(220px,calc(var(--app-h,100dvh) - 435px),480px)!important}
 body[data-mode="journey"][data-overlay="true"]:is([data-scene="reward"],[data-scene="chapter"]) #battle-painting{inset:auto!important;top:50px!important;left:0!important;right:0!important;height:var(--frame)!important;bottom:auto!important}
 body[data-mode="journey"][data-overlay="true"]:is([data-scene="reward"],[data-scene="chapter"]) .game{background:#172824}
 body[data-mode="journey"][data-overlay="true"][data-scene="reward"] #player-status{background:#172824!important;border-top:0!important;padding:8px 12px 6px!important}
@@ -945,6 +948,7 @@ body[data-mode="journey"] .sand-chip.low{border-color:#c0584d;color:#ffd0c4}
 body[data-mode="journey"] .sand-glyph{font-size:14px;line-height:1}
 body[data-mode="journey"] .skill-badge.sand-badge{background:#3a2f17;color:#f3e3b8;border-color:#b89a5a}
 body[data-mode="journey"] .skill-badge.sand-badge.blood{background:#5a1f1c;color:#ffd0c4;border-color:#c0584d}
+body[data-mode="journey"] .skill-badge.sand-badge.flow{background:#1f4a32;color:#d6f5dc;border-color:#6fbf8a}
 
 /* v21 (2026-12-15, user: 겨울의 탑처럼 눈에 확 들어오고 심플하게): battle text is one dim line of what
    happened and the enemy's next move, on the dark floor instead of a parchment box; bigger skill buttons. */
@@ -974,7 +978,7 @@ body[data-mode="journey"][data-scene="battle"] .skill-grid .skill{height:76px!im
 body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:76px;max-height:76px}
 body[data-mode="journey"][data-scene="battle"] #commands{display:flex!important;flex-direction:column;justify-content:flex-end}
 body[data-mode="journey"][data-scene="battle"] #action-panel{margin-top:0!important}
-body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(100dvh - 318px),585px)!important}
+body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(var(--app-h,100dvh) - 318px),585px)!important}
 /* Character window as a game status screen (2026-12-15). */
 body[data-mode="journey"] #details .info-hero{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin:0 0 10px;padding:10px;border:1px solid #c9a95c88;border-radius:14px;background:linear-gradient(135deg,#2b2416,#162220)}
 body[data-mode="journey"] #details .info-face{width:96px;height:118px;object-fit:cover;object-position:50% 10%;border-radius:10px;border:2px solid #d8b96a;box-shadow:0 0 18px #d8b96a44;background:#0f1715}
@@ -1023,3 +1027,442 @@ body[data-mode="journey"] #details .shop-actions{display:flex;justify-content:ce
 body[data-mode="journey"] #details .shop-buy.free{background:linear-gradient(#5fc9b9,#2f8f84);color:#06201d}
 body[data-mode="journey"] .story-prose-box{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);padding-bottom:12px}
 body[data-mode="journey"] img.sand-glyph{width:16px;height:16px;object-fit:contain}
+/* 2026-12-15 Codex shop art: each pack, the pass and the bundle have their own picture. */
+body[data-mode="journey"] #details .shop-pile.art{height:52px}
+body[data-mode="journey"] #details .shop-pile.art img.shop-pack-art{width:52px;height:52px;margin:0;object-fit:contain}
+body[data-mode="journey"] #details .shop-banner-art{width:46px;height:46px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+/* 2026-12-15: a locked talent opens in its own small window. */
+body[data-mode="journey"] #details .shop-talent.solo{max-width:220px;margin:8px auto 0}
+/* 2026-12-15 first-run guide: one short tip at a time, over the bottom panel. */
+.guide-tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 180px);transform:translateX(-50%);z-index:60;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#f6e7b8;color:#2a2112;border:2px solid #c9a95c;box-shadow:0 8px 24px #000a;font-size:14.5px;line-height:1.45;cursor:pointer;animation:guide-in .25s ease-out}
+.guide-tip small{font-size:11.5px;color:#6b5a35;text-align:right}
+@keyframes guide-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+/* 2026-12-15 (user: 모래시계는 뭔지 모르겠고): the chip says what the sand is for, and each skill shows the hourglass it costs. */
+body[data-mode="journey"] .sand-chip .sand-word{font-size:11.5px;opacity:.85;margin-right:1px}
+body[data-mode="journey"] .skill-badge.sand-badge{display:inline-flex;align-items:center;gap:1px;padding:0 4px}
+body[data-mode="journey"] .skill-badge.sand-badge .sand-mini{width:11px;height:13px;object-fit:contain}
+/* 2026-12-15 (user: 전투 텍스트 잘 보이게, 힌트 약함): the enemy's move = answer tag + prose + one short hint. */
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell{display:grid!important;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:center;padding:9px 11px!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-tag{grid-row:1 / span 2;align-self:center;min-width:46px;padding:7px 8px;border-radius:10px;text-align:center;font-size:15px;font-weight:800;color:#1b140a;background:#e0b64f;letter-spacing:.02em}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-answer="guard"] .tell-tag{background:#7fb6e6}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-answer="break"] .tell-tag{background:#f08a5d}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-answer="flurry"] .tell-tag{background:#e6c35c}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-answer="pierce"] .tell-tag{background:#c59bf0}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-answer="open"] .tell-tag{background:#8fd18a}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell{-webkit-line-clamp:1!important;font-size:14.5px!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint{font-size:12px;color:#d9c68f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line{color:#e9e3cf!important;font-size:13.5px!important}
+.guide-tip{bottom:auto!important;top:calc(env(safe-area-inset-top) + 64px)}
+/* 2026-12-15: raised corpses read as the hero's own (ghost green), not as more enemies. */
+body[data-mode="journey"] .corpse-card img{filter:sepia(1) hue-rotate(110deg) saturate(1.7) brightness(1.05)}
+/* 2026-12-15 second story (opens after clearing 종말): a two-chip pick on the difficulty screen. */
+.part-pick{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.part-chip{flex:1;max-width:180px;padding:9px 8px;border-radius:999px;border:1px solid #efe4c844;background:#0a1210aa;color:#efe4c8;font-size:13px}
+.part-chip[aria-checked="true"]{background:#d8b36a;color:#1a140b;border-color:#d8b36a;font-weight:700}
+.ending-unlock{text-align:center;color:#d8b36a;font-size:13px;margin:6px 0}
+/* 2026-12-15 linked picks: a small mark on cards that open, or follow from, another pick. */
+.link-mark{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;background:#d8b36a;color:#1a140b;pointer-events:none}
+.link-mark.from{background:#7fc7a3;color:#0c1a14}
+.skill-link{margin:6px 0 0;font-size:13px;color:#d8b36a}
+.skill-link.from{color:#7fc7a3}
+body[data-mode="journey"] .reward-option{position:relative}
+/* 2026-12-15 coach marks: the real button lit through a dim, one short bubble, gone on tap. */
+.coach{position:fixed;inset:0;z-index:70;pointer-events:none}
+.coach-ring{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px #0008;outline:2px solid #f2d27a;animation:coach-pulse 1.4s ease-in-out infinite;transition:all .18s ease-out}
+@keyframes coach-pulse{0%,100%{outline-offset:0}50%{outline-offset:5px}}
+.coach-bubble{position:fixed;max-width:min(300px,calc(100vw - 24px));padding:9px 13px;border-radius:12px;background:#f6e7b8;color:#2a2112;font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 6px 20px #0008;animation:coach-in .25s ease-out}
+.coach-bubble[data-side="below"]::before,.coach-bubble[data-side="above"]::after{content:'';position:absolute;left:50%;margin-left:-7px;border:7px solid transparent}
+.coach-bubble[data-side="below"]::before{top:-14px;border-bottom-color:#f6e7b8}
+.coach-bubble[data-side="above"]::after{bottom:-14px;border-top-color:#f6e7b8}
+@keyframes coach-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.coach-ring,.coach-bubble{animation:none}}
+/* 2026-12-15 run score and ranking */
+.run-score-box{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0}
+.run-score{font-size:20px;color:#f2d27a;text-align:center;margin:4px 0}
+.run-score-parts{font-size:11.5px;color:#c9bfa6}
+.rank-list{margin-top:14px}
+.rank-group{margin:6px 0 10px}
+.rank-sub{font-size:12px;color:#c9bfa6;margin:4px 0}
+.rank-row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:6px 10px;border-radius:10px;background:#0a1210aa;font-size:13px}
+.rank-row.me{outline:1px solid #f2d27a}
+.rank-no{width:18px;color:#f2d27a;font-weight:700}
+.rank-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-score{color:#f2d27a}
+.rank-empty,.rank-mine{font-size:12.5px;color:#c9bfa6;margin:4px 0}
+/* 2026-12-15 guardians read as mid-bosses: a title tag, their habit as a chip, a rage mark on the bar. */
+body[data-mode="journey"] #enemy-status.boss .identity h2{color:#f6d98a;text-shadow:0 0 10px #c9772b88,0 1px 2px #000}
+.boss-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#7a1f1f;color:#ffe2c4;font-size:10.5px;font-weight:800;letter-spacing:.05em;vertical-align:middle}
+.boss-rule{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid #f2d27a88;background:#1a140bcc;color:#f2d27a;font-size:11px;pointer-events:auto}
+.boss-rule svg{width:12px;height:12px}
+body[data-mode="journey"] #enemy-status.boss .bar{position:relative;height:10px;box-shadow:0 0 0 1px #f2d27a66,0 0 12px #c9772b55}
+.phase-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe2c4;box-shadow:0 0 4px #ff9a4a;pointer-events:none}
+/* v23 (2026-12-15 user: "스탯 색으로 희귀도 스킬이름 밑에", 겨울의 탑 참고 배치만): */
+/* 1) stats are colour-coded: attack orange, defence yellow, crit red, evade green, coins silver. */
+body[data-mode="journey"] .info-stat[data-stat="sword"]{--stat:#f08a3c}
+body[data-mode="journey"] .info-stat[data-stat="shield"]{--stat:#f2c94c}
+body[data-mode="journey"] .info-stat[data-stat="spark"]{--stat:#e5534b}
+body[data-mode="journey"] .info-stat[data-stat="wind"]{--stat:#5fcf7a}
+body[data-mode="journey"] .info-stat[data-stat="coin"]{--stat:#cfd6dc}
+body[data-mode="journey"] .info-stat{border-color:color-mix(in srgb,var(--stat,#888) 45%,transparent)!important;background:color-mix(in srgb,var(--stat,#888) 10%,#101816)!important}
+body[data-mode="journey"] .info-stat svg{color:var(--stat)!important;fill:currentColor;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--stat) 55%,transparent))}
+body[data-mode="journey"] .info-stat .info-value{color:var(--stat)!important;font-size:17px!important;font-weight:800}
+body[data-mode="journey"] .talent-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+body[data-mode="journey"] .tstat{display:inline-flex;align-items:baseline;gap:3px}
+body[data-mode="journey"] .tstat[data-stat="sword"]{--stat:#f08a3c}
+body[data-mode="journey"] .tstat[data-stat="shield"]{--stat:#f2c94c}
+body[data-mode="journey"] .tstat[data-stat="spark"]{--stat:#e5534b}
+body[data-mode="journey"] .tstat[data-stat="wind"]{--stat:#5fcf7a}
+body[data-mode="journey"] .tstat .tdot{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--stat);align-self:center;box-shadow:0 0 6px var(--stat)}
+body[data-mode="journey"] .tstat b{color:var(--stat);font-size:15px}
+body[data-mode="journey"] .tstat small{opacity:.75;font-size:11px}
+/* 2) reward rarity: whole frame in the rarity colour plus a gem on top. */
+body[data-mode="journey"] .reward-option[data-rarity]{--rar:#8f9a93;position:relative;border:2px solid var(--rar)!important;box-shadow:0 0 0 1px #0008 inset,0 0 10px color-mix(in srgb,var(--rar) 40%,transparent)!important;overflow:visible!important}
+body[data-mode="journey"] .reward-option[data-rarity="고급"]{--rar:#4fa3e0}
+body[data-mode="journey"] .reward-option[data-rarity="희귀"]{--rar:#b36ae2}
+body[data-mode="journey"] .reward-option[data-rarity="레전더리"]{--rar:#f0b232}
+body[data-mode="journey"] .reward-option[data-rarity]::before{content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fff8 0,var(--rar) 45%,color-mix(in srgb,var(--rar) 60%,#000) 100%);border:1px solid #0009;z-index:3;pointer-events:none}
+/* 3) battle slots: name under the icon, count on the icon. */
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{display:flex;flex-direction:column;align-items:stretch}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell .skill{height:calc(100% - 15px)!important;max-height:none!important;flex:1 1 auto}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{display:block;height:15px;line-height:15px;font-size:10.5px;text-align:center;color:#e8dcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;pointer-events:none}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .empty-slot{padding-bottom:15px;background-clip:content-box}
+/* v23b (user: 상단 진행 막대·보스 정보 버튼) */
+body[data-mode="journey"] .trial-mark{display:inline-flex;align-items:center;gap:6px}
+body[data-mode="journey"] .trial-mark .mark-bar{display:block;width:64px;height:6px;border-radius:3px;background:#0007;border:1px solid #ffffff22;overflow:hidden}
+body[data-mode="journey"] .trial-mark .mark-fill{display:block;height:100%;background:linear-gradient(90deg,#8fb7d8,#d9c48a);transition:width .4s}
+body[data-mode="journey"] .trial-mark .mark-text{font-size:11.5px;font-variant-numeric:tabular-nums}
+body[data-mode="journey"] .boss-open{font:600 11px/1 inherit;font-family:inherit;color:#f3d9a0;background:#5a2d2a;border:1px solid #c9744f;border-radius:6px;padding:5px 7px;white-space:nowrap;cursor:pointer}
+body[data-mode="journey"] .boss-open[hidden]{display:none}
+body[data-mode="journey"] #details .boss-info{display:flex;gap:12px;align-items:center}
+body[data-mode="journey"] #details .boss-info-art{width:120px;height:150px;object-fit:contain;flex:0 0 auto;background:radial-gradient(circle at 50% 60%,#5a2d2a88,transparent 70%);border-radius:10px}
+body[data-mode="journey"] #details .boss-info-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+body[data-mode="journey"] #details .boss-info-name{font-size:17px;color:#f3d9a0}
+body[data-mode="journey"] #details .boss-info-where{font-size:11px;opacity:.7}
+body[data-mode="journey"] #details .boss-info-rule{margin:0;font-size:13px;line-height:1.45;color:#ffe9c4;border-left:3px solid #c9744f;padding-left:8px}
+body[data-mode="journey"] #details .boss-info-phase{margin:0;font-size:12px;color:#e5534b}
+body[data-mode="journey"][data-scene="battle"] .chapter-heading .trial-mark{display:inline-flex!important}
+body[data-mode="journey"] .chapter-heading .trial-mark{margin-left:auto}
+body[data-mode="journey"] .chapter-heading .boss-open{margin-left:8px}
+body[data-mode="journey"][data-scene="battle"] .chapter-heading .boss-open{margin-right:40px}
+body[data-mode="journey"] .chapter-heading>div:first-child{min-width:0;flex:0 1 auto}
+body[data-mode="journey"] .chapter-heading .game-name,body[data-mode="journey"] .chapter-heading h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-mode="journey"] .trial-mark .mark-text{white-space:nowrap}
+body[data-mode="journey"] .trial-mark{flex:0 0 auto}
+@media (max-width:380px){body[data-mode="journey"] .trial-mark .mark-bar{width:40px}body[data-mode="journey"] .boss-open{padding:5px 5px;font-size:10.5px}}
+/* v23c (user: 상태이상 걸리면 몬스터가 걸린 티가 나게): coloured status chips with the name. */
+body[data-mode="journey"] .enemy-status .status-item[data-st]{--st:#ccc;border:1px solid var(--st)!important;background:color-mix(in srgb,var(--st) 22%,#0c1110)!important;color:#fff!important;box-shadow:0 0 8px color-mix(in srgb,var(--st) 55%,transparent);animation:st-glow 1.4s ease-in-out infinite}
+body[data-mode="journey"] .enemy-status .status-item[data-st] svg{color:var(--st)!important}
+body[data-mode="journey"] .enemy-status .status-item .st-name{font-size:10.5px;margin-left:2px;opacity:.9}
+body[data-mode="journey"] .enemy-status .status-item[data-st="burn"]{--st:#ff8a3d}
+body[data-mode="journey"] .enemy-status .status-item[data-st="toxin"]{--st:#8ee04f}
+body[data-mode="journey"] .enemy-status .status-item[data-st="curse"]{--st:#a46bff}
+body[data-mode="journey"] .enemy-status .status-item[data-st="weaken"]{--st:#a8a8b8}
+body[data-mode="journey"] .enemy-status .status-item[data-st="reagent"]{--st:#ff6a8a}
+body[data-mode="journey"] .enemy-status .status-item[data-st="thorns"]{--st:#b8e08a}
+body[data-mode="journey"] .enemy-status .status-item[data-st="frozen"],body[data-mode="journey"] .enemy-status .status-item[data-st="chill"]{--st:#9fdcff}
+@keyframes st-glow{50%{box-shadow:0 0 14px color-mix(in srgb,var(--st) 80%,transparent)}}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"] .enemy-status .status-item[data-st]{animation:none}}
+/* v23d (user: 잘리는 텍스트): the enemy's move may take two lines; the plain form (악몽·종말) too. */
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell{-webkit-line-clamp:2!important;display:-webkit-box!important;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;font-size:14px!important;line-height:1.35!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell[data-plain="true"]{display:block!important;border-left:3px solid #c9a55a;padding-left:10px}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint{white-space:normal!important}
+body[data-mode="journey"] .difficulty-mark[data-locked="true"]{opacity:.45;display:inline-flex;align-items:center;gap:2px}
+body[data-mode="journey"] .difficulty-mark[data-locked="true"] svg{width:11px;height:11px}
+/* 2026-12-15 부활 창: 전투 아래 칸 자리에. */
+body[data-mode="journey"] .fallen{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px;border:1px solid #7a3b34;border-radius:14px;background:linear-gradient(180deg,#2a1414,#160d0d);text-align:center}
+body[data-mode="journey"] .fallen-title{font-size:20px;color:#f1c8b8;letter-spacing:.04em}
+body[data-mode="journey"] .fallen-sub{margin:0;font-size:12.5px;color:#d8b9ad}
+body[data-mode="journey"] .fallen-actions{display:flex;flex-direction:column;gap:8px;width:100%}
+body[data-mode="journey"] .fallen-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+body[data-mode="journey"] .fallen-actions .gem-mini{width:20px;height:20px;object-fit:contain}
+body[data-mode="journey"] .fallen-actions svg{width:20px!important;height:20px!important;flex:0 0 auto}
+body[data-mode="journey"] .fallen{padding:10px 12px;gap:6px}
+body[data-mode="journey"] .fallen-actions{gap:6px}
+body[data-mode="journey"] .fallen-actions button{min-height:40px}
+/* 2026-12-15 combos: a reward card that completes a combo glows gold; a combo switching on bursts once. */
+.reward-option.combo-ready{box-shadow:0 0 0 2px #f2c14e,0 0 16px rgba(242,193,78,.55)!important;animation:comboGlow 1.6s ease-in-out infinite}
+@keyframes comboGlow{50%{box-shadow:0 0 0 2px #ffd970,0 0 24px rgba(255,217,112,.8)}}
+.combo-mark{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;background:linear-gradient(#ffe08a,#d8a43a);color:#2a1a04;pointer-events:none;z-index:2}
+.combo-burst{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,rgba(8,6,2,.62) 0,rgba(8,6,2,.35) 38%,rgba(0,0,0,0) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:60;animation:comboOut 1.9s ease forwards}
+.combo-burst .combo-ring{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #ffd970;box-shadow:0 0 30px #f2c14e,inset 0 0 24px rgba(255,217,112,.6);animation:comboRing 1.1s cubic-bezier(.2,.8,.3,1) forwards}
+.combo-burst .combo-eyebrow{font-size:12px;letter-spacing:.3em;color:#ffe08a;text-shadow:0 1px 6px #000;animation:comboRise .5s ease both}
+.combo-burst .combo-name{font-size:30px;font-weight:900;color:#fff3c4;text-shadow:0 0 14px #f2c14e,0 2px 8px #000;animation:comboRise .5s .08s ease both}
+.combo-burst .combo-text{margin-top:6px;max-width:80vw;text-align:center;font-size:13px;color:#f4ead0;text-shadow:0 1px 6px #000;animation:comboRise .5s .16s ease both}
+@keyframes comboRing{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(3.2);opacity:0}}
+@keyframes comboRise{0%{transform:translateY(12px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@keyframes comboOut{0%,75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.combo-burst,.combo-burst *{animation-duration:.01s!important}.reward-option.combo-ready{animation:none}}
+/* v24 (2026-12-16, user: "전투장면 크기는 좋아 근데 다 잘리네 / 시체 탱커가 다 가리는 느낌, 더 작게 오른쪽에 / 꾹 누르면 텍스트 선택돼"):
+   the last result line sits on the painting's bottom edge over a dark fade (the frame keeps its size and the
+   line can't be clipped by a two-line enemy move); corpses are small chips stacked on the right, above that
+   line; nothing in the game selects text on a long press. */
+body[data-mode="journey"],body[data-mode="journey"] *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+body[data-mode="journey"] input,body[data-mode="journey"] textarea{-webkit-user-select:text!important;user-select:text!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{position:fixed!important;left:0;right:0;top:calc(50px + var(--frame) - 30px);height:30px;margin:0!important;padding:7px 12px 0!important;z-index:5;background:linear-gradient(rgba(8,14,12,0),rgba(8,14,12,.88) 55%)!important;color:#e6ece0!important;font-size:13.5px!important;text-shadow:0 1px 2px #000;pointer-events:none;max-width:none}
+body[data-mode="journey"][data-scene="battle"] #turn-log[data-prose]{min-height:0!important}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell{margin-top:0!important}
+body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){left:6px!important;right:auto!important;top:142px!important;transform:none;flex-direction:column;gap:3px;width:150px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-card{flex:none;padding:2px 6px 2px 2px;gap:4px;border-radius:8px;opacity:.94}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-art{width:24px;height:24px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-name{font-size:11px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-line{font-size:11px}
+body[data-mode="journey"][data-scene="battle"] #corpse-row .corpse-bar{height:3px}
+/* Combo-changed buttons: gold frame, gold name, small ribbon. */
+body[data-mode="journey"] .skill.combo-on{border-color:#e6c35c!important;box-shadow:0 0 0 1px #e6c35c,0 0 12px rgba(230,195,92,.45)!important}
+body[data-mode="journey"] .skill .combo-ribbon{position:absolute;top:2px;left:2px;padding:1px 5px;border-radius:6px;background:#e6c35c;color:#1b140a;font-size:10px;font-weight:800;line-height:1.3;z-index:3}
+body[data-mode="journey"] .skill-name.combo-name-on{color:#f1d27a!important;font-weight:750}
+body[data-mode="journey"] .identity h2{white-space:nowrap!important;font-size:clamp(13px,3.9vw,17px)!important}
+/* v25 (2026-12-16, user: 능력치는 능력치처럼 보이게): abilities are round stat medals, skills square paintings. */
+body[data-mode="journey"] .ability-medal{position:relative;display:grid;place-items:center;width:46px!important;height:46px!important;margin:4px auto;border-radius:50%!important;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--tone) 38%,#141b18),#0e1311 72%);border:2px solid var(--tone);box-shadow:0 0 0 2px #0b0f0d,0 0 10px color-mix(in srgb,var(--tone) 45%,transparent);flex:none}
+body[data-mode="journey"] .ability-medal svg{width:24px;height:24px;stroke:var(--tone);color:var(--tone)}
+body[data-mode="journey"] .ability-medal .ability-word{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:800;line-height:1;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+body[data-mode="journey"] .reward-option[data-ability="true"]{border-style:solid}
+body[data-mode="journey"] .reward-option[data-ability="true"] .reward-rarity{color:var(--tone,#d8cfa8)}
+/* v26 (2026-12-16): falling — the screen fades dark, then the window appears in the middle. */
+body[data-mode="journey"] .fallen-veil{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(6,4,4,.78);animation:fallen-dim 1.1s ease-out both}
+body[data-mode="journey"] .fallen-veil .fallen{width:min(360px,100%);padding:18px 16px!important;gap:8px!important;box-shadow:0 16px 40px rgba(0,0,0,.6);animation:fallen-rise .5s .85s ease-out both}
+body[data-mode="journey"] .fallen-veil[data-instant] {animation:none}
+body[data-mode="journey"] .fallen-veil[data-instant] .fallen{animation:none}
+body[data-mode="journey"] .fallen-note{margin:4px 0 0;font-size:12px;color:#d8b9ad;text-align:center}
+@keyframes fallen-dim{from{background:rgba(6,4,4,0)}to{background:rgba(6,4,4,.78)}}
+@keyframes fallen-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+/* Prologue (2026-12-16): ‹ › on the screen edges, skip as a small corner chip at the top. */
+body[data-menu-step="prologue"] .prologue-arrow{position:fixed;top:44%;z-index:6;width:40px;height:64px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(10,16,20,.42);color:#f3ead2;font-size:34px;line-height:1;padding:0 0 4px;text-shadow:0 1px 3px #000}
+body[data-menu-step="prologue"] .prologue-arrow.prev{left:6px}
+body[data-menu-step="prologue"] .prologue-arrow.next{right:6px}
+body[data-menu-step="prologue"] .prologue-arrow[hidden]{display:none}
+body[data-menu-step="prologue"] .prologue-skip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:10px;z-index:6;padding:6px 12px;border:1px solid rgba(243,234,210,.45);border-radius:999px;background:rgba(10,16,20,.55);color:#f3ead2;font-size:13px}
+body[data-menu-step="prologue"] .prologue-skip[hidden]{display:none}
+body:not([data-menu-step="prologue"]) .prologue-ctl{display:none!important}
+body:not([data-scene="menu"]) .prologue-ctl{display:none!important}
+/* 2026-12-26: the death screen's recap (how far, what felled the hero, one tell, best record). */
+.run-recap{margin:4px auto 18px;max-width:320px;text-align:left;opacity:0;animation:death-line 1.4s ease-out 4.4s forwards}
+.recap-line{margin:0 0 6px;font-size:13px;color:#c9c2b0}
+.recap-hint{margin:10px 0 6px;padding:8px 10px;border-left:2px solid #d9b26a88;font-size:13px;line-height:1.6;color:#e6dcc3;background:#d9b26a10}
+.recap-best{margin:8px 0 0;font-size:12px;color:#a9a392}
+.recap-best.new{color:#f0d9a4;font-weight:600}
+@media (prefers-reduced-motion:reduce){.run-recap{animation:none;opacity:1}}
+.info-log{display:block;margin:14px auto 0}
+/* 2026-12-26 (UI 맞춤 점검, 폰 5크기 자동 검사): fit fixes. */
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{left:max(0px,calc(50vw - 240px));right:max(0px,calc(50vw - 240px))}
+body[data-mode="journey"][data-scene="battle"] #corpse-row:not([hidden]){left:max(8px,calc(50vw - 232px));right:max(8px,calc(50vw - 232px))}
+body[data-mode="journey"] .boss-open{min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+body[data-mode="journey"] .boss-open[hidden]{display:none}
+@media (max-width:380px){body[data-mode="journey"] .boss-open{font-size:12px;padding:5px 8px}}
+body[data-mode="journey"] .herb-chip,body[data-mode="journey"] .sand-chip{min-height:32px}
+body[data-mode="journey"] .identity .status-item{min-height:28px}
+body[data-mode="journey"] .reward-option .reward-rarity{font-size:11px}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{font-size:11px}
+.slot-caption{font-size:11px;min-height:13px}
+body[data-mode="journey"] .game-name{font-size:11px}
+body[data-mode="journey"] .text-button{min-width:44px}
+body[data-menu-step="prologue"] .prologue-skip{min-height:36px}
+@media (max-width:380px){body[data-mode="journey"] .identity .status-list{gap:4px}body[data-mode="journey"] .identity .status-item{padding:2px 5px}body[data-mode="journey"] .herb-chip,body[data-mode="journey"] .sand-chip{padding:2px 7px}}
+/* 2026-12-28 (UI·게임성 점검): the last two 10px labels. */
+body[data-mode="journey"] .enemy-status .status-item .st-name{font-size:11px}
+body[data-mode="journey"] .scene-label{font-size:11px}
+/* 2026-12-28 (설정 정리): name on the left, state on the right; small group labels. */
+body[data-mode="journey"] .setting-switch{display:flex;align-items:center;justify-content:space-between;text-align:left}
+body[data-mode="journey"] .setting-switch .setting-state{min-width:52px;padding:4px 10px;border-radius:999px;font-size:14px;text-align:center;background:#0f1a16;border:1px solid #c9a95e55;color:#cfc6a8}
+body[data-mode="journey"] .setting-switch[data-on="true"] .setting-state{background:#e3c77c;border-color:#e3c77c;color:#1d2a26}
+body[data-mode="journey"] .settings-group{margin:10px 2px 0;font-size:12px;letter-spacing:.12em;color:#b5bba9}
+body[data-mode="journey"][data-scene="menu"] .chapter-heading .game-name{display:none}
+body[data-mode="journey"] .tabbar{grid-template-columns:repeat(3,1fr)}
+/* 2026-12-28 (능력 = 아이템 그림): the item fills a round frame; the painting's own square brass edge is cropped away. */
+body[data-mode="journey"] .ability-item{position:relative;display:block;width:58px!important;height:58px!important;margin:4px auto;padding:0!important;border-radius:50%!important;overflow:hidden;border:2px solid #e2bf6e;background:#120d08;box-shadow:0 0 0 2px #0007,0 0 12px color-mix(in srgb,var(--tone) 55%,transparent)}
+body[data-mode="journey"] .ability-item img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.22)}
+/* 2026-12-28 (능력 +1~+3 · 등급 색): +1 green, +2 blue, +3 purple on the frame and a small badge. */
+body[data-mode="journey"] .ability-wrap{position:relative;display:block;width:58px!important;height:58px!important;margin:4px auto;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+body[data-mode="journey"] .ability-wrap .ability-item{margin:0}
+body[data-mode="journey"] .ability-item[data-grade="1"]{border-color:#7cc46a;box-shadow:0 0 0 2px #0007,0 0 12px #7cc46a88}
+body[data-mode="journey"] .ability-item[data-grade="2"]{border-color:#5aa6ee;box-shadow:0 0 0 2px #0007,0 0 14px #5aa6eeaa}
+body[data-mode="journey"] .ability-item[data-grade="3"]{border-color:#b77cf0;box-shadow:0 0 0 2px #0007,0 0 16px #b77cf0cc}
+body[data-mode="journey"] .ability-plus{position:absolute;right:-8px;bottom:-4px;min-width:26px;padding:1px 6px;border-radius:999px;font-size:13px;font-weight:800;line-height:18px;text-align:center;color:#fff;border:1px solid #0008;box-shadow:0 2px 4px #0008}
+body[data-mode="journey"] .ability-wrap[data-grade="1"] .ability-plus{background:#4f9a43}
+body[data-mode="journey"] .ability-wrap[data-grade="2"] .ability-plus{background:#2f7fd0}
+body[data-mode="journey"] .ability-wrap[data-grade="3"] .ability-plus{background:#8a4fd0}
+/* 2026-12-28 (사용자 "능력치마다 1~3으로 아이콘 다르게, 위에 일반~레어~레전더리"): each grade dresses the same item more richly. */
+body[data-mode="journey"] .ability-item[data-grade="2"] img{filter:saturate(1.15) brightness(1.06)}
+body[data-mode="journey"] .ability-item[data-grade="2"]{border-width:3px;background:radial-gradient(circle,#1d3a5a,#0a1420)}
+body[data-mode="journey"] .ability-wrap[data-grade="2"]::before{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px dashed #8cc4f7;opacity:.85;pointer-events:none}
+body[data-mode="journey"] .ability-item[data-grade="3"] img{filter:saturate(1.3) brightness(1.1) drop-shadow(0 0 4px #e6c35c)}
+body[data-mode="journey"] .ability-item[data-grade="3"]{border-width:3px;border-color:#e6c35c;background:radial-gradient(circle,#4a2a6a,#120a1c);box-shadow:0 0 0 2px #b77cf0,0 0 18px #b77cf0,0 0 30px #e6c35c66}
+body[data-mode="journey"] .ability-wrap[data-grade="3"]::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,#e6c35c,#b77cf0,#e6c35c,#b77cf0,#e6c35c);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:legend-spin 6s linear infinite;pointer-events:none}
+body[data-mode="journey"] .ability-wrap[data-grade="3"]::after{content:'✦';position:absolute;left:-6px;top:-6px;font-size:16px;color:#ffe9a8;text-shadow:0 0 6px #e6c35c;pointer-events:none}
+@keyframes legend-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){body[data-mode="journey"] .ability-wrap[data-grade="3"]::before{animation:none}}
+body[data-mode="journey"] .reward-option[data-grade="1"] .reward-rarity{color:#5f9a4f!important;font-weight:800}
+body[data-mode="journey"] .reward-option[data-grade="2"] .reward-rarity{color:#2f7fd0!important;font-weight:800}
+body[data-mode="journey"] .reward-option[data-grade="3"] .reward-rarity{color:#8a4fd0!important;font-weight:800;letter-spacing:.08em}
+body[data-mode="journey"] .reward-option[data-grade="3"]{box-shadow:0 0 0 1px #b77cf0,0 6px 18px #b77cf066!important}
+/* 2026-12-28 능력 등급 확률 표 */
+body[data-mode="journey"] .grade-odds{display:grid;gap:4px;margin:4px 0 8px}
+body[data-mode="journey"] .grade-row{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:4px;align-items:center;padding:7px 8px;border-radius:10px;background:#0f0b07;font-size:14px;font-variant-numeric:tabular-nums}
+body[data-mode="journey"] .grade-row span{text-align:center}body[data-mode="journey"] .grade-row span:first-child{text-align:left;font-weight:700}
+body[data-mode="journey"] .grade-row.head{background:none;font-size:12px;color:#b5bba9}
+body[data-mode="journey"] .grade-row.g1 span:first-child{color:#7cc46a}body[data-mode="journey"] .grade-row.g2 span:first-child{color:#5aa6ee}body[data-mode="journey"] .grade-row.g3 span:first-child{color:#c89af5}
+body[data-mode="journey"] .grade-odds-note{font-size:12px;color:#b5bba9;margin:4px 0 0}
+body[data-mode="journey"] .grade-odds-open{display:block;margin:6px auto 0;font-size:13px;color:#dcc896;text-decoration:underline;min-height:32px}
+/* 2026-12-28 (사용자 "텍스트 잘리는거"): Korean words never split mid-word, no one-syllable last line,
+   and the hero's chip row stays on one line on a 360-wide phone so the skill row is never pushed off screen. */
+body[data-mode="journey"] :is(p,h2,h3,strong,small,span,button,li){word-break:keep-all;overflow-wrap:break-word}
+body[data-mode="journey"] :is(p,strong,small){text-wrap:pretty}
+@media (max-width:380px){
+  body[data-mode="journey"] #player-status .status-list{flex-wrap:nowrap;gap:3px;min-width:0;overflow:hidden}
+  body[data-mode="journey"] #player-status .status-item,body[data-mode="journey"] #player-status :is(.herb-chip,.sand-chip){padding:2px 5px;font-size:12px;flex:none}
+  body[data-mode="journey"] #player-status .identity h2{font-size:14px;white-space:nowrap}
+}
+@media (max-width:380px){body[data-mode="journey"] #player-status :is(.sand-word,.herb-word){display:none}}
+
+/* 2026-12-28 rotation 시안: role word on each skill, the ultimate gauge over the skill row. */
+body[data-mode="journey"] .skill-badge.role-badge{background:#2b2418;color:#f1dfb0;border-color:#9c814c;font-size:11px;padding:0 4px;letter-spacing:-.02em}
+body[data-mode="journey"] .ult-row{justify-content:center}
+body[data-mode="journey"] .ult-action{position:relative;min-width:150px;min-height:36px;border:1px solid #9c814c;border-radius:10px;color:#f6e7c1;font-weight:700;
+  background:linear-gradient(90deg,rgba(196,150,60,.55) calc(var(--fill,0)*100%),rgba(38,30,20,.85) calc(var(--fill,0)*100%))}
+body[data-mode="journey"] .ult-action.ready{background:linear-gradient(180deg,#f2c95a,#b9822b);color:#2a1a08;border-color:#ffe9a3;box-shadow:0 0 14px rgba(255,210,110,.75)}
+body[data-mode="journey"] .ult-action .ult-cost{margin-left:6px;font-size:11px;font-weight:600;opacity:.85}
+body[data-mode="journey"] .skill-badge.role-badge.kind-magic{background:#22304f;color:#d7e3ff;border-color:#7f97d6}
+/* 2026-12-28 (user: 전투폰트가 짤리는데): battle lines wrap to two lines instead of ending in "…",
+   and names under skills get room for their full height when the phone's letters are larger. */
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:nth-last-child(-n+2),body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:first-child:not(:nth-last-child(-n+2)){white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint,body[data-mode="journey"][data-scene="battle"] .utility-label small{white-space:normal;text-overflow:clip;word-break:keep-all}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell .skill{height:calc(100% - 18px)!important}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{height:18px;line-height:18px;margin-top:0;position:relative;z-index:2;overflow:visible clip}
+body[data-mode="journey"] .skill-badge,body[data-mode="journey"] .skill-cooldown{line-height:1.25}
+/* 2026-12-29 (1.0.27 폰 피드백): long-press explanations float over the window they came from. */
+dialog#tip{width:min(88vw,380px);max-height:60dvh;padding:14px 16px 16px}
+dialog#tip header{margin-bottom:10px}
+dialog#tip .skill-tip{margin:0;font-size:14.5px;line-height:1.5}
+dialog#tip::backdrop{background:#0006}
+/* The battle box fits without hiding under the painting (fitFrame sets data-tight). */
+body[data-mode="journey"][data-scene="battle"][data-tight] #turn-log .prose-tell .tell-hint{display:none!important}
+body[data-mode="journey"][data-scene="battle"]:is([data-tight="2"],[data-tight="3"]) #turn-log .prose-tell .tell{-webkit-line-clamp:1!important}
+/* Status chips stay on one row on every phone: numbers and icons only below 440px. */
+@media (max-width:440px){body[data-mode="journey"] #player-status :is(.sand-word,.herb-word){display:none}}
+.season-end-face{display:block;width:92px;height:92px;margin:4px auto 6px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid #d8b96a;box-shadow:0 0 14px #d8b96a55;background:#1c1710}
+body[data-mode="journey"] .chapter-heading h1{min-width:0}
+.combo-mark.guard-swap{background:linear-gradient(#d7ebfa,#7fb6e6);color:#0d1d2b}
+.combo-ready .combo-mark.guard-swap{bottom:12px}
+/* 2026-12-29 시안 (data-plain): battle keeps the menu so the skill row sits in one place on every screen. */
+body[data-mode="journey"][data-plain="true"][data-scene="battle"] #tabbar{display:grid!important}
+body[data-mode="journey"][data-plain="true"][data-scene="battle"] #settings-open{display:none!important}
+.basic-tag{position:absolute;left:3px;top:3px;z-index:3;padding:1px 5px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1.3;background:#f3e2b0;color:#2a1d08;pointer-events:none}
+.info-omen{display:inline-block;align-self:flex-start;padding:1px 8px;border-radius:999px;border:1px solid #d8b96a88;font-size:11.5px;color:#f3e2b0}
+.info-chip.combo{border-color:#e0b64f;color:#ffe9b0}
+.info-links{display:flex;justify-content:center;gap:28px;margin-top:12px}
+.info-links .text-button{font-size:14px;font-weight:700}
+/* 2026-12-29 시안 v2 (user: 텍스트 규격 이미지 맞춰): one type scale and one tile size.
+   section 12px · name 11.5px · body 14px · value 16px · tile picture 52px. */
+#dialog-content.pi,#dialog-content.pr{--pi-gold:#d8b96a;--pi-ink:#f3e8c8;--pi-sub:#cdbb8a;font-size:14px;color:var(--pi-ink)}
+.pi-hero{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px;border:1px solid #d8b96a55;border-radius:12px;background:#1a150e}
+.pi-face{width:64px;height:78px;object-fit:cover;object-position:50% 10%;border-radius:10px;border:2px solid var(--pi-gold)}
+.pi-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pi-line{display:flex;align-items:center;gap:8px;min-width:0}
+.pi-class{font-size:14px;font-weight:800;white-space:nowrap}
+.pi-omen{font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid #d8b96a88;color:var(--pi-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-bar{position:relative;height:18px;border-radius:9px;background:#0e1513;border:1px solid #ffffff22;overflow:hidden}
+.pi-bar .pi-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4f9a52,#9fd27a)}
+.pi-bar.sand .pi-fill{background:linear-gradient(90deg,#b8913f,#ecd38a)}
+.pi-bar-text{position:relative;display:block;text-align:center;font-size:11.5px;line-height:18px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.pi-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 0}
+.pi-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:1px solid #d8b96a33;border-radius:10px;background:#16120c}
+.pi-stat svg{width:18px;height:18px}
+.pi-stat strong{font-size:16px;line-height:1.2}
+.pi-stat span{font-size:11.5px;color:var(--pi-sub)}
+.pi-section{margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--pi-sub)}
+.pi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}
+.pi-tile{display:flex;flex-direction:column;align-items:center;min-width:0;user-select:none;-webkit-user-select:none}
+.pi-pic{position:relative;display:grid;place-items:center;width:52px;height:52px}
+.pi-pic>img.pi-art{width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid #c9a95e}
+.pi-tile.basic .pi-pic>img.pi-art{border-color:#f3e2b0;box-shadow:0 0 10px #f3e2b066}
+.pi-pic>.ability-item.pi-item{width:52px!important;height:52px!important;margin:0}
+.pi-pic>.ability-item.pi-item img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pi-medal{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid #c9a95e;background:radial-gradient(#3a2e1a,#16120c)}
+.pi-medal svg{width:24px;height:24px}
+.pi-tile.combo .pi-medal{border-color:#e0b64f;box-shadow:0 0 10px #e0b64f66}
+.pi-badge{position:absolute;right:-5px;bottom:-5px;padding:1px 5px;border-radius:8px;font-size:10.5px;font-weight:800;line-height:1.35;background:#1a140c;border:1px solid var(--pi-gold);color:var(--pi-ink)}
+.pi-name{margin-top:6px;max-width:100%;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pi-ink)}
+.pi-shards{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}
+.pi-section-inline{font-size:12px;font-weight:700;color:var(--pi-sub);margin-right:4px}
+.pi-chip{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid #d8b96a66}
+.pi-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pi-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:10px;border:1px solid #d8b96a88;background:#1d170e;color:var(--pi-ink);font-size:14px;font-weight:700}
+.pi-link svg{width:18px;height:18px}
+.pr-ach{padding:10px 12px;border:1px solid #d8b96a55;border-radius:12px;background:#1a150e}
+.pr-row{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;min-height:36px;font-size:14px}
+.pr-head svg{width:18px;height:18px}
+.pr-no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#2a2114;border:1px solid #d8b96a66}
+.pr-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-score{font-size:14px}
+.pr-row.me{color:#ffe9b0}
+.pr-bar{height:8px;border-radius:4px;background:#0e1513;overflow:hidden;margin-top:4px}
+.pr-fill{display:block;height:100%;background:linear-gradient(90deg,#b8913f,#ecd38a)}
+.pr-list{margin-top:4px}
+.pr-list .pr-row+.pr-row{border-top:1px solid #d8b96a22}
+.pr-empty{margin:0;font-size:13px;color:var(--pi-sub)}
+.pi-stat[data-stat="sword"]{--stat:#f08a3c}.pi-stat[data-stat="shield"]{--stat:#f2c94c}.pi-stat[data-stat="spark"]{--stat:#e5534b}.pi-stat[data-stat="wind"]{--stat:#5fcf7a}.pi-stat[data-stat="coin"]{--stat:#cfd6dc}
+.pi-stat svg{color:var(--stat);fill:var(--stat);stroke:var(--stat)}
+.pi-stat strong{color:var(--stat)}
+/* 2026-12-29 시안 v3: prettier info window (season banner, gold frame, ornament dividers, grade rings). */
+.pi-hero{position:relative;overflow:hidden;grid-template-columns:76px 1fr;padding:12px;border:1px solid #d8b96a88;background:#140f09}
+.pi-hero::before{content:'';position:absolute;inset:0;background:var(--pi-bg) center/cover;filter:blur(1.5px) brightness(.45) saturate(1.1);transform:scale(1.06)}
+.pi-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#140f09ee 0%,#140f09aa 55%,#140f0966 100%)}
+.pi-hero>*{position:relative;z-index:1}
+.pi-face{width:76px;height:92px;border:2px solid #e8c879;box-shadow:0 0 0 3px #140f09,0 0 0 4px #d8b96a66,0 0 16px #e8c87955}
+.pi-line{gap:8px;align-items:baseline}
+.pi-class{font-size:16px;letter-spacing:.02em}
+.pi-level{font-size:16px;font-weight:800;color:#ffe3a1}
+.pi-tags{display:flex;gap:6px;min-width:0}
+.pi-coin{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:1px 8px 1px 5px;border-radius:999px;background:#2a2114cc;border:1px solid #cfd6dc66;color:#e8edf0}
+.pi-coin svg{width:13px;height:13px;color:#cfd6dc;fill:#cfd6dc}
+.pi-omen{background:#2a2114cc}
+.pi-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pi-stat{background:linear-gradient(#1f1910,#15110b);border-color:#d8b96a44}
+.pi-section{display:flex;align-items:center;gap:8px;margin:16px 0 10px}
+.pi-section::before,.pi-section::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#d8b96a77)}
+.pi-section::after{background:linear-gradient(90deg,#d8b96a77,transparent)}
+.pi-section span{display:inline-flex;align-items:center;gap:6px}
+.pi-section span::before{content:'';width:6px;height:6px;transform:rotate(45deg);background:#d8b96a}
+.pi-tile[data-grade="1"]{--ring:#a9b4a4}.pi-tile[data-grade="2"]{--ring:#7fd18a}.pi-tile[data-grade="3"]{--ring:#7fb6e6}.pi-tile[data-grade="4"]{--ring:#c59bf0}.pi-tile[data-grade="5"]{--ring:#f0c45a}
+.pi-pic>img.pi-art{border-color:var(--ring,#c9a95e);box-shadow:0 0 0 2px #140f09,0 4px 10px #0008}
+.pi-pic>.ability-item.pi-item{box-shadow:0 0 0 2px var(--tone,#c9a95e),0 0 0 4px #140f09,0 0 12px color-mix(in srgb,var(--tone,#c9a95e) 45%,transparent)!important}
+.pi-badge{background:linear-gradient(#2b2215,#15100a)}
+.pi-more .pi-plus{border-radius:50%;border:2px dashed #d8b96a99;background:#1a140c}
+.pi-more .pi-plus strong{font-size:16px;color:#ffe3a1}
+.pi-more{border:0;background:none;padding:0;color:inherit}
+.pi-tile[hidden]{display:none}
+.pi-link{background:linear-gradient(#2a2114,#1a140c)}
+/* Ranking v3: tabs, podium, rows, pinned self, badge grid. */
+.pr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:12px;background:#120e08;border:1px solid #d8b96a44}
+.pr-tab,.pr-seg-btn{min-height:38px;border:0;border-radius:9px;background:none;color:#cdbb8a;font-size:14px;font-weight:700}
+.pr-tab[data-on="true"]{background:linear-gradient(#e8c879,#c9a14d);color:#1b140a}
+.pr-seg{display:flex;gap:16px;justify-content:center;margin:12px 0 4px}
+.pr-seg-btn{min-height:30px;padding:0 4px;border-bottom:2px solid transparent;border-radius:0;font-size:13px}
+.pr-seg-btn[data-on="true"]{color:#ffe3a1;border-bottom-color:#e8c879}
+.pr-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:10px 0 6px}
+.pr-step{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.pr-ring{position:relative;width:56px;height:56px;border-radius:50%;padding:3px;background:var(--medal);box-shadow:0 0 14px color-mix(in srgb,var(--medal) 50%,transparent)}
+.pr-step.p1 .pr-ring{width:70px;height:70px}
+.pr-ring .pr-face,.pr-empty-face{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;display:grid;place-items:center;background:#1a140c;color:#6e634e;font-size:18px;font-weight:800}
+.pr-medal{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#1b140a;background:var(--medal);border:2px solid #140f09}
+.pr-step.p1{--medal:linear-gradient(#ffe7a0,#d9a53a)}.pr-step.p2{--medal:linear-gradient(#f1f4f6,#a9b3bb)}.pr-step.p3{--medal:linear-gradient(#f0c39a,#b8743e)}
+.pr-step.p1 .pr-ring{box-shadow:0 0 18px #e8c87988}
+.pr-who{margin-top:8px;max-width:100%;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3c2}
+.pr-pts{font-size:14px;color:#ffe3a1;min-height:18px}
+.pr-base{width:100%;border-radius:8px 8px 0 0;background:linear-gradient(#2a2114,#15100a);border:1px solid #d8b96a44;border-bottom:0}
+.pr-step.p1 .pr-base{height:34px}.pr-step.p2 .pr-base{height:22px}.pr-step.p3 .pr-base{height:14px}
+.pr-rows .pr-row{grid-template-columns:24px 28px 1fr auto;min-height:40px}
+.pr-rows .pr-face{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:1px solid #d8b96a66}
+.pr-pin{position:sticky;bottom:-20px;display:flex;justify-content:space-between;align-items:center;margin:10px -4px 0;padding:10px 14px;border-radius:12px;background:linear-gradient(#3a2d17,#241b0f);border:1px solid #e8c879aa;box-shadow:0 -6px 14px #0008;font-size:14px}
+.pr-pin-label{font-weight:700;color:#ffe3a1}
+.pr-ach-head{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px;font-size:14px}
+.pr-ach-head strong{font-size:16px;color:#ffe3a1}
+.pr-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin-top:14px}
+.pr-badge{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.pr-badge-pic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#2a2318,#120e08);border:2px solid #5c5240;color:#6e634e}
+.pr-badge-pic svg{width:20px;height:20px}
+.pr-badge.on .pr-badge-pic{background:radial-gradient(#5a4520,#241a0c);border-color:#e8c879;color:#ffe3a1;box-shadow:0 0 12px #e8c87966}
+.pr-badge-name{max-width:100%;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3c2}
+.pr-badge:not(.on) .pr-badge-name{color:#8f8470}
+.pr-badge-gem{font-size:10.5px;color:#8fb6d8}

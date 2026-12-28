@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Firebase Authentication plugin ships handlers for sign-in providers we do not use
+# (Facebook, Play Games, Twitter). Their SDKs are not on the classpath, so tell R8 not to fail.
+-dontwarn com.facebook.**
+-dontwarn com.google.android.gms.games.**
+-dontwarn com.twitter.sdk.android.**

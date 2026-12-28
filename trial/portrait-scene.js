@@ -39,13 +39,17 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     return {x:left+sprite.displayWidth*point[0],y:top+sprite.displayHeight*point[1]};
   }
 
+  // 2026-12-26 (UI 맞춤): numbers that land on one side close together stack upward instead of on top of each other.
+  const lanes={player:[],enemy:[]},columns0=h=>Math.min(h||1,3);
   function number(target,amount,{heal=false,critical=false,absorbed=0,hit=0,hits=1,label='',poison=false}={}){
-    const p=anchor(target),columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*80:0,blocked=!heal&&amount===0&&absorbed>0;
+    const now=performance.now(),lane=(lanes[target]=(lanes[target]||[]).filter(t=>now-t<700)).length;lanes[target].push(now);
+    const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:96)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*150:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
-    const text=keep(scene.add.text(p.x+offset,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',fontSize:critical?'78px':blocked?'46px':'64px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
-    const minor=label&&typeof amount!=='string'?keep(scene.add.text(p.x+offset,p.y+4,label,{fontFamily:'Pretendard, sans-serif',fontSize:'26px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
-    if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(110),ease:'Back.easeOut'});}
+    const half=(columns-1)/2*150,cx=Math.max(110+half,Math.min(W-110-half,p.x)),nx=cx+offset;const text=keep(scene.add.text(nx,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
+    const minor=label&&typeof amount!=='string'?keep(scene.add.text(nx,p.y+4,label,{fontFamily:'Pretendard, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
+    if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(critical?150:110),ease:'Back.easeOut'});}
+    if(critical&&!heal&&target==='enemy')fx.stars(nx,p.y-60);
     scene.tweens.add({targets:minor?[text,minor]:[text],...(motion()?{y:'-=46'}:{}),alpha:0,duration:motion()?380/speed():160,delay:motion()?300/speed():380,onComplete:()=>{discard(text);if(minor)discard(minor);}});
   }
 
@@ -106,9 +110,15 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     if(key){const f=fxFrames('firebolt')[0];core.setScale(150/Math.max(f[2],f[3]));core.setRotation(Math.atan2(to.y-from.y,to.x-from.x));}
     const glow=keep(scene.add.circle(from.x,from.y,34,tint,.28).setDepth(20).setBlendMode(Phaser.BlendModes.ADD));
     const progress={t:0},frames=fxFrames('firebolt').length||1;
-    await tween(progress,{t:1,duration:200,ease:'Sine.easeIn',onUpdate:()=>{
+    // 2026-12-28: a bigger bolt, a flash at the hand and a trail of embers behind it.
+    {const flash=keep(scene.add.circle(from.x,from.y,30,0xffffff,.8).setDepth(22).setBlendMode(Phaser.BlendModes.ADD));scene.tweens.add({targets:flash,scale:2.4,alpha:0,duration:duration(140),onComplete:()=>discard(flash)});}
+    if(key)core.setScale(core.scaleX*2);glow.setRadius(70).setAlpha(.38);
+    const slow=(scene.game.loop.actualFps||60)<40;let n=0;
+    await tween(progress,{t:1,duration:260,ease:'Sine.easeIn',onUpdate:()=>{
       const t=progress.t,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t-Math.sin(t*Math.PI)*36;
       core.setPosition(x,y);glow.setPosition(x,y);if(key)core.setFrame(String(Math.floor(t*frames*1.5)%frames));
+      if(slow&&++n%3)return;const e=keep(scene.add.circle(x+(Math.random()-.5)*18,y+(Math.random()-.5)*18,4+Math.random()*5,Math.random()<.4?0xfff0c0:tint,.9).setDepth(20).setBlendMode(Phaser.BlendModes.ADD));
+      scene.tweens.add({targets:e,y:e.y-20-Math.random()*20,scale:.2,alpha:0,duration:duration(240),onComplete:()=>discard(e)});
     }});
     discard(core);discard(glow);
   }
@@ -132,7 +142,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     void burst(family,to.x,to.y,{size:event.heavy?460:340,flip:true});
   }
 
-  function clear(){for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}particles=0;flash='';scene?.cameras.main.resetFX();}
+  function clear(){stopAllyIdle?.();for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}particles=0;flash='';scene?.cameras.main.resetFX();}
   function releaseVariants(){for(const key of variants)scene.textures.remove(key);variants.clear();}
   function prune(){for(const key of scene.textures.getTextureKeys())if(B_MANIFEST[key]&&!retained.has(key)&&key!==backdrop?.texture.key&&key!==hero?.getData('baseKey')&&key!==enemy?.getData('baseKey'))scene.textures.remove(key);}
   function fitBackground(key,height){
@@ -146,46 +156,89 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);
     sprite.setTexture(key).setData('baseKey',key).setOrigin(.5,1).setScale(scale).setData('scale',scale).setPosition(box.x+box.w/2,box.y+box.h).setAlpha(1).setVisible(true);
   }
-  // 네크로맨서: raised corpses stand on the field between the hero and the enemy, pale and turned
-  // toward the foe; wisps hover over the hero's shoulder. They step in when they strike.
+  // 네크로맨서 (2026-12-28, user: "시체 업그레이드", "소환수가 공격하는건 소환수가 하게", "스티커처럼 말고 잘 놔봐"):
+  // raised corpses stand on the field between the hero and the enemy as the hero's undead. A grey,
+  // green-and-violet version of the fallen enemy's own picture, turned toward the foe, feet on the ground line,
+  // smaller the farther back it stands, over a dark shadow and a faint grave glow, breathing slowly, with
+  // soul motes rising. A corpse seen for the first time climbs out of the ground in a column of soul light.
+  // It strikes from its own place: a wind-up, a lunge and a green claw on the enemy.
+  function undead(base){
+    const key='actor-fx:'+base+':undead';if(scene.textures.exists(key))return key;
+    const source=scene.textures.get(base).getSourceImage(),texture=scene.textures.createCanvas(key,source.width,source.height),c=texture.getContext();
+    c.filter='grayscale(1) brightness(.78) contrast(1.2)';c.drawImage(source,0,0);c.filter='none';
+    c.globalCompositeOperation='source-atop';const g=c.createLinearGradient(0,0,0,source.height);g.addColorStop(0,'rgba(170,110,240,.42)');g.addColorStop(1,'rgba(70,210,150,.46)');c.fillStyle=g;c.fillRect(0,0,source.width,source.height);
+    c.globalCompositeOperation='source-over';texture.refresh();variants.add(key);return key;
+  }
+  const raisedSeen=new Set();let allyIdle=[];
+  function stopAllyIdle(){for(const t of allyIdle)t.remove();allyIdle=[];}
   function placeAllies(height,ground,stage){
-    corpses=new Map();wisps=[];
-    const list=(encounter?.minions||[]).slice(0,2);
+    corpses=new Map();wisps=[];stopAllyIdle();
+    const list=(encounter?.minions||[]).slice(0,3),slow=fx.lite();
+    // Two or three stand in a staggered line: the one nearer the viewer lower, larger and drawn in front.
+    const slots=[{x:.5,t:.2,s:1},{x:.64,t:.62,s:1.1},{x:.76,t:.34,s:.95}];
     list.forEach((m,i)=>{
-      const key=enemyKey(m.id,stage,false);if(!key||!scene.textures.exists(key))return;
-      const sprite=keep(scene.add.image(0,0,key).setDepth(i?5.4:5.6).setFlipX(true).setTint(0xb8a4e6).setAlpha(.94));
-      // 2026-12-15 (user: 네크 얼굴 가림): corpses stand between the hero and the enemy, behind the hero.
-      const box={w:220,h:Math.min(height*.24,230)},x=W*(.5+.13*i),base=Math.min(height-20,ground+30-i*18);
-      const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);
-      sprite.setOrigin(.5,1).setScale(scale).setData('scale',scale).setPosition(x,base);
-      const shadow=keep(scene.add.ellipse(x,base-3,sprite.displayWidth*.7,14,0x05090b,.4).setDepth(sprite.depth-.1));
-      corpses.set(m.name,{sprite,shadow});
-      if(motion())idle.push(scene.tweens.add({targets:sprite,y:base-5,duration:1300+i*200,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+      const raw=enemyKey(m.id,stage,false);if(!raw||!scene.textures.exists(raw))return;const key=undead(raw),slot=slots[i];
+      const base=Math.round(ground+(height-ground)*slot.t),box={w:320*slot.s,h:Math.min(height*.34,330)*slot.s},depth=5.2+slot.t;
+      const sprite=keep(scene.add.image(W*slot.x,base,key).setOrigin(.5,1).setFlipX(true).setDepth(depth));
+      const source=scene.textures.get(key).getSourceImage(),scale=Math.min(box.w/source.width,box.h/source.height);sprite.setScale(scale).setData('scale',scale);
+      const shadow=keep(scene.add.ellipse(sprite.x,base-2,sprite.displayWidth*.85,Math.max(14,sprite.displayWidth*.12),0x05080a,.5).setDepth(depth-.02));
+      const grave=keep(scene.add.ellipse(sprite.x,base-2,sprite.displayWidth*1.1,Math.max(20,sprite.displayWidth*.18),0x5fe0b0,.22).setDepth(depth-.03).setBlendMode(Phaser.BlendModes.ADD));
+      const aura=keep(scene.add.ellipse(sprite.x,base-sprite.displayHeight*.45,sprite.displayWidth*1.05,sprite.displayHeight*1.05,0x9a7cf0,.13).setDepth(depth-.01).setBlendMode(Phaser.BlendModes.ADD));
+      const ally={sprite,shadow,grave,aura,base,x:sprite.x};corpses.set(m.name,ally);
+      if(motion()){
+        allyIdle.push(scene.tweens.add({targets:sprite,scaleY:scale*1.022,duration:1400+i*370,delay:i*530+Math.random()*300,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+        allyIdle.push(scene.tweens.add({targets:[aura,grave],alpha:'+=.08',duration:1100+i*170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+        if(!slow)allyIdle.push(scene.time.addEvent({delay:520+i*140,loop:true,callback:()=>{if(!sprite.active||!sprite.visible)return;const mote=keep(scene.add.circle(sprite.x+(Math.random()-.5)*sprite.displayWidth*.6,base-10,2+Math.random()*3,Math.random()<.5?0x9be8c4:0xc6a6ff,.9).setDepth(depth+.01).setBlendMode(Phaser.BlendModes.ADD));
+          scene.tweens.add({targets:mote,y:mote.y-sprite.displayHeight*(.6+Math.random()*.5),alpha:0,duration:1200+Math.random()*500,onComplete:()=>discard(mote)});}}));
+        if(!raisedSeen.has(m.name)){raisedSeen.add(m.name);void raiseCorpse(ally);}
+      }else raisedSeen.add(m.name);
     });
     const count=Math.min(3,encounter?.wisps||0);
     for(let i=0;i<count;i++){
       const x=120+i*95,y=height*.5-30*(i%2);
-      const glow=keep(scene.add.circle(x,y,26,0xbfe8ff,.25).setDepth(7).setBlendMode(Phaser.BlendModes.ADD)),core=keep(scene.add.circle(x,y,10,0xeaf8ff,.95).setDepth(7.1).setBlendMode(Phaser.BlendModes.ADD));
+      const glow=keep(scene.add.circle(x,y,30,0xbfe8ff,.28).setDepth(7).setBlendMode(Phaser.BlendModes.ADD)),core=keep(scene.add.circle(x,y,12,0xeaf8ff,.95).setDepth(7.1).setBlendMode(Phaser.BlendModes.ADD));
       wisps.push({glow,core});
-      if(motion())idle.push(scene.tweens.add({targets:[glow,core],y:y-22,x:x+12,duration:1100+i*170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+      if(motion())allyIdle.push(scene.tweens.add({targets:[glow,core],y:y-22,x:x+12,duration:1100+i*170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
     }
+  }
+  async function raiseCorpse({sprite,shadow,grave,aura,base}){
+    const s=sprite.getData('scale'),h=sprite.displayHeight,x=sprite.x;
+    const column=keep(scene.add.rectangle(x,base,sprite.displayWidth*.7,h*1.4,0x8fe8c4,.0).setOrigin(.5,1).setDepth(sprite.depth+.02).setBlendMode(Phaser.BlendModes.ADD));
+    sprite.setScale(s,s*.05).setAlpha(.2);aura.setAlpha(0);fx.ringAt(x,base-4,0x9be8c4,{from:10,to:sprite.displayWidth*1.4,width:8,ms:420,squash:.3});
+    scene.tweens.add({targets:column,fillAlpha:.32,duration:duration(160),yoyo:true,hold:duration(120),onComplete:()=>discard(column)});
+    fx.burstMotes(x,base-10,0xc6a6ff,{n:12,spread:sprite.displayWidth,rise:h});
+    await tween(sprite,{scaleY:s,alpha:1,duration:300,ease:'Back.easeOut'});
+    scene.tweens.add({targets:aura,alpha:.13,duration:duration(300)});
+  }
+  // 2026-12-28 (user: "시체들 어색한 움직임도 고쳐"): steps, not a slide. A crouch, a short leap on an arc that
+  // lands with a squash, the claw, then two small hops back to the exact spot it left. The shadow stays
+  // on the ground and shrinks while the body is in the air. About 0.55 s in all.
+  async function hop(ally,toX,height,ms){
+    const {sprite,shadow,grave,aura,base}=ally,s=sprite.getData('scale'),fromX=sprite.x,w0=shadow.width,p={t:0};
+    await tween(p,{t:1,duration:ms,ease:'Sine.easeInOut',onUpdate:()=>{const t=p.t,x=fromX+(toX-fromX)*t,lift=Math.sin(t*Math.PI)*height;
+      sprite.setPosition(x,base-lift);shadow.setPosition(x,base-2).setDisplaySize(w0*(1-lift/(height*3||1)),shadow.displayHeight);grave.x=x;aura.setPosition(x,base-lift-sprite.displayHeight*.45);}});
+    sprite.setScale(s,s*.93);await tween(sprite,{scaleY:s,duration:70,ease:'Quad.easeOut'});
   }
   async function corpseStrike(name){
     const ally=corpses.get(name)||[...corpses.values()][0];if(!ally||!motion())return;
-    const {sprite}=ally,x=sprite.x,y=sprite.y,to=anchor('enemy');
-    await tween(sprite,{x:x+(to.x-x)*.55,y:y-28,duration:120,ease:'Quad.easeIn'});
-    scene.tweens.add({targets:sprite,x,y,duration:duration(200),ease:'Quad.easeOut'});
+    const {sprite,x}=ally,to=anchor('enemy'),s=sprite.getData('scale'),reach=x+(to.x-x)*.42;
+    await tween(sprite,{scaleY:s*.9,duration:80,ease:'Quad.easeOut'});
+    await hop(ally,reach,34,170);
+    void fx.claw(to.x,to.y,0x9be8c4);
+    await wait(60);
+    await hop(ally,x+(reach-x)*.45,12,120);await hop(ally,x,10,120);
+    sprite.setPosition(x,ally.base);
   }
   async function corpseHurt(name,lost=false){
-    const ally=corpses.get(name);if(!ally)return;const {sprite,shadow}=ally;
-    if(lost){corpses.delete(name);await tween([sprite,shadow],{alpha:0,y:'+=30',duration:300});discard(sprite);discard(shadow);return;}
-    if(!motion())return;const x=sprite.x;sprite.setTint(0xff7a6a);
-    await tween(sprite,{x:x-16,duration:70,yoyo:true});sprite.x=x;sprite.setTint(0xb8a4e6);
+    const ally=corpses.get(name);if(!ally)return;const {sprite,shadow,grave,aura,base}=ally;
+    if(lost){corpses.delete(name);if(motion())fx.burstMotes(sprite.x,base-sprite.displayHeight*.5,0x9be8c4,{n:10,spread:sprite.displayWidth,rise:120});
+      await tween([sprite,shadow,grave,aura],{alpha:0,y:'+=30',duration:300});for(const o of [sprite,shadow,grave,aura])discard(o);return;}
+    if(!motion())return;const x=sprite.x,key=sprite.texture.key,hit=variant(key,'flash');sprite.setTexture(hit);
+    await tween(sprite,{x:x-18,duration:70,yoyo:true});sprite.x=x;sprite.setTexture(key);
   }
   async function wispVolley(){
-    if(!motion()||!wisps.length)return;const to=anchor('enemy');
-    await Promise.all(wisps.map(({core},i)=>{const ghost=keep(scene.add.circle(core.x,core.y,12,0xeaf8ff,1).setDepth(21).setBlendMode(Phaser.BlendModes.ADD));
-      return wait(i*50).then(()=>tween(ghost,{x:to.x+(i-1)*30,y:to.y,duration:200,ease:'Sine.easeIn'})).then(()=>discard(ghost));}));
+    if(!motion()||!wisps.length)return;
+    await Promise.all(wisps.map(({core},i)=>wait(i*60).then(()=>fx.flyFrom({x:core.x,y:core.y},0xd6f4ff,{size:10,arc:70,wave:20}))));
   }
 
   function startIdle(){
@@ -196,7 +249,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
 
   const fx=createTalentFx({scene:()=>scene,keep,discard,wait,tween,duration,motion,burst,shake,anchor,actor,width:W,height:()=>stageH});
   const game=new Phaser.Game({type:Phaser.CANVAS,parent:host,width:W,height:STORY_H,transparent:true,banner:false,audio:{noAudio:true},input:{mouse:false,touch:false,keyboard:false},fps:{target:30,forceSetTimeOut:true},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:{
-    preload(){for(const key of retained)this.load.image(key,B_MANIFEST[key]);this.load.on('loaderror',()=>rejectReady(new Error('원화를 불러오지 못했어요.')));},
+    preload(){for(const key of retained)this.load.image(key,B_MANIFEST[key]);this.load.on('loaderror',()=>rejectReady(new Error('원화 불러오기 실패')));},
     create(){
       scene=this;backdrop=this.add.image(0,0,'__DEFAULT').setOrigin(0);
       shadeTop=this.add.graphics().setDepth(1);shadeBottom=this.add.graphics().setDepth(1);
@@ -223,9 +276,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
   return {
     ready,
     async prepare(keys){
-      await ready;const next=new Set(keys.filter(Boolean));for(const key of next)if(!B_MANIFEST[key])throw new Error('장면 원화를 확인하지 못했어요.');
+      await ready;const next=new Set(keys.filter(Boolean));for(const key of next)if(!B_MANIFEST[key])throw new Error('장면 원화 확인 실패');
       const missing=[...next].filter(key=>!scene.textures.exists(key));
-      if(missing.length)await new Promise((resolve,reject)=>{let failed=false;const onError=()=>{failed=true;};scene.load.on('loaderror',onError);scene.load.once('complete',()=>{scene.load.off('loaderror',onError);failed?reject(new Error('원화를 불러오지 못했어요. 다시 시도해주세요.')):resolve();});for(const key of missing)scene.load.image(key,B_MANIFEST[key]);scene.load.start();});
+      if(missing.length)await new Promise((resolve,reject)=>{let failed=false;const onError=()=>{failed=true;};scene.load.on('loaderror',onError);scene.load.once('complete',()=>{scene.load.off('loaderror',onError);failed?reject(new Error('원화 불러오기 실패 · 다시 시도')):resolve();});for(const key of missing)scene.load.image(key,B_MANIFEST[key]);scene.load.start();});
       retained=next;
     },
     show(key,{story:nextStory=false,fill=false,season:nextSeason='spring',reverse:nextReverse=false,encounter:nextEncounter=null}={}){
@@ -236,18 +289,18 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       const changed=art!==''&&(art!==key||story!==nextStory||JSON.stringify(encounter?.enemy)!==JSON.stringify(nextEncounter?.enemy));
       clear();fx.reset();enemy.clearTint();hero.setVisible(false);enemy.setVisible(false);enemyShadow.setVisible(false);releaseVariants();art=key;story=nextStory;encounter=nextEncounter;
       const height=stageH=fitted;scene.scale.setGameSize(W,height);scene.cameras.main.setSize(W,height);
-      if(story){if(!scene.textures.exists(key))throw new Error('장면을 불러오지 못했어요.');fitBackground(key,height);}
+      if(story){if(!scene.textures.exists(key))throw new Error('장면 불러오기 실패');fitBackground(key,height);}
       else{
         const stage=encounter?.stage||0,boss=enemyIsBoss(encounter?.enemy);
         const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss,Boolean(encounter?.unmasked));
-        if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화를 불러오지 못했어요.');
+        if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화 불러오기 실패');
         fitBackground(background,height);
         // Depth, not a line-up: the hero is near the viewer in the lower left (a half-length
         // portrait whose cut edge sits on the bottom), the enemy stands farther back on the right on a
         // higher ground line. The diagonal keeps a clear gap between them on a narrow phone.
         const heroH=Math.min(height*.5,500),heroW=Math.min(W*.5,heroH*1.1);
         fitActor(hero,heroArt,{x:-10,y:height-heroH,w:heroW,h:heroH});
-        const ground=Math.round(height*(boss?.74:.68)),enemyH=Math.min(height*(boss?.66:.54),boss?600:460),enemyW=boss?560:470;
+        const ground=Math.round(height*(boss?.74:.68)),enemyH=Math.min(height*(boss?.74:.54),boss?680:460),enemyW=boss?620:470;
         fitActor(enemy,enemyArt,{x:W-enemyW-6,y:ground-enemyH,w:enemyW,h:enemyH});
         enemyShadow.setPosition(enemy.x,ground-4).setDisplaySize(enemy.displayWidth*.7,Math.max(16,enemy.displayWidth*.08)).setVisible(true);
         // After a win the field stays with the hero alone; the beaten enemy is gone.
@@ -264,16 +317,16 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         const dot=Boolean(event.label||event.poison||event.cost),heavy=event.target==='player'&&!dot&&pendingHeavy;
         // Corpses strike on their own: the hero stays put, a pale claw lands on the enemy.
         const minion=event.spell==='corpse';
-        if(minion&&event.target==='enemy'){await corpseStrike(event.corpse);void fx.attack('corpse',{hit:1});}
+        if(minion&&event.target==='enemy'){await corpseStrike(event.corpse);}
         else if(event.spell==='summon'&&event.target==='enemy')await wispVolley();
         else if(!dot&&event.target==='enemy')await heroAttack(event.spell,event);
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
-        onImpact();number(event.target,event.amount,event);
-        if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy)scene.cameras.main.flash(duration(90),120,20,10);}
+        onImpact();number(event.target,event.amount,event.guarded&&event.target==='player'&&!event.label?{...event,label:'방어'}:event); // 2026-12-29: a blocked blow says so
+        if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy){scene.cameras.main.flash(duration(90),120,20,10);fx.zoom(1.06,220);}}
         await recoil(event.target,{heavy});
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
-      }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
+      }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});fx.heal(target);onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
       else if(event.type==='guard'){await fx.guard(encounter?.talent,event.spellShield?lastCast:null);}
       // The enemy shows its next move: a short beat so the player reads it before answering.
       else if(event.type==='enemyTell'){await wait(320);if(motion()){const sx=enemy.scaleX,sy=enemy.scaleY;await tween(enemy,{scaleX:sx*1.035,scaleY:sy*1.035,duration:170,yoyo:true});}await wait(180);}
