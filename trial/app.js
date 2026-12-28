@@ -1,8 +1,8 @@
 import { COMBOS, hasCombo as comboOn, comboOnTake, slotCombos } from '../src/combos.js';
-import { comboActions, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
+import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
+import { ROTATION, ULTIMATE, roleTag, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -444,6 +444,7 @@ function renderActions(){
     // The name stays in aria-label/title; holding the button opens the full description.
     action.append(emblem);
     const sand=sandCostFor(state,id);if(sandCost(id)){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':'')+(sandFlow(state,id)?' flow':''));const mini=h('img','sand-mini');mini.src=SAND_ART;mini.alt='';badge.append(mini,h('span','',sandShort(state,id)?'체력':String(sand)));action.append(badge);}
+    if(ROTATION.on&&id!==TALENTS[state.talent].start)action.append(h('span','skill-badge role-badge',roleTag(id)));
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
@@ -467,7 +468,11 @@ function renderActions(){
   skills.append(skillTile(start),guardTile('guard'),...free.map(skillTile));
   for(let i=free.length;i<3;i++){const empty=h('div','skill-cell empty-slot');empty.setAttribute('aria-label','빈 기술 칸');skills.append(empty);}
   // Combo buttons (combos.js): they appear only while the combo is on and the moment fits.
-  const ready=comboActions(state);
+  // Rotation 시안: the talent's ultimate sits over the skill row, a gauge until it fills.
+  const ult=ROTATION.on&&ULTIMATE[state.talent],ready=comboActions(state).filter(id=>!SKILLS[id].ultimate);
+  if(ult){const row=h('div','combo-actions ult-row'),cell=h('div','skill-cell'),filled=Math.min(ROTATION.ultMax,state.battle.ult||0),on=comboReady(state,ult);
+    const b=button(on?SKILLS[ult].name:'궁극 '+filled+' / '+ROTATION.ultMax,'combo-action ult-action'+(on?' ready':''),()=>act({type:'battle',id:ult}));b.dataset.skill=ult;b.disabled=busy||!on;
+    b.style.setProperty('--fill',String(filled/ROTATION.ultMax));if(on)b.append(h('span','ult-cost','모래 '+ROTATION.ultSand));cell.dataset.tip=ult;cell.append(b);row.append(cell);panel.append(row);}
   if(ready.length){const row=h('div','combo-actions');for(const id of ready){const cell=h('div','skill-cell');const b=button(SKILLS[id].name,'combo-action',()=>act({type:'battle',id}));b.dataset.skill=id;b.disabled=busy;cell.dataset.tip=id;cell.append(b);row.append(cell);}panel.append(row);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }

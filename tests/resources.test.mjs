@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {newRun,step,intent,enemyStats,chapter,normalizeRun,validRun,actionAvailability} from '../src/engine.js';
 import {learnSkill} from '../src/combat-skills.js';
 import {maxUses,restock,guardCapacity,SAND_MAX} from '../src/resources.js';
-import {sandCost} from '../src/skills.js';
+import {sandCost,ROTATION} from '../src/skills.js';
 
-test('skills draw from the season hourglass; out of sand the curse takes health; the camp refills',()=>{
+(ROTATION.on?test.skip:test)('skills draw from the season hourglass; out of sand the curse takes health; the camp refills',()=>{
   let s=battle();learnSkill(s,'splitSpark');s.battle.index=1;s.battle.hp=s.battle.maxHp=999;s.battle.cooldowns={};
   assert.equal(sandCost('splitSpark'),1);assert.equal(sandCost('comet'),2);assert.equal(sandCost('fireball'),0);assert.equal(s.supplies.sand,SAND_MAX);
   s=step(s,{type:'battle',id:'splitSpark'}).state;assert.equal(s.supplies.sand,SAND_MAX-1);

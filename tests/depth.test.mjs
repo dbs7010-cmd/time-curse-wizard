@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newRun, step, enemyStats } from '../src/engine.js';
 import { sandCostFor } from '../src/resources.js';
-import { SKILLS, sandCost } from '../src/skills.js';
+import { SKILLS, sandCost, ROTATION } from '../src/skills.js';
 import { ROAD_FOE } from '../src/content.js';
 
 function battle(talent){let s=newRun(77,talent);while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;s.battle.hp=s.battle.maxHp=9999;s.player.hp=s.player.maxHp=9999;return s;}
 
-test('2026-12-28: 빛결 베기 dulls when repeated, and 방어 in between does not rest the blade',()=>{
+(ROTATION.on?test.skip:test)('2026-12-28: 빛결 베기 dulls when repeated, and 방어 in between does not rest the blade',()=>{
   let s=battle('spellblade');
   s=step(s,{type:'battle',id:'arcslash'}).state;assert.equal(s.battle.edgeTired||0,0);
   s=step(s,{type:'battle',id:'guard'}).state;
@@ -15,7 +15,7 @@ test('2026-12-28: 빛결 베기 dulls when repeated, and 방어 in between does 
   s=step(s,{type:'battle',id:'arcslash'}).state;assert.equal(s.battle.edgeTired,2);
   s=step(s,{type:'battle',id:'arcslash'}).state;assert.equal(s.battle.edgeTired,2,'the dull edge stops at −50%');
 });
-test('2026-12-28: right after 빛결 베기 the next other skill costs one sand less, and resets the dull edge',()=>{
+(ROTATION.on?test.skip:test)('2026-12-28: right after 빛결 베기 the next other skill costs one sand less, and resets the dull edge',()=>{
   let s=battle('spellblade');s.build.actives.runeEdge=1;s.battle.cooldowns={};
   const full=sandCost('runeEdge');assert.ok(full>=1);
   assert.equal(sandCostFor(s,'runeEdge'),full,'no discount before a cut');

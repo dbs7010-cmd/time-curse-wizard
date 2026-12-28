@@ -149,6 +149,35 @@ Object.assign(SKILLS,{
   clash:{name:'맞돌진',talent:'guardian',path:'조합',icon:'sword',type:'combo',combo:'clash',maxLevel:1,base:0,cooldown:0,kind:'blade',description:'기세를 모두 실어 들이받는다. 적이 내려치려던 공격이 끊긴다.'},
   sacrifice:{name:'제물',talent:'necromancer',path:'조합',icon:'skull',type:'combo',combo:'sacrifice',maxLevel:1,base:0,cooldown:0,quick:true,kind:'magic',description:'맨 앞 시체를 바쳐 최대 체력의 25%를 회복한다. 다음에 일으키는 시체가 강해진다. 턴을 쓰지 않는다.'},
 });
+// 2026-12-28 시안 (user: 도타식 기술 · 쿨타임·궁극기): skills cost no sand; each waits its own turns instead.
+// The talent's first skill and 방어 are every-turn buttons. A gauge filled by acting opens one ultimate.
+export const ROTATION={on:true,ultMax:5,ultSand:4};
+export function rotationCooldown(data){
+  if(data.cooldown>=2)return data.cooldown;
+  const power=(data.base||0)*(data.hits||1);
+  return power>=20||(!data.base&&(data.shield||data.heal||data.summon||data.device))?2:Math.max(1,data.cooldown||0);
+}
+Object.assign(SKILLS,{
+  ultMage:{name:'별무리 낙하',talent:'mage',path:'궁극',icon:'star',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'magic',description:'별 셋이 차례로 떨어진다.'},
+  ultSpellblade:{name:'천 갈래 빛결',talent:'spellblade',path:'궁극',icon:'sword',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'blade',description:'빛결 여섯 번. 마지막 칼에 적이 멈춘다.'},
+  ultGuardian:{name:'불굴의 성벽',talent:'guardian',path:'궁극',icon:'shield',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'blade',description:'큰 방어막과 함께 들이받아 적을 멈춘다.'},
+  ultNecromancer:{name:'망자의 행렬',talent:'necromancer',path:'궁극',icon:'skull',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'magic',description:'망자들이 지나가며 적을 할퀸다. 시체는 다시 선다.'},
+  ultAlchemist:{name:'대폭발 플라스크',talent:'alchemist',path:'궁극',icon:'fire',type:'combo',ultimate:true,maxLevel:1,base:0,cooldown:0,kind:'magic',description:'가장 큰 약병을 던진다. 독이 남는다.'},
+});
+export const ULTIMATE={mage:'ultMage',spellblade:'ultSpellblade',guardian:'ultGuardian',necromancer:'ultNecromancer',alchemist:'ultAlchemist'};
+// One short role word per skill, shown on its button in place of the sand badge.
+export function roleTag(id){
+  const d=SKILLS[id];if(!d)return '';if(d.ultimate)return '궁극';
+  if(d.heal||d.drain)return '회복';
+  if(!d.base&&(d.shield||d.guard||d.arcaneShield||d.stackShield))return '방어막';
+  if(d.summon||d.device||d.commandDevices)return '소환';
+  if(d.stackSpend||d.arcaneSpend||d.shieldSpend||d.summonSpend||d.detonate||d.toxinBurst||d.shatter||d.thornDamage)return '마무리';
+  if(d.counter)return '반격';
+  if(d.chillFeed||d.frozenBoost&&d.chillGain)return '빙결';
+  if((d.hits||1)>=2)return '연타';
+  if(d.burn||d.toxin||d.weaken||d.curse||d.chillGain||d.arcane||d.charge)return '약화';
+  return (d.base||0)>=18?'한 방':'공격';
+}
 // 2026-12-10 redesign: every path builds one state with three skills (쌓기 → 활용 → 마무리).
 // 검기·룬·기세 are one shared counter (battle.stack, max 10) named by the path.
 for(const id of ['swordSense','denseArmor','siphonSeal','capacitor'])if(SKILLS[id])SKILLS[id].retired=true;
@@ -190,7 +219,7 @@ if(SKILLS.drainThread)delete SKILLS.drainThread.route;
 // a skill costs 1, a finisher that spends the path's state 2, the basic attack nothing. With no sand
 // left, the curse takes the price from the hero's health instead (resources.js).
 const SPEND_KEYS=['stackSpend','arcaneSpend','shatter','ignite','detonate','summonSpend','shieldSpend','toxinBurst','thornDamage'];
-export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTalentStart(id))return 0;return SPEND_KEYS.some(k=>d[k])?2:1;}
+export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTalentStart(id)||ROTATION.on)return 0;return SPEND_KEYS.some(k=>d[k])?2:1;}
 export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
 // Each path has its own basic attack (and defense, see guardOf).
@@ -390,3 +419,5 @@ export function passiveBrief(id,level=1){
  };
  return notes[id]||SKILLS[id].description;
 }
+// Rotation 시안: every other skill waits at least one turn (see ROTATION).
+if(ROTATION.on)for(const d of Object.values(SKILLS))if(d.type==='active'&&!isTalentStart(Object.keys(SKILLS).find(k=>SKILLS[k]===d)))d.cooldown=rotationCooldown(d);

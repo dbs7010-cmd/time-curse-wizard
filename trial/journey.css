@@ -1314,3 +1314,11 @@ body[data-mode="journey"] :is(p,strong,small){text-wrap:pretty}
   body[data-mode="journey"] #player-status .identity h2{font-size:14px;white-space:nowrap}
 }
 @media (max-width:380px){body[data-mode="journey"] #player-status :is(.sand-word,.herb-word){display:none}}
+
+/* 2026-12-28 rotation 시안: role word on each skill, the ultimate gauge over the skill row. */
+body[data-mode="journey"] .skill-badge.role-badge{background:#2b2418;color:#f1dfb0;border-color:#9c814c;font-size:11px;padding:0 4px;letter-spacing:-.02em}
+body[data-mode="journey"] .ult-row{justify-content:center}
+body[data-mode="journey"] .ult-action{position:relative;min-width:150px;min-height:36px;border:1px solid #9c814c;border-radius:10px;color:#f6e7c1;font-weight:700;
+  background:linear-gradient(90deg,rgba(196,150,60,.55) calc(var(--fill,0)*100%),rgba(38,30,20,.85) calc(var(--fill,0)*100%))}
+body[data-mode="journey"] .ult-action.ready{background:linear-gradient(180deg,#f2c95a,#b9822b);color:#2a1a08;border-color:#ffe9a3;box-shadow:0 0 14px rgba(255,210,110,.75)}
+body[data-mode="journey"] .ult-action .ult-cost{margin-left:6px;font-size:11px;font-weight:600;opacity:.85}

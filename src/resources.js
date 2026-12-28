@@ -1,5 +1,5 @@
 import { OMEN_RULES } from './content.js';
-import { sandCost,talentOf,skillLevel,basicLevel,legendOf } from './skills.js';
+import { sandCost,talentOf,skillLevel,basicLevel,legendOf,ROTATION } from './skills.js';
 
 // Uses belong to this journey, never to account entitlements. A new season
 // restocks them; resting restores two uses, not an unlimited combat loop.
@@ -8,7 +8,7 @@ import { sandCost,talentOf,skillLevel,basicLevel,legendOf } from './skills.js';
 export const SAND_MAX=16,SAND_BLOOD=.05;
 // 2026-12-28 (user: 마법기사 반복 줄이기): right after 빛결 베기, the spellblade's next other skill costs one sand less,
 // so cut → skill → cut is a rhythm the hourglass can afford instead of cut, cut, cut.
-export const sandFlow=(state,id)=>state?.talent==='spellblade'&&state.battle?.lastStrike===talentOf(state).start&&id!==talentOf(state).start&&sandCost(id)>0?1:0;
+export const sandFlow=(state,id)=>!ROTATION.on&&state?.talent==='spellblade'&&state.battle?.lastStrike===talentOf(state).start&&id!==talentOf(state).start&&sandCost(id)>0?1:0;
 export const sandCostFor=(state,id)=>Math.max(0,sandCost(id)-sandFlow(state,id));
 export const sandHp=(state,id)=>Math.max(1,Math.round(state.player.maxHp*SAND_BLOOD*sandCostFor(state,id)));
 export const sandMax=state=>state?.omen==='drySand'?OMEN_RULES.drySand:SAND_MAX;
