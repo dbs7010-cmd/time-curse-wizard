@@ -63,6 +63,8 @@ try{
         await page.waitForTimeout(300);await shot(page,'17-grade-preview','grades preview');
         await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
       if(!seen.has('tabs')&&s.scene==='reward'){seen.add('tabs');await tab(page,'bag','40-tab-info');await tab(page,'shop','41-tab-shop');await tab(page,'help','43-tab-help');await tab(page,'settings','44-tab-settings');}}
+    if(s.scene==='battle'&&!seen.has('late')&&Object.keys(s.build?.actives||{}).length>=3){seen.add('late');await shot(page,'18-battle-skills');}
+    if(s.scene==='battle'&&!seen.has('ult')&&(s.battle?.ult||0)>=5&&(s.supplies?.sand??0)>=4){seen.add('ult');await shot(page,'19-battle-ult');}
     const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}
   const s=await state(page);await shot(page,'50-end-'+(s?.scene||'none'));
   // A fall: hardest level, attack only, then the fallen window and the death screen.
