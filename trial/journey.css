@@ -1404,3 +1404,65 @@ body[data-mode="journey"][data-plain="true"][data-scene="battle"] #settings-open
 .pi-stat[data-stat="sword"]{--stat:#f08a3c}.pi-stat[data-stat="shield"]{--stat:#f2c94c}.pi-stat[data-stat="spark"]{--stat:#e5534b}.pi-stat[data-stat="wind"]{--stat:#5fcf7a}.pi-stat[data-stat="coin"]{--stat:#cfd6dc}
 .pi-stat svg{color:var(--stat);fill:var(--stat);stroke:var(--stat)}
 .pi-stat strong{color:var(--stat)}
+/* 2026-12-29 시안 v3: prettier info window (season banner, gold frame, ornament dividers, grade rings). */
+.pi-hero{position:relative;overflow:hidden;grid-template-columns:76px 1fr;padding:12px;border:1px solid #d8b96a88;background:#140f09}
+.pi-hero::before{content:'';position:absolute;inset:0;background:var(--pi-bg) center/cover;filter:blur(1.5px) brightness(.45) saturate(1.1);transform:scale(1.06)}
+.pi-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#140f09ee 0%,#140f09aa 55%,#140f0966 100%)}
+.pi-hero>*{position:relative;z-index:1}
+.pi-face{width:76px;height:92px;border:2px solid #e8c879;box-shadow:0 0 0 3px #140f09,0 0 0 4px #d8b96a66,0 0 16px #e8c87955}
+.pi-line{gap:8px;align-items:baseline}
+.pi-class{font-size:16px;letter-spacing:.02em}
+.pi-level{font-size:16px;font-weight:800;color:#ffe3a1}
+.pi-tags{display:flex;gap:6px;min-width:0}
+.pi-coin{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:1px 8px 1px 5px;border-radius:999px;background:#2a2114cc;border:1px solid #cfd6dc66;color:#e8edf0}
+.pi-coin svg{width:13px;height:13px;color:#cfd6dc;fill:#cfd6dc}
+.pi-omen{background:#2a2114cc}
+.pi-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pi-stat{background:linear-gradient(#1f1910,#15110b);border-color:#d8b96a44}
+.pi-section{display:flex;align-items:center;gap:8px;margin:16px 0 10px}
+.pi-section::before,.pi-section::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#d8b96a77)}
+.pi-section::after{background:linear-gradient(90deg,#d8b96a77,transparent)}
+.pi-section span{display:inline-flex;align-items:center;gap:6px}
+.pi-section span::before{content:'';width:6px;height:6px;transform:rotate(45deg);background:#d8b96a}
+.pi-tile[data-grade="1"]{--ring:#a9b4a4}.pi-tile[data-grade="2"]{--ring:#7fd18a}.pi-tile[data-grade="3"]{--ring:#7fb6e6}.pi-tile[data-grade="4"]{--ring:#c59bf0}.pi-tile[data-grade="5"]{--ring:#f0c45a}
+.pi-pic>img.pi-art{border-color:var(--ring,#c9a95e);box-shadow:0 0 0 2px #140f09,0 4px 10px #0008}
+.pi-pic>.ability-item.pi-item{box-shadow:0 0 0 2px var(--tone,#c9a95e),0 0 0 4px #140f09,0 0 12px color-mix(in srgb,var(--tone,#c9a95e) 45%,transparent)!important}
+.pi-badge{background:linear-gradient(#2b2215,#15100a)}
+.pi-more .pi-plus{border-radius:50%;border:2px dashed #d8b96a99;background:#1a140c}
+.pi-more .pi-plus strong{font-size:16px;color:#ffe3a1}
+.pi-more{border:0;background:none;padding:0;color:inherit}
+.pi-tile[hidden]{display:none}
+.pi-link{background:linear-gradient(#2a2114,#1a140c)}
+/* Ranking v3: tabs, podium, rows, pinned self, badge grid. */
+.pr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:12px;background:#120e08;border:1px solid #d8b96a44}
+.pr-tab,.pr-seg-btn{min-height:38px;border:0;border-radius:9px;background:none;color:#cdbb8a;font-size:14px;font-weight:700}
+.pr-tab[data-on="true"]{background:linear-gradient(#e8c879,#c9a14d);color:#1b140a}
+.pr-seg{display:flex;gap:16px;justify-content:center;margin:12px 0 4px}
+.pr-seg-btn{min-height:30px;padding:0 4px;border-bottom:2px solid transparent;border-radius:0;font-size:13px}
+.pr-seg-btn[data-on="true"]{color:#ffe3a1;border-bottom-color:#e8c879}
+.pr-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:10px 0 6px}
+.pr-step{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.pr-ring{position:relative;width:56px;height:56px;border-radius:50%;padding:3px;background:var(--medal);box-shadow:0 0 14px color-mix(in srgb,var(--medal) 50%,transparent)}
+.pr-step.p1 .pr-ring{width:70px;height:70px}
+.pr-ring .pr-face,.pr-empty-face{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;display:grid;place-items:center;background:#1a140c;color:#6e634e;font-size:18px;font-weight:800}
+.pr-medal{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#1b140a;background:var(--medal);border:2px solid #140f09}
+.pr-step.p1{--medal:linear-gradient(#ffe7a0,#d9a53a)}.pr-step.p2{--medal:linear-gradient(#f1f4f6,#a9b3bb)}.pr-step.p3{--medal:linear-gradient(#f0c39a,#b8743e)}
+.pr-step.p1 .pr-ring{box-shadow:0 0 18px #e8c87988}
+.pr-who{margin-top:8px;max-width:100%;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3c2}
+.pr-pts{font-size:14px;color:#ffe3a1;min-height:18px}
+.pr-base{width:100%;border-radius:8px 8px 0 0;background:linear-gradient(#2a2114,#15100a);border:1px solid #d8b96a44;border-bottom:0}
+.pr-step.p1 .pr-base{height:34px}.pr-step.p2 .pr-base{height:22px}.pr-step.p3 .pr-base{height:14px}
+.pr-rows .pr-row{grid-template-columns:24px 28px 1fr auto;min-height:40px}
+.pr-rows .pr-face{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:1px solid #d8b96a66}
+.pr-pin{position:sticky;bottom:-20px;display:flex;justify-content:space-between;align-items:center;margin:10px -4px 0;padding:10px 14px;border-radius:12px;background:linear-gradient(#3a2d17,#241b0f);border:1px solid #e8c879aa;box-shadow:0 -6px 14px #0008;font-size:14px}
+.pr-pin-label{font-weight:700;color:#ffe3a1}
+.pr-ach-head{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px;font-size:14px}
+.pr-ach-head strong{font-size:16px;color:#ffe3a1}
+.pr-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin-top:14px}
+.pr-badge{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.pr-badge-pic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#2a2318,#120e08);border:2px solid #5c5240;color:#6e634e}
+.pr-badge-pic svg{width:20px;height:20px}
+.pr-badge.on .pr-badge-pic{background:radial-gradient(#5a4520,#241a0c);border-color:#e8c879;color:#ffe3a1;box-shadow:0 0 12px #e8c87966}
+.pr-badge-name{max-width:100%;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3c2}
+.pr-badge:not(.on) .pr-badge-name{color:#8f8470}
+.pr-badge-gem{font-size:10.5px;color:#8fb6d8}

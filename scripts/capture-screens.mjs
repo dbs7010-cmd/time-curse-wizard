@@ -46,7 +46,17 @@ async function tab(page,id,name){const ok=await page.evaluate(id=>{const t=docum
   if(id==='bag'&&await page.locator('#details .info-chip, #details .pi-tile').count()){const chip=page.locator('#details .info-chip, #details .pi-tile').first();const b=await chip.boundingBox();if(b){await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(700);await page.mouse.up();await page.waitForTimeout(300);
     await shot(page,name+'-tip','long press on a chip');await page.locator('#tip-close').click().catch(()=>{});await page.waitForTimeout(250);const still=await page.evaluate(()=>document.querySelector('#details')?.open&&!document.querySelector('#tip')?.open);await shot(page,name+'-after-tip','info still open: '+still);}}
   if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');
-    if(process.env.PLAIN){await page.evaluate(()=>{document.querySelector('#details')?.close();document.querySelector('#tabbar [data-tab="bag"]')?.click();});await page.waitForTimeout(400);if(await page.locator('#info-rank').count()){await page.locator('#info-rank').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-rank','ranking from info');}}}
+    if(process.env.PLAIN){
+      const reopen=async()=>{await page.evaluate(()=>{document.querySelector('#details')?.close();document.querySelector('#tabbar [data-tab="bag"]')?.click();});await page.waitForTimeout(400);};
+      // Preview only: 14 abilities, to show how the 능력 row folds (+N) and opens.
+      await reopen();const many=await page.evaluate(()=>{const g=document.querySelectorAll('#details .pi-grid')[1];if(!g||!window.__tcwFold)return false;const t=g.querySelector('.pi-tile:not(.pi-more)');for(let i=0;i<13;i++)g.append(t.cloneNode(true));window.__tcwFold(g,10);return true;});
+      if(many){await shot(page,name+'-many','preview: 14 abilities fold to +N');await page.locator('#details .pi-more').click().catch(()=>{});await page.waitForTimeout(250);await shot(page,name+'-many-open','preview: +N opened');}
+      // Preview only: sample local records so the podium shows (removed right after).
+      await page.evaluate(()=>{localStorage.setItem('tcw.scores.backup',localStorage.getItem('tcw.scores.v1')||'');const t=['mage','spellblade','mage','spellblade','mage'];localStorage.setItem('tcw.scores.v1',JSON.stringify([12400,9800,7650,5200,3100].map((score,i)=>({id:'sample'+i,score,talent:t[i],difficulty:2+(i%2),part:1,stage:7-i,ended:i===0,at:Date.now()}))));});
+      await reopen();if(await page.locator('#info-rank').count()){await page.locator('#info-rank').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-rank','ranking 전체 (signed out)');
+        await page.locator('.pr-seg-btn').nth(1).click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-rank-mine','ranking 내 기록 (sample records)');
+        await page.locator('.pr-tab').nth(1).click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-badges','achievements');}
+      await page.evaluate(()=>{const b=localStorage.getItem('tcw.scores.backup');if(b)localStorage.setItem('tcw.scores.v1',b);else localStorage.removeItem('tcw.scores.v1');localStorage.removeItem('tcw.scores.backup');});}}
   if(id==='settings'&&await page.locator('#settings-help').count()){await page.locator('#settings-help').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,'43-settings-help','guide from settings');}
   await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
 try{

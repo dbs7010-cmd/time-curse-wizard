@@ -633,32 +633,42 @@ function terseCopy(text){
   const parts=String(text).split(' · ').filter(part=>/[0-9%]/.test(part)&&!/계절당|대기|횟수|무제한|Lv\./.test(part));
   return parts.slice(0,2).join(' · ');
 }
-// 2026-12-29 시안 v2 (user: 시안 능력 업적랭킹 다시 생각해 텍스트 규격 이미지 맞춰): 캐릭터 정보 is the
-// hero, five numbers, then two rows of the same 52px tiles, 기술 (square paintings) and 능력 (round
-// items), each tile one picture, a level badge and a one-line name. One type scale everywhere:
-// section 12px, name 11.5px, value 16px. The rest of each tile is on long-press.
+// 2026-12-29 시안 v3 (user: 정보에서 능력 사진있는게 더좋아 근데 늘어나면 어칼건데, 은화는 왜, 좀 이쁘게):
+// a hero banner on the season's painting, four battle numbers (silver moved next to the name: it is
+// pedlar money, not a stat), then 기술 and 능력 as 52px tiles. 능력 shows two rows of five; more
+// folds into a '+N' tile that opens the rest. One type scale: section 12 · name 11.5 · body 14 · value 16.
 function plainInfo(c){
   const run=state,p=run.player;c.classList.add('pi');
-  const hero=h('div','pi-hero');const face=h('img','pi-face');face.src=B_MANIFEST[heroKey(run.talent)]||'';face.alt='';face.decoding='async';
-  const side=h('div','pi-side');const top=h('div','pi-line');top.append(h('span','pi-class',TALENTS[run.talent].name+' · Lv.'+p.level));
-  const o=OMENS[run.omen];if(o){const omen=h('span','pi-omen',o.name);omen.dataset.tip='note';omen.dataset.tipText=o.name+'\n'+o.good+' · '+o.bad;top.append(omen);}
+  const hero=h('div','pi-hero');const bg=B_MANIFEST[backgroundKey(Math.min(run.stage||0,7),'event')];if(bg)hero.style.setProperty('--pi-bg','url("'+bg+'")');
+  const face=h('img','pi-face');face.src=B_MANIFEST[heroKey(run.talent)]||'';face.alt='';face.decoding='async';
+  const side=h('div','pi-side');const top=h('div','pi-line');top.append(h('span','pi-class',TALENTS[run.talent].name),h('span','pi-level','Lv.'+p.level));
+  const tags=h('div','pi-tags');const coin=h('span','pi-coin');coin.append(icon('coin'),h('span','',String(p.coins)));coin.dataset.tip='note';coin.dataset.tipText='은화 '+p.coins+'\n행상에서 쓰는 돈';tags.append(coin);
+  const o=OMENS[run.omen];if(o){const omen=h('span','pi-omen',o.name);omen.dataset.tip='note';omen.dataset.tipText=o.name+'\n'+o.good+' · '+o.bad;tags.append(omen);}
   const bar=(cls,v,max,label)=>{const b=h('div','pi-bar '+cls),f=h('span','pi-fill');f.style.width=Math.round(100*v/Math.max(1,max))+'%';b.append(f,h('span','pi-bar-text',label+' '+v+' / '+max));return b;};
-  const sand=run.supplies?.sand??sandMax(run);side.append(top,bar('hp',p.hp,p.maxHp,'체력'),bar('sand',sand,sandMax(run),'모래'));hero.append(face,side);c.append(hero);
+  const sand=run.supplies?.sand??sandMax(run);side.append(top,tags,bar('hp',p.hp,p.maxHp,'체력'),bar('sand',sand,sandMax(run),'모래'));hero.append(face,side);c.append(hero);
   const precision=5*(run.build.passives.precision||0),dodge=4*(run.build.passives.evasion||0);
-  const stats=h('div','pi-stats');for(const [label,value,sym] of [['공격',attackOf(run),'sword'],['방어',defenseOf(run),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind'],['은화',p.coins,'coin']]){const cell=h('div','pi-stat');cell.dataset.stat=sym;cell.append(icon(sym),h('strong','',String(value)),h('span','',label));stats.append(cell);}c.append(stats);
-  const grid=(title,tiles)=>{if(!tiles.length)return;const g=h('div','pi-grid');for(const t of tiles)g.append(t);c.append(h('p','pi-section',title),g);};
-  const tile=(art,name,badge,tipText,tip,cls='')=>{const t=h('div','pi-tile '+cls);const pic=h('span','pi-pic');pic.append(art);if(badge)pic.append(h('span','pi-badge',badge));t.append(pic,h('span','pi-name',name));if(tip)t.dataset.tip=tip;else{t.dataset.tip='note';t.dataset.tipText=tipText;}return t;};
+  const stats=h('div','pi-stats');for(const [label,value,sym] of [['공격',attackOf(run),'sword'],['방어',defenseOf(run),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind']]){const cell=h('div','pi-stat');cell.dataset.stat=sym;cell.append(icon(sym),h('strong','',String(value)),h('span','',label));stats.append(cell);}c.append(stats);
+  const section=title=>{const t=h('p','pi-section');t.append(h('span','',title));return t;};
+  const grid=(title,tiles,fold=0)=>{if(!tiles.length)return null;const g=h('div','pi-grid');for(const t of tiles)g.append(t);c.append(section(title),g);if(fold)foldGrid(g,fold);return g;};
+  const tile=(art,name,badge,tipText,tip,cls='',tone='')=>{const t=h('div','pi-tile '+cls);if(tone)t.style.setProperty('--tone',tone);const pic=h('span','pi-pic');pic.append(art);if(badge)pic.append(h('span','pi-badge',badge));t.append(pic,h('span','pi-name',name));if(tip)t.dataset.tip=tip;else{t.dataset.tip='note';t.dataset.tipText=tipText;}return t;};
   const primary=primarySkill(run),order=[primary,'guard',...Object.keys(run.build.actives).filter(id=>id!==primary)];
-  grid('기술',order.filter(id=>SKILLS[id]).slice(0,5).map(id=>tile(skillArt(id==='guard'?guardArtId(run):id,icon(SKILLS[id].icon||'spark'),'pi-art'),id==='guard'?guardOf(run).name:SKILLS[id].name,(()=>{try{return 'Lv'+gradeOf(run,id);}catch{return '';}})(),'',id,id===primary?'basic':'')));
-  const g=guardOf(run),st=stanceOf(run);const medal=sym=>{const m=h('span','ability-medal pi-medal');m.append(icon(sym));return m;};
+  grid('기술',order.filter(id=>SKILLS[id]).slice(0,5).map(id=>{const gr=(()=>{try{return gradeOf(run,id);}catch{return 1;}})();const t=tile(skillArt(id==='guard'?guardArtId(run):id,icon(SKILLS[id].icon||'spark'),'pi-art'),id==='guard'?guardOf(run).name:SKILLS[id].name,'Lv'+gr,'',id,id===primary?'basic':'');t.dataset.grade=String(gr);return t;}));
+  const st=stanceOf(run);const medal=sym=>{const m=h('span','ability-medal pi-medal');m.append(icon(sym));return m;};
   const abilities=[
     ...(st?[tile(medal(st.icon||'shield'),st.name,'자세',st.name+'\n'+st.text,'','stance')]:[]),
-    ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'')),
+    ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'',ABILITY_TONE[id]||'')),
     ...combosOfRun(run).map(cb=>tile(medal('spark'),cb.name,'조합',cb.name+'\n'+cb.text,'','combo'))];
-  grid('능력',abilities);
+  grid('능력',abilities,10);
   const shards=(run.shards||[]).filter(key=>BATTLE_SHARDS[key]);
-  if(shards.length){const row=h('p','pi-shards');row.append(h('span','pi-section-inline','시간의 조각'),...shards.map(key=>{const s=h('span','pi-chip',BATTLE_SHARDS[key].title);s.dataset.tip='note';s.dataset.tipText=BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text;return s;}));c.append(row);}
-  const links=h('div','pi-links');const log=button('','pi-link',()=>showHistory());log.id='info-log';log.append(icon('book'),h('span','','전투 기록'));const rank=button('','pi-link',()=>showRanking());rank.id='info-rank';rank.append(icon('check'),h('span','','업적 · 랭킹'));links.append(log,rank);c.append(links);
+  if(shards.length){const row=h('div','pi-shards');row.append(...shards.map(key=>{const s=h('span','pi-chip',BATTLE_SHARDS[key].title);s.dataset.tip='note';s.dataset.tipText=BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text;return s;}));c.append(section('시간의 조각'),row);}
+  const links=h('div','pi-links');const log=button('','pi-link',()=>showHistory());log.id='info-log';log.append(icon('book'),h('span','','전투 기록'));const rank=button('','pi-link',()=>showRanking());rank.id='info-rank';rank.append(icon('check'),h('span','','랭킹 · 업적'));links.append(log,rank);c.append(links);
+}
+if(new URL(location.href).searchParams.has('debug'))window.__tcwFold=(...a)=>foldGrid(...a);
+// More than `limit` tiles: the last visible tile becomes '+N', which opens the rest in place.
+function foldGrid(g,limit){
+  const tiles=[...g.children].filter(t=>!t.classList.contains('pi-more'));g.querySelector('.pi-more')?.remove();tiles.forEach(t=>t.hidden=false);
+  if(tiles.length<=limit)return;const keep=limit-1;tiles.slice(keep).forEach(t=>t.hidden=true);
+  const more=button('','pi-tile pi-more',()=>{tiles.forEach(t=>t.hidden=false);more.remove();});const pic=h('span','pi-pic pi-plus');pic.append(h('strong','','+'+(tiles.length-keep)));more.append(pic,h('span','pi-name','더 보기'));more.setAttribute('aria-label','능력 '+(tiles.length-keep)+'개 더 보기');g.append(more);
 }
 const combosOfRun=run=>Object.entries(COMBOS).filter(([id,cb])=>cb.talent===run.talent&&comboOn(run,id)).map(([id,cb])=>({id,...cb}));
 function slotBar(run,docked=false){
@@ -1006,21 +1016,31 @@ function showHistory(){
   rankInto(content);
 }
 $('#history-open').onclick=()=>showHistory();
-function showRanking(){rankInto(dialog('업적 · 랭킹'));}
+function showRanking(){rankInto(dialog('랭킹'));}
 function rankInto(content){
-  // 2026-12-29 시안 v2: one bar for 업적, then two lists in the same row format (number · run · score).
+  // 2026-12-29 시안 v3 (user: 랭킹도 다른게임은 저러냐): two tabs. 랭킹 is a podium for the top three,
+  // rows from 4th, and your own place pinned at the bottom; 업적 is a grid of badges.
   if(plainUI){content.classList.add('pr');
-    const held=heldAchievements(),total=ACHIEVEMENTS.length,ach=h('div','pr-ach');const head=h('div','pr-row pr-head');head.append(icon('check'),h('span','pr-name','업적'),h('strong','pr-score',held.length+' / '+total));
-    const bar=h('div','pr-bar'),fill=h('span','pr-fill');fill.style.width=Math.round(100*held.length/Math.max(1,total))+'%';bar.append(fill);ach.append(head,bar);ach.dataset.tip='note';ach.dataset.tipText='업적\n'+ACHIEVEMENTS.map(x=>(held.includes(x.id)?'✓ ':'· ')+x.name+' 보석 '+x.gems).join(' / ');content.append(ach);
-    const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'')+(e.part===2?' · 2부':'');
-    const row=(no,name,score,me=false)=>{const r=h('div','pr-row'+(me?' me':''));r.append(h('span','pr-no',String(no)),h('span','pr-name',name),h('strong','pr-score',score));return r;};
-    const section=title=>{const box=h('div','pr-list');box.append(h('p','pi-section',title));content.append(box);return box;};
-    const mine=section('내 기록'),list=localScores().slice(0,5);
-    if(!list.length)mine.append(h('p','pr-empty','아직 없음'));list.forEach((e,i)=>mine.append(row(i+1,label(e)+(e.ended?' · 엔딩':''),e.score.toLocaleString('ko-KR'))));
-    const all=section('전체');
-    if(!cloud.leaderboard||!signIn.user){all.append(h('p','pr-empty','로그인하면 등록'));return;}
-    const wait=h('p','pr-empty','불러오는 중');all.append(wait);
-    cloud.leaderboard().then(r=>{wait.remove();for(const [i,e] of (r?.top||[]).entries())all.append(row(i+1,e.name+' · '+label(e),Number(e.best).toLocaleString('ko-KR'),e.me));if(r?.mine)all.append(row(r.mine.rank,'나',Number(r.mine.best).toLocaleString('ko-KR'),true));}).catch(()=>{wait.textContent='불러오기 실패';});
+    const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'');
+    const tabs=h('div','pr-tabs'),body=h('div','pr-body');content.append(tabs,body);
+    const face=talent=>{const f=h('img','pr-face');f.src=B_MANIFEST[heroKey(talent)]||'';f.alt='';f.decoding='async';return f;};
+    const podium=list=>{const pod=h('div','pr-podium');for(const place of [2,1,3]){const e=list[place-1],col=h('div','pr-step p'+place);
+        const ring=h('span','pr-ring');if(e)ring.append(face(e.talent));else ring.append(h('span','pr-empty-face','?'));ring.append(h('span','pr-medal',String(place)));
+        col.append(ring,h('span','pr-who',e?e.name:'—'),h('strong','pr-pts',e?Number(e.score).toLocaleString('ko-KR'):''),h('span','pr-base',''));pod.append(col);}return pod;};
+    const rows=(list,from)=>{const box=h('div','pr-rows');list.slice(from).forEach((e,i)=>{const r=h('div','pr-row'+(e.me?' me':''));r.append(h('span','pr-no',String(from+i+1)),face(e.talent),h('span','pr-name',e.name),h('strong','pr-score',Number(e.score).toLocaleString('ko-KR')));box.append(r);});return box;};
+    const pin=(text,score)=>{const b=h('div','pr-pin');b.append(h('span','pr-pin-label',text),h('strong','pr-score',score));return b;};
+    const showRank=()=>{body.replaceChildren();const seg=h('div','pr-seg');body.append(seg);const view=h('div','pr-view');body.append(view);
+      const mineList=localScores().slice(0,10).map(e=>({name:label(e),score:e.score,talent:e.talent}));
+      const showMine=()=>{view.replaceChildren(podium(mineList),rows(mineList,3));if(!mineList.length)view.append(h('p','pr-empty','첫 여정을 끝내면 기록돼요'));view.append(pin('내 최고',mineList[0]?Number(mineList[0].score).toLocaleString('ko-KR'):'—'));};
+      const showAll=()=>{view.replaceChildren();if(!cloud.leaderboard||!signIn.user){view.append(podium([]),h('p','pr-empty','로그인하면 참여'),pin('내 순위','—'));return;}
+        const wait=h('p','pr-empty','불러오는 중');view.append(wait);cloud.leaderboard().then(r=>{const top=(r?.top||[]).map(e=>({name:e.name,score:e.best,talent:e.talent,me:e.me}));view.replaceChildren(podium(top),rows(top,3),pin(r?.mine?'내 순위 '+r.mine.rank+'위':'내 순위',r?.mine?Number(r.mine.best).toLocaleString('ko-KR'):'—'));}).catch(()=>{wait.textContent='불러오기 실패';});};
+      for(const [name,run] of [['전체',showAll],['내 기록',showMine]]){const b=button(name,'pr-seg-btn',()=>{for(const x of seg.children)x.dataset.on=String(x===b);run();});seg.append(b);}
+      seg.firstChild.dataset.on='true';showAll();};
+    const showBadges=()=>{body.replaceChildren();const held=heldAchievements();const head=h('div','pr-ach-head');head.append(h('span','','모은 업적'),h('strong','',held.length+' / '+ACHIEVEMENTS.length));const bar=h('div','pr-bar'),fill=h('span','pr-fill');fill.style.width=Math.round(100*held.length/Math.max(1,ACHIEVEMENTS.length))+'%';bar.append(fill);
+      const g=h('div','pr-badges');for(const x of ACHIEVEMENTS){const on=held.includes(x.id),b=h('div','pr-badge'+(on?' on':''));const m=h('span','pr-badge-pic');m.append(icon(on?'check':'lock'));b.append(m,h('span','pr-badge-name',x.name),h('span','pr-badge-gem','보석 '+x.gems));b.dataset.tip='note';b.dataset.tipText=x.name+'\n'+(on?'달성 · ':'')+'보석 '+x.gems;g.append(b);}
+      body.append(head,bar,g);};
+    for(const [name,run] of [['랭킹',showRank],['업적',showBadges]]){const b=button(name,'pr-tab',()=>{for(const x of tabs.children)x.dataset.on=String(x===b);run();});tabs.append(b);}
+    tabs.firstChild.dataset.on='true';showRank();
     return;}
   // Achievements earned at endings on this device (gems for them are paid in the app).
   const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
