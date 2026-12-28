@@ -25,6 +25,7 @@ jobs:
           VIEWPORTS: '360x640 412x800 390x844'
           LOOKS: ''
           TALENT: mage
+          PLAIN: ${{ contains(github.ref_name, 'plain') && '1' || '' }}
       - if: always()
         run: |
           rm -rf /tmp/v && cp -r screens /tmp/v && cd /tmp/v

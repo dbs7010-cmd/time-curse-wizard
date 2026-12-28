@@ -34,6 +34,8 @@ import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 // 2026-12-16 (user phone: "규격박살"): the painting height comes from --frame (viewport minus the panel)
 // while the panel sits at the bottom of the real layout box. In the Android WebView 100dvh and the
 // layout box did not agree, so the painting ran over the enemy's tell. Measure the box itself.
+// 2026-12-29 시안 (1.0.27 폰 피드백 '정리'): ?plain=1 or tcw.plain shows the simpler layout for a before/after look.
+const plainUI=(()=>{try{return new URLSearchParams(location.search).has('plain')||localStorage.getItem('tcw.plain')==='1';}catch{return false;}})();document.body.dataset.plain=String(plainUI);
 {const setAppH=()=>document.documentElement.style.setProperty('--app-h',document.documentElement.clientHeight+'px');setAppH();addEventListener('resize',setAppH);visualViewport?.addEventListener('resize',setAppH);}
 
 const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
@@ -188,7 +190,7 @@ if(journeyMode){
   $('#settings-open').before(bagButton);
   // Bottom tabs: shop, what I carry, settings (2026-12-26 사용자 '4개로 줄여': the battle log moved into 정보; 2026-12-28 "A 양피지" 정리: 안내 moved into 설정). They replace the small header icons.
   const bar=$('#tabbar');
-  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}],['settings','설정','settings',()=>$('#settings-open').click()]]){
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}if(plainUI){const row=h('div','info-links');const log=button('전투 기록','text-button info-log',()=>showHistory());log.id='info-log';const rank=button('랭킹','text-button info-rank',()=>showRanking());rank.id='info-rank';row.append(log,rank);c.append(row);}else{const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}}],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }
@@ -456,6 +458,8 @@ function renderActions(){
     // In battle a skill is just its icon: uses left as a corner badge, cooldown as a dark veil.
     // The name stays in aria-label/title; holding the button opens the full description.
     action.append(emblem);
+    // 2026-12-29 시안 (user: 뭐가 기본공격인지): the free basic attack carries a 기본 tag.
+    if(plainUI&&id===talentOf(state).start)action.append(h('span','basic-tag','기본'));
     const sand=sandCostFor(state,id);if(sandCost(id)){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':'')+(sandFlow(state,id)?' flow':''));const mini=h('img','sand-mini');mini.src=SAND_ART;mini.alt='';badge.append(mini,h('span','',sandShort(state,id)?'체력':String(sand)));action.append(badge);}
     // Spellblade 시안: each button says which side it strikes from, so 검↔마법 switches are readable.
     if(rotates(state.talent)&&data.kind){const k=data.alternate?(state.battle.lastKind==='magic'?'blade':'magic'):data.kind;action.append(h('span','skill-badge role-badge kind-'+k,k==='magic'?'마법':'검'));}
@@ -956,24 +960,31 @@ function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600,rule=null){
   close.held=held;return close;
 }
 function resumeJourney(){if(busy||!state)return;menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);render();$('#game').scrollIntoView({behavior:'instant',block:'start'});}
-$('#history-open').onclick=()=>{
+function showHistory(){
   const content=dialog('전투 기록');
   if(!history.length&&state?.battle?.log.length){for(const line of state.battle.log)content.append(h('p','history-line',line));}
   else if(!history.length)content.append(h('p','','아직 행동 없음'));
   for(const entry of history){content.append(h('p','history-line','T'+entry.turn+' · '+entry.lines.map(line=>line.text).join(' / ')));}
+  // 2026-12-29 시안 (user: 랭킹은 겨우 찾았는데 텍스트 떡칠): the battle log stays alone; 랭킹 has its own window.
+  if(plainUI)return;
+  rankInto(content);
+}
+$('#history-open').onclick=()=>showHistory();
+function showRanking(){rankInto(dialog('랭킹'));}
+function rankInto(content){
   // Achievements earned at endings on this device (gems for them are paid in the app).
   const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
-  for(const a of ACHIEVEMENTS){const chip=h('span','achievement-chip'+(held.includes(a.id)?' on':''),a.name);chip.dataset.tip=a.name;chip.dataset.tipText='보석 '+a.gems;box.append(chip);}
+  if(!plainUI)for(const a of ACHIEVEMENTS){const chip=h('span','achievement-chip'+(held.includes(a.id)?' on':''),a.name);chip.dataset.tip=a.name;chip.dataset.tipText='보석 '+a.gems;box.append(chip);}
   content.append(box);
   // Ranking: this device's best runs, and the shared ranking when signed in to the app.
-  const rank=h('div','rank-list');rank.append(h('p','achievement-head','랭킹'));content.append(rank);
+  const rank=h('div','rank-list');if(!plainUI)rank.append(h('p','achievement-head','랭킹'));content.append(rank);
   const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'')+(e.part===2?' · 2부':'');
   const mine=localScores().slice(0,5);const local=h('div','rank-group');local.append(h('p','rank-sub','내 최고 기록'));
   if(!mine.length)local.append(h('p','rank-empty','기록 없음'));
   mine.forEach((e,i)=>{const row=h('p','rank-row');row.append(h('span','rank-no',String(i+1)),h('span','rank-name',label(e)+(e.ended?' · 엔딩':'')),h('strong','rank-score',e.score.toLocaleString('ko-KR')));local.append(row);});
   rank.append(local);
   const shared=h('div','rank-group');shared.append(h('p','rank-sub','전체 랭킹'));rank.append(shared);
-  if(!cloud.leaderboard||!signIn.user)shared.append(h('p','rank-empty','앱 로그인 시 전체 랭킹 등록'));
+  if(!cloud.leaderboard||!signIn.user)shared.append(h('p','rank-empty',plainUI?'로그인하면 등록':'앱 로그인 시 전체 랭킹 등록'));
   else{const wait=h('p','rank-empty','불러오는 중…');shared.append(wait);cloud.leaderboard().then(r=>{wait.remove();
     for(const [i,e] of (r?.top||[]).entries()){const row=h('p','rank-row'+(e.me?' me':''));row.append(h('span','rank-no',String(i+1)),h('span','rank-name',e.name+' · '+label(e)),h('strong','rank-score',Number(e.best).toLocaleString('ko-KR')));shared.append(row);}
     if(r?.mine)shared.append(h('p','rank-mine','내 순위 '+r.mine.rank+'위 · '+Number(r.mine.best).toLocaleString('ko-KR')+'점'));

@@ -2,7 +2,7 @@
 // Plays trial/play.html with visible buttons and saves a picture and the visible text of each screen.
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
-const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'screens',PLAY=ROOT+'/trial/play.html?debug=1'+(process.env.LOOK?'&look='+process.env.LOOK:'');
+const ROOT=process.env.APP_URL||'http://127.0.0.1:3001',OUT=process.env.OUT||'screens',PLAY=ROOT+'/trial/play.html?debug=1'+(process.env.LOOK?'&look='+process.env.LOOK:'')+(process.env.PLAIN?'&plain=1':'');
 const [VW,VH]=(process.env.VIEWPORT||'390x844').split('x').map(Number);
 await mkdir(OUT,{recursive:true});
 const browser=await chromium.launch(),report={screens:[],errors:[]};
@@ -45,7 +45,8 @@ async function tab(page,id,name){const ok=await page.evaluate(id=>{const t=docum
   // 2026-12-29: a long press on a chip in 캐릭터 정보 opens its note on top; closing it leaves the info open.
   if(id==='bag'&&await page.locator('#details .info-chip').count()){const chip=page.locator('#details .info-chip').first();const b=await chip.boundingBox();if(b){await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(700);await page.mouse.up();await page.waitForTimeout(300);
     await shot(page,name+'-tip','long press on a chip');await page.locator('#tip-close').click().catch(()=>{});await page.waitForTimeout(250);const still=await page.evaluate(()=>document.querySelector('#details')?.open&&!document.querySelector('#tip')?.open);await shot(page,name+'-after-tip','info still open: '+still);}}
-  if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');}
+  if(id==='bag'&&await page.locator('#info-log').count()){await page.locator('#info-log').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-log','battle log from info');
+    if(process.env.PLAIN){await page.evaluate(()=>{document.querySelector('#details')?.close();document.querySelector('#tabbar [data-tab="bag"]')?.click();});await page.waitForTimeout(400);if(await page.locator('#info-rank').count()){await page.locator('#info-rank').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,name+'-rank','ranking from info');}}}
   if(id==='settings'&&await page.locator('#settings-help').count()){await page.locator('#settings-help').click().catch(()=>{});await page.waitForTimeout(300);await shot(page,'43-settings-help','guide from settings');}
   await page.evaluate(()=>{const d=document.querySelector('#details');if(d?.open)d.close();});await page.waitForTimeout(200);}
 try{

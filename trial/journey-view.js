@@ -269,6 +269,18 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
     }
     content.prepend(card);content.append(grid);
     const chips=(title,items)=>{if(!items.length)return;const row=h('div','info-chips');for(const [text,cls,tip,tipText] of items){const c=h('span','info-chip'+(cls?' '+cls:''),text);if(tip)c.dataset.tip=tip;if(tipText){c.dataset.tip=c.dataset.tip||'note';c.dataset.tipText=tipText;}row.append(c);}content.append(h('p','info-section',title),row);};
+    // 2026-12-29 시안 (user: 조합에다가 능력에다가 이것저것 늘어놓으니까 조잡하고 복잡하고): one row of
+    // what the hero has (방어, 자세, 능력, 켜진 조합); the omen is a line under the class.
+    if(document.body.dataset.plain==='true'){
+      const o=OMENS[state.omen];if(o){const omen=h('span','info-omen',o.name);omen.dataset.tip='note';omen.dataset.tipText=o.name+'\n'+o.good+' · '+o.bad;side.querySelector('.info-class')?.after(omen);}
+      const g=guardOf(state),st=stanceOf(state);
+      chips('능력',[[g.name,'core','',g.name+'\n'+g.text],...(st?[[st.name,'on','',st.name+'\n'+st.text]]:[]),
+        ...Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]),
+        ...combosOf(state.talent).filter(c=>hasCombo(state,c.id)).map(c=>[c.name,'on combo','',c.name+'\n'+c.text])]);
+      const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
+      chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','',BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text]));
+      return;
+    }
     {const o=OMENS[state.omen];if(o)chips('징조',[[o.name,'on','',o.name+'\n좋은 점: '+o.good+'\n나쁜 점: '+o.bad]]);}
     {const g=guardOf(state),st=stanceOf(state);chips('방어',[[g.name,'core','',g.name+'\n'+g.text],...(st?[[st.name,'on','',st.name+'\n'+st.text]]:[])]);}
     chips('능력',Object.entries(state.build.passives).sort((a,b)=>(SKILLS[b[0]].core?1:0)-(SKILLS[a[0]].core?1:0)||b[1]-a[1]).map(([id,level])=>[SKILLS[id].name+' '+level,SKILLS[id].core?'core':'',id]));
