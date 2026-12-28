@@ -177,7 +177,7 @@ function showBossInfo(){
 // window on top, so the window under it (캐릭터 정보, 상점) stays where it was.
 let tipMode=false;
 if($('#tip')){$('#tip-close').onclick=()=>$('#tip').close();$('#tip').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close();});}
-function dialog(title){if(tipMode&&$('#tip')){$('#tip-title').textContent=title;$('#tip-content').replaceChildren();$('#tip').showModal();return $('#tip-content');}$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#details').showModal();return $('#dialog-content');}
+function dialog(title){if(tipMode&&$('#tip')){$('#tip-title').textContent=title;$('#tip-content').replaceChildren();$('#tip').showModal();return $('#tip-content');}$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren();$('#dialog-content').className='';$('#details').showModal();return $('#dialog-content');}
 $('#dialog-close').onclick=()=>$('#details').close();
 $('#details').onclick=event=>{if(event.target===$('#details')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}};
 $('#settings-open').replaceChildren(icon('settings'));
@@ -190,7 +190,7 @@ if(journeyMode){
   $('#settings-open').before(bagButton);
   // Bottom tabs: shop, what I carry, settings (2026-12-26 사용자 '4개로 줄여': the battle log moved into 정보; 2026-12-28 "A 양피지" 정리: 안내 moved into 설정). They replace the small header icons.
   const bar=$('#tabbar');
-  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}if(plainUI){const row=h('div','info-links');const log=button('전투 기록','text-button info-log',()=>showHistory());log.id='info-log';const rank=button('랭킹','text-button info-rank',()=>showRanking());rank.id='info-rank';row.append(log,rank);c.append(row);}else{const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}}],['settings','설정','settings',()=>$('#settings-open').click()]]){
+  for(const [id,label,symbol,run] of [['shop','상점','coin',()=>shop.show()],['bag','정보','book',()=>{const c=dialog('캐릭터 정보');if(plainUI){if(state)plainInfo(c);return;}if(state){journeyViews.bag(c);const at=c.querySelector('.info-stats');const t=h('p','info-section','기술'),bar=slotBar(state);if(at)at.after(t,bar);else c.append(t,bar);}if(plainUI){const row=h('div','info-links');const log=button('전투 기록','text-button info-log',()=>showHistory());log.id='info-log';const rank=button('랭킹','text-button info-rank',()=>showRanking());rank.id='info-rank';row.append(log,rank);c.append(row);}else{const log=button('기록 · 업적 · 랭킹','text-button info-log',()=>$('#history-open').click());log.id='info-log';c.append(log);}}],['settings','설정','settings',()=>$('#settings-open').click()]]){
     const tab=button('','tab',run);tab.dataset.tab=id;tab.append(icon(symbol),h('span','',label));bar.append(tab);
   }
 }
@@ -633,6 +633,34 @@ function terseCopy(text){
   const parts=String(text).split(' · ').filter(part=>/[0-9%]/.test(part)&&!/계절당|대기|횟수|무제한|Lv\./.test(part));
   return parts.slice(0,2).join(' · ');
 }
+// 2026-12-29 시안 v2 (user: 시안 능력 업적랭킹 다시 생각해 텍스트 규격 이미지 맞춰): 캐릭터 정보 is the
+// hero, five numbers, then two rows of the same 52px tiles, 기술 (square paintings) and 능력 (round
+// items), each tile one picture, a level badge and a one-line name. One type scale everywhere:
+// section 12px, name 11.5px, value 16px. The rest of each tile is on long-press.
+function plainInfo(c){
+  const run=state,p=run.player;c.classList.add('pi');
+  const hero=h('div','pi-hero');const face=h('img','pi-face');face.src=B_MANIFEST[heroKey(run.talent)]||'';face.alt='';face.decoding='async';
+  const side=h('div','pi-side');const top=h('div','pi-line');top.append(h('span','pi-class',TALENTS[run.talent].name+' · Lv.'+p.level));
+  const o=OMENS[run.omen];if(o){const omen=h('span','pi-omen',o.name);omen.dataset.tip='note';omen.dataset.tipText=o.name+'\n'+o.good+' · '+o.bad;top.append(omen);}
+  const bar=(cls,v,max,label)=>{const b=h('div','pi-bar '+cls),f=h('span','pi-fill');f.style.width=Math.round(100*v/Math.max(1,max))+'%';b.append(f,h('span','pi-bar-text',label+' '+v+' / '+max));return b;};
+  const sand=run.supplies?.sand??sandMax(run);side.append(top,bar('hp',p.hp,p.maxHp,'체력'),bar('sand',sand,sandMax(run),'모래'));hero.append(face,side);c.append(hero);
+  const precision=5*(run.build.passives.precision||0),dodge=4*(run.build.passives.evasion||0);
+  const stats=h('div','pi-stats');for(const [label,value,sym] of [['공격',attackOf(run),'sword'],['방어',defenseOf(run),'shield'],['치명',(p.crit+precision)+'%','spark'],['회피',(p.evade+dodge)+'%','wind'],['은화',p.coins,'coin']]){const cell=h('div','pi-stat');cell.append(icon(sym),h('strong','',String(value)),h('span','',label));stats.append(cell);}c.append(stats);
+  const grid=(title,tiles)=>{if(!tiles.length)return;const g=h('div','pi-grid');for(const t of tiles)g.append(t);c.append(h('p','pi-section',title),g);};
+  const tile=(art,name,badge,tipText,tip,cls='')=>{const t=h('div','pi-tile '+cls);const pic=h('span','pi-pic');pic.append(art);if(badge)pic.append(h('span','pi-badge',badge));t.append(pic,h('span','pi-name',name));if(tip)t.dataset.tip=tip;else{t.dataset.tip='note';t.dataset.tipText=tipText;}return t;};
+  const primary=primarySkill(run),order=[primary,'guard',...Object.keys(run.build.actives).filter(id=>id!==primary)];
+  grid('기술',order.filter(id=>SKILLS[id]).slice(0,5).map(id=>tile(skillArt(id==='guard'?guardArtId(run):id,icon(SKILLS[id].icon||'spark'),'pi-art'),id==='guard'?guardOf(run).name:SKILLS[id].name,(()=>{try{return 'Lv'+gradeOf(run,id);}catch{return '';}})(),'',id,id===primary?'basic':'')));
+  const g=guardOf(run),st=stanceOf(run);const medal=sym=>{const m=h('span','ability-medal pi-medal');m.append(icon(sym));return m;};
+  const abilities=[
+    ...(st?[tile(medal(st.icon||'shield'),st.name,'자세',st.name+'\n'+st.text,'','stance')]:[]),
+    ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'')),
+    ...combosOfRun(run).map(cb=>tile(medal('spark'),cb.name,'조합',cb.name+'\n'+cb.text,'','combo'))];
+  grid('능력',abilities);
+  const shards=(run.shards||[]).filter(key=>BATTLE_SHARDS[key]);
+  if(shards.length){const row=h('p','pi-shards');row.append(h('span','pi-section-inline','시간의 조각'),...shards.map(key=>{const s=h('span','pi-chip',BATTLE_SHARDS[key].title);s.dataset.tip='note';s.dataset.tipText=BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text;return s;}));c.append(row);}
+  const links=h('div','pi-links');const log=button('','pi-link',()=>showHistory());log.id='info-log';log.append(icon('book'),h('span','','전투 기록'));const rank=button('','pi-link',()=>showRanking());rank.id='info-rank';rank.append(icon('check'),h('span','','업적 · 랭킹'));links.append(log,rank);c.append(links);
+}
+const combosOfRun=run=>Object.entries(COMBOS).filter(([id,cb])=>cb.talent===run.talent&&comboOn(run,id)).map(([id,cb])=>({id,...cb}));
 function slotBar(run,docked=false){
   const box=h('div','slot-bar'+(docked?' slot-dock':''));
   const tile=(id,kind)=>{
@@ -978,8 +1006,22 @@ function showHistory(){
   rankInto(content);
 }
 $('#history-open').onclick=()=>showHistory();
-function showRanking(){rankInto(dialog('랭킹'));}
+function showRanking(){rankInto(dialog('업적 · 랭킹'));}
 function rankInto(content){
+  // 2026-12-29 시안 v2: one bar for 업적, then two lists in the same row format (number · run · score).
+  if(plainUI){content.classList.add('pr');
+    const held=heldAchievements(),total=ACHIEVEMENTS.length,ach=h('div','pr-ach');const head=h('div','pr-row pr-head');head.append(icon('check'),h('span','pr-name','업적'),h('strong','pr-score',held.length+' / '+total));
+    const bar=h('div','pr-bar'),fill=h('span','pr-fill');fill.style.width=Math.round(100*held.length/Math.max(1,total))+'%';bar.append(fill);ach.append(head,bar);ach.dataset.tip='note';ach.dataset.tipText='업적\n'+ACHIEVEMENTS.map(x=>(held.includes(x.id)?'✓ ':'· ')+x.name+' 보석 '+x.gems).join(' / ');content.append(ach);
+    const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'')+(e.part===2?' · 2부':'');
+    const row=(no,name,score,me=false)=>{const r=h('div','pr-row'+(me?' me':''));r.append(h('span','pr-no',String(no)),h('span','pr-name',name),h('strong','pr-score',score));return r;};
+    const section=title=>{const box=h('div','pr-list');box.append(h('p','pi-section',title));content.append(box);return box;};
+    const mine=section('내 기록'),list=localScores().slice(0,5);
+    if(!list.length)mine.append(h('p','pr-empty','아직 없음'));list.forEach((e,i)=>mine.append(row(i+1,label(e)+(e.ended?' · 엔딩':''),e.score.toLocaleString('ko-KR'))));
+    const all=section('전체');
+    if(!cloud.leaderboard||!signIn.user){all.append(h('p','pr-empty','로그인하면 등록'));return;}
+    const wait=h('p','pr-empty','불러오는 중');all.append(wait);
+    cloud.leaderboard().then(r=>{wait.remove();for(const [i,e] of (r?.top||[]).entries())all.append(row(i+1,e.name+' · '+label(e),Number(e.best).toLocaleString('ko-KR'),e.me));if(r?.mine)all.append(row(r.mine.rank,'나',Number(r.mine.best).toLocaleString('ko-KR'),true));}).catch(()=>{wait.textContent='불러오기 실패';});
+    return;}
   // Achievements earned at endings on this device (gems for them are paid in the app).
   const held=heldAchievements(),box=h('div','achievement-list');box.append(h('p','achievement-head','업적 '+held.length+' / '+ACHIEVEMENTS.length));
   if(!plainUI)for(const a of ACHIEVEMENTS){const chip=h('span','achievement-chip'+(held.includes(a.id)?' on':''),a.name);chip.dataset.tip=a.name;chip.dataset.tipText='보석 '+a.gems;box.append(chip);}
