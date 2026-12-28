@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENEMIES } from '../src/content.js';
 import { newRun, step, intent, enemyStats, chapter } from '../src/engine.js';
+import { runRecap } from '../src/recap.js';
 
 // 2026-12-29 (HQ 06:36): each guardian's second act has one habit of its own that asks for a different answer.
 function act2(id,moveName,seed=41,talent='mage'){
@@ -48,4 +49,14 @@ test('여름 · the glare lasts one turn: a guard turn waits it out',()=>{
 test('겨울 · a guard that strikes back shatters the mirror instead of feeding it',()=>{
   let broke=0;for(let seed=41;seed<56;seed++){const g=step(act2('winter','얼음 거울',seed,'guardian'),{type:'battle',id:'guard'}).state;if(g.battle.log.some(l=>l.includes('거울이 깨졌다')))broke++;}
   assert.ok(broke>0,'guardian riposte should shatter the mirror');
+});
+
+test('a fall to a second-act habit names that move and its answer on the recap',()=>{
+  const s=act2('summer','눈부신 정오');const r=runRecap(s,[]);
+  assert.equal(r.hint.move,'눈부신 정오');assert.ok(r.hint.act2);assert.match(r.hint.answer,/^막기 · /);
+});
+
+test('a fall to a burn names the burn and how to avoid it',()=>{
+  const s=act2('summer','날개를 접는다');s.player.hp=3;s.battle.poison=4;s.battle.poisonKind='ember';
+  const r=runRecap(s,[]);assert.equal(r.hint.move,'화상');assert.match(r.hint.answer,/막기/);
 });

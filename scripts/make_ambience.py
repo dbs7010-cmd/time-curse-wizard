@@ -12,6 +12,8 @@ no samples, no recordings, no third-party audio, no paid service.
   guard-block.wav a dull shield thud for a blow that was blocked
   victory.wav     a short rising harp and bell figure for a won fight
   boss-phase.wav  a low rising swell and dark bell when a guardian enters its second act
+  habit-ok.wav    two bright bell notes when a second-act habit is answered
+  habit-fail.wav  a dull falling knock when it is missed
 Each ambience loop is 24 s with a crossfaded seam, so it loops without a click.
 Run: python3 scripts/make_ambience.py   (needs numpy, scipy, ffmpeg)
 """
@@ -159,6 +161,25 @@ def boss_phase():
     return filt(swell*.6+rumble+bell*.8, 'low', 3600)
 
 
+def habit_ok():
+    # Answered: two bright bell notes a fifth apart, a short sparkle.
+    t = np.arange(int(.9*SR))/SR
+    out = np.zeros_like(t)
+    for i, note in enumerate((76, 83)):
+        f = 440*2**((note-69)/12); s = np.clip(t-i*.09, 0, None)
+        out += sum(a*np.sin(2*np.pi*f*r*s)*np.exp(-s*d) for r, a, d in ((1, 1, 4.5), (2.0, .35, 7), (3.01, .15, 9)))*(t >= i*.09)
+    return filt(out, 'low', 7000)
+
+
+def habit_fail():
+    # Missed: a dull low knock that falls a tone, no ring.
+    t = np.arange(int(.7*SR))/SR
+    f = 98*2**(-np.clip(t/.35, 0, 1)*2/12)
+    body = np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*7)
+    knock = filt(noise(.7), 'low', 400)*np.exp(-t*22)*.8
+    return filt(body+knock, 'low', 1800)
+
+
 def normalize(x, level):
     return x/(np.max(np.abs(x))+1e-9)*level
 
@@ -186,11 +207,13 @@ def main():
     write_wav('guard-block', guard_block(), .7)
     write_wav('victory', victory(), .7)
     write_wav('boss-phase', boss_phase(), .75)
+    write_wav('habit-ok', habit_ok(), .6)
+    write_wav('habit-fail', habit_fail(), .7)
     score = OUT/'score.json'
     data = json.loads(score.read_text()) if score.exists() else []
     data = [e for e in data if not e['file'].startswith('amb-')] + meta
     score.write_text(json.dumps(data, ensure_ascii=False, indent=1)+'\n')
-    print('wrote', [m['file'] for m in meta], 'riposte.wav guard-block.wav victory.wav boss-phase.wav')
+    print('wrote', [m['file'] for m in meta], 'riposte.wav guard-block.wav victory.wav boss-phase.wav habit-ok.wav habit-fail.wav')
 
 
 if __name__ == '__main__':

@@ -1,7 +1,8 @@
 // What the death screen says about the run that just ended: how far it got, what felled it, one tell to
 // watch for next time, and how it compares with the best run kept on this device. Pure: it reads the
 // state from just before the fall and the device's score list from before this run was recorded.
-import { chapter, currentNode, enemyStats } from './engine.js';
+import { chapter, currentNode, enemyStats, intent, phaseAt } from './engine.js';
+import { tellTag } from './tells.js';
 import { SEASONS } from './content.js';
 import { scoreParts } from './score.js';
 
@@ -19,7 +20,14 @@ export function runRecap(previous,scoresBefore=[]){
   let killer=null,hint=null;
   if(previous.scene==='battle'&&previous.battle){
     const enemy=(()=>{try{return enemyStats(previous);}catch{return null;}})();
-    if(enemy?.name){killer=enemy.name;const move=dangerMove(enemy);if(move)hint={move:move.name,tell:move.tell,pierce:Boolean(move.pierce)};}
+    if(enemy?.name){killer=enemy.name;
+      // 2026-12-29 (HQ 08:23: 다음 시도에서 바꿀 수 있는 원인): the move that actually landed, and its answer as the tag said it.
+      const b=previous.battle,landed=(()=>{try{return b.telegraphed?intent(previous):null;}catch{return null;}})();
+      // A burn or poison that finishes the hero is the lesson, not the blow: it only sticks when the hit is not guarded.
+      const tick=b.poison>0&&previous.player.hp<=b.poison+Math.max(0,(landed?.damage||0));
+      if(tick&&b.poison>=previous.player.hp)hint={move:b.poisonKind==='ember'?'화상':'독',tell:'',answer:'막기 · 막은 공격은 '+(b.poisonKind==='ember'?'화상':'독')+'이 안 남음',act2:Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId))};
+      else if(landed&&landed.multiplier>0){const tag=tellTag(landed,b.enemyShield);hint={move:landed.name,tell:landed.tell,pierce:Boolean(landed.pierce),answer:tag?tag[0]+' · '+tag[1]:'',act2:Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId))};}
+      else{const move=dangerMove(enemy);if(move)hint={move:move.name,tell:move.tell,pierce:Boolean(move.pierce)};}}
   }
   const total=scoreParts(previous).total;
   const others=(Array.isArray(scoresBefore)?scoresBefore:[]).filter(e=>e&&e.id!==previous.id&&Number.isFinite(e.score));

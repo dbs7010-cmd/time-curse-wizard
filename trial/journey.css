@@ -1481,3 +1481,10 @@ body[data-mode="journey"][data-plain="true"][data-scene="battle"] #settings-open
 body[data-act="2"] :is(#battle-painting,#render-host){animation:act-two .9s ease-out}
 @keyframes act-two{0%{filter:none}25%{filter:brightness(1.35) saturate(1.3)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){body[data-act="2"] :is(#battle-painting,#render-host){animation:none}}
+
+/* 2026-12-29 (HQ 08:23): a second-act habit answered washes the field gold, a missed one red. */
+body[data-habit="ok"] :is(#battle-painting,#render-host){animation:habit-ok .7s ease-out}
+body[data-habit="fail"] :is(#battle-painting,#render-host){animation:habit-fail .7s ease-out}
+@keyframes habit-ok{0%{filter:none}30%{filter:brightness(1.25) sepia(.35) saturate(1.4)}100%{filter:none}}
+@keyframes habit-fail{0%{filter:none}30%{filter:brightness(.8) sepia(.5) hue-rotate(-30deg) saturate(1.8)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){body[data-habit] :is(#battle-painting,#render-host){animation:none}}

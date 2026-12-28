@@ -139,7 +139,7 @@ ENEMIES.winter.phaseTwo=[
  {name:'서리가 맺힌다',multiplier:0,shield:14,preparing:true},
  {name:'얼음을 뚫는 날개',multiplier:2.2,hits:1,heavy:true,pierce:.25},
  {name:'쌍서리 깃',multiplier:.7,hits:2},
- {name:'얼음 거울',multiplier:1,hits:1,frostGuard:2,tag:['맞서기','막으면 갑옷 · 되받기는 깸','open']},
+ {name:'얼음 거울',multiplier:.8,hits:1,frostGuard:2,tag:['맞서기','막으면 갑옷 · 되받기는 깸','open']},
 ];
 
 // 2026-12-15 (user: 보스 패턴 규칙을 알려 줘야): each guardian's habit in one line, shown on

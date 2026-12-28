@@ -125,5 +125,23 @@ try{
     else if(mode==='habit'){await shot(p3,'23-act2-'+id,'second act habit');await perform(p3,{type:'battle',id:ANSWER[id]});await ready(p3);await shot(p3,'24-act2-'+id+'-after','wrong answer '+ANSWER[id]);}
     else{const pick=id==='spring'?ok:RIGHT[id];await perform(p3,{type:'battle',id:pick});await ready(p3);await shot(p3,'25-act2-'+id+'-right','right answer '+pick);}
     await c3.close();}}
+  // Sound on and off for the habit cues, and the fall recap after a second-act blow (2026-12-29 HQ 08:23).
+  const audioBoss={};
+  for(const mode of ['sound','muted','fall']){const {page:p4,context:c4}=await open(56);
+    await p4.evaluate(async({mode})=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(77,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
+      s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);if(mode==='fall')s.player.hp=2;
+      localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));
+      if(mode==='muted'){const k=J.SPRING_SETTINGS_KEY,v=JSON.parse(localStorage.getItem(k)||'{}');v.muted=true;localStorage.setItem(k,JSON.stringify(v));}},{mode});
+    await p4.reload({waitUntil:'networkidle'});await ready(p4);await p4.locator('#resume-journey').click();await ready(p4);
+    await p4.mouse.click(5,5).catch(()=>{});
+    const before=await p4.evaluate(()=>trialInspection.audio().played);
+    await perform(p4,{type:'battle',id:mode==='fall'?'fireball':'guard'});await ready(p4).catch(()=>{});await p4.waitForTimeout(900);
+    const after=await p4.evaluate(()=>({...trialInspection.audio(),muted:trialInspection.settings().muted}));
+    audioBoss[mode]={muted:after.muted,context:after.state,newSounds:after.played.filter(x=>!before.includes(x)),error:after.error};
+    if(mode==='fall')await shot(p4,'63-death-act2','fall recap after a second-act blow');
+    await c4.close();}
+  {const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio-boss.json',JSON.stringify(audioBoss,null,1));}
 }catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}
 await writeFile(OUT+'/report.json',JSON.stringify(report,null,1));await browser.close();

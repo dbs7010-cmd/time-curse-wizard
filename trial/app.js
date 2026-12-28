@@ -4,6 +4,7 @@ import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
+import { tellTag } from '../src/tells.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
 import { styleOf } from './talent-fx.js';
@@ -388,7 +389,7 @@ function renderLog(lines){
     for(const text of lines.slice(-1))feed.append(h('p','prose-line',text));
     // 2026-12-15 (user: 텍스트에 힌트가 너무 약해): the enemy's move opens with a short tag that says
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
-    if(shown){const move=intent(state),tag=move.tag&&!move.charged?move.tag:move.preparing?['끊기','2번 이상 때리면 끊김','break']:state.battle.enemyShield>0&&!move.heavy?['뚫기','마무리 기술로 껍질 뚫기','pierce']:move.heavy?['막기','방어하면 크게 줄어듦','guard']:move.hits>=3?['연타','막아도 절반만 줄어듦','flurry']:['기회','지금 공격','open'];
+    if(shown){const move=intent(state),tag=tellTag(move,state.battle.enemyShield);
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
@@ -932,7 +933,7 @@ async function act(action){
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
       // 2026-12-29 (민건님 지시): a blocked blow thuds, a counter rings, a won fight has its own figure.
-      const cue=event=>event.type==='habit'?(event.ok?'riposte':'boss-phase'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
@@ -944,6 +945,8 @@ async function act(action){
         if(event.type==='hit'&&event.spell==='corpse'&&event.corpse)corpseCue(event.corpse,'strike');
         if(event.type==='minionHit')corpseCue(event.name,'hurt',event.amount);
         if(effect&&!atImpact)void sound.effect(effect);
+        // A second-act habit answered or missed: a short gold or red wash over the field (none with 움직임 줄이기).
+        if(event.type==='habit'&&!settings.reducedMotion){document.body.dataset.habit=event.ok?'ok':'fail';setTimeout(()=>{delete document.body.dataset.habit;},700);}
         await renderer.event(event,()=>{
           if(atImpact){
             if(effect)void sound.effect(effect);
@@ -961,7 +964,7 @@ async function act(action){
       // second-act card names its new big blow, so the change of habit is seen, not only read in the log.
       if(journeyMode&&result.state.scene==='battle'&&previous.battle&&result.state.battle){const pb=previous.battle,nb=result.state.battle,foe=enemyStats(result.state);
         if(foe.boss&&nb.enemyId===pb.enemyId){const line=phaseAt(nb.enemyId);if(pb.hp>pb.maxHp*line&&nb.hp>0&&nb.hp<=nb.maxHp*line){const habit=(foe.phaseTwo||[]).find(m=>m.tag)||(foe.phaseTwo||[]).find(m=>m.heavy);
-          void sound.effect('boss-phase');document.body.dataset.act='2';const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'tower':chapter(result.state).season,1400,habit?{name:habit.name,text:habit.tag?habit.tag[1]:'큰 공격'}:null,'band');await c.held;c();setTimeout(()=>{delete document.body.dataset.act;},900);}}}
+          void sound.effect('boss-phase');if(!settings.reducedMotion)document.body.dataset.act='2';const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'tower':chapter(result.state).season,1400,habit?{name:habit.name,text:habit.tag?habit.tag[1]:'큰 공격'}:null,'band');await c.held;c();setTimeout(()=>{delete document.body.dataset.act;},900);}}}
     }else{
       for(const event of result.events)if(effectNames[event.type])void sound.effect(effectNames[event.type]);
       if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
