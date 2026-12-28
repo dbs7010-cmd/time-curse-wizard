@@ -1401,3 +1401,6 @@ body[data-mode="journey"][data-plain="true"][data-scene="battle"] #settings-open
 .pr-list{margin-top:4px}
 .pr-list .pr-row+.pr-row{border-top:1px solid #d8b96a22}
 .pr-empty{margin:0;font-size:13px;color:var(--pi-sub)}
+.pi-stat[data-stat="sword"]{--stat:#f08a3c}.pi-stat[data-stat="shield"]{--stat:#f2c94c}.pi-stat[data-stat="spark"]{--stat:#e5534b}.pi-stat[data-stat="wind"]{--stat:#5fcf7a}.pi-stat[data-stat="coin"]{--stat:#cfd6dc}
+.pi-stat svg{color:var(--stat);fill:var(--stat);stroke:var(--stat)}
+.pi-stat strong{color:var(--stat)}
