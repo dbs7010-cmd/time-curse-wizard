@@ -2,7 +2,8 @@ const MUSIC = new Set(['title','spring','summer','autumn','winter','battle','bos
 // LAME puts 1105 samples of silence (at the 32 kHz the score is rendered in) before the music.
 // Decoders that ignore the gapless header keep it, which left a short gap and click at every loop.
 const MP3_DELAY = 1105/32000;
-const SFX = new Set(['tap','choice','cast','blade-cast','blade-hit','foe-blade','foe-mage','foe-guard','foe-necro','foe-alch','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus','cast-mage','cast-guard','cast-necro','cast-alch','sfx-fire','sfx-ice','sfx-shatter','sfx-arcane','sfx-rune','sfx-bash','sfx-charge','sfx-thorn','sfx-bone','sfx-dark','sfx-wisp','sfx-zap','sfx-venom','sfx-blast','sfx-combo']);
+const AMBIENCE = new Set(['spring','summer','autumn','winter']);
+const SFX = new Set(['riposte','guard-block','victory','tap','choice','cast','blade-cast','blade-hit','foe-blade','foe-mage','foe-guard','foe-necro','foe-alch','impact','enemy-hit','player-hit','reward','upgrade','boss-intro','death-sfx','rewind','heal','guard','focus','cast-mage','cast-guard','cast-necro','cast-alch','sfx-fire','sfx-ice','sfx-shatter','sfx-arcane','sfx-rune','sfx-bash','sfx-charge','sfx-thorn','sfx-bone','sfx-dark','sfx-wisp','sfx-zap','sfx-venom','sfx-blast','sfx-combo']);
 export class Soundscape {
   constructor(settings) { this.settings = settings; this.context = null; this.buffers = new Map(); this.loading = new Map(); this.current = null; this.desired = 'title'; this.generation = 0; this.played = new Set(); this.error = null; }
   async unlock() {
@@ -13,10 +14,12 @@ export class Soundscape {
         this.context = new Context();
         this.musicGain = this.context.createGain(); this.musicGain.connect(this.context.destination);
         this.fxGain = this.context.createGain(); this.fxGain.connect(this.context.destination);
+        this.ambGain = this.context.createGain(); this.ambGain.connect(this.context.destination);
         this.update(this.settings);
       }
       await this.context.resume();
       this.change(this.desired);
+      if (this.ambDesired) this.ambient(this.ambDesired);
       return this.context.state === 'running';
     } catch (error) { this.error = error.message; return false; }
   }
@@ -26,6 +29,7 @@ export class Soundscape {
     const now = this.context.currentTime;
     this.musicGain.gain.setTargetAtTime(settings.muted ? 0 : settings.music,now,.08);
     this.fxGain.gain.setTargetAtTime(settings.muted ? 0 : settings.effects,now,.04);
+    this.ambGain.gain.setTargetAtTime(settings.muted ? 0 : (settings.ambience ?? .5)*.35,now,.2);
   }
   async loopLengths() {
     if (!this.loopTable) this.loopTable = fetch(new URL('../assets/audio/score.json',import.meta.url)).then(r=>r.ok?r.json():[]).then(list=>new Map(list.filter(e=>e.loop).map(e=>[e.file.replace(/\.mp3$/,''),e.seconds]))).catch(()=>new Map());
@@ -69,6 +73,26 @@ export class Soundscape {
       const current = {name,source,gain,ended:false};
       source.onended = () => { current.ended = true; source.disconnect(); gain.disconnect(); };
       source.start(0,offset); this.current = current; this.played.add(name);
+    } catch (error) { this.error = error.message; }
+  }
+  // 2026-12-29 (민건님 지시: 계절 환경음): a quiet season bed under the music, on its own switch.
+  async ambient(season) {
+    const name = AMBIENCE.has(season) ? season : null;
+    this.ambDesired = name;
+    if (!this.context || this.amb?.name === name) return;
+    const now = this.context.currentTime;
+    if (this.amb) { const old = this.amb; old.gain.gain.setTargetAtTime(0,now,.4); try { old.source.stop(now+2); } catch (_) {} this.amb = null; }
+    if (!name) return;
+    try {
+      const buffer = await this.buffer('amb-'+name,'music');
+      if (this.ambDesired !== name || this.amb) return;
+      const source = this.context.createBufferSource(), gain = this.context.createGain();
+      source.buffer = buffer; source.loop = true;
+      const offset = buffer.duration - 24 > .02 ? MP3_DELAY : 0; source.loopStart = offset; source.loopEnd = Math.min(buffer.duration, offset+24);
+      source.connect(gain); gain.connect(this.ambGain);
+      const t = this.context.currentTime; gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(1,t+1.5);
+      this.amb = {name,source,gain}; source.onended = () => { source.disconnect(); gain.disconnect(); };
+      source.start(0,offset); this.played.add('amb-'+name);
     } catch (error) { this.error = error.message; }
   }
   // A soft typewriter key: a few milliseconds of band-passed noise, synthesized, no file to load.

@@ -94,7 +94,7 @@ function icon(name,glyph=false){
 }
 // 2026-12-28 (사용자 "A 양피지"): parchment and gold is the look. ?look=none shows the old one and ?look=b the other draft, for comparison only.
 {const look=new URL(location.href).searchParams.get('look');document.body.dataset.look=look==='none'?'':look==='b'?'b':'a';}
-const settings={muted:false,music:.16,effects:.45,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
+const settings={muted:false,music:.16,effects:.45,ambience:.5,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
 let restored=null;
 if(journeyMode&&!demoMode)try{
   const raw=localStorage.getItem(SPRING_SAVE_KEY);restored=decodeSpringSave(raw);
@@ -102,7 +102,7 @@ if(journeyMode&&!demoMode)try{
   const saved=JSON.parse(localStorage.getItem(SPRING_SETTINGS_KEY));
   for(const key of ['muted','reducedMotion','fast'])if(typeof saved?.[key]==='boolean')settings[key]=saved[key];
   for(const key of ['music','effects'])if(typeof saved?.[key]==='number'&&saved[key]>=0&&saved[key]<=1)settings[key]=saved[key];
-  for(const key of ['music','effects'])if(typeof saved?.[key]==='number')settings[key]=Math.min(1,Math.max(0,saved[key]));
+  for(const key of ['music','effects','ambience'])if(typeof saved?.[key]==='number')settings[key]=Math.min(1,Math.max(0,saved[key]));
 }catch{}
 const sound=new Soundscape(settings);
 const commerce=new CommerceServices(nativeServices());
@@ -793,6 +793,8 @@ function render(){
   if(journeyMode&&paintingReady)renderer.statusAura?.(!menu&&state?.scene==='battle'?enemyStatuses(state).map(st=>st.id):[]);
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
+  // 2026-12-29: the season's ambience under everything but the title and the death screen.
+  if(journeyMode)void sound.ambient(menu||!state||['death','finale','threshold'].includes(state.scene)?null:chapter(state).season);
 }
 function compactResult(events,id,move,striking=true){
   const outgoing=events.filter(e=>e.type==='hit'&&e.target==='enemy').reduce((sum,e)=>sum+e.amount,0);
@@ -811,7 +813,7 @@ function statusGains(before,after){
   if(before?.battle&&after?.battle){diff(enemyStatuses(before),enemyStatuses(after),'enemy',['burn','toxin','curse','chill','frozen','weaken','reagent']);diff(heroStatuses(before),heroStatuses(after),'hero',['charge','stack','thorns','evade']);}
   return gains;
 }
-const effectNames={fallen:'death-sfx',revive:'heal',cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'reward',boss:'boss-intro'};
+const effectNames={fallen:'death-sfx',revive:'heal',cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'victory',boss:'boss-intro'};
 // 2026-12-15 (user): a fallen hero rises with an ad or gems, twice a run; the pass needs neither.
 let fallenShown=null;
 function renderFallen(panel){
@@ -888,7 +890,8 @@ async function act(action){
       renderLog([{icon:SKILLS[action.id]?.icon||actionIcons[action.id],text:action.id==='guard'?guardOf(state).name:SKILLS[action.id]?.name||actionNames[action.id]}]);
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
-      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'?'player-hit':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      // 2026-12-29 (민건님 지시): a blocked blow thuds, a counter rings, a won fight has its own figure.
+      const cue=event=>event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
@@ -1003,6 +1006,7 @@ $('#settings-open').onclick=()=>{
     const state=h('span','setting-state');b.append(h('span','setting-name',name),state);const paint=()=>{const v=get();state.textContent=v?on:off;b.dataset.on=String(v);b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',name+' '+(v?on:off));};paint();list.append(b);return b;};
   toggle('배경음악',()=>settings.music>0,on=>{settings.music=on?.16:0;if(on)settings.muted=false;});
   toggle('효과음',()=>settings.effects>0,on=>{settings.effects=on?.45:0;if(on)settings.muted=false;});
+  toggle('환경음',()=>(settings.ambience??.5)>0,on=>{settings.ambience=on?.5:0;if(on)settings.muted=false;});
   toggle('전투 속도',()=>settings.fast,on=>{settings.fast=on;},'빠름','보통');
   toggle('움직임 줄이기',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
   {const help=row('안내',()=>{$('#details').close();showHelp();});help.id='settings-help';}

@@ -74,6 +74,8 @@ try{
     if(s.scene==='battle'&&!seen.has('ult')&&(s.battle?.ult||0)>=5&&(s.supplies?.sand??0)>=4){seen.add('ult');await shot(page,'19-battle-ult');}
     const a=await policy(page,s);if(a.type==='giveUp')break;await perform(page,a);}
   try{const t=await page.evaluate(()=>window.tcwTelemetry?.export());if(t){const fs=await import('node:fs');fs.writeFileSync(OUT+'/telemetry.json',JSON.stringify(t,null,1));}}catch(e){console.log('telemetry export',e.message);}
+  // 2026-12-29: which sounds really played in this run (ambience, music, effects), as evidence.
+  try{const a=await page.evaluate(()=>window.trialInspection?.audio?.());if(a){const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio.json',JSON.stringify(a,null,1));}}catch(e){console.log('audio',e.message);}
   const s=await state(page);await shot(page,'50-end-'+(s?.scene||'none'));
   // A fall: hardest level, attack only, then the fallen window and the death screen.
   const {page:p2}=await open(99);
