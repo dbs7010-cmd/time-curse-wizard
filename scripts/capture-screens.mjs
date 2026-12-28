@@ -108,5 +108,21 @@ try{
     let a=await policy(p2,st);if(st.scene==='battle'){const atk=await p2.locator('#action-panel [data-skill]:not([disabled])').first();if(await atk.count()){await atk.click();await ready(p2);continue;}}
     if(a.type==='giveUp')break;await perform(p2,a);}
   await p2.waitForTimeout(800);await shot(p2,'62-death');
+  // 2026-12-29 (HQ 06:36): every guardian's second act, opened straight from a save at that guardian:
+  // the strip as it drops past half, its own tagged habit, and what happens after one move.
+  const ANSWER={spring:'guard',summer:'fireball',autumn:'fireball',winter:'guard'};
+  for(const id of ['spring','summer','autumn','winter']){for(const mode of ['cross','habit']){
+    const {page:p3,context:c3}=await open(55);
+    const ok=await p3.evaluate(async({id,mode})=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(77,'mage',2,1);s.stage=C.ROUTE.indexOf(id);for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;if(s.scene!=='battle')return false;
+      s.node=E.chapter(s).nodes.findIndex(n=>n.enemy===id);s.battle.enemyId=id;s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.enemyShield=0;s.battle.telegraphed=true;
+      if(mode==='cross'){s.battle.hp=Math.floor(s.battle.maxHp*.5)+3;s.battle.index=C.ENEMIES[id].pattern.findIndex(m=>!m.preparing&&!m.heavy);}else{s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.index=C.ENEMIES[id].phaseTwo.findIndex(m=>m.tag);}
+      localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:id}));return true;},{id,mode});
+    if(!ok){report.errors.push('no boss save '+id);await c3.close();continue;}
+    await p3.reload({waitUntil:'networkidle'});await ready(p3);await p3.locator('#resume-journey').click();await ready(p3);
+    if(mode==='cross'){const seenCard=p3.waitForFunction(()=>Boolean(document.querySelector('#scene-curtain.on'))&&document.querySelector('#scene-curtain .curtain-eyebrow')?.textContent==='2막',null,{timeout:12000}).then(async()=>{await p3.waitForTimeout(500);await p3.screenshot({path:OUT+'/22-boss-phase-'+id+'.png'});report.screens.push({name:'22-boss-phase-'+id,note:'second act strip',issues:{offscreen:[],clipped:[]}});}).catch(e=>report.errors.push('no strip '+id+' '+e.message));
+      await perform(p3,{type:'battle',id:'fireball'});await seenCard;}
+    else{await shot(p3,'23-act2-'+id,'second act habit');await perform(p3,{type:'battle',id:ANSWER[id]});await ready(p3);await shot(p3,'24-act2-'+id+'-after','after '+ANSWER[id]);}
+    await c3.close();}}
 }catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}
 await writeFile(OUT+'/report.json',JSON.stringify(report,null,1));await browser.close();
