@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyProfile, grant, payDaily, unlockWithGems, spend, adGems, productById, publicProfile, validRunPayload, DAY_MS, AD_GEMS_PER_DAY } from '../rules.js';
+import { emptyProfile, grant, revoke, payDebt, payDaily, unlockWithGems, spend, adGems, productById, publicProfile, validRunPayload, DAY_MS, AD_GEMS_PER_DAY } from '../rules.js';
 const now=Date.UTC(2026,11,13,3);
 test('gem packs, pass and talents grant what the catalog says',()=>{
   let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,530);
@@ -29,4 +29,17 @@ test('gem unlock, refresh spending and ad gems keep their limits',()=>{
 test('public profile hides server fields; journey payload is checked',()=>{
   const out=publicProfile({...emptyProfile(),adCount:3,monthlyPass:{expiresAt:5,lastDaily:2}});assert.equal(out.adCount,undefined);assert.deepEqual(out.monthlyPass,{expiresAt:5});
   assert.equal(validRunPayload('{"format":1,"death":false,"state":{}}'),true);assert.equal(validRunPayload('x'),false);
+});
+
+test('2026-12-29: a refund takes back what the purchase gave; spent gems become a debt paid from later gains',()=>{
+  let p=grant(emptyProfile(),productById('tcw.gems550'),now);assert.equal(p.gems,530);
+  p={...p,gems:p.gems-500};
+  p=revoke(p,productById('tcw.gems550'),now);assert.equal(p.gems,0);assert.equal(p.gemDebt,500);
+  p=payDebt({...p,gems:p.gems+200});assert.equal(p.gems,0);assert.equal(p.gemDebt,300);
+  p=payDebt({...p,gems:p.gems+400});assert.equal(p.gems,100);assert.equal(p.gemDebt,0);
+  let t=grant(emptyProfile(),productById('tcw.talent.necromancer'),now);t=revoke(t,productById('tcw.talent.necromancer'),now);
+  assert.ok(!t.unlockedTalents.includes('necromancer'));assert.ok(t.unlockedTalents.includes('mage')&&t.unlockedTalents.includes('spellblade'));
+  let pass=grant(emptyProfile(),productById('tcw.travel30'),now);pass=revoke(pass,productById('tcw.travel30'),now+DAY_MS);
+  assert.equal(pass.monthlyPass.expiresAt,now+DAY_MS,'the pass ends now');assert.equal(pass.gems,0);
+  assert.equal(publicProfile(p).gemDebt,undefined,'the debt is not shown to the app');
 });

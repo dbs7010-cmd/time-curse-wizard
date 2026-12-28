@@ -113,6 +113,10 @@ try{
   const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),SAVE);
   check('A9 the run is saved in the released save format',saved?.format===1);
   await page.screenshot({path:OUT+'/a-end.png'});
+  {const t=await page.evaluate(()=>window.tcwTelemetry?.export());const stages=(t?.events||[]).map(e=>e.stage);
+   check('A11 progress telemetry recorded the run in JSON v1 on this device',t?.schemaVersion===1&&stages.includes('run_start')&&stages.includes('first_battle_start')&&stages.includes('boss_s0_reach'),{count:stages.length,stages:stages.slice(0,12)});
+   const row=await page.evaluate(()=>{const t=document.querySelector('#tabbar [data-tab="settings"]');if(!t)return null;t.click();return Boolean(document.querySelector('#copy-telemetry'));});
+   check('A12 settings offer 기록 복사 for the closed test',row===true,{row});await page.evaluate(()=>document.querySelector('#details')?.close());}
   check('A10 no page errors in the journey',errors.length===0,errors.slice(0,3));
   await context.close();
 }

@@ -2,6 +2,7 @@
 // Clients never write Firestore directly (firestore.rules denies everything); every change goes
 // through these handlers after the Firebase ID token is checked.
 import { onRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -10,7 +11,7 @@ import { createPublicKey, createVerify, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
-import { publicProfile, emptyProfile, productById, grant, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
+import { publicProfile, emptyProfile, productById, grant, revoke, payDebt, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
 import { metricKey, METRIC_BATCH } from './metrics.js';
 import { claimClear, dailyClear } from './achievements.js';
 import { runScore, trackRun, rankCheck } from './score.js';
@@ -38,6 +39,7 @@ async function changeProfile(uid,change){
     const ref=users(uid),snap=await tx.get(ref),now=Date.now();
     let p=payDaily(snap.exists?snap.data():emptyProfile(),now);
     const out=await change(p,tx,now);if(out?.profile)p=out.profile;
+    p=payDebt(p); // a refund's unpaid gems come out of whatever was just gained
     tx.set(ref,{...p,updatedAt:now});
     return {...out,profile:publicProfile(p)};
   });
@@ -204,4 +206,37 @@ export const admobSsv=onRequest({region:REGION,maxInstances:20},async(req,res)=>
     await db.collection('adViews').doc(tx.slice(0,200)).create({uid,placement,used:false,at:FieldValue.serverTimestamp()}).catch(()=>{});
     res.status(200).send('ok');
   }catch(error){console.error(error);res.status(500).send('error');}
+});
+
+// 2026-12-29: refunds. Google Play lists purchases that were refunded or charged back (Voided Purchases
+// API); each one found in our receipts takes back what it granted, once. Apple refunds need App Store
+// Server Notifications and are not handled yet. Runs every 6 hours; the last time read is kept in jobs/voided.
+const receiptRef=key=>db.collection('receipts').doc(key.replace(/\//g,'_').slice(0,1400));
+export async function revokeVoided(list,now=Date.now()){
+  let done=0;
+  for(const v of list||[]){
+    const token=v?.purchaseToken;if(typeof token!=='string'||token.length<10)continue;
+    const ref=receiptRef('g:'+token);
+    const took=await db.runTransaction(async tx=>{
+      const r=await tx.get(ref);if(!r.exists||r.data().refunded)return false;
+      const {uid,productId}=r.data(),product=productById(productId);if(!product||!uid)return false;
+      const uref=users(uid),u=await tx.get(uref);
+      tx.set(uref,{...revoke(u.exists?u.data():emptyProfile(),product,now),updatedAt:now});
+      tx.update(ref,{refunded:true,refundedAt:now});return true;
+    });
+    if(took)done++;
+  }
+  return done;
+}
+export const voidedPurchases=onSchedule({region:REGION,schedule:'every 6 hours',secrets:[PLAY_SERVICE_ACCOUNT]},async()=>{
+  const key=JSON.parse(PLAY_SERVICE_ACCOUNT.value());
+  const client=new google.auth.GoogleAuth({credentials:key,scopes:['https://www.googleapis.com/auth/androidpublisher']});
+  const api=google.androidpublisher({version:'v3',auth:client}),jobRef=db.collection('jobs').doc('voided');
+  const job=await jobRef.get(),since=job.exists?job.data().since:Date.now()-30*864e5;
+  let token,newest=since,count=0;
+  do{const {data}=await api.purchases.voidedpurchases.list({packageName:ANDROID_PACKAGE.value(),startTime:String(since),maxResults:1000,token});
+    const list=data.voidedPurchases||[];count+=await revokeVoided(list);
+    for(const v of list)newest=Math.max(newest,Number(v.voidedTimeMillis)||0);
+    token=data.tokenPagination?.nextPageToken;}while(token);
+  await jobRef.set({since:newest,checkedAt:Date.now(),revoked:count},{merge:true});
 });

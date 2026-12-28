@@ -27,6 +27,19 @@ export function grant(profile,product,now){
   else throw new Error('unknown-product');
   return p;
 }
+// 2026-12-29: a refunded purchase takes back what it gave. Gems already spent become a debt that the
+// next gems the player gains pay first (payDebt), so the balance never shows below zero.
+export function revoke(profile,product,now){
+  const p={...emptyProfile(),...profile,unlockedTalents:[...(profile?.unlockedTalents||FREE_TALENTS)]};
+  const take=n=>{const have=Math.max(0,p.gems||0),t=Math.min(have,n);p.gems=have-t;p.gemDebt=(p.gemDebt||0)+(n-t);};
+  if(product.kind==='gems')take(product.gems+product.bonus);
+  else if(product.kind==='pass'){take(product.gems);if(p.monthlyPass)p.monthlyPass={...p.monthlyPass,expiresAt:Math.max(now,p.monthlyPass.expiresAt-product.days*DAY_MS)};}
+  else if(product.kind==='talents')p.unlockedTalents=p.unlockedTalents.filter(t=>FREE_TALENTS.includes(t)||!product.talents.includes(t));
+  else if(product.kind==='talent'){if(!FREE_TALENTS.includes(product.talent))p.unlockedTalents=p.unlockedTalents.filter(t=>t!==product.talent);}
+  else throw new Error('unknown-product');
+  return p;
+}
+export function payDebt(profile){const d=profile?.gemDebt||0;if(!d||!(profile.gems>0))return profile;const t=Math.min(d,profile.gems);return {...profile,gems:profile.gems-t,gemDebt:d-t};}
 // An active pass pays its daily gems once per Korean day, on the first visit of that day.
 export function payDaily(profile,now){
   const pass=profile.monthlyPass;if(!pass||pass.expiresAt<=now)return profile;

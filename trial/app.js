@@ -981,6 +981,8 @@ $('#settings-open').onclick=()=>{
   toggle('전투 속도',()=>settings.fast,on=>{settings.fast=on;},'빠름','보통');
   toggle('움직임 줄이기',()=>settings.reducedMotion,on=>{settings.reducedMotion=on;if(on)renderer.clear();});
   {const help=row('안내',()=>{$('#details').close();showHelp();});help.id='settings-help';}
+  // 2026-12-29: closed-test QA copies this phone's telemetry (JSON v1) to paste into a chat. Off for the store release.
+  if(TELEMETRY.qaExport&&!demoMode){const copy=row('기록 복사',async b=>{const data=telemetry.export();try{await navigator.clipboard.writeText(JSON.stringify(data));b.textContent='복사됨 · '+data.events.length+'건';}catch{b.textContent='복사 안 됨';}setTimeout(()=>{b.textContent=b.dataset.label;},2000);});copy.id='copy-telemetry';}
   if(journeyMode&&state&&!demoMode){
     list.append(h('p','settings-group','여정'));
     const title=row('처음 화면으로',()=>{menu=true;$('#details').close();render();$('#game').scrollIntoView({behavior:'instant',block:'start'});});title.id='back-to-menu';
