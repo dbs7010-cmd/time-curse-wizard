@@ -674,6 +674,8 @@ function fitFrame(){
   // scrollHeight does not see it: compare the top of the first child with the top of the box too.
   const spill=()=>{const top=box.getBoundingClientRect().top,kids=[...box.children].filter(el=>el.offsetParent!==null&&getComputedStyle(el).position!=='fixed'),first=Math.min(top,...kids.map(el=>el.getBoundingClientRect().top));return Math.max(box.scrollHeight-box.clientHeight,top-first);};
   for(const level of ['1','2','3']){if(spill()<=1)break;document.body.dataset.tight=level;}
+  // Last resort on a short phone: the painting gives up just the missing pixels (never below 170px).
+  {const over=spill();if(over>1){const f=$('#battle-painting').getBoundingClientRect().height;document.body.style.setProperty('--frame',Math.max(170,Math.floor(f-over-4))+'px');}}
   box.scrollTop=0;
 }
 // 2026-12-15 (user: 튜토리얼은 클릭에 따른 상호작용으로 핵심만 딱 하고 사라지게): a coach mark
