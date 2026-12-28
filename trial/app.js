@@ -961,7 +961,7 @@ async function act(action){
       // second-act card names its new big blow, so the change of habit is seen, not only read in the log.
       if(journeyMode&&result.state.scene==='battle'&&previous.battle&&result.state.battle){const pb=previous.battle,nb=result.state.battle,foe=enemyStats(result.state);
         if(foe.boss&&nb.enemyId===pb.enemyId){const line=phaseAt(nb.enemyId);if(pb.hp>pb.maxHp*line&&nb.hp>0&&nb.hp<=nb.maxHp*line){const big=(foe.phaseTwo||[]).find(m=>m.heavy);
-          void sound.effect('boss-phase');const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'winter':chapter(result.state).season,1500,big?{name:'큰 공격',text:big.name}:null);await c.held;}}}
+          void sound.effect('boss-phase');const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'winter':chapter(result.state).season,1500,big?{name:'큰 공격',text:big.name}:null);await c.held;c();}}}
     }else{
       for(const event of result.events)if(effectNames[event.type])void sound.effect(effectNames[event.type]);
       if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
