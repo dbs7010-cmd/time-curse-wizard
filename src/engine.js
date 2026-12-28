@@ -324,7 +324,9 @@ function beginNode(state, events) {
 export const REVIVE={max:2,hp:.25,hard:{4:.15,5:.1,6:.1}};
 export const reviveHp=state=>REVIVE.hard[state?.difficulty]??REVIVE.hp;
 export const revivesLeft=state=>Math.max(0,REVIVE.max-(state?.revives||0));
-function die(state, events) {
+function die(state, events, cause=null) {
+  // 2026-12-29: what felled the hero, for the fall recap (the next move is shown by then).
+  if(state.battle&&cause)state.battle.felled=cause;
   if(state.scene==='battle'&&state.battle&&!state.trial&&revivesLeft(state)>0){
     // The blow that felled the hero still ends the enemy's turn: move on to its next move, so a revived
     // hero does not stand in front of the same blow again (the early return skipped this bookkeeping).
@@ -746,7 +748,7 @@ function battleAction(state, id, events) {
     if(move.edge)b.eLast=move.edge;
     lines.push(foe+josa(foe,'의','의')+' '+move.name+'! '+(corpseTotal&&!total?'시체가 대신 '+corpseTotal+' 피해를 받았다.':total?(guard?'막아 내고 '+total+' 피해만 입었다.':total+' 피해를 입었다.'):'상처 없이 버텼다.'));
     habitTail=habitLine;
-    if (p.hp <= 0) return die(state, events);
+    if (p.hp <= 0) return die(state, events, {kind:'blow',move:move.name});
     if (b.hp <= 0) {win(state,events);return state;}
   }
   b.rally=0;b.boneWall=false;
@@ -758,7 +760,7 @@ function battleAction(state, id, events) {
     const damage = b.poison; p.hp = Math.max(0, p.hp - damage); b.poison--;
     events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, poison: true });
     lines.push((b.poisonKind==='ember'?'화상이 살갗을 태운다. ':'독이 퍼진다. ')+damage+' 피해.');
-    if (p.hp <= 0) return die(state, events);
+    if (p.hp <= 0) return die(state, events, {kind:b.poisonKind==='ember'?'ember':'poison'});
   }
   if (p.regen) heal(p.regen);
   if(hasCombo(state,'deepWall'))gainShield(state,3);
@@ -787,7 +789,7 @@ export function step(previous, action) {
   const state = normalizeRun(previous), events = [];
   state.revision++;
   if(state.battle?.fallen){
-    if(action.type==='revive'){if(revivesLeft(state)<=0)throw new Error('더는 일어설 수 없음');state.revives=(state.revives||0)+1;state.battle.fallen=false;state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*reviveHp(state)));state.lastResult='다시 일어선다.';events.push({type:'revive',hp:state.player.hp,left:revivesLeft(state)});return {state,events};}
+    if(action.type==='revive'){if(revivesLeft(state)<=0)throw new Error('더는 일어설 수 없음');state.revives=(state.revives||0)+1;state.battle.fallen=false;delete state.battle.felled;state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*reviveHp(state)));state.lastResult='다시 일어선다.';events.push({type:'revive',hp:state.player.hp,left:revivesLeft(state)});return {state,events};}
     if(action.type==='giveUp')return {state:dieForGood(state,events),events};
     throw new Error('쓰러짐 · 일어서기 또는 여정 내려놓기');
   }

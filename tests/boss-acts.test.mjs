@@ -65,3 +65,9 @@ test('a blow that alone is enough is the cause, even with a burn on',()=>{
   const s=act2('summer','눈부신 정오');s.player.hp=3;s.battle.poison=4;s.battle.poisonKind='ember';
   assert.equal(runRecap(s,[]).hint.move,'눈부신 정오');
 });
+
+test('after a fall, the recap names the blow that felled the hero, not the next move',()=>{
+  let s=act2('summer','눈부신 정오');s.player.hp=2;
+  s=step(s,{type:'battle',id:'fireball'}).state;assert.ok(s.battle.fallen);
+  const r=runRecap(s,[]);assert.equal(r.hint.move,'눈부신 정오');assert.ok(r.hint.act2);
+});
