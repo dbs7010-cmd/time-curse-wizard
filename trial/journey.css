@@ -1322,3 +1322,4 @@ body[data-mode="journey"] .ult-action{position:relative;min-width:150px;min-heig
   background:linear-gradient(90deg,rgba(196,150,60,.55) calc(var(--fill,0)*100%),rgba(38,30,20,.85) calc(var(--fill,0)*100%))}
 body[data-mode="journey"] .ult-action.ready{background:linear-gradient(180deg,#f2c95a,#b9822b);color:#2a1a08;border-color:#ffe9a3;box-shadow:0 0 14px rgba(255,210,110,.75)}
 body[data-mode="journey"] .ult-action .ult-cost{margin-left:6px;font-size:11px;font-weight:600;opacity:.85}
+body[data-mode="journey"] .skill-badge.role-badge.kind-magic{background:#22304f;color:#d7e3ff;border-color:#7f97d6}

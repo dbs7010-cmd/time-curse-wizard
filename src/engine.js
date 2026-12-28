@@ -1,5 +1,5 @@
 import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
-import { hasLine,linesOf,PATH_STARTS,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
+import { hasLine,linesOf,PATH_STARTS,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,rotates,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
 // A gathered blow lands ×charged unless two blows break it; a shell halves the basic attack.
@@ -495,7 +495,7 @@ function win(state, events) {
 // A combo button shows only while its combo is on and the moment fits.
 export function comboReady(state,id){
   const data=SPELLS[id],b=state.battle;
-  if(b&&data?.ultimate)return ROTATION.on&&data.talent===(state.talent||'mage')&&(b.ult||0)>=ROTATION.ultMax&&(state.supplies?.sand??0)>=ROTATION.ultSand;
+  if(b&&data?.ultimate)return rotates(data.talent)&&data.talent===(state.talent||'mage')&&(b.ult||0)>=ROTATION.ultMax&&(state.supplies?.sand??0)>=ROTATION.ultSand;
   if(!b||data?.type!=='combo'||!hasCombo(state,data.combo))return false;
   if(id==='steamBurst')return b.frozen>0&&b.burn>0&&b.burnTurns>0;
   if(id==='clash')return (b.stack||0)>=8&&Boolean(b.telegraphed)&&Boolean(intent(state).heavy);
@@ -532,12 +532,12 @@ function battleAction(state, id, events) {
     if(b.tired)lines.push(hasLine(state,'corpse')?'시체들이 지쳐 간다.':'망령이 흐려진다.');}
   // 2026-12-28 (user: 마법기사 반복 줄이기): 빛결 베기 turn after turn dulls, 25% each repeat (down to 50%).
   // 방어 in between does not rest the blade: only another attack skill resets the dull edge.
-  if(state.talent==='spellblade'&&!ROTATION.on){const start=talentOf(state).start;b.edgeTired=id===start&&b.lastStrike===start?Math.min(2,(b.edgeTired||0)+1):id===start||id==='guard'||id==='potion'?(b.edgeTired||0)*(id===start?0:1):0;
+  if(state.talent==='spellblade'&&!rotates('spellblade')){const start=talentOf(state).start;b.edgeTired=id===start&&b.lastStrike===start?Math.min(2,(b.edgeTired||0)+1):id===start||id==='guard'||id==='potion'?(b.edgeTired||0)*(id===start?0:1):0;
     if(b.edgeTired&&id===start)lines.push('빛결 베기 반복 · 위력 −'+25*b.edgeTired+'%');}
   let guard = Boolean(b.stanceGuard), skip = Boolean(b.stanceSkip), counter = b.stanceCounter||0;
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
-  if(ROTATION.on&&!quick)b.ult=Math.min(ROTATION.ultMax,(b.ult||0)+1);
+  if(rotates(state.talent)&&!quick){const k=SPELLS[id]?.alternate?(b.lastKind==='magic'?'blade':'magic'):SPELLS[id]?.kind;b.ult=Math.min(ROTATION.ultMax,(b.ult||0)+(k&&b.lastKind&&k!==b.lastKind&&SPELLS[id]?.type==='active'?ROTATION.linkFill:1));}
   const heal = amount => { const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + amount); if (p.hp > before) { events.push({ type: 'heal', amount: p.hp - before, hp: p.hp }); lines.push('체력 '+(p.hp-before)+' 회복'); }
     // 시체 군주: healing beyond full health flows into the raised corpses.
     const spill=Math.floor((amount-(p.hp-before))*TALENT_RULES.throneSpill);if(spill>0&&passiveLevel(state,'corpseThrone')){let mended=0;for(const m of (state.minions||[]).filter(m=>m.hp>0&&m.hp<m.maxHp)){const add=Math.min(m.maxHp-m.hp,spill);m.hp+=add;mended+=add;}if(mended){events.push({type:'minionHeal',amount:mended});lines.push('넘친 생기가 시체를 메운다. '+mended+' 회복.');}} };
@@ -587,7 +587,7 @@ function battleAction(state, id, events) {
       b.ult=0;state.supplies.sand=Math.max(0,state.supplies.sand-ROTATION.ultSand);const atk=attackOf(state),name=SPELLS[id].name;let total=0;
       const hits=(n,each,spell)=>{for(let i=0;i<n;i++){events.push({type:'cast',spell});total+=hurtEnemy(Math.max(1,Math.round(each)),id,false,{pierce:true});if(b.hp<=0)break;}};
       if(id==='ultMage')hits(3,atk*1.35,'comet');
-      if(id==='ultSpellblade'){hits(6,atk*.65,'arcslash');skip=true;}
+      if(id==='ultSpellblade')hits(6,atk*.55,'arcslash');
       if(id==='ultGuardian'){hits(1,atk*2.4,'chargeStrike');guard=true;skip=true;}
       if(id==='ultNecromancer'){hits(3,atk*.9,'boneCharge');for(const m of state.minions||[])if(m.hp>0)m.hp=m.maxHp;}
       if(id==='ultAlchemist'){hits(1,atk*2.9,'detonate');b.toxin=Math.min(30,(b.toxin||0)+8);}

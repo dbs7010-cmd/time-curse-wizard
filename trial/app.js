@@ -2,7 +2,7 @@ import { COMBOS, hasCombo as comboOn, comboOnTake, slotCombos } from '../src/com
 import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { ROTATION, ULTIMATE, roleTag, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
+import { ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -324,7 +324,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
-  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';const word=ROTATION.on?'궁극':'기술';chip.dataset.tipText=ROTATION.on?'궁극 모래\n궁극기 1번 · 모래 '+ROTATION.ultSand+'\n계절·쉼터에서 다시 참':'기술 모래\n기술 · ⧗ 숫자만큼 모래 사용 · 기본 공격·방어는 무료\n모래 없으면 체력 사용 · 계절·쉼터에서 다시 참';chip.setAttribute('aria-label',word+' 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word',ROTATION.on?'궁극':'기술'),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
+  {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';const word=rotates(state.talent)?'궁극':'기술';chip.dataset.tipText=rotates(state.talent)?'궁극 모래\n궁극기 1번 · 모래 '+ROTATION.ultSand+'\n계절·쉼터에서 다시 참':'기술 모래\n기술 · ⧗ 숫자만큼 모래 사용 · 기본 공격·방어는 무료\n모래 없으면 체력 사용 · 계절·쉼터에서 다시 참';chip.setAttribute('aria-label',word+' 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word',word),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
     const herb=button('','herb-chip',()=>act({type:'battle',id:'potion'})),why=actionAvailability(state,'potion');
@@ -444,7 +444,8 @@ function renderActions(){
     // The name stays in aria-label/title; holding the button opens the full description.
     action.append(emblem);
     const sand=sandCostFor(state,id);if(sandCost(id)){const badge=h('span','skill-badge sand-badge'+(sandShort(state,id)?' blood':'')+(sandFlow(state,id)?' flow':''));const mini=h('img','sand-mini');mini.src=SAND_ART;mini.alt='';badge.append(mini,h('span','',sandShort(state,id)?'체력':String(sand)));action.append(badge);}
-    if(ROTATION.on&&id!==TALENTS[state.talent].start)action.append(h('span','skill-badge role-badge',roleTag(id)));
+    // Spellblade 시안: each button says which side it strikes from, so 검↔마법 switches are readable.
+    if(rotates(state.talent)&&data.kind){const k=data.alternate?(state.battle.lastKind==='magic'?'blade':'magic'):data.kind;action.append(h('span','skill-badge role-badge kind-'+k,k==='magic'?'마법':'검'));}
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
@@ -469,9 +470,9 @@ function renderActions(){
   for(let i=free.length;i<3;i++){const empty=h('div','skill-cell empty-slot');empty.setAttribute('aria-label','빈 기술 칸');skills.append(empty);}
   // Combo buttons (combos.js): they appear only while the combo is on and the moment fits.
   // Rotation 시안: the talent's ultimate sits over the skill row, a gauge until it fills.
-  const ult=ROTATION.on&&ULTIMATE[state.talent],ready=comboActions(state).filter(id=>!SKILLS[id].ultimate);
+  const ult=rotates(state.talent)&&ULTIMATE[state.talent],ready=comboActions(state).filter(id=>!SKILLS[id].ultimate);
   if(ult){const row=h('div','combo-actions ult-row'),cell=h('div','skill-cell'),filled=Math.min(ROTATION.ultMax,state.battle.ult||0),on=comboReady(state,ult);
-    const b=button(on?SKILLS[ult].name:'궁극 '+filled+' / '+ROTATION.ultMax,'combo-action ult-action'+(on?' ready':''),()=>act({type:'battle',id:ult}));b.dataset.skill=ult;b.disabled=busy||!on;
+    const b=button(on?SKILLS[ult].name:'검결 '+filled+' / '+ROTATION.ultMax,'combo-action ult-action'+(on?' ready':''),()=>act({type:'battle',id:ult}));b.dataset.skill=ult;b.disabled=busy||!on;
     b.style.setProperty('--fill',String(filled/ROTATION.ultMax));if(on)b.append(h('span','ult-cost','모래 '+ROTATION.ultSand));cell.dataset.tip=ult;cell.append(b);row.append(cell);panel.append(row);}
   if(ready.length){const row=h('div','combo-actions');for(const id of ready){const cell=h('div','skill-cell');const b=button(SKILLS[id].name,'combo-action',()=>act({type:'battle',id}));b.dataset.skill=id;b.disabled=busy;cell.dataset.tip=id;cell.append(b);row.append(cell);}panel.append(row);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
