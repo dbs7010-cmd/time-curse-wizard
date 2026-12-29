@@ -1496,7 +1496,7 @@ body[data-mode="journey"] #turn-log .prose-tell .tell-tag .tell-last{display:blo
 /* 2026-12-29 16:13 (user: 전투 그림이 찌그러지고 작고, 막기 같은 글자는 너무 큼):
    a slimmer battle HUD so the painting gets the height. The hero's name sits in 정보; HP and the
    status chips share one row; the move tag is a small chip on the tell's line; skill tiles are 64px. */
-body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(var(--app-h,100dvh) - 262px),620px)!important}
+body[data-mode="journey"][data-scene="battle"]{--frame:clamp(240px,calc(var(--app-h,100dvh) - 274px),620px)!important}
 body[data-mode="journey"][data-scene="battle"] #player-status{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
 body[data-mode="journey"][data-scene="battle"] #player-status .identity{order:2;flex:none;display:flex!important;margin:0!important;min-width:0}
 body[data-mode="journey"][data-scene="battle"] #player-status .identity h2{display:none!important}
@@ -1508,7 +1508,12 @@ body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell{display:fle
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-tag{grid-row:auto;flex:none;min-width:0;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:700;line-height:1.3}
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell{flex:1;min-width:0;font-size:13.5px!important;line-height:1.35!important;-webkit-line-clamp:2!important}
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint{display:none!important}
-body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:66px!important;max-height:66px!important}
+/* 2026-12-29 17:22 (user: 이번에는 스킬이 찌그러졌네): skill tiles stay square so the art keeps its shape;
+   the row is 78px (60px tile + name), empty slots are the same square, and the painting keeps its gain. */
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:78px!important;max-height:78px!important;align-items:center!important}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell .skill{height:60px!important;width:60px!important;max-width:100%;aspect-ratio:1/1!important;flex:none!important;align-self:center}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-name{width:100%}
+body[data-mode="journey"][data-scene="battle"] .skill-grid .empty-slot{height:60px!important;width:60px!important;max-width:100%;aspect-ratio:1/1!important;padding-bottom:0!important;justify-self:center;align-self:start}
 body[data-mode="journey"] #turn-log .prose-tell .tell-tag .tell-last{font-size:9.5px;margin-top:2px}
 
 .recap-tip{margin:-2px 0 6px;padding:0 10px;font-size:12px;line-height:1.5;color:#cbbd9c}
