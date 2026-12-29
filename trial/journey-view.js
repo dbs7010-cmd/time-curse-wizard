@@ -214,7 +214,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
         if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')+(r.total>0&&r.best>r.total?' · '+(r.best-r.total).toLocaleString('ko-KR')+'점 남음':'')));
         if(box.childElementCount)view.append(box);}}}
     else if(state.scene==='threshold'){
-      view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','돌다리의 아이가 쥐여 준 리본이 손목에서 떨린다. “할머니가 탑 문은 이걸로 연다고 했어요.”'),h('p','','리본을 문고리에 대자 책 네 권이 낮게 문장을 읊고, 탑의 문이 천천히 열린다.'));
+      view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'));{const tp=h('div','threshold-prose');tp.append(h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','돌다리의 아이가 쥐여 준 리본이 손목에서 떨린다. “할머니가 탑 문은 이걸로 연다고 했어요.”'),h('p','','리본을 문고리에 대자 책 네 권이 낮게 문장을 읊고, 탑의 문이 천천히 열린다.'));view.append(tp);}
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
     }
     else if(state.scene==='finale'){
