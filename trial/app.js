@@ -97,6 +97,13 @@ function icon(name,glyph=false){
 // 2026-12-28 (사용자 "A 양피지"): parchment and gold is the look. ?look=none shows the old one and ?look=b the other draft, for comparison only.
 {const look=new URL(location.href).searchParams.get('look');document.body.dataset.look=look==='none'?'':look==='b'?'b':'a';}
 const settings={muted:false,music:.16,effects:.45,ambience:.5,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
+// 2026-12-29 (HQ 09:13: 직전 실패 이유를 다음 판 선택에 잇기): the blow that ended the last run is kept on the
+// device; when the same foe readies the same move in a later run, its tell carries a small '지난번' mark.
+// Beating that foe clears it. Nothing else changes: no new skill, reward or number.
+const FALL_KEY='tcw.last-fall.v1';
+let lastFall=(()=>{try{return JSON.parse(localStorage.getItem(FALL_KEY)||'null');}catch{return null;}})();
+function rememberFall(r){if(demoMode||!r?.enemyId||!r.hint?.move||!r.hint.answer||['화상','독'].includes(r.hint.move))return;lastFall={enemyId:r.enemyId,move:r.hint.move};try{localStorage.setItem(FALL_KEY,JSON.stringify(lastFall));}catch{}}
+function forgetFall(enemyId){if(lastFall?.enemyId!==enemyId)return;lastFall=null;try{localStorage.removeItem(FALL_KEY);}catch{}}
 let restored=null;
 if(journeyMode&&!demoMode)try{
   const raw=localStorage.getItem(SPRING_SAVE_KEY);restored=decodeSpringSave(raw);
@@ -391,6 +398,7 @@ function renderLog(lines){
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
     if(shown){const move=intent(state),tag=tellTag(move,state.battle.enemyShield);
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
+      if(lastFall&&lastFall.enemyId===state.battle.enemyId&&lastFall.move===move.name){tell.dataset.lastFall='true';tell.append(h('span','tell-last','지난번'));}
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
       else{tell.dataset.plain='true';tell.append(h('span','tell',shown));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown);}
@@ -926,7 +934,8 @@ async function act(action){
     result=step(previous,action);
     // A guardian's entrance: a title card with its name and habit before the fight shows.
     if(journeyMode&&result.state.scene==='battle'&&previous.scene!=='battle'&&!result.state.battle?.finale){const foe=enemyStats(result.state);if(foe.boss){const r=BOSS_RULES[result.state.battle.enemyId];curtain=raiseCurtain('수호자',foe.name,currentNode(result.state).location,chapter(result.state).season,3000,r?{name:'규칙',text:r.rule}:null);await curtain.held;}}
-    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){lastRecap=runRecap(previous,localScores());lastScore=recordScore(previous);}if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);if(journeyMode)for(const e of runEvents(previous,result.state))metrics.track(e);if(journeyMode){telemetry.progress(previous,result.state);if(result.state.scene==='death')telemetryDied=true;}render();
+    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){lastRecap=runRecap(previous,localScores());lastScore=recordScore(previous);rememberFall(lastRecap);}
+    if(journeyMode&&previous.battle&&result.state.scene!=='battle'&&result.state.scene!=='death')forgetFall(previous.battle.enemyId);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);if(journeyMode)for(const e of runEvents(previous,result.state))metrics.track(e);if(journeyMode){telemetry.progress(previous,result.state);if(result.state.scene==='death')telemetryDied=true;}render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
     if(action.type==='battle'){

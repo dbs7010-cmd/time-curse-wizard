@@ -140,7 +140,14 @@ try{
     await perform(p4,{type:'battle',id:mode==='fall'?'fireball':'guard'});await ready(p4).catch(()=>{});await p4.waitForTimeout(900);
     const after=await p4.evaluate(()=>({...trialInspection.audio(),muted:trialInspection.settings().muted}));
     audioBoss[mode]={muted:after.muted,context:after.state,newSounds:after.played.filter(x=>!before.includes(x)),error:after.error};
-    if(mode==='fall'){await shot(p4,'63-fallen-act2','fallen window, no coach bubble');if(await p4.locator('#give-up').count()){await p4.locator('#give-up').click();await ready(p4).catch(()=>{});await p4.waitForTimeout(900);}await shot(p4,'64-death-act2','fall recap after a second-act blow');}
+    if(mode==='fall'){await shot(p4,'63-fallen-act2','fallen window, no coach bubble');if(await p4.locator('#give-up').count()){await p4.locator('#give-up').click();await ready(p4).catch(()=>{});await p4.waitForTimeout(900);}await shot(p4,'64-death-act2','fall recap after a second-act blow');
+      // The next run meets the same guardian: its fatal move now carries the '지난번' mark.
+      audioBoss.lastFall=await p4.evaluate(()=>localStorage.getItem('tcw.last-fall.v1'));
+      await p4.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+        let s=E.newRun(91,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+        s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
+        s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
+      await p4.reload({waitUntil:'networkidle'});await ready(p4);await p4.locator('#resume-journey').click();await ready(p4);await shot(p4,'65-last-fall','next run: last fall marked');}
     await c4.close();}
   {const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio-boss.json',JSON.stringify(audioBoss,null,1));}
 }catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}

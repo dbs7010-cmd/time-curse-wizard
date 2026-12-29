@@ -18,7 +18,7 @@ export function runRecap(previous,scoresBefore=[]){
   const node=(()=>{try{return currentNode(previous);}catch{return null;}})();
   const where=season?(ch.reverse?'돌아오는 ':'')+season.name+(node?.location?' · '+node.location:''):'';
   let killer=null,hint=null;
-  const finish=()=>{const total=scoreParts(previous).total;const others=(Array.isArray(scoresBefore)?scoresBefore:[]).filter(e=>e&&e.id!==previous.id&&Number.isFinite(e.score));const best=others.reduce((m,e)=>Math.max(m,e.score),0);return {where,killer,hint,total,best,newBest:total>0&&total>best&&others.length>0,first:others.length===0};};
+  const finish=()=>{const total=scoreParts(previous).total;const others=(Array.isArray(scoresBefore)?scoresBefore:[]).filter(e=>e&&e.id!==previous.id&&Number.isFinite(e.score));const best=others.reduce((m,e)=>Math.max(m,e.score),0);return {where,killer,enemyId:previous.battle?.enemyId||null,hint,total,best,newBest:total>0&&total>best&&others.length>0,first:others.length===0};};
   if(previous.scene==='battle'&&previous.battle){
     const enemy=(()=>{try{return enemyStats(previous);}catch{return null;}})();
     if(enemy?.name){killer=enemy.name;
@@ -39,5 +39,5 @@ export function runRecap(previous,scoresBefore=[]){
   const total=scoreParts(previous).total;
   const others=(Array.isArray(scoresBefore)?scoresBefore:[]).filter(e=>e&&e.id!==previous.id&&Number.isFinite(e.score));
   const best=others.reduce((m,e)=>Math.max(m,e.score),0);
-  return {where,killer,hint,total,best,newBest:total>0&&total>best&&others.length>0,first:others.length===0};
+  return {where,killer,enemyId:previous.battle?.enemyId||null,hint,total,best,newBest:total>0&&total>best&&others.length>0,first:others.length===0};
 }

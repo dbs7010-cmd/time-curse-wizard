@@ -1488,3 +1488,7 @@ body[data-habit="fail"] :is(#battle-painting,#render-host){animation:habit-fail 
 @keyframes habit-ok{0%{filter:none}30%{filter:brightness(1.25) sepia(.35) saturate(1.4)}100%{filter:none}}
 @keyframes habit-fail{0%{filter:none}30%{filter:brightness(.8) sepia(.5) hue-rotate(-30deg) saturate(1.8)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){body[data-habit] :is(#battle-painting,#render-host){animation:none}}
+
+/* 2026-12-29: the move that ended the last run, marked when it comes again. */
+.prose-tell[data-last-fall="true"]{position:relative;box-shadow:0 0 0 2px rgba(220,90,70,.75) inset}
+.prose-tell .tell-last{position:absolute;top:-9px;right:10px;padding:1px 8px;border-radius:9px;background:#b8432f;color:#fff3e6;font-size:11px;font-weight:600;letter-spacing:.04em}
