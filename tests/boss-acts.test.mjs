@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ENEMIES } from '../src/content.js';
 import { newRun, step, intent, enemyStats, chapter } from '../src/engine.js';
 import { runRecap } from '../src/recap.js';
+import { fallMemory, marksMove, clearsMemory } from '../src/lastfall.js';
 
 // 2026-12-29 (HQ 06:36): each guardian's second act has one habit of its own that asks for a different answer.
 function act2(id,moveName,seed=41,talent='mage'){
@@ -70,4 +71,29 @@ test('after a fall, the recap names the blow that felled the hero, not the next 
   let s=act2('summer','눈부신 정오');s.player.hp=2;
   s=step(s,{type:'battle',id:'fireball'}).state;assert.ok(s.battle.fallen);
   const r=runRecap(s,[]);assert.equal(r.hint.move,'눈부신 정오');assert.ok(r.hint.act2);
+});
+
+// 2026-12-29 (HQ 10:26): the last fall is kept only when the battle recorded its cause.
+test('last fall · a blow is kept by name and marks only that move from that foe',()=>{
+  let s=act2('summer','눈부신 정오');s.player.hp=2;s=step(s,{type:'battle',id:'fireball'}).state;
+  const m=fallMemory(s);assert.deepEqual(m,{enemyId:'summer',move:'눈부신 정오'});
+  assert.ok(marksMove(m,'summer',{name:'눈부신 정오'}));assert.ok(!marksMove(m,'summer',{name:'쏟아지는 금빛'}));assert.ok(!marksMove(m,'winter',{name:'눈부신 정오'}));
+});
+test('last fall · a burn tick is kept as 화상 and marks the foe\'s burning moves',()=>{
+  let s=act2('summer','날개를 접는다');s.player.hp=3;s.battle.poison=5;s.battle.poisonKind='ember';s=step(s,{type:'battle',id:'guard'}).state;
+  const m=fallMemory(s);assert.deepEqual(m,{enemyId:'summer',status:'ember'});
+  const burning=[...ENEMIES.summer.pattern,...ENEMIES.summer.phaseTwo].filter(x=>marksMove(m,'summer',x)).map(x=>x.name);
+  assert.ok(burning.length>0&&burning.every(n=>[...ENEMIES.summer.pattern,...ENEMIES.summer.phaseTwo].find(x=>x.name===n).ember));
+});
+test('last fall · no recorded cause, nothing kept',()=>{
+  const s=act2('summer','눈부신 정오');s.battle.fallen=true;assert.equal(fallMemory(s),null);
+});
+test('last fall · beating that foe clears it, losing or another foe does not',()=>{
+  const m={enemyId:'summer',move:'눈부신 정오'},prev={battle:{enemyId:'summer'}};
+  assert.ok(clearsMemory(m,prev,{scene:'reward'}));assert.ok(!clearsMemory(m,prev,{scene:'death'}));assert.ok(!clearsMemory(m,{battle:{enemyId:'winter'}},{scene:'reward'}));
+});
+
+test('last fall · a final fall with no revives left still reports its cause in the events',()=>{
+  let s=act2('summer','눈부신 정오');s.player.hp=2;s.revives=9;const r=step(s,{type:'battle',id:'fireball'});
+  assert.equal(r.state.scene,'death');const f=r.events.find(e=>e.type==='felled');assert.equal(f?.move,'눈부신 정오');
 });

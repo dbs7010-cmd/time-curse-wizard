@@ -149,6 +149,33 @@ try{
         s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
       await p4.reload({waitUntil:'networkidle'});await ready(p4);await p4.locator('#resume-journey').click();await ready(p4);await shot(p4,'65-last-fall','next run: last fall marked');}
     await c4.close();}
+  // 2026-12-29 (HQ 10:26): the last-fall memory in four cases — a burn, an unknown cause, a win that clears it.
+  const fallCases={};
+  const summerSave=async(page,tweak)=>page.evaluate(async(tweak)=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+    let s=E.newRun(93,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+    s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
+    const all=C.ENEMIES.summer.phaseTwo;
+    if(tweak==='burn'){s.battle.index=all.findIndex(m=>m.preparing);s.player.hp=3;s.battle.poison=6;s.battle.poisonKind='ember';}
+    if(tweak==='burnNext'){s.battle.index=all.findIndex(m=>m.ember&&m.poison);}
+    if(tweak==='unknown'){s.battle.index=all.findIndex(m=>m.tag);s.player.hp=0;s.battle.fallen=true;delete s.battle.felled;}
+    if(tweak==='win'){s.battle.index=all.findIndex(m=>m.preparing);s.battle.hp=1;}
+    localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));
+    if(tweak==='win')localStorage.setItem('tcw.last-fall.v1',JSON.stringify({enemyId:'summer',move:'눈부신 정오'}));},tweak);
+  const resume=async page=>{await page.reload({waitUntil:'networkidle'});await ready(page);await page.locator('#resume-journey').click();await ready(page);};
+  try{
+    {const {page:q,context:cq}=await open(57);await summerSave(q,'burn');await resume(q);await perform(q,{type:'battle',id:'guard'});await ready(q).catch(()=>{});await q.waitForTimeout(700);
+      if(await q.locator('#give-up').count()){await q.locator('#give-up').click();await ready(q).catch(()=>{});}
+      fallCases.burn=await q.evaluate(()=>localStorage.getItem('tcw.last-fall.v1'));await shot(q,'66-death-burn','fall to a burn tick');
+      await summerSave(q,'burnNext');await resume(q);await shot(q,'67-last-fall-burn','next run: burning move marked');
+      fallCases.burnMarked=await q.evaluate(()=>document.querySelector('#turn-log .tell-last')?.textContent||'');await cq.close();}
+    {const {page:q,context:cq}=await open(58);await summerSave(q,'unknown');await resume(q);
+      if(await q.locator('#give-up').count()){await q.locator('#give-up').click();await ready(q).catch(()=>{});}
+      fallCases.unknown=await q.evaluate(()=>localStorage.getItem('tcw.last-fall.v1'));await cq.close();}
+    {const {page:q,context:cq}=await open(59);await summerSave(q,'win');await resume(q);fallCases.beforeWin=await q.evaluate(()=>localStorage.getItem('tcw.last-fall.v1'));
+      await perform(q,{type:'battle',id:'fireball'});await ready(q).catch(()=>{});await q.waitForTimeout(700);
+      fallCases.afterWin=await q.evaluate(()=>({memory:localStorage.getItem('tcw.last-fall.v1'),scene:trialInspection.state()?.scene}));await cq.close();}
+  }catch(e){report.errors.push('fall cases '+String(e));}
+  audioBoss.fallCases=fallCases;
   {const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio-boss.json',JSON.stringify(audioBoss,null,1));}
 }catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}
 await writeFile(OUT+'/report.json',JSON.stringify(report,null,1));await browser.close();

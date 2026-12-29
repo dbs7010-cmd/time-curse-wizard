@@ -326,7 +326,7 @@ export const reviveHp=state=>REVIVE.hard[state?.difficulty]??REVIVE.hp;
 export const revivesLeft=state=>Math.max(0,REVIVE.max-(state?.revives||0));
 function die(state, events, cause=null) {
   // 2026-12-29: what felled the hero, for the fall recap (the next move is shown by then).
-  if(state.battle&&cause)state.battle.felled=cause;
+  if(state.battle&&cause){state.battle.felled=cause;events.push({type:'felled',...cause});}
   if(state.scene==='battle'&&state.battle&&!state.trial&&revivesLeft(state)>0){
     // The blow that felled the hero still ends the enemy's turn: move on to its next move, so a revived
     // hero does not stand in front of the same blow again (the early return skipped this bookkeeping).
@@ -755,7 +755,7 @@ function battleAction(state, id, events) {
   if(striking&&!skip&&b.eDevices>0){const damage=Math.max(1,b.eDevices*Math.round(enemyStats(state).attack*SCHOOL_RULES.deviceHit));p.hp=Math.max(0,p.hp-damage);events.push({type:'hit',target:'player',amount:damage,hp:p.hp,device:true});lines.push('장치가 불꽃을 뱉는다. '+damage+' 피해.');if(p.hp<=0)return die(state,events);}
   // 약화 and 회피 count the enemy's attacks, not turns: a turn it only prepares costs neither.
   if(attacked){if(b.weaken>0)b.weaken--;if(b.evade>0)b.evade--;if(b.boneArmor>0)b.boneArmor--;}
-  if(b.hex>0){const damage=b.hex;p.hp=Math.max(0,p.hp-damage);b.hex--;events.push({type:'hit',target:'player',amount:damage,hp:p.hp,poison:true});lines.push('저주가 살을 파고든다. '+damage+' 피해.');if(p.hp<=0)return die(state,events);}
+  if(b.hex>0){const damage=b.hex;p.hp=Math.max(0,p.hp-damage);b.hex--;events.push({type:'hit',target:'player',amount:damage,hp:p.hp,poison:true});lines.push('저주가 살을 파고든다. '+damage+' 피해.');if(p.hp<=0)return die(state,events,{kind:'hex'});}
   if (b.poison > 0) {
     const damage = b.poison; p.hp = Math.max(0, p.hp - damage); b.poison--;
     events.push({ type: 'hit', target: 'player', amount: damage, hp: p.hp, poison: true });
