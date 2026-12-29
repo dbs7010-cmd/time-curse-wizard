@@ -125,6 +125,25 @@ try{
     else if(mode==='habit'){await shot(p3,'23-act2-'+id,'second act habit');await perform(p3,{type:'battle',id:ANSWER[id]});await ready(p3);await shot(p3,'24-act2-'+id+'-after','wrong answer '+ANSWER[id]);}
     else{const pick=id==='spring'?ok:RIGHT[id];await perform(p3,{type:'battle',id:pick});await ready(p3);await shot(p3,'25-act2-'+id+'-right','right answer '+pick);}
     await c3.close();}}
+  // 2026-12-30 (핵심 루프 v2 4·5단계): a fusion card after a win, the fused attack in battle, the info panel, and an
+  // enhancement card. A fire mage with 파이어볼 Lv5 and 불씨 Lv5 meets a spring fight at 1 health.
+  for(const mode of ['fuse','enhance']){const {page:p5,context:c5}=await open(57);
+    const ok=await p5.evaluate(async({mode})=>{const E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(77,'mage',2,1);s.build.actives.fireball=3;s=E.step(s,{type:'startShard',index:0}).state;
+      for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;if(s.scene!=='battle')return false;
+      s.build.actives.fireball=5;s.build.passives.embers=5;if(mode==='enhance')s.build.fused={'awaken:fire':1};s.battle.hp=1;
+      localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:s.battle.enemyId}));return true;},{mode});
+    if(!ok){report.errors.push('no fusion save '+mode);await c5.close();continue;}
+    await p5.reload({waitUntil:'networkidle'});await ready(p5);await p5.locator('#resume-journey').click();await ready(p5);
+    if(mode==='enhance')await shot(p5,'73-battle-fused','fused attack button (태양 불씨 +1)');
+    await perform(p5,{type:'battle',id:'fireball'});await ready(p5).catch(()=>{});await p5.waitForTimeout(600);
+    const card=await p5.evaluate(()=>[...document.querySelectorAll('.reward-option')].map(e=>e.dataset.reward+'|'+e.dataset.merge+'|'+e.textContent).join(' / '));
+    report.screens.push({name:'fusion-cards-'+mode,note:card});
+    if(mode==='fuse'){await shot(p5,'70-merge-card','fusion card in the first slot');
+      await p5.locator('.reward-option[data-merge="fuse"]').first().click().catch(e=>report.errors.push('merge click '+e.message));await ready(p5).catch(()=>{});await p5.waitForTimeout(500);
+      await tab(p5,'bag','72-info-fused');}
+    else{const has=await p5.locator('.reward-option[data-merge="enhance"]').count();await shot(p5,'74-enhance-card',has?'enhancement card':'no enhancement this time');}
+    await c5.close();}
   // Sound on and off for the habit cues, and the fall recap after a second-act blow (2026-12-29 HQ 08:23).
   const audioBoss={};
   for(const mode of ['sound','muted','fall']){const {page:p4,context:c4}=await open(56);
