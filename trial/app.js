@@ -1,4 +1,4 @@
-import { COMBOS, hasCombo as comboOn, comboOnTake, slotCombos } from '../src/combos.js';
+import { COMBOS, hasCombo as comboOn, comboOnTake, comboStep, slotCombos } from '../src/combos.js';
 import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
@@ -397,6 +397,10 @@ function renderLog(lines){
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
     if(shown){const move=intent(state),tag=tellTag(move,state.battle.enemyShield);
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
+      // 2026-12-29 (민건님 18:20: 적 예고·다음 피해의 우선순위가 한눈에): when the coming blow would fell the hero,
+      // the tag says so in words (no numbers): '맞으면 쓰러짐' if the basic attack would leave the hero open to it,
+      // '막아도 위험' if even a guard would not hold. Worked out by running the real step on a copy.
+      {const danger=dangerOf(state);if(danger){tell.dataset.danger=danger;badge.append(h('small','tell-danger',danger==='guard'?'막아도 위험':'맞으면 쓰러짐'));}}
       if(marksMove(lastFall,state.battle.enemyId,move)){tell.dataset.lastFall='true';badge.append(h('small','tell-last',lastFall.status?'지난번 '+statusName(lastFall.status):'지난번'));}
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
@@ -561,7 +565,8 @@ function renderConclusion(panel){
       choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
       // A card that opens a follow-up, or one that a past pick opened, wears a small link mark.
       {const g=data.skill&&guardAfter(state,data.skill);if(g){choice.append(h('span','combo-mark guard-swap','방어 → '+g.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n방어가 '+g.name+'(으)로 바뀜 · '+g.text;}}
-      {const c=data.skill&&comboOnTake(state,data.skill);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+c.name+': '+c.text;}}
+      {const c=data.skill&&comboOnTake(state,data.skill);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+c.name+': '+c.text;}
+        else{const st=data.skill&&comboStep(state,data.skill);if(st){choice.append(h('span','combo-mark combo-step','조합 · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n조합 · '+st.name+': '+st.text;}}}
       if(data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
@@ -857,6 +862,12 @@ function compactResult(events,id,move,striking=true){
   ];
 }
 // Which statuses grew this turn, for the words that float over the target (talent-fx.js).
+function dangerOf(state){
+  const b=state.battle;if(!b||b.fallen||state.scene!=='battle')return '';
+  const fell=act=>{try{if(actionAvailability(state,act.id))return null;const r=step(structuredClone(state),act);const f=r.events.find(e=>e.type==='felled');return Boolean(f&&f.kind==='blow'&&r.state.battle?.fallen);}catch{return null;}};
+  if(fell({type:'battle',id:'guard'}))return 'guard';
+  return fell({type:'battle',id:primarySkill(state)})?'open':'';
+}
 function statusGains(before,after){
   const num=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:0;},gains=[];
   const diff=(list0,list1,side,only)=>{const old=new Map(list0.map(st=>[st.id+'|'+st.name,num(st.n)]));

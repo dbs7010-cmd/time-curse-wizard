@@ -1517,3 +1517,8 @@ body[data-mode="journey"][data-scene="battle"] .skill-grid .empty-slot{height:60
 body[data-mode="journey"] #turn-log .prose-tell .tell-tag .tell-last{font-size:9.5px;margin-top:2px}
 
 .recap-tip{margin:-2px 0 6px;padding:0 10px;font-size:12px;line-height:1.5;color:#cbbd9c}
+
+/* 2026-12-29: the danger word on the move tag (맞으면 쓰러짐 / 막아도 위험). */
+body[data-mode="journey"] #turn-log .prose-tell .tell-tag .tell-danger{display:block;font-size:9.5px;margin-top:2px;padding:1px 4px;border-radius:4px;background:#b3261e;color:#fff3e6!important;font-weight:800;letter-spacing:0}
+body[data-mode="journey"] #turn-log .prose-tell[data-danger] .tell-tag{box-shadow:0 0 0 2px #e2584a88}
+body[data-mode="journey"] .combo-mark.combo-step{opacity:.85;background:#2a2316;border-color:#d9b26a55}

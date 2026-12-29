@@ -37,3 +37,17 @@ test('a card that completes a pair is marked: taking it switches the combo on', 
   assert.equal(comboOnTake(s, 'frostHeart')?.name, '증기 폭발'); assert.ok(!hasCombo(s, 'steam'));
   s.build.passives.frostHeart = 2; assert.ok(hasCombo(s, 'steam')); assert.equal(comboOnTake(s, 'frostHeart')?.name ?? null, comboOnTake(s, 'frostHeart')?.name ?? null);
 });
+
+// 2026-12-29: the reward card's '조합 · 이름 n/4' goal.
+import { comboStep } from '../src/combos.js';
+test('a pick whose partner is owned shows how close its combo gets, and nothing once it would switch on', () => {
+  const s = fight('mage'); s.build.passives = { embers: 1 };
+  const st = comboStep(s, 'frostHeart'); assert.ok(st && (st.a === 'embers' || st.b === 'embers'));
+  assert.equal(st.need, 4); assert.equal(st.have, 2);
+  s.build.passives = { embers: 2, frostHeart: 1 }; assert.equal(comboStep(s, 'frostHeart')?.name === '증기 폭발', false);
+  s.build.passives = {}; assert.equal(comboStep(s, 'frostHeart'), null);
+});
+test('the copy-and-step danger check is deterministic: the same action on two copies ends the same', () => {
+  const s = fight('mage', 9); const a = step(structuredClone(s), { type: 'battle', id: 'guard' }), b = step(structuredClone(s), { type: 'battle', id: 'guard' });
+  assert.equal(a.state.player.hp, b.state.player.hp); assert.equal(a.state.battle?.hp, b.state.battle?.hp);
+});

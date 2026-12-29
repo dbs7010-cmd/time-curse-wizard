@@ -35,6 +35,13 @@ const level=(state,id)=>state?.build?.passives?.[id]||0;
 export const hasCombo=(state,id)=>{const c=COMBOS[id];return Boolean(c&&c.talent===state?.talent&&level(state,c.a)>=COMBO_LEVEL&&level(state,c.b)>=COMBO_LEVEL);};
 // The combo that taking one more level of this ability would switch on now (for the gold card border).
 export function comboOnTake(state,id){return Object.entries(COMBOS).find(([k,c])=>c.talent===state?.talent&&!hasCombo(state,k)&&(c.a===id||c.b===id)&&(level(state,c.a)+(c.a===id?1:0))>=COMBO_LEVEL&&(level(state,c.b)+(c.b===id?1:0))>=COMBO_LEVEL)?.[1]||null;}
+// 2026-12-29 (민건님 18:20: 다음 빌드 목표 명확화): the combo a pick moves one step closer to, when its
+// partner is already owned but the pick alone does not switch it on. Reward cards say '조합 · 이름 1/2'.
+export function comboStep(state,id){
+  const hit=Object.entries(COMBOS).find(([k,c])=>c.talent===state?.talent&&!hasCombo(state,k)&&(c.a===id||c.b===id)&&level(state,c.a===id?c.b:c.a)>=1&&level(state,id)<COMBO_LEVEL);
+  if(!hit)return null;const [,c]=hit;const have=Math.min(COMBO_LEVEL,level(state,c.a)+(c.a===id?1:0))+Math.min(COMBO_LEVEL,level(state,c.b)+(c.b===id?1:0));
+  return have<COMBO_LEVEL*2?{...c,have,need:COMBO_LEVEL*2}:null;
+}
 export const combosOf=talent=>Object.entries(COMBOS).filter(([,c])=>c.talent===talent).map(([id,c])=>({id,...c}));
 // The combo this ability brings closest: the one whose weaker half is highest, not yet on.
 export function comboHint(state,ability){

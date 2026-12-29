@@ -188,6 +188,17 @@ try{
     await resume(q);await perform(q,{type:'battle',id:'guard'});await ready(q).catch(()=>{});await q.waitForTimeout(1200);
     fallCases.finalBurn={scene:await q.evaluate(()=>trialInspection.state()?.scene),memory:await q.evaluate(()=>localStorage.getItem('tcw.last-fall.v1')),recap:await q.evaluate(()=>document.querySelector('.recap-hint')?.textContent||'')};
     await shot(q,'68-final-burn','final fall to a burn after guarding');await cq.close();}catch(e){report.errors.push('final burn '+String(e));}
+  // 2026-12-29 (민건님 18:20): the danger word on the move tag — guard holds, the basic attack would not.
+  try{const {page:q,context:cq}=await open(61);
+    const found=await q.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(95,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
+      s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.revives=9;s.supplies.guard=9;let ok=0;
+      for(let hp=1;hp<300;hp++){const t=structuredClone(s);t.player.hp=hp;const g=E.step(structuredClone(t),{type:'battle',id:'guard'}),a=E.step(structuredClone(t),{type:'battle',id:E.primarySkill(t)});
+        if(!g.state.battle?.fallen&&a.state.battle?.fallen){s.player.hp=hp;ok=hp;break;}}
+      localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));return ok;});
+    await resume(q);await q.waitForTimeout(500);report.danger={hp:found,tag:await q.evaluate(()=>document.querySelector('#turn-log .tell-danger')?.textContent||'')};
+    await shot(q,'70-danger','danger word on the move tag');await cq.close();}catch(e){report.errors.push('danger '+String(e));}
   // 2026-12-29 (HQ 16:49): a burn on the hero shows on the hero (motion on, so the motes draw).
   try{const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true});await ctx.addInitScript('globalThis.process??={env:{}};');
     const q=await ctx.newPage();await q.goto(PLAY,{waitUntil:'networkidle'});await ready(q);
@@ -198,7 +209,7 @@ try{
     await shot(q,'69-hero-burn','burn and curse on the hero');await ctx.close();}catch(e){report.errors.push('hero burn '+String(e));}
   // 2026-12-29 (HQ 16:14): a real-play clip for a 5-second promo: a guardian drops to its second act,
   // the glare is guarded, then attacks. Motion on, tutorial off; video only (no sound in the recording).
-  if(VW===412){try{const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true,recordVideo:{dir:OUT+'/video',size:{width:VW*2,height:VH*2}}});
+  if(VW===412){try{const ctx=await browser.newContext({viewport:{width:540,height:960},deviceScaleFactor:2,isMobile:true,hasTouch:true,recordVideo:{dir:OUT+'/video',size:{width:540,height:960}}});
       await ctx.addInitScript('globalThis.process??={env:{}};');
       const v=await ctx.newPage();await v.goto(PLAY,{waitUntil:'networkidle'});await ready(v);
       await v.evaluate(async()=>{localStorage.setItem('tcw.coach.v1',JSON.stringify(['attack', 'tell', 'guard', 'sand', 'reward', 'fork']));const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
@@ -207,7 +218,7 @@ try{
         s.battle.index=C.ENEMIES.summer.pattern.findIndex(m=>!m.preparing&&!m.heavy);s.player.hp=s.player.maxHp;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
       await v.reload({waitUntil:'networkidle'});await ready(v);await v.locator('#resume-journey').click();await ready(v);await v.waitForTimeout(600);
       // Play it as a reader would: guard what the tell says to guard, otherwise the basic attack.
-      for(let turn=0;turn<9;turn++){const pick=await v.evaluate(async()=>{const E=await import('../src/engine.js'),st=trialInspection.state();if(st?.scene!=='battle'||st.battle?.fallen)return '';
+      for(let turn=0;turn<12;turn++){const pick=await v.evaluate(async()=>{const E=await import('../src/engine.js'),st=trialInspection.state();if(st?.scene!=='battle'||st.battle?.fallen)return '';
           const m=E.intent(st);const g=document.querySelector('[data-skill="guard"]:not([disabled])');return (m?.heavy||m?.tag?.[2]==='guard')&&g?'guard':(document.querySelector('[data-basic="true"]:not([disabled])')?.dataset.skill||'');});
         if(!pick)break;await perform(v,{type:'battle',id:pick});await ready(v).catch(()=>{});await v.waitForTimeout(700);}
       const vid=v.video();await ctx.close();if(vid){const path=await vid.path();const fs=await import('node:fs');fs.copyFileSync(path,OUT+'/promo-raw.webm');}
