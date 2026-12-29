@@ -28,6 +28,8 @@ export function progressEvents(prev,next,{bossOf=()=>false}={}){
   const s=season(prev),boss=prev.scene==='battle'&&bossOf(prev);
   // 2026-12-30: which basic attack (path) a run picked; local only, the send stays off.
   if(next.build?.path&&!prev.build?.path&&next.basicPick===1)add('milestone','basic_'+String(next.build.path).replace(/[^a-z]/g,''),true);
+  // 2026-12-30: a free run's start pick (the attack id, a fixed slug).
+  if(next.build?.basicSet&&!prev.build?.basicSet)add('milestone','basic_'+String(next.build.basic||'').replace(/[^A-Za-z]/g,'').toLowerCase(),true);
   if(next.scene==='battle'&&prev.scene!=='battle'){add('milestone','first_battle_start',true);if(bossOf(next))add('milestone','boss_'+season(next)+'_reach',true);}
   if(prev.scene==='battle'&&!prev.battle?.fallen&&next.scene!=='battle'&&next.scene!=='death'){add('milestone','first_battle_win',true);if(boss)add('milestone','boss_'+s+'_clear',true);}
   if(Number(next.stage)!==Number(prev.stage))add('milestone','season_'+season(next)+'_reach',true);

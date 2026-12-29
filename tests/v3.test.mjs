@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun,step,knownSpells,validRun,normalizeRun,intent,enemyStats} from '../src/engine.js';
+import { step, knownSpells, validRun, normalizeRun, intent, enemyStats } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import {TALENTS,SKILLS,PATHS,skillPool,rewardInfo} from '../src/skills.js';
 import {learnSkill} from '../src/combat-skills.js';
 import {FIGHT_PACE} from '../src/content.js';
@@ -18,7 +19,7 @@ for(const [talent,data] of Object.entries(TALENTS))test(data.name+': distinct st
   for(const type of ['active','passive']){const pool=skillPool(s,type);assert.ok(pool.some(id=>SKILLS[id].talent==='common'));assert.ok(pool.some(id=>SKILLS[id].talent===talent));if(type==='passive')assert.ok(pool.every(id=>SKILLS[id].talent==='common'||SKILLS[id].talent===talent));else{assert.ok(pool.every(id=>SKILLS[id].talent==='common'||SKILLS[id].talent===talent),'only the talent\'s own and shared skills appear');assert.ok(pool.every(id=>!Object.values(TALENTS).some(t=>t!==data&&t.start===id)),'no talent\'s basic attack is offered');}}
   for(const path of data.paths){assert.ok(Object.values(SKILLS).some(x=>x.talent===talent&&x.path===path&&x.type==='active'));assert.ok(Object.values(SKILLS).some(x=>x.talent===talent&&x.path===path&&x.type==='passive'));}
   s=fight(talent);s.revives=2;s.player.hp=1;s.player.armor=0;s.battle.index=1;s.battle.shield=0;s.player.books=['spring'];s.relations={herbalist:4};s.flags={old:true};s.events={'1:2':1};
-  const dead=step(s,{type:'battle',id:data.start}).state;assert.equal(dead.scene,'death');assert.deepEqual(dead.player,newRun(1,talent).player);assert.deepEqual(dead.build,newRun(1,talent).build);assert.deepEqual(dead.relations,{});assert.deepEqual(dead.events,{});
+  const dead=step(s,{type:'battle',id:data.start}).state;assert.equal(dead.scene,'death');assert.deepEqual(dead.player,engineNewRun(1,talent).player);assert.deepEqual(dead.build,engineNewRun(1,talent).build);assert.deepEqual(dead.relations,{});assert.deepEqual(dead.events,{});
   const profile={...emptyProfile(),unlockedTalents:['mage',talent],gems:12,removeAds:true};const before=structuredClone(profile);step(dead,{type:'restart',seed:100});assert.deepEqual(profile,before);
 });
 

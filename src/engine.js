@@ -1,5 +1,5 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
-import { hasLine,linesOf,PATH_STARTS,BASIC_FIRST_MAX,levelCap,isDerived,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,rotates,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,FREE_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
+import { hasLine,linesOf,PATH_STARTS,BASIC_FIRST_MAX,levelCap,isDerived,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,rotates,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility,isFree,basicPool,guardPool,guardDef,lineOfAttack,BASIC_DERIVED_MAX,TALENT_GUARDS } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
 // A gathered blow lands ×charged unless two blows break it; a shell halves the basic attack.
@@ -34,7 +34,9 @@ export const PART_ONE_LAST=3;
 export const partOf=s=>s?.part===2?2:1;
 export const lastStage=s=>partOf(s)===2?CHAPTERS.length-1:PART_ONE_LAST;
 export const firstStage=s=>partOf(s)===2?PART_ONE_LAST+1:0;
-export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY, part = 1) {
+// opts.basic / opts.guard start the run with that basic attack / defence already picked (tests, sims, the demo); each must
+// be one the talent could be offered.
+export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DEFAULT_DIFFICULTY, part = 1, opts = {}) {
   if(!DIFFICULTIES[difficulty])throw new Error('없는 난이도');
   seed = (seed >>> 0) || 712423;
   if(!TALENTS[talent])throw new Error('없는 재능');
@@ -45,7 +47,10 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };state.basicPick=1;if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer'){state.minions=[];startCorpse(state);}normalizeResources(state);return state;
+  };state.basicPick=1;if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];
+  if(opts.basic){const {own,shared}=basicPool(talent);if(!own.includes(opts.basic)&&!shared.includes(opts.basic))throw new Error('없는 기본 공격');applyStartCard(state,'basic:'+opts.basic,[]);}
+  if(opts.guard){const {own,shared}=guardPool(talent);if(!own.includes(opts.guard)&&!shared.includes(opts.guard))throw new Error('없는 방어');state.build.basicSet=true;state.build.guardKind=opts.guard;}
+  normalizeResources(state);return state; // 2026-12-30 (엉성이님: 시체 네크 아니면 시체 없다): a corpse comes only with 시체 돌격
 }
 
 // Ability grades (ABILITY_GRADES): each ability card in a battle or story reward rolls 1 (일반), 2 (레어) or 3 (레전더리) levels.
@@ -211,8 +216,10 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=tr
 // 2026-12-30 (6단계): on a v2 run the guardian's seasonal fade stops at this maximum health, so a low-health path (가시 반격)
 // is not left with 14 health by winter.
 const GUARDIAN_FADE_FLOOR=90;
-function v2PaceAttack(state){if(state.basicPick!==1||!state.build?.path)return 1;return V2_PACE[state.talent]?.[state.build.path]?.[2]??1;}
-function v2Pace(state,boss){if(state.basicPick!==1||!state.build?.path)return 1;const p=V2_PACE[state.talent]?.[state.build.path];return p?p[boss?1:0]:1;}
+// 2026-12-30 (엉성이님 06:53): a free run is paced by its basic attack (FREE_PACE, by talent and attack), not by a path.
+function paceRow(state){if(state.basicPick!==1)return null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
+function v2PaceAttack(state){return paceRow(state)?.[2]??1;}
+function v2Pace(state,boss){const p=paceRow(state);return p?p[boss?1:0]:1;}
 export function intent(state) {
   if (!state.battle) return null;
   const enemy = enemyStats(state), b = state.battle;
@@ -276,7 +283,7 @@ function effect(state, values = {}) {
 // a battle shard is kept and acts at the start of every battle.
 function applyShard(state,id,events){
   const info=rewardInfo(state,id);if(!info)throw new Error('지금 고를 수 없는 조각');const ability=shardAbility(id);
-  if(ability){const pool=state.build.passives;if(!pool[ability]&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('특성 최대 6종');for(let n=0;n<SHARD_LEVELS&&(pool[ability]||0)<SPELLS[ability].maxLevel;n++)learnSkill(state,ability);}
+  if(ability){const pool=state.build.passives;if(!pool[ability]&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('특성 최대 6종');for(let n=0;n<SHARD_LEVELS&&(pool[ability]||0)<levelCap(state,ability);n++)learnSkill(state,ability);}
   else effect(state,BATTLE_SHARDS[id.slice(6)].effect||{});
   state.shards=[...(state.shards||[]),id.slice(6)];events.push({type:'upgrade'});
 }
@@ -291,16 +298,49 @@ export const INERT_AT_START={alchemist:['reagentArt'],necromancer:['corpseLord']
 export const DERIVE_BY_NODE=8;
 export function startShardOffers(state){
   // Only runs begun under this rule (basicPick 1) are offered it; an older save keeps exactly what it had.
-  if(state.basicPick!==1||state.scene!=='story'||state.build?.path)return [];
-  const first=TALENTS[state.talent]?.start,ready=(state.build?.actives?.[first]||0)>=BASIC_FIRST_MAX||state.stage>0||(state.stage===0&&state.node>=DERIVE_BY_NODE);
-  if(!ready)return [];
-  return Object.keys(PATHS[state.talent]||{}).map(k=>'path:'+k);
+  if(state.basicPick!==1||state.scene!=='story')return [];
+  if(state.build?.path){return [];} // an older v2 save already derived
+  // 2026-12-30 (엉성이님 06:53): three basic attacks, then three defences, drawn at random for this run; later the
+  // derive offers the attack in hand beside two others. An older v2 save that had begun keeps its attack and defence.
+  const begun=Boolean(state.build.basicSet)||state.stage>0||state.node>0||state.completed?.length>0;
+  if(!begun)return drawCards(state,'basic',basicPool(state.talent)).map(id=>'basic:'+id);
+  if(!state.build.guardKind&&state.build.basicSet)return drawCards(state,'guard',usefulGuards(state)).map(k=>'guardKind:'+k);
+  const first=talentOf(state).start,ready=(state.build?.actives?.[first]||0)>=BASIC_FIRST_MAX||state.stage>0||(state.stage===0&&state.node>=DERIVE_BY_NODE);
+  if(state.build.derived||!ready)return [];
+  return drawCards(state,'derive',basicPool(state.talent),first).map(id=>'derive:'+id);
+}
+// Cards for the start picks come from the run's id, not from its random stream, so looking at them changes nothing.
+// At least two own cards when the talent has them; the rest leans 2:1 toward own cards.
+// A defence that works through corpses, wisps or devices is offered only when the build has them.
+const GUARD_NEEDS={boneWall:s=>hasLine(s,'corpse'),wispGuard:s=>hasLine(s,'wisp'),deviceWall:s=>s.talent==='alchemist'};
+function usefulGuards(state){const {own,shared}=guardPool(state.talent),ok=k=>!GUARD_NEEDS[k]||GUARD_NEEDS[k](state);return {own:own.filter(ok),shared:shared.filter(ok)};}
+function drawCards(state,salt,{own,shared},keep=null){
+  let h=2166136261;for(const c of state.id+':'+salt+':'+state.talent+':'+(state.stage||0)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
+  const r=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%1000003)/1000003;};
+  const out=keep?[keep]:[];const free=list=>list.filter(x=>!out.includes(x));
+  while(out.filter(x=>own.includes(x)).length<2&&out.length<3&&free(own).length){const left=free(own);out.push(left[Math.floor(r()*left.length)]);}
+  while(out.length<3){const pool=[...free(own).flatMap(x=>[x,x]),...free(shared)];if(!pool.length)break;out.push(pool[Math.floor(r()*pool.length)]);}
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+  return out;
 }
 export const startBasicOffers=startShardOffers;
 const homePath=state=>Object.entries(PATHS[state.talent]||{}).find(([,p])=>p.start===TALENTS[state.talent]?.start)?.[0]||Object.keys(PATHS[state.talent]||{})[0];
 function pickBasic(state,key,events){
-  choosePath(state,key);if(state.talent==='necromancer'&&key==='corpse'&&!(state.minions||[]).length)startCorpse(state); // 2026-12-30 (6단계): every v2 necromancer starts with one corpse, so this tops up only an empty bench
+  choosePath(state,key);if(state.talent==='necromancer'&&key==='corpse'&&!(state.minions||[]).length)startCorpse(state);
   state.flags??={};state.flags.lines={...(state.flags.lines||{}),[key]:true};events.push({type:'upgrade',basic:state.build.basic,path:key});
+}
+// 2026-12-30 (엉성이님 06:53): a start card sets only what it names. 'basic:' swaps the attack, 'guardKind:' the defence,
+// 'derive:' keeps or swaps the attack and lets it climb to Lv5. Health and every other card stay as they were.
+function applyStartCard(state,id,events){
+  const [kind,key]=id.split(':');const before=talentOf(state).start;
+  if(kind==='guardKind'){if(!guardDef(key))throw new Error('없는 방어');state.build.guardKind=key;events.push({type:'upgrade',guard:key});return;}
+  if(!SPELLS[key])throw new Error('없는 기본 공격');
+  const rest=Object.entries(state.build.actives).filter(([k])=>k!==before&&k!==key);
+  state.build.actives=Object.fromEntries([[key,1],...rest]);state.build.basic=key;if(state.build.branch)delete state.build.branch[before];
+  if(kind==='basic')state.build.basicSet=true;
+  if(kind==='derive'){state.build.derived=true;delete state.build.uses?.[key];}
+  if(state.talent==='necromancer'){if(key==='boneCharge'&&!(state.minions||[]).length)startCorpse(state);if(!hasLine(state,'corpse'))state.minions=[];}
+  events.push({type:'upgrade',basic:key});
 }
 function startBattle(state,id,events,fromEvent=false){
   const enemy=enemyStats(state,id);
@@ -411,6 +451,10 @@ export const GUARD_OFFER_ODDS=.22;
 export const SHOP_PRICES={gear:32,stat:20,potion:10};
 export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[id]||rewardSkill(id)?SHOP_PRICES.gear:SHOP_PRICES.stat;}
 // When every skill and ability is already at its top, plain growth cards fill the empty places.
+const FIT_WEIGHT=2.5;
+// A skill or trait fits the build when its line is one the build already holds (basic attack, a skill or the trait).
+function fitsBuild(state,id){const d=SPELLS[id];if(!d)return false;const line=d.route||Object.entries(PATHS[state.talent]||{}).find(([,p])=>p.ability===id)?.[0];return Boolean(line&&hasLine(state,line));}
+const lineAbilities=state=>Object.entries(PATHS[state.talent]||{}).filter(([k])=>hasLine(state,k)).map(([,p])=>p.ability);
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
   // 2026-12-30 (핵심 루프 v2 3단계): every battle reward of a v2 run holds three cards.
@@ -418,11 +462,16 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   // 2026-12-30 (핵심 루프 v2 4·5단계): a fusion that is ready takes the first slot (a boss adds it as a fourth card);
   // otherwise an enhancement of a fused item shows up now and then in the last slot.
   const final=out.slice(0,size),merge=state.basicPick===1?mergeCard(state,()=>random(state)):null;
+  // 2026-12-30 (엉성이님: 방어도 랜덤으로 나와서 조합): a boss reward in a free run holds one other defence card.
+  if(isFree(state)&&kind==='skill'&&state.build.guardKind&&state.battle&&enemyStats(state).boss){const {own,shared}=usefulGuards(state),left=[...own,...own,...shared].filter(k=>k!==state.build.guardKind);if(left.length)final[final.length-1]='guardKind:'+left[Math.floor(random(state)*left.length)];}
   if(merge&&!exclude.includes(merge)){const boss=Boolean(state.battle&&enemyStats(state).boss);if(boss)final.push(merge);else if(merge.startsWith('merge:')&&RECIPES[merge.slice(6)]&&recipeReady(state,merge.slice(6)))final[0]=merge;else final[final.length-1]=merge;}
   return final;
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
-  const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
+  const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign&&!(isFree(state)&&data.skill===talentOf(state).start))weight*=.45;
+    // 2026-12-30 (엉성이님: 전체를 보고 조합을 맞춰): in a free run every skill and trait of the talent can come, and the
+    // ones that fit what the build already holds (same line) come more often.
+    if(isFree(state)&&data?.skill&&fitsBuild(state,data.skill))weight*=FIT_WEIGHT;
     // With only three free slots, owned skills come back more often so builds can climb grades.
     // The three branches of one skill share its chance between them.
     if(data?.branch&&!state.build.branch?.[data.skill])weight/=3;
@@ -432,7 +481,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     if(ownedBoost!==1&&data?.skill&&(state.build.actives[data.skill]||state.build.passives[data.skill]||state.build.basics?.[data.skill]))weight*=ownedBoost;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
-  const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
+  const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent)||(isFree(state)&&id===talentOf(state).start);
   const active=[...skillPool(state,'active').filter(id=>state.stage>0||(own(id)&&id!=='focus')),...(state.stage>0?skillPool(state,'basic'):[])].flatMap(id=>skillOffers(state,id)),passive=skillPool(state,'passive').map(skillOfferId),stats=equipmentPool(state).length?equipmentPool(state):passive; // 2026-12-10: items are back (one stat + one ability level), as the reference does it.
   // The first knight reward offers an attack-magic option beside a blade option.
   // Nothing is granted automatically; redraws and later rewards use the usual pool.
@@ -442,11 +491,11 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
   const withOwned=list=>!ownedIds.length||list.some(id=>ownedIds.includes(id))?list:[pick(ownedIds.filter(id=>!list.includes(id)).length?ownedIds.filter(id=>!list.includes(id)):ownedIds),...list.slice(0,-1)];
   if(ownedIds.length&&kind!=='item')return withOwned(rawOffers(state,exclude,kind,{ownedBoost,inner:true}));
   if(kind==='skill'){
-    if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(skillOffers(state,'runeEdge')),pick(blades)];
+    if(!isFree(state)&&state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length)return [pick(skillOffers(state,'runeEdge')),pick(blades)];
     // 2026-12-10: skill rewards hold skills only; abilities come from items and time shards.
     // 2026-12-30 (핵심 루프 v2): before the derive pick, the first attack's level-up always holds the first slot, so the
     // derive opens within spring.
-    const firstId=TALENTS[state.talent]?.start,preDerive=state.basicPick===1&&!state.build.path&&(state.build.actives[firstId]||0)<BASIC_FIRST_MAX&&rewardInfo(state,skillOffers(state,firstId)[0]);
+    const firstId=TALENTS[state.talent]?.start,preDerive=state.basicPick===1&&!isFree(state)&&!state.build.path&&(state.build.actives[firstId]||0)<BASIC_FIRST_MAX&&rewardInfo(state,skillOffers(state,firstId)[0]);
     const pool=active,first=preDerive&&!exclude.includes(skillOffers(state,firstId)[0])?skillOffers(state,firstId)[0]:pick(active.length?active:stats),other=pool.filter(id=>id!==first);
     const second=pick(other.length?other:stats.filter(id=>id!==first));
     const guards=guardChoices(state).map(k=>'guardForm:'+k).filter(id=>!exclude.includes(id));
@@ -482,7 +531,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // No path pick (2026-12-15): items for any ability the hero already grows come first, so a mixed build is fed.
     // 2026-12-30 (엉성이님 00:41: 연금술사 방어형 첫 조각이 이어지게): an alchemist's lead card is never 시약 거름망 while
     // no blast skill can use it, and once a road is chosen its own ability's item leads. The other cards are unchanged.
-    const alch=state.talent==='alchemist',idleLead=id=>alch&&EQUIPMENT[id]?.passive==='reagentArt'&&!Object.keys(state.build.actives).some(k=>SPELLS[k]?.detonate),usable=stats.filter(id=>!idleLead(id)),road=usable.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&EQUIPMENT[id]?.talent===state.talent);
+    const alch=state.talent==='alchemist',idleLead=id=>alch&&EQUIPMENT[id]?.passive==='reagentArt'&&!Object.keys(state.build.actives).some(k=>SPELLS[k]?.detonate),usable=stats.filter(id=>!idleLead(id)),road=isFree(state)?usable.filter(id=>EQUIPMENT[id]?.talent===state.talent&&lineAbilities(state).includes(EQUIPMENT[id]?.passive)):usable.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&EQUIPMENT[id]?.talent===state.talent);
     const path=usable.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=road.length?road:path.length?path:usable.filter(id=>EQUIPMENT[id]?.talent===state.talent);
     // 2026-12-16 (point check: 수호자 got '장비 반격' first five times): the item taken last time is not the lead
     // card again when another fits, and the three cards come in a shuffled order.
@@ -492,7 +541,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     if(state.basicPick===1&&selected.length===3){const skills=active.filter(id=>rewardInfo(state,id)&&!selected.includes(id));if(skills.length)selected[2]=pick(skills);}
     const order=[];while(selected.length)order.push(selected.splice(selected.indexOf(pick(selected)),1)[0]);return order;
   }
-  if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
+  if(!isFree(state)&&state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
     return [pick(skillOffers(state,'runeEdge')),pick(blades),pick([...passive,...stats])];
   }
   return [...new Set([pick(active.length?active:stats),pick(passive.length?passive:stats),pick(stats),...stats.filter(id=>!exclude.includes(id))])].slice(0,3);
@@ -500,7 +549,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
 // Three spellbooks at a season's end: random skills at a random grade (later seasons lean higher),
 // plus a legendary fusion when an epic skill is waiting for one.
 function tomeOffers(state){
-  const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent);
+  const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent)||(isFree(state)&&id===talentOf(state).start);
   const pool=[...skillPool(state,'active').filter(id=>state.stage>0||own(id)),...skillPool(state,'basic')];
   const picks=[],fuse=fusable(state);
   // Legendary is the rare last step: from the second half of the journey, and only sometimes.
@@ -544,7 +593,7 @@ function win(state, events) {
     // Corpses that survive a battle grow stronger and mend a little.
     for(const m of state.minions||[]){m.shield=0;m.next=0;if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
     // The fallen enemy can rise: that is one of the two choices, in place of the second card.
-    if(!boss){state.reward.corpse=state.battle.enemyId;state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];pruneGrades(state.reward);}
+    if(!boss&&(!isFree(state)||hasLine(state,'corpse'))){state.reward.corpse=state.battle.enemyId;state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];pruneGrades(state.reward);}
   }
   // The first win asks which way the talent goes (PATHS in skills.js): each path has its own basic attack.
   state.battle = null;
@@ -850,7 +899,9 @@ export function step(previous, action) {
     if (state.scene !== 'story') throw new Error('지금 선택 불가');
     // The screen always asks for the basic attack first. An older client or script that goes straight to the story
     // gets the talent's own basic attack (its first path), the same attack it had before the pick existed.
-    if (startShardOffers(state).length) pickBasic(state,homePath(state),events);
+    // An older client or script that goes straight to the story keeps what it holds: the talent's own first attack and
+    // defence when offered, and the attack in hand at the derive.
+    while(startShardOffers(state).length){const list=startShardOffers(state),keep=['basic:'+TALENTS[state.talent].start,'derive:'+talentOf(state).start,'guardKind:'+(TALENT_GUARDS[state.talent]?.kind)].find(id=>list.includes(id));applyStartCard(state,keep||list[0],events);}
     const choice = currentNode(state)?.choices[action.index];
     if (!choice||choice.legacy) throw new Error('없는 선택');
     if (choice.requires?.coins > state.player.coins) throw new Error('은화 부족');
@@ -878,7 +929,7 @@ export function step(previous, action) {
     state.shardRoll=1;events.push({type:'choice'});
   } else if(action.type === 'startShard') {
     const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금 기본 공격 선택 불가');
-    pickBasic(state,id.slice(5),events);
+    if(id.startsWith('path:'))pickBasic(state,id.slice(5),events);else applyStartCard(state,id,events);
   } else if(action.type === 'continue') {
     // Flow v3 has no result screen: a stray 'continue' (older client, old test script) changes nothing.
     if(state.scene==='outcome')proceed(state,state.outcome,events);
@@ -924,6 +975,7 @@ export function step(previous, action) {
       if(id===CORPSE_OFFER){raiseCorpse(state,events,Number.isInteger(action.replace)?action.replace:weakestCorpse(state));}
       else if(id?.startsWith('shard:'))applyShard(state,id,events);
       else if(id?.startsWith('merge:')){if(!rewardInfo(state,id))throw new Error('지금 합성 불가');const how=fuse(state,id.slice(6),rewardGrade(state,id));events.push({type:'upgrade',fusion:id.slice(6),how});}
+      else if(id?.startsWith('guardKind:')){if(!rewardInfo(state,id))throw new Error('지금 그 방어로 변경 불가');state.build.guardKind=id.slice(10);events.push({type:'upgrade',guard:id.slice(10)});}
       else if(id?.startsWith('guardForm:')){if(!rewardInfo(state,id))throw new Error('지금 그 방어로 변경 불가');state.build.guard=id.slice(10);events.push({type:'upgrade'});}
       else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금 길 선택 불가');choosePath(state,id.slice(5));if(state.reward.corpse)raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
       else{
@@ -1002,9 +1054,11 @@ export function validRun(s) {
     if(s.build){
       if(s.basicPick!==undefined&&s.basicPick!==1)return false;
       // 2026-12-30: a picked basic attack belongs to the run's own path.
-      if(s.build.basic!==undefined&&(!s.build.path||PATHS[s.talent]?.[s.build.path]?.start!==s.build.basic))return false;
+      if(s.build.basic!==undefined&&(s.build.path?PATHS[s.talent]?.[s.build.path]?.start!==s.build.basic:!(s.basicPick===1&&(basicPool(s.talent).own.includes(s.build.basic)||basicPool(s.talent).shared.includes(s.build.basic)))))return false;
+      if(s.build.guardKind!==undefined&&(s.basicPick!==1||!(guardPool(s.talent).own.includes(s.build.guardKind)||guardPool(s.talent).shared.includes(s.build.guardKind))))return false;
+      if(['basicSet','derived'].some(k=>s.build[k]!==undefined&&s.build[k]!==true))return false;
       if(!s.build.actives||!s.build.passives||Object.keys(s.build.actives).length<1||Object.keys(s.build.actives).length>ACTIVE_LIMIT||!s.build.actives[talentOf(s).start])return false;
-      for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>levelCap(s,id)||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||isTalentStart(id))))return false;
+      for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>levelCap(s,id)||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||(isTalentStart(id)&&!(s.basicPick===1&&id===talentOf(s).start)))))return false;
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;
       if(s.build.legend!==undefined&&(!s.build.legend||typeof s.build.legend!=='object'||Object.entries(s.build.legend).some(([id,key])=>!((id==='guard'?(s.build.basics?.guard||1):s.build.actives[id])>=EPIC)||!legendOptions(id)?.some(o=>o.key===key))))return false;
       if(s.build.guard!==undefined&&!GUARD_STANCES[s.build.guard])return false;

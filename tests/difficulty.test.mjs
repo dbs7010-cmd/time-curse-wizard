@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, enemyStats, validRun, normalizeRun } from '../src/engine.js';
+import { step, enemyStats, validRun, normalizeRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/content.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave } from '../trial/journey.js';
 

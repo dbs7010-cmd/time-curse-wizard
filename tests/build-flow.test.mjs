@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, validRun, currentNode, normalizeRun, shopPrice, SHOP_PRICES } from '../src/engine.js';
+import { step, validRun, currentNode, normalizeRun, shopPrice, SHOP_PRICES } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { REWARDS, CHAPTERS, FORK_PAIRS } from '../src/content.js';
 import { EQUIPMENT } from '../src/builds.js';
 import { SKILLS } from '../src/skills.js';

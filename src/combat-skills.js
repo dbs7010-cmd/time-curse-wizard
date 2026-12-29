@@ -3,7 +3,7 @@ import { tagPower,tagCrit,tagDevice,tagReagent } from './tags.js';
 import { hasCombo } from './combos.js';
 import { fusionPower,fusionHeal,fusionWard,applyFusion } from './fusion.js';
 import { branchOf } from './branches.js';
-import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS, levelCap, basicOffset, SKILL_STEP_V2 } from './skills.js';
+import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS, levelCap, basicOffset, SKILL_STEP_V2, attackLine } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses,sandHp,sandShort,sandCostFor,sandFlow } from './resources.js';
 import { ENEMIES } from './content.js';
@@ -90,7 +90,7 @@ export function corpseBlow(state,m){return Math.round((m.attack+3*passiveLevel(s
 // 서리술 냉기: five chill freezes the enemy. It loses its next action and stays frozen (takes more) until the hero's next turn ends.
 // 검기·룬·기세: one counter per path (battle.stack), spent by the path's finisher.
 export const STACK_CAP=10;
-const stackLine=state=>{const paths=PATHS[state.talent]||{};const main=paths[state.build?.path];if(main?.stackName)return main;return Object.keys(paths).filter(k=>hasLine(state,k)).map(k=>paths[k]).find(p=>p.stackName)||null;};
+const stackLine=state=>{const paths=PATHS[state.talent]||{};const main=paths[attackLine(state)];if(main?.stackName)return main;return Object.keys(paths).filter(k=>hasLine(state,k)).map(k=>paths[k]).find(p=>p.stackName)||null;};
 export function stackName(state){return stackLine(state)?.stackName||'';}
 export function addStack(state,n,lines){const b=state.battle;if(!b||n<=0||!stackName(state))return;const before=b.stack||0;b.stack=Math.min(STACK_CAP,before+n);if(b.stack>before&&hasLine(state,'link')&&hasCombo(state,'runeGuard'))gainShield(state,3);if(b.stack>before&&lines)lines.push(stackName(state)+' '+b.stack+'.');}
 // The path's own ability adds 1 per level to every per-stack value (검기·룬·기세 하나당).
@@ -213,7 +213,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.chargeDamage)base+=data.chargeDamage*(b.charges||0);
     if(data.shieldSpend&&b.shield>0){base+=Math.round(b.shield*data.shieldSpend);lines.push('보호막 '+b.shield+'을 부딪친다.');b.shield=0;}
     if(data.shatter&&(b.chill||0)>0){base+=data.shatter*b.chill;b.chill=0;}
-    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:state.basicPick===1?SKILL_STEP_V2:LEVEL_STEP))*fusionPower(state,id);
+    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:state.basicPick===1?SKILL_STEP_V2:LEVEL_STEP))*fusionPower(state,id)*sharedPower(state,id);
     if(id==='returnStrike'){
       const cap=branch==='fullRelease'?60:branch==='keepWave'?20:35,rate=branch==='fullRelease'?.7:data.shieldDamage;
       base+=Math.min(cap,b.shield*rate);
@@ -339,9 +339,13 @@ function enterLine(state,id){
     state.flags??={};state.flags.lines??={};if(state.flags.lines[k])return;state.flags.lines[k]=true;
     return;}
 }
+// 2026-12-30 (엉성이님 06:53): another talent's shared basic attack lacks that talent's own engine (resonance, corpses,
+// devices…), so in a free run it hits harder by talent (SHARED_POWER), tuned on 보통 so each one can clear spring.
+export const SHARED_POWER={mage:1,spellblade:1.3,guardian:1.15,necromancer:1.8,alchemist:1.8};
+export function sharedPower(state,id){if(state?.basicPick!==1||state.build?.path||id!==talentOf(state).start)return 1;const own=SKILLS[id]?.talent;return own&&own!=='common'&&own!==state.talent?SHARED_POWER[state.talent]||1:1;}
 export function learnSkill(state,id,replace) {
   const data=SKILLS[id];if(!data)throw new Error('알 수 없는 기술');
-  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&(data.type!=='active'||isTalentStart(id)||data.bound))throw new Error('이 재능의 기술 아님');
+  if(data.talent!=='common'&&data.talent!==(state.talent||'mage')&&id!==talentOf(state).start&&(data.type!=='active'||isTalentStart(id)||data.bound))throw new Error('이 재능의 기술 아님');
   if(data.book&&!state.player.books.includes(data.book))throw new Error('그 계절의 책 없음');
   if(data.type==='basic'){
     state.build.basics??={};

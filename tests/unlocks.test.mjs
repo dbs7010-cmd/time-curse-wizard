@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step } from '../src/engine.js';
+import { step } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { UNLOCKS, isUnlocked, opensFrom, skillPool, SKILLS } from '../src/skills.js';
 import { choosePolicy } from './policy.mjs';
 

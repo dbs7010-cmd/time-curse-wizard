@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { newRun, step, enemyStats } from '../src/engine.js';
+import { step, enemyStats } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { choosePolicy } from './policy.mjs';
 import { TELEMETRY, TELEMETRY_EVENTS, validTelemetry, telemetryEvent, exportTelemetry, progressEvents } from '../src/telemetry.js';
 import { createTelemetry } from '../trial/telemetry-log.js';
@@ -25,11 +26,12 @@ test('telemetry v1: an event has exactly the ten schema fields and nothing perso
 
 test('telemetry v1: a real played run records first battle, bosses, seasons and an ending or a death, each milestone once',()=>{
   const store=memory();let t=1e12;const log=createTelemetry({storage:store,now:()=>t+=1000,buildId:'test',bossOf});
-  let s=newRun(4242,'mage',1);log.record('core_start','run_start');log.record('milestone','talent_mage',{once:true,runId:s.id});
+  let s=engineNewRun(4242,'mage',1);log.record('core_start','run_start');log.record('milestone','talent_mage',{once:true,runId:s.id});
   for(let i=0;i<6000&&!['death','finale'].includes(s.scene);i++){const a=s.scene==='threshold'?{type:'ascend'}:choosePolicy(s,0,{rerolls:'free',revive:true});const next=step(s,a).state;log.progress(s,next);s=next;}
   const out=log.export();assert.equal(out.schemaVersion,1);assert.ok(out.events.every(validTelemetry));
   const stages=out.events.map(e=>e.stage);
-  for(const need of ['run_start','talent_mage','basic_fire','first_battle_start','first_battle_win','boss_s0_reach','boss_s0_clear','season_s1_reach','season_s0_clear'])assert.ok(stages.includes(need),need);
+  assert.ok(stages.some(x=>/^basic_[a-z]+$/.test(x)),'the start basic attack');
+  for(const need of ['run_start','talent_mage','first_battle_start','first_battle_win','boss_s0_reach','boss_s0_clear','season_s1_reach','season_s0_clear'])assert.ok(stages.includes(need),need);
   assert.ok(stages.includes('ending')||stages.some(x=>x.startsWith('death_')),'the run ends in an ending or a death');
   for(const once of ['first_battle_start','first_battle_win','boss_s0_reach','season_s1_reach'])assert.equal(stages.filter(x=>x===once).length,1,once);
   assert.ok(out.events.every(e=>TELEMETRY_EVENTS.includes(e.event)));

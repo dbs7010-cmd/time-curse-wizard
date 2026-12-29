@@ -4,7 +4,7 @@
 // adds 10% and the third one doubles the effect. Effects are built from a few families so every one runs on the
 // real engine: more (an extra hit at a share of the blow), mult, burn, chill, curse, toxin, shield, stack, stun,
 // summons, charges, volley, corpseAll, curseHit, shieldHit, heal, ward, guardStep.
-import { SKILLS, PATHS, CORE_ABILITY, talentOf, skillLevel, levelCap, isV2, MERGE_HOOK } from './skills.js';
+import { SKILLS, PATHS, CORE_ABILITY, talentOf, skillLevel, levelCap, isV2, MERGE_HOOK, isFree, isDerived, guardOf, recipeGuardKind, SHARED_AWAKEN, SHARED_GUARD_TRAIT } from './skills.js';
 
 export const FUSE_POWER=1.3,ENHANCE_STEP=.1,ENHANCE_MAX=3;
 const A=(path,name,text,fx)=>({kind:'awaken',path,name,text,fx});
@@ -104,11 +104,15 @@ const lv=(state,id)=>skillLevel(state,id);
 // Whether a recipe's conditions hold now (설계 2절).
 export function recipeReady(state,rid){
   const r=RECIPES[rid];if(!r||!isV2(state)||isFused(state,rid))return false;
-  if(r.talent!=='common'&&r.talent!==state.talent)return false;
-  if(r.kind==='awaken')return state.build?.path===r.path&&talentOf(state).start===r.skill&&lv(state,r.skill)>=levelCap(state,r.skill)&&lv(state,r.trait)>=5;
+  // 2026-12-30 (엉성이님 06:53): a free run can hold another talent's shared basic attack or defence; it awakens with a
+  // shared trait. Defences awaken by the kind in use, whatever line it came from.
+  const free=isFree(state),own=r.talent===state.talent;
+  if(r.talent!=='common'&&!own&&!(free&&(r.kind==='awaken'&&r.skill===talentOf(state).start||r.kind==='guard')))return false;
+  if(r.kind==='awaken')return (free?isDerived(state):state.build?.path===r.path)&&talentOf(state).start===r.skill&&lv(state,r.skill)>=levelCap(state,r.skill)&&lv(state,own?r.trait:SHARED_AWAKEN[r.skill])>=5;
   if(r.kind==='legend'){if(!state.build?.actives?.[r.skill]||lv(state,r.skill)<levelCap(state,r.skill)||lv(state,r.trait)<3)return false;
     return Object.keys(state.build.actives).some(id=>id!==r.skill&&ROUTE_OF[id]===r.path);}
-  if(r.kind==='guard')return state.build?.path===r.path&&lv(state,'guard')>=levelCap(state,'guard')&&lv(state,r.trait)>=5;
+  if(r.kind==='guard'){if(free){const kind=guardOf(state).kind;if(recipeGuardKind(r.talent,r.path)!==kind)return false;const first=Object.values(RECIPES).find(x=>x.kind==='guard'&&recipeGuardKind(x.talent,x.path)===kind&&(x.talent===state.talent||!Object.values(RECIPES).some(y=>y.kind==='guard'&&y.talent===state.talent&&recipeGuardKind(y.talent,y.path)===kind)));if(first!==r)return false;if(Object.keys(state.build.fused||{}).some(rid=>rid.startsWith('guard:')&&RECIPES[rid]&&recipeGuardKind(RECIPES[rid].talent,RECIPES[rid].path)===kind))return false;return lv(state,'guard')>=levelCap(state,'guard')&&lv(state,own?r.trait:SHARED_GUARD_TRAIT)>=5;}
+    return state.build?.path===r.path&&lv(state,'guard')>=levelCap(state,'guard')&&lv(state,r.trait)>=5;}
   if(r.kind==='common')return lv(state,r.skill)>=levelCap(state,r.skill)&&lv(state,r.trait)>=5;
   return false;
 }

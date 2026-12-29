@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, actionAvailability, comboReady } from '../src/engine.js';
+import { step, actionAvailability, comboReady } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { ROTATION, ULTIMATE, SKILLS, sandCost, isTalentStart, rotates } from '../src/skills.js';
 
 function battle(talent){let s=newRun(77,talent);while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;s.battle.hp=s.battle.maxHp=9999;s.player.hp=s.player.maxHp=9999;return s;}

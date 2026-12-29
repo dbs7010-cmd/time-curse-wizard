@@ -1,7 +1,8 @@
 import test from 'node:test';
 import { atkScale } from '../src/combat-skills.js';
 import assert from 'node:assert/strict';
-import { newRun, step } from '../src/engine.js';
+import { step } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { STATUSES, TALENT_STATUSES, enemyStatuses, heroStatuses } from '../src/statuses.js';
 
 test('every talent leans on statuses from the one shared dictionary',()=>{
@@ -47,12 +48,13 @@ test('회피 and 약화 are spent only on turns the enemy actually attacks',()=>
   assert.ok(r2.events.some(e=>e.type==='enemyAttack'));assert.equal(r2.state.battle.evade,2);assert.equal(r2.state.battle.weaken,1);
 });
 
-// 2026-12-30 (개편 1단계): the defence follows the basic attack picked at the start; a later line card changes nothing.
-test('a mage picks one of three basic attacks; each brings its own defence, and a later line card keeps it',async()=>{
-  const {guardOf,talentOf}=await import('../src/skills.js');const {validRun,step}=await import('../src/engine.js');const {learnSkill}=await import('../src/combat-skills.js');
-  const picked=[0,1,2].map(i=>{const n=newRun(5,'mage');n.build.actives.fireball=3;return step(n,{type:'startShard',index:i}).state;});
-  assert.deepEqual(picked.map(t=>talentOf(t).start),['fireball','arcaneBolt','iceLance']);
-  assert.equal(new Set(picked.map(t=>guardOf(t).name)).size,3);
-  const t=picked[0],guard=guardOf(t).name,hp=t.player.maxHp;learnSkill(t,'frostHeart');
-  assert.equal(guardOf(t).name,guard);assert.equal(t.player.maxHp,hp);assert.equal(t.build.path,'fire');assert.ok(validRun(t));
+// 2026-12-30 (엉성이님 06:53): the basic attack and the defence are two separate random picks; a later skill changes neither.
+test('a mage picks a basic attack, then a defence, each from three random cards; a later skill keeps both',async()=>{
+  const {guardOf,talentOf}=await import('../src/skills.js');const {validRun,step,startShardOffers}=await import('../src/engine.js');const {learnSkill}=await import('../src/combat-skills.js');
+  const n=engineNewRun(5,'mage'),cards=startShardOffers(n);assert.equal(cards.length,3);assert.ok(cards.every(id=>id.startsWith('basic:')));
+  const hp=n.player.maxHp,picked=cards.map((id,i)=>step(n,{type:'startShard',index:i}).state);
+  assert.deepEqual(picked.map(t=>talentOf(t).start),cards.map(id=>id.slice(6)));assert.ok(picked.every(t=>t.player.maxHp===hp),'a pick never changes health');
+  const t=picked[0],guards=startShardOffers(t);assert.equal(guards.length,3);assert.ok(guards.every(id=>id.startsWith('guardKind:')));
+  const g=step(t,{type:'startShard',index:2}).state;assert.equal(guardOf(g).kind,guards[2].slice(10));assert.equal(talentOf(g).start,talentOf(t).start);
+  learnSkill(g,'frostHeart');assert.equal(guardOf(g).kind,guards[2].slice(10));assert.equal(g.player.maxHp,hp);assert.equal(g.build.path,undefined);assert.ok(validRun(g));
 });

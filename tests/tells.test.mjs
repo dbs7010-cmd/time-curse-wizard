@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ENEMIES, MOVE_TELLS } from '../src/content.js';
-import { newRun, step, intent, enemyStats, chapter } from '../src/engine.js';
+import { step, intent, enemyStats, chapter } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 
 const allMoves=()=>Object.entries(ENEMIES).flatMap(([id,e])=>[...e.pattern,...(e.phaseTwo||[])].map(move=>({id,move})));
 

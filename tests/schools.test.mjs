@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun,step,intent,enemyStats,validRun} from '../src/engine.js';
+import { step, intent, enemyStats, validRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import {ENEMIES,NORMAL_ENEMIES,SEASON_ROSTERS} from '../src/content.js';
 import {SCHOOL_RULES} from '../src/schools.js';
 import {learnSkill} from '../src/combat-skills.js';

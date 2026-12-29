@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun,step,validRun} from '../src/engine.js';
+import { step, validRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import {guardOf,guardChoices,guardFactor,stanceOf,rewardInfo} from '../src/skills.js';
 
 test('a defence stance comes from a reward card once a path is chosen, one at a time',()=>{

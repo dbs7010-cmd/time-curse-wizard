@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, enemyStats, normalizeRun, validRun, chapter } from '../src/engine.js';
+import { step, enemyStats, normalizeRun, validRun, chapter } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { ROUTE } from '../src/content.js';
 
 function at(stage,enemyId){

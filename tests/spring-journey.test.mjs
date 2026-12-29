@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, springStory } from '../trial/journey.js';
-import { newRun, step, knownSpells, validRun, actionAvailability } from '../src/engine.js';
+import { step, knownSpells, validRun, actionAvailability } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { createTrial } from '../trial/fixture.js';
 import { choosePolicy } from './policy.mjs';
 
@@ -27,7 +28,7 @@ test('death saves only the reset spring and cannot restore the defeated build',(
   assert.equal(snapshot.enemyId,null);
   const reset=snapshot.state;
   assert.equal(reset.scene,'death');assert.deepEqual(reset.build.actives,{fireball:1});
-  const expected=newRun(reset.rng,reset.talent);expected.scene='death';assert.deepEqual(reset,expected);
+  const expected=engineNewRun(reset.rng,reset.talent);expected.scene='death';assert.deepEqual(reset,expected);
   const revived=structuredClone(s);revived.build.actives.ashBrand=1;
   assert.throws(()=>encodeSpringSave(revived));
 });

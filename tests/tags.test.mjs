@@ -2,13 +2,14 @@
 // bonus changes the actual fight (설계 3절).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step } from '../src/engine.js';
+import { step } from '../src/engine.js';
+import { newRun, engineNewRun, derived } from './start.mjs';
+import { attackLine } from '../src/skills.js';
 import { SKILLS, PATHS, TALENTS } from '../src/skills.js';
 import { TAGS, PATH_TAG, tagsOf, tagCounts, tagTier, tagPower, tagHeal, tagEvade, tagCrit, tagChips } from '../src/tags.js';
 import { chargeLimit, deviceVolley, addBurn, addChill } from '../src/combat-skills.js';
 import { corpseLimit } from '../src/skills.js';
 
-const derived=(talent,i)=>{const s=newRun(11,talent);s.build.actives[TALENTS[talent].start]=3;return step(s,{type:'startShard',index:i}).state;};
 const toBattle=s=>{while(s.scene!=='battle')s=step(s,{type:'choose',index:0}).state;return s;};
 // Give a run n tagged items of a tag (its path's route skills first, then its path trait), without battle.
 function withTag(s,tag,n){

@@ -29,11 +29,40 @@ export const TALENT_GUARDS={
   necromancer:{kind:'boneWall',name:'뼈 방벽',icon:'skull',text:'시체마다 최대 체력 15%의 보호막을 두르고, 이번 공격은 시체가 모두 대신 받는다. 시체가 없으면 피해만 줄인다.'},
   alchemist:{kind:'smoke',name:'연막',icon:'wind',text:'받는 피해를 줄이고 적의 다음 공격 2번을 50% 확률로 피한다.'},
 };
-export const guardOf=state=>PATHS[state?.talent]?.[state?.build?.path]?.guard||TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
+// 2026-12-30 (엉성이님 06:53: 기본공격·방어는 매 판 랜덤으로 나오고 그걸 조합하는 재미): a v2 run is offered three basic
+// attacks, then three defences, drawn at random from the talent's own and a few shared ones. A pick sets only that attack
+// or that defence; nothing else is locked or changed (health, path, later cards).
+export const SHARED_BASICS=['fireball','iceLance','venomDart','darkBolt','chargeStrike','shieldbash'];
+export const SHARED_GUARDS=['hold','parry','flameWard','sidestep','smokeVeil','runeWard','thornArmor','frostArmor','smoke'];
+// A shared basic attack used by another talent awakens with a shared trait (its own line's trait belongs to its talent).
+export const SHARED_AWAKEN={fireball:'might',iceLance:'precision',venomDart:'precision',darkBolt:'renewal',chargeStrike:'might',shieldbash:'ironhide'};
+export const SHARED_GUARD_TRAIT='ironhide';
+let guardDefs=null;
+export function guardDef(kind){
+  if(!guardDefs){guardDefs={};for(const paths of Object.values(PATHS))for(const p of Object.values(paths))if(p.guard&&!guardDefs[p.guard.kind])guardDefs[p.guard.kind]=p.guard;for(const g of Object.values(TALENT_GUARDS))if(!guardDefs[g.kind])guardDefs[g.kind]=g;}
+  return guardDefs[kind]||null;
+}
+export const ownBasics=t=>[...new Set(Object.values(PATHS[t]||{}).map(p=>p.start))];
+export const ownGuards=t=>[...new Set([TALENT_GUARDS[t]?.kind,...Object.values(PATHS[t]||{}).map(p=>p.guard?.kind)].filter(Boolean))];
+// A shared attack that cannot carry a talent through spring without that talent's engine is not offered to it
+// (measured on 보통: 파이어볼's burn without 공명 or 불씨; 독침 for a necromancer).
+export const SHARED_SKIP={spellblade:['fireball'],necromancer:['fireball','venomDart'],alchemist:['fireball']};
+export const basicPool=t=>({own:ownBasics(t),shared:SHARED_BASICS.filter(id=>!ownBasics(t).includes(id)&&!(SHARED_SKIP[t]||[]).includes(id))});
+export const guardPool=t=>({own:ownGuards(t),shared:SHARED_GUARDS.filter(k=>!ownGuards(t).includes(k))});
+export const lineOfAttack=id=>{for(const [t,ps] of Object.entries(PATHS))for(const [k,p] of Object.entries(ps))if(p.start===id)return {talent:t,key:k};return null;};
+export const isFree=state=>state?.basicPick===1&&!state?.build?.path;
+// The run's own line of its basic attack (null for a shared attack from another talent). An older v2 save keeps its path.
+export function attackLine(state){
+  if(!isFree(state))return state?.build?.path||null;
+  const l=lineOfAttack(talentOf(state).start);return l&&l.talent===state.talent?l.key:null;
+}
+// The guard kind a guard recipe awakens (a line with no defence of its own uses the talent's).
+export const recipeGuardKind=(talent,path)=>(PATHS[talent]?.[path]?.guard||TALENT_GUARDS[talent])?.kind;
+export const guardOf=state=>(isFree(state)&&state.build?.guardKind&&guardDef(state.build.guardKind))||PATHS[state?.talent]?.[state?.build?.path]?.guard||TALENT_GUARDS[state?.talent]||TALENT_GUARDS.mage;
 // 2026-12-29 (user: 방어스킬은 갑자기 선택도 안했는데 바뀌어있고): the first line a skill card enters
 // brings that line's defence. The card says so ('방어 → …') so the swap is a choice, not a surprise.
 export function guardAfter(state,id){
-  if(!state?.build||state.build.path)return null;const paths=PATHS[state.talent];if(!paths)return null;
+  if(!state?.build||state.build.path||state.basicPick===1)return null;const paths=PATHS[state.talent];if(!paths)return null;
   for(const p of Object.values(paths)){if(((p.start===id&&TALENTS[state.talent]?.start!==id)||p.ability===id)&&p.guard&&p.guard.name!==guardOf(state).name)return p.guard;}
   return null;
 }
@@ -63,10 +92,10 @@ export const BASIC_FIRST_MAX=3,BASIC_DERIVED_MAX=5,DERIVED_OFFSET=2;
 // trait formula keeps its numbers; skills gain 20% a level. Runs saved before the derive rule keep their old caps.
 export const SKILL_MAX_V2=5,TRAIT_MAX_V2=5,TRAIT_SCALE=1.5,SKILL_STEP_V2=.2;
 export const isV2=state=>state?.basicPick===1;
-export const isDerived=state=>state?.basicPick===1&&Boolean(state.build?.path);
+export const isDerived=state=>state?.basicPick===1&&Boolean(state.build?.path||state.build?.derived);
 export function levelCap(state,id){
   const data=SKILLS[id];if(!data)return 0;
-  if(state?.basicPick===1&&data.type==='active'&&id===talentOf(state).start)return state.build?.path?BASIC_DERIVED_MAX:BASIC_FIRST_MAX;
+  if(state?.basicPick===1&&data.type==='active'&&id===talentOf(state).start)return (state.build?.path||state.build?.derived)?BASIC_DERIVED_MAX:BASIC_FIRST_MAX;
   if(state?.basicPick===1&&data.type==='active'&&data.maxLevel>1)return SKILL_MAX_V2;
   if(state?.basicPick===1&&data.type==='passive')return TRAIT_MAX_V2;
   return data.maxLevel;
@@ -76,7 +105,10 @@ export const basicOffset=(state,id)=>isDerived(state)&&id===talentOf(state).star
 // opening skill or its ability; deeper skills of a line appear once it is entered, and lines mix freely.
 let pathStarts=null;
 export const PATH_STARTS={has:id=>(pathStarts??=new Set(Object.values(PATHS).flatMap(paths=>Object.values(paths).map(p=>p.start)))).has(id)};
-export function hasLine(state,k){const p=PATHS[state?.talent]?.[k];if(!p)return false;const home=TALENTS[state.talent]?.start===p.start;return state.build?.path===k||(!home&&Boolean(state.build?.actives?.[p.start]))||Boolean(state.build?.passives?.[p.ability]);}
+export function hasLine(state,k){const p=PATHS[state?.talent]?.[k];if(!p)return false;
+  // A free v2 run is 'in' a line when its basic attack, a skill of that line or the line's trait is in the build.
+  if(isFree(state))return talentOf(state).start===p.start||Boolean(state.build?.passives?.[p.ability])||Object.keys(state.build?.actives||{}).some(id=>SKILLS[id]?.route===k);
+  const home=TALENTS[state.talent]?.start===p.start;return state.build?.path===k||(!home&&Boolean(state.build?.actives?.[p.start]))||Boolean(state.build?.passives?.[p.ability]);}
 export const linesOf=state=>Object.keys(PATHS[state?.talent]||{}).filter(k=>hasLine(state,k));
 function basic(name,icon,role,description){return {name,talent:'common',path:'기본',icon,type:'basic',role,rarity:'일반',maxLevel:3,base:0,cooldown:0,kind:'magic',description};}
 export const SKILLS = {
@@ -262,7 +294,7 @@ export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+(passiveLevel(stat
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
 export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-60,charge:15,corpse:110,dark:90,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
 // The state ability each path feeds first (offers lead with it).
-export const pathAbility=state=>PATHS[state?.talent]?.[state?.build?.path]?.ability||null;
+export const pathAbility=state=>PATHS[state?.talent]?.[attackLine(state)]?.ability||null;
 export const PATHS={
   mage:{
     fire:{name:'화염의 마도사',icon:'fire',start:'fireball',ability:'embers',guard:{kind:'flameWard',name:'불꽃 장막',icon:'fire',text:'받는 피해를 줄이고 적에게 화상 4를 건다.'},
@@ -304,7 +336,9 @@ export const PATHS={
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
-export const guardFactor=state=>Math.max(.05,(legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1])-(state?.build?.guard==='firm'?.08:0)-(state?.build?.fused?.['guard:'+state?.build?.path]!==undefined?.05*(1+(state.build.fused['guard:'+state.build.path]>=3?1:0)):0));
+export const guardFactor=state=>Math.max(.05,(legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1])-(state?.build?.guard==='firm'?.08:0)-(fusedGuardRank(state)!==undefined?.05*(1+(fusedGuardRank(state)>=3?1:0)):0));
+// The rank of the awakened defence that matches the defence in use now (a free run can swap defences).
+function fusedGuardRank(state){const f=state?.build?.fused;if(!f)return undefined;if(!isFree(state))return f['guard:'+state.build.path];const kind=guardOf(state).kind;for(const [rid,rank] of Object.entries(f)){if(!rid.startsWith('guard:'))continue;const k=rid.slice(6);const t=Object.keys(PATHS).find(t=>PATHS[t][k]);if(t&&recipeGuardKind(t,k)===kind)return rank;}return undefined;}
 // Grades: picking the same skill again raises it 일반 → 고급 → 희귀 → 에픽 (Lv.1-4).
 // An epic skill can be fused into one of two legendary forms (grade 5).
 // 2026-12-10 (user): a skill has Lv1–3. Legendary stays as a rare last step: one per run, never the
@@ -376,6 +410,7 @@ export function rewardInfo(state,id) {
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   // Necromancer: raising the fallen enemy is one of the two reward cards.
   if(id.startsWith('path:')){const path=PATHS[state.talent]?.[id.slice(5)];if(state.build.path||!path)return null;const hp=PATH_HP[id.slice(5)]||0;return {type:'path',kind:'길 고르기',rarity:'희귀',icon:path.icon,title:path.name,text:path.text+(hp?` 최대 체력 ${hp>0?'+':'−'}${Math.abs(hp)}.`:'')+(state.talent==='necromancer'?' 이번에 쓰러뜨린 적도 시체로 일으킨다.':'')};}
+  if(id.startsWith('guardKind:')){const k=id.slice(10),g=guardDef(k);if(!g||!isFree(state)||state.build.guardKind===k)return null;return {type:'guardKind',kind:'방어',rarity:'일반',icon:g.icon,guard:k,title:g.name,text:g.text,brief:g.text};}
   if(id.startsWith('guardForm:')){const key=id.slice(10);if(!guardChoices(state).includes(key))return null;const g=GUARD_STANCES[key];return {type:'guardForm',kind:'방어 자세',rarity:'고급',icon:g.icon,guard:key,title:g.name,text:g.text,brief:g.text};}
   if(id==='corpse:raise'){if(state.talent!=='necromancer'||!state.reward?.corpse)return null;const full=(state.minions||[]).length>=corpseLimit(state);return {type:'corpse',kind:'시체',rarity:'일반',icon:'skull',title:'시체 일으키기',text:full?'가장 약한 시체를 보내고 새로 일으킨다':'쓰러뜨린 적을 시체로 일으킨다 · '+((state.minions||[]).length+1)+'/2'};}
   if(id.startsWith('shard:')){
@@ -442,7 +477,7 @@ export const isUnlocked=(state,id)=>!UNLOCKS[id]||owns(state,id)||UNLOCKS[id].so
 // What picking this card would open next (shown on long-press).
 export const opensFrom=(state,id)=>Object.entries(UNLOCKS).filter(([k,need])=>need.includes(id)&&!isUnlocked(state,k)&&SKILLS[k]&&(SKILLS[k].talent===state.talent)&&(!SKILLS[k].route||hasLine(state,SKILLS[k].route)||SKILLS[k].route===state.build?.path)).map(([k])=>k);
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(PATH_STARTS.has(id)||((!data.necroPath||hasLine(state,data.necroPath))&&(!data.route||hasLine(state,data.route))))&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<levelCap(state,id)).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(isFree(state)?((!PATH_STARTS.has(id)&&!isTalentStart(id))||id===talentOf(state).start):((PATH_STARTS.has(id)||((!data.necroPath||hasLine(state,data.necroPath))&&(!data.route||hasLine(state,data.route))))&&(!isTalentStart(id)||id===talentOf(state).start)))&&(data.talent==='common'||data.talent===(state.talent||'mage')||(isFree(state)&&id===talentOf(state).start))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<levelCap(state,id)).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

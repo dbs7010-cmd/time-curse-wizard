@@ -1,7 +1,7 @@
 // 2026-12-30 (엉성이님 핵심 루프 v2 2단계): synergy tags. Every skill, derived basic attack and trait carries one or two
 // tags; owning two of a tag switches on its first bonus, four its second (설계 3절). A talent's core trait counts as
 // half a tag for each of its three path tags. The guard and combo buttons carry none.
-import { SKILLS, PATHS, CORE_ABILITY, TAG_HOOKS } from './skills.js';
+import { SKILLS, PATHS, CORE_ABILITY, TAG_HOOKS, attackLine } from './skills.js';
 
 export const TAGS={
   burn:{name:'화상',one:'화상 최대 +3 · 화상 기술 +15%',two:'화상이 걸릴 때마다 +1 · 화상 기술 +35%'},
@@ -27,6 +27,11 @@ export const TAGS={
 export const PATH_TAG={fire:'burn',arcane:'charge',frost:'frost',blade:'edge',link:'rune',counter:'counter',wall:'shield',thorns:'thorns',charge:'momentum',corpse:'corpse',dark:'curse',wisp:'wisp',blast:'blast',venom:'venom',machine:'device'};
 // Nine path skills carry a second tag so builds can lean across paths (설계 3-2).
 const EXTRA={splitSpark:'charge',iceCage:'charge',runeSlash:'edge',edgeGuard:'rune',thornGrow:'shield',warCry:'thorns',wither:'corpse',wispBurst:'curse',emberVial:'blast'};
+// 2026-12-30 (엉성이님: 전체를 보고 조합을 맞춰): a shared basic attack (one any talent can be offered) carries a second,
+// common tag, so it meshes with the common cards every talent can collect; and every talent has a second 치명 card, so
+// 치명 is never a tag of one.
+const SHARED_TAG={fireball:'power',iceLance:'crit',venomDart:'crit',darkBolt:'heal',chargeStrike:'power',shieldbash:'heal'};
+const CRIT_TAG={iceShatter:'crit',finishCut:'crit',heavyBlow:'crit',corpseBlast:'crit',arcFlash:'crit'};
 const COMMON={mend:['heal'],wardWeave:['heal'],gale:['evade'],vitality:['power'],ironhide:['heal'],renewal:['heal'],evasion:['evade'],precision:['crit'],might:['power'],drainThread:['curse','heal']};
 const CORES=new Set(Object.values(CORE_ABILITY));
 const START_PATH={},ABILITY_PATH={};
@@ -38,6 +43,8 @@ export function tagsOf(id){
   const path=d.route||START_PATH[id]||ABILITY_PATH[id];const out=[];
   if(path&&PATH_TAG[path])out.push(PATH_TAG[path]);
   if(EXTRA[id])out.push(EXTRA[id]);
+  if(SHARED_TAG[id])out.push(SHARED_TAG[id]);
+  if(CRIT_TAG[id])out.push(CRIT_TAG[id]);
   return out;
 }
 const coreTags=(state,id)=>CORES.has(id)?Object.keys(PATHS[state.talent]||{}).map(k=>PATH_TAG[k]):[];
@@ -65,7 +72,7 @@ export function applyTagStart(state){
   if(t('charge'))b.casts=(b.casts||0)+t('charge');
   if(t('shield'))b.shield=(b.shield||0)+10*t('shield');
   if(t('curse'))b.curse=Math.min(10,(b.curse||0)+2*t('curse'));
-  const stackTag=PATH_TAG[state.build?.path];if(['edge','rune','momentum'].includes(stackTag)&&t(stackTag))b.stack=Math.min(10,(b.stack||0)+t(stackTag));
+  const stackTag=PATH_TAG[attackLine(state)];if(['edge','rune','momentum'].includes(stackTag)&&t(stackTag))b.stack=Math.min(10,(b.stack||0)+t(stackTag));
 }
 // For cards and the info panel: '화상 2/4'.
 export function tagChips(state){return Object.entries(tagCounts(state)).filter(([,c])=>c>=1).sort((a,b)=>b[1]-a[1]).map(([t,c])=>({tag:t,name:TAGS[t].name,count:Math.floor(c),tier:tagTier(state,t),label:TAGS[t].name+' '+Math.floor(c)+'/'+(c>=TAG_STEPS[0]?TAG_STEPS[1]:TAG_STEPS[0])}));}

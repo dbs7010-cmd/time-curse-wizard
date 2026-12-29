@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, comboReady, comboActions, validRun } from '../src/engine.js';
+import { step, comboReady, comboActions, validRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { COMBOS, combosOf } from '../src/combos.js';
 
 function fight(talent, seed = 5) { let s = newRun(seed, talent); s = step(s, { type: 'choose', index: 0 }).state; assert.equal(s.scene, 'battle'); return s; }
@@ -52,9 +53,9 @@ test('the copy-and-step danger check is deterministic: the same action on two co
   assert.equal(a.state.player.hp, b.state.player.hp); assert.equal(a.state.battle?.hp, b.state.battle?.hp);
 });
 
-// 2026-12-30 (핵심 루프 v2): the opening shard pick is gone; a run starts with the first basic attack alone.
+// 2026-12-30 (엉성이님 06:53): a run opens with three random basic-attack cards (no shard); nothing is granted before the pick.
 import { startShardOffers } from '../src/engine.js';
-test('a run opens with no shard and no pick: only the first basic attack',async()=>{
+test('a run opens with three random basic-attack cards and no shard; the hand holds only a placeholder attack until the pick',async()=>{
   const {newRun:nr}=await import('../src/engine.js');const {TALENTS}=await import('../src/skills.js');
-  for(const talent of Object.keys(TALENTS)){const s=nr(3,talent);assert.deepEqual(startShardOffers(s),[]);assert.deepEqual(Object.keys(s.build.actives),[TALENTS[talent].start]);}
+  for(const talent of Object.keys(TALENTS)){const s=nr(3,talent),cards=startShardOffers(s);assert.equal(cards.length,3);assert.ok(cards.every(id=>id.startsWith('basic:')));assert.equal(Object.keys(s.build.actives).length,1);assert.ok(!s.build.basicSet);}
 });

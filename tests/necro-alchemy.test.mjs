@@ -1,23 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, validRun, intent as intentOf } from '../src/engine.js';
+import { step, validRun, intent as intentOf, startShardOffers } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { ENEMIES } from '../src/content.js';
 import { TALENT_RULES, learnSkill } from '../src/combat-skills.js';
 import { SKILLS, skillPool } from '../src/skills.js';
 
 const normal=Object.keys(ENEMIES).find(id=>!ENEMIES[id].boss),boss=Object.keys(ENEMIES).find(id=>ENEMIES[id].boss);
 function battle(talent,patch={},pick=null){
-  let s=newRun(77,talent);if(pick!==null){s.build.actives.boneCharge=3;s=step(s,{type:'startShard',index:pick}).state;}while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;
+  let s=newRun(77,talent);if(pick!==null){s.build.actives[s.build.basic]=3;const at=startShardOffers(s).indexOf('derive:'+pick);s=step(s,{type:'startShard',index:at}).state;}while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;
   Object.assign(s.battle,patch);return s;
 }
 test('a necromancer raises a fallen normal enemy by picking the corpse card, one of the two choices, at most two',()=>{
-  let s=battle('necromancer',{},1);s.minions=[];s.battle.hp=1;s=step(s,{type:'battle',id:'darkBolt'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
+  let s=battle('necromancer',{},'boneCharge');s.minions=[];s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
   assert.equal(s.reward.offers.at(-1),'corpse:raise');assert.ok(validRun(s));
   assert.throws(()=>step(s,{type:'raise'}),/보상 카드/);
   const rerolled=step(s,{type:'reroll'}).state;assert.equal(rerolled.reward.offers.at(-1),'corpse:raise');assert.notEqual(rerolled.reward.offers[0],s.reward.offers[0]);
   const raised=step(s,{type:'take',index:s.reward.offers.length-1}).state;assert.equal(raised.minions.length,1);assert.notEqual(raised.scene,'reward');assert.ok(validRun(raised));
-  const full=structuredClone(s);full.minions=[{id:normal,name:'약',level:1,maxHp:10,hp:2,attack:3},{id:normal,name:'강',level:5,maxHp:90,hp:90,attack:9}];
-  const swapped=step(full,{type:'take',index:full.reward.offers.length-1}).state;assert.equal(swapped.minions.length,2);assert.ok(swapped.minions.some(m=>m.name==='강'));assert.ok(!swapped.minions.some(m=>m.name==='약'));
+  const full=structuredClone(s);full.minions=[{id:normal,name:'약',level:1,maxHp:10,hp:2,attack:3},{id:normal,name:'강',level:5,maxHp:90,hp:90,attack:9},{id:normal,name:'중',level:3,maxHp:50,hp:50,attack:6}]; // 시체 돌격 holds three
+  const swapped=step(full,{type:'take',index:full.reward.offers.length-1}).state;assert.equal(swapped.minions.length,3);assert.ok(swapped.minions.some(m=>m.name==='강'));assert.ok(!swapped.minions.some(m=>m.name==='약'));
   const skill=step(s,{type:'take',index:0}).state;assert.equal((skill.minions||[]).length,0,'taking the skill leaves the body');
 });
 test('bosses cannot rise and other talents cannot raise',()=>{
@@ -80,11 +81,11 @@ test('뼈 방벽: with a corpse standing, the necromancer takes nothing from the
   assert.ok(r.events.some(e=>e.type==='minionHit'));assert.equal(r.state.player.hp,before);
 });
 
-test('no path card: the first win offers ordinary cards; a line card adds skills but never moves the picked path',()=>{
-  let s=battle('necromancer',{},0);s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
+test('no path card: the first win offers ordinary cards; a learned skill changes neither health nor defence',()=>{
+  let s=battle('necromancer',{},'boneCharge');s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
   assert.ok(!s.reward.offers.some(id=>id.startsWith('path:')));assert.ok(validRun(s));
-  const t=structuredClone(s),hp=t.player.maxHp;learnSkill(t,'darkBolt');assert.equal(t.build.path,'corpse');assert.ok(t.build.actives.boneCharge&&t.build.actives.darkBolt);
-  learnSkill(t,'wispCall');assert.equal(t.build.path,'corpse');assert.equal(t.player.maxHp,hp);assert.ok(t.flags.lines.wisp);assert.ok(validRun(t));
+  const t=structuredClone(s),hp=t.player.maxHp,guard=t.build.guardKind;learnSkill(t,'wither');assert.equal(t.build.path,undefined);assert.ok(t.build.actives.boneCharge&&t.build.actives.wither);
+  learnSkill(t,'boneWisp');assert.equal(t.player.maxHp,hp);assert.equal(t.build.guardKind,guard);assert.ok(validRun(t));
 });
 test('a corpse fights with the moves of the enemy it was, in order, and 시체 폭발 spends it',async()=>{
   const {corpseMoves,corpseNext}=await import('../src/combat-skills.js');
@@ -97,11 +98,15 @@ test('a corpse fights with the moves of the enemy it was, in order, and 시체 �
   assert.equal(r.state.minions.length,0);assert.ok(before-r.state.battle.hp>=30);
 });
 
-// 2026-12-30 (엉성이님: 네크 시작 시체만 남기기): the necromancer starts with one raised corpse.
-test('a necromancer starts with one corpse whichever basic attack it derives into',()=>{
-  const pick=i=>{const n=newRun(5,'necromancer');n.build.actives.boneCharge=3;return step(n,{type:'startShard',index:i}).state;};
-  const n=pick(0);assert.equal(n.build.path,'corpse');assert.equal(n.minions.length,1);assert.ok(n.minions[0].hp>0&&n.minions[0].attack>0);assert.ok(validRun(n));
-  assert.equal(pick(1).minions.length,1);assert.equal(pick(2).minions.length,1);assert.equal((newRun(5,'mage').minions||[]).length,0);
+// 2026-12-30 (엉성이님 06:53: 시체 네크 아니면 시체 없다): only 시체 돌격 (or a corpse skill) brings corpses.
+test('a necromancer has corpses only with a corpse build: 시체 돌격 starts with one, other attacks with none',()=>{
+  const corpse=engineNewRun(5,'necromancer',undefined,undefined,{basic:'boneCharge'});assert.equal(corpse.minions.length,1);assert.ok(corpse.minions[0].hp>0&&corpse.minions[0].attack>0);assert.ok(validRun(corpse));
+  for(const basic of ['darkBolt','wispCall']){const n=engineNewRun(5,'necromancer',undefined,undefined,{basic,guard:'wispGuard'});assert.equal(n.minions.length,0,basic);
+    let b=n;while(b.scene!=='battle')b=step(b,{type:'choose',index:0}).state;b.battle.hp=1;const r=step(b,{type:'battle',id:basic}).state;assert.equal(r.scene,'reward');assert.ok(!r.reward.offers.includes('corpse:raise'),basic+': no corpse card');assert.equal(r.reward.corpse,undefined);}
+  // Leaving 시체 돌격 at the derive leaves the corpses behind unless a corpse skill is held.
+  const d=engineNewRun(5,'necromancer',undefined,undefined,{basic:'boneCharge',guard:'boneWall'});d.build.actives.boneCharge=3;const at=startShardOffers(d).findIndex(id=>id!=='derive:boneCharge');
+  const away=step(d,{type:'startShard',index:at}).state;assert.equal(away.minions.length,0);assert.ok(validRun(away));
+  assert.equal((engineNewRun(5,'mage').minions||[]).length,0);
 });
 
 // 2026-12-30 (엉성이님 00:41: 연금술사 방어형 첫 조각이 이어지게): once an alchemist picks a road, the item reward always

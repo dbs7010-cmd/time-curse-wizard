@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, validRun, knownSpells } from '../src/engine.js';
+import { step, validRun, knownSpells } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { learnSkill } from '../src/combat-skills.js';
 import { SKILLS, BASIC_SKILLS, ACTIVE_LIMIT, skillLevel, skillRole, guardFactor, focusBoost, rewardInfo, skillPool } from '../src/skills.js';
 import { guardCapacity } from '../src/resources.js';

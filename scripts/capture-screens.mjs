@@ -68,6 +68,8 @@ try{
   await page.locator('#start-journey').click();await page.waitForTimeout(600);await shot(page,'05-prologue');
   for(let i=0;i<40;i++){if(await page.evaluate("Boolean(trialInspection.state()?.scene)"))break;const b=page.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await page.waitForTimeout(500);}
   await ready(page);await shot(page,'06-first-scene');
+  // 2026-12-30 (엉성이님 06:53): the start picks drawn at random: basic attack, then defence.
+  for(const name of ['06a-start-basic','06b-start-guard']){const kind=await page.evaluate(()=>document.querySelector('#action-panel .reward-option')?.dataset.kind||'');if(!['basic','guardKind'].includes(kind))break;await shot(page,name);await perform(page,{type:'startShard',index:0});await ready(page);}
   const seen=new Set();let n=0;
   while(n++<400){const s=await state(page);if(!s||['death','chapter','finale'].includes(s.scene))break;
     const key=s.scene+(s.scene==='reward'?(':'+(s.reward?.kind||'')):'')+(s.scene==='battle'&&(s.battle?.turn||0)>2?':mid':'');
@@ -125,11 +127,15 @@ try{
     else if(mode==='habit'){await shot(p3,'23-act2-'+id,'second act habit');await perform(p3,{type:'battle',id:ANSWER[id]});await ready(p3);await shot(p3,'24-act2-'+id+'-after','wrong answer '+ANSWER[id]);}
     else{const pick=id==='spring'?ok:RIGHT[id];await perform(p3,{type:'battle',id:pick});await ready(p3);await shot(p3,'25-act2-'+id+'-right','right answer '+pick);}
     await c3.close();}}
+  // 2026-12-30 (엉성이님 06:53): the derive page: the attack in hand beside two others; and a boss reward's defence card.
+  {const {page:p6,context:c6}=await open(58);
+    await p6.evaluate(async()=>{const E=await import('../src/engine.js'),J=await import('./journey.js');let s=E.newRun(77,'necromancer',2,1,{basic:'boneCharge',guard:'boneWall'});s.build.actives.boneCharge=3;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{}));});
+    await p6.reload({waitUntil:'networkidle'});await ready(p6);await p6.locator('#resume-journey').click();await ready(p6);await shot(p6,'69-derive-pick','derive: 시체 돌격 beside two others');await c6.close();}
   // 2026-12-30 (핵심 루프 v2 4·5단계): a fusion card after a win, the fused attack in battle, the info panel, and an
   // enhancement card. A fire mage with 파이어볼 Lv5 and 불씨 Lv5 meets a spring fight at 1 health.
   for(const mode of ['fuse','enhance']){const {page:p5,context:c5}=await open(57);
     const ok=await p5.evaluate(async({mode})=>{const E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      let s=E.newRun(77,'mage',2,1);s.build.actives.fireball=3;s=E.step(s,{type:'startShard',index:0}).state;
+      let s=E.newRun(77,'mage',2,1,{basic:'fireball',guard:'veil'});s.build.actives.fireball=3;s=E.step(s,{type:'startShard',index:E.startShardOffers(s).indexOf('derive:fireball')}).state;
       for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;if(s.scene!=='battle')return false;
       s.build.actives.fireball=5;s.build.passives.embers=5;if(mode==='enhance')s.build.fused={'awaken:fire':1};s.battle.hp=1;
       localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:s.battle.enemyId}));return true;},{mode});

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, knownSpells, validRun, actionAvailability, primarySkill } from '../src/engine.js';
+import { step, knownSpells, validRun, actionAvailability, primarySkill } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { SKILLS, skillReadiness } from '../src/skills.js';
 import { NORMAL_ENEMIES } from '../src/content.js';
 import { choosePolicy } from './policy.mjs';
@@ -54,7 +55,7 @@ for(const talent of ['mage','spellblade'])test(talent+': summer travels, random 
   s=reach(s,s=>s.scene==='battle');s.revives=2;s.player.hp=1;s.player.armor=0;s.battle.hp=s.battle.maxHp=999;
   for(let n=0;n<60&&s.scene==='battle';n++)s=step(s,{type:'battle',id:actionAvailability(s,'guard')?primarySkill(s):'guard'}).state;
   assert.equal(s.scene,'death');assert.equal(s.stage,0);
-  const expected=newRun(s.rng,talent);expected.scene='death';assert.deepEqual(s,expected);
+  const expected=engineNewRun(s.rng,talent);expected.scene='death';assert.deepEqual(s,expected);
   assert.deepEqual(decodeSpringSave(encodeSpringSave(s)).state,expected);
   assert.ok(validRun({...s,scene:'story'}));
 });

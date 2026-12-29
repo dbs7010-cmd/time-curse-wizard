@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENEMIES } from '../src/content.js';
-import { newRun, step, intent, enemyStats, chapter } from '../src/engine.js';
+import { step, intent, enemyStats, chapter } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { runRecap } from '../src/recap.js';
 import { fallMemory, marksMove, clearsMemory } from '../src/lastfall.js';
 

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun,step,currentNode,knownSpells,validRun } from '../src/engine.js';
+import { step, currentNode, knownSpells, validRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { ROUTE,SEASONS } from '../src/content.js';
 import { maxUses } from '../src/resources.js';
 import { choosePolicy } from './policy.mjs';
@@ -43,7 +44,7 @@ for(const talent of ['mage','spellblade'])test(talent+': both parts keep legal a
 });
 
 test('skills are chosen only after battles: a chapter stop cannot teach a book spell',()=>{
-  let s=newRun(1);
+  let s=newRun(2); // a seed whose spring the bot clears (2026-12-30 free picks)
   for(let n=0;n<400&&!(s.scene==='chapter'&&s.stage===3);n++)s=step(s,choosePolicy(s,2,{rerolls:'free'})).state;
   assert.equal(s.scene,'chapter');
   const before=structuredClone(s);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun,step,intent,enemyStats,chapter,normalizeRun,validRun,actionAvailability} from '../src/engine.js';
+import { step, intent, enemyStats, chapter, normalizeRun, validRun, actionAvailability } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import {learnSkill} from '../src/combat-skills.js';
 import {maxUses,restock,guardCapacity,SAND_MAX} from '../src/resources.js';
 import {sandCost} from '../src/skills.js';
@@ -58,7 +59,7 @@ test('passing a reward is a max-health growth choice that cannot be claimed twic
 
 test('death resets uses, focus, guard, stance and learned skills with the whole journey',()=>{
   let s=battle();learnSkill(s,'comet');s.build.uses.comet=0;s.supplies={guard:0,focus:1};s.revives=2;s.player.hp=1;s.player.armor=0;s.battle.index=2;s.battle.hp=s.battle.maxHp=999;
-  s=step(s,{type:'battle',id:'fireball'}).state;const clean=newRun(1);
+  s=step(s,{type:'battle',id:'fireball'}).state;const clean=engineNewRun(1);
   assert.equal(s.scene,'death');assert.deepEqual(s.build,clean.build);assert.deepEqual(s.supplies,clean.supplies);assert.equal(s.battle,null);
 });
 

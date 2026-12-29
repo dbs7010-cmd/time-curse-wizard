@@ -2,7 +2,7 @@ import { COMBOS, hasCombo as comboOn, comboOnTake, comboStep, slotCombos } from 
 import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
-import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
+import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost, guardDef, basicPool, guardPool } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, ENDING_STAY, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { tellTag } from '../src/tells.js';
 import { TAGS, TAG_STEPS, tagsOf, tagCounts, tagChips } from '../src/tags.js';
@@ -483,7 +483,7 @@ function renderActions(){
     if(cd)action.append(h('span','skill-cooldown',cd+'턴'));
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
-    let shownName=legendOf(state,id)?legendName(id,legendOf(state,id)):data.name;if(id===TALENTS[state.talent].start)shownName=comboTile(cell,action,'basic',shownName);
+    let shownName=legendOf(state,id)?legendName(id,legendOf(state,id)):data.name;if(id===talentOf(state).start)shownName=comboTile(cell,action,'basic',shownName);
     // 2026-12-30 (핵심 루프 v2 4·5단계): a fused skill shows its fused name and enhancement in gold.
     {const f=fusedOf(state,id);if(f&&f.kind!=='guard'){const rank=state.build.fused[f.id]||0;shownName=f.name+(rank?' +'+rank:'');action.dataset.fused='true';action.dataset.grade='5';}}
     cell.append(action,h('span','skill-name'+(action.classList.contains('combo-on')?' combo-name-on':''),shownName));return cell;
@@ -516,6 +516,29 @@ function renderActions(){
 // 2026-12-30 (엉성이님 핵심 루프 v2): the derive pick offers three basic attacks, one per path, in the
 // same middle window as rewards. Each card shows what the pick fixes for the whole run: path, defence, health. Labels only.
 function renderOpening(panel){
+  // 2026-12-30 (엉성이님 06:53): the run's start picks, drawn at random: basic attack, then defence; later the derive
+  // (the attack in hand beside two others). A card sets only what it names. Labels only.
+  const list=startShardOffers(state),kind=(list[0]||'').split(':')[0];
+  if(kind==='path')return renderPathOpening(panel,list);
+  const title={basic:'기본 공격',guardKind:'방어',derive:'기본 공격 파생'}[kind]||'기본 공격';
+  const view=h('section','conclusion opening-basic');view.append(h('h2','',title),h('span','eyebrow','하나 고르기'));
+  const offers=h('div','reward-options');offers.dataset.count=list.length;const pool=kind==='guardKind'?guardPool(state.talent):basicPool(state.talent),now=talentOf(state).start;
+  list.forEach((id,index)=>{
+    const key=id.slice(id.indexOf(':')+1),own=pool.own.includes(key);
+    const choice=button('','reward-option basic-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
+    choice.dataset.reward=id;choice.dataset.kind=kind;choice.dataset.tip=kind==='guardKind'?'guard':key;choice.disabled=busy;
+    const copy=h('span'),facts=h('span','basic-facts');
+    if(kind==='guardKind'){const g=guardDef(key);copy.append(h('strong','',g.name));facts.append(h('small','basic-guard',g.text));
+      choice.append(h('small','reward-rarity basic-path',own?TALENTS[state.talent].name:'공통'),skillArt(guardArtId(state,key),icon(g.icon),'reward-art'),copy);}
+    else{const d=SKILLS[key];copy.append(h('strong','',d.name));facts.append(h('small','basic-guard',d.short||d.description||''));
+      if(kind==='derive')facts.append(h('small','basic-hp',key===now?'지금 공격 · 최대 Lv5':'바꾸기 · 최대 Lv5'));
+      if(key==='boneCharge'&&state.talent==='necromancer'&&!(state.minions||[]).length)facts.append(h('small','basic-corpse','시체 1'));
+      choice.append(h('small','reward-rarity basic-path',own?TALENTS[state.talent].name:'공통'),skillArt(key,icon(d.icon),'reward-art'),copy);}
+    copy.append(facts);offers.append(choice);
+  });
+  view.append(offers);panel.append(view);
+}
+function renderPathOpening(panel){
   // 2026-12-30 핵심 루프 v2: shown when the first basic attack reaches Lv3 (or by spring square 9).
   const view=h('section','conclusion opening-basic');view.append(h('h2','','기본 공격 파생'),h('span','eyebrow','하나 고르기'));
   const offers=h('div','reward-options');const list=startShardOffers(state);offers.dataset.count=list.length;
@@ -808,7 +831,7 @@ function comboTile(cell,action,slot,baseName){
   cell.dataset.tip='combo:'+slot;cell.dataset.tipText=baseName+' → '+list.map(c=>c.name).join(' · ')+'\n'+list.map(c=>c.name+': '+c.text).join('\n');
   return list.at(-1).name;
 }
-const slotName=slot=>slot==='guard'?guardOf(state).name:slot==='basic'?SKILLS[TALENTS[state.talent].start]?.name:'새 버튼';
+const slotName=slot=>slot==='guard'?guardOf(state).name:slot==='basic'?SKILLS[talentOf(state).start]?.name:'새 버튼';
 function comboCheck(){
   if(!state||menu){combosSeen=null;return;}
   const on=Object.keys(COMBOS).filter(id=>comboOn(state,id));

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runRecap, dangerMove } from '../src/recap.js';
 import { ENEMIES } from '../src/content.js';
-import { newRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 
 test('the danger move is a heavy blow when there is one, and always has a tell',()=>{
   for(const [id,e] of Object.entries(ENEMIES)){const m=dangerMove(e);if(!m)continue;assert.ok(m.tell,id);

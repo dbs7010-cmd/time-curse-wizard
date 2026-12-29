@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, validRun, enemyStats, intent, primarySkill, BOSS_ACTS } from '../src/engine.js';
+import { step, validRun, enemyStats, intent, primarySkill, BOSS_ACTS } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { ENEMIES } from '../src/content.js';
 import { choosePolicy } from './policy.mjs';
 import { encodeSpringSave, decodeSpringSave } from '../trial/journey.js';

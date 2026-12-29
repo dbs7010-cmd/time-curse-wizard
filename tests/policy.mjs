@@ -3,9 +3,10 @@ import { shopPrice,startShardOffers } from '../src/engine.js';
 import { EQUIPMENT,equipmentPool } from '../src/builds.js';
 import { sandShort } from '../src/resources.js';
 import { sandCost } from '../src/skills.js';
-import { SKILLS,TALENTS,PATHS,pathAbility,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo } from '../src/skills.js';
+import { SKILLS,TALENTS,PATHS,pathAbility,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo,TALENT_GUARDS,talentOf,isFree,hasLine,attackLine } from '../src/skills.js';
+const pathOf=s=>s.build?.path||attackLine(s);
 // Own path first: its route skills and its state ability; other paths' state abilities last.
-function pathFit(s,data){if(!data.skill||!s.build?.path)return 0;if(SKILLS[data.skill]?.route===s.build.path||data.skill===pathAbility(s))return 8;return Object.values(PATHS[s.talent]||{}).some(p=>p.ability===data.skill)?-3:0;}
+function pathFit(s,data){if(data.skill&&isFree(s)){const line=SKILLS[data.skill]?.route||Object.entries(PATHS[s.talent]||{}).find(([,p])=>p.ability===data.skill)?.[0];return line&&hasLine(s,line)?8:0;}if(!data.skill||!s.build?.path)return 0;if(SKILLS[data.skill]?.route===pathOf(s)||data.skill===pathAbility(s))return 8;return Object.values(PATHS[s.talent]||{}).some(p=>p.ability===data.skill)?-3:0;}
 
 const GEM_SPENT=new Map();
 export function rewardScore(s,id,path,ban=''){
@@ -63,7 +64,12 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban='',revive=false,ba
   const path=TALENTS[s.talent||'mage'].paths[pathIndex],primary=primarySkill(s);
   // 2026-12-30: the opening is the basic-attack pick. By default the bot keeps the talent's own basic attack (what
   // older tests were written against); basic:0/1/2 picks that path's attack for build-by-build sims.
-  const opening=startShardOffers(s);if(opening.length){const home=opening.findIndex(id=>TALENTS[s.talent||'mage'].paths?.[0]&&PATHS[s.talent||'mage']?.[id.slice(5)]?.start===TALENTS[s.talent||'mage'].start);return {type:'startShard',index:basic===null?Math.max(0,home):((basic%opening.length)+opening.length)%opening.length};}
+  // 2026-12-30 (free picks): basic:/guardKind: start cards prefer the talent's own first attack and defence when offered;
+  // a derive keeps the attack in hand. basic:n picks the n-th card for sims.
+  const opening=startShardOffers(s);if(opening.length){const t=s.talent||'mage',kind=opening[0].split(':')[0];
+    if(kind==='path'){const home=opening.findIndex(id=>PATHS[t]?.[id.slice(5)]?.start===TALENTS[t].start);return {type:'startShard',index:basic===null?Math.max(0,home):((basic%opening.length)+opening.length)%opening.length};}
+    const want=kind==='basic'?'basic:'+TALENTS[t].start:kind==='derive'?'derive:'+talentOf(s).start:'guardKind:'+TALENT_GUARDS[t].kind;
+    const at=opening.indexOf(want);return {type:'startShard',index:basic===null||kind==='guardKind'?Math.max(0,at):((basic%opening.length)+opening.length)%opening.length};}
   if(s.scene==='story'){const choices=currentNode(s).choices;const rc=choices.findIndex(c=>c.fork==='recharge');if(rc>=0){const spent=(s.supplies?.sand??12)<8;return {type:'choose',index:s.player.hp>=s.player.maxHp*.5&&spent?rc:1-rc};}const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
   if(s.scene==='outcome')return {type:'continue'};
   if(s.scene==='chapter'){
@@ -82,7 +88,7 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban='',revive=false,ba
     if(s.reward.offers.some(id=>id.startsWith('path:')))return {type:'take',index:Math.min(pathIndex,s.reward.offers.length-1)};
     if(s.reward.corpse&&s.talent==='necromancer'){
       const card=s.reward.offers.indexOf('corpse:raise'),raise=extra=>card>=0?{type:'take',index:card,...extra}:{type:'raise',...extra};
-      const minions=s.minions||[];if(minions.length<(s.build.path==='corpse'?3:2))return raise({});
+      const minions=s.minions||[];if(minions.length<(pathOf(s)==='corpse'?3:2))return raise({});
       if(!process.env.NOREP){const weakest=minions.map((m,i)=>({i,v:m.hp*m.level})).sort((a,b)=>a.v-b.v)[0];if(minions[weakest.i].level<=1||minions[weakest.i].hp<minions[weakest.i].maxHp*.4)return raise({replace:weakest.i});
         const fresh=4+Math.round(enemyStats(s,s.reward.corpse).attack*.5),old=minions.map((m,i)=>({i,a:m.attack})).sort((a,b)=>a.a-b.a)[0];if(fresh>old.a*1.4)return raise({replace:old.i});}
     }
@@ -123,18 +129,18 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban='',revive=false,ba
   if((move.heavy||move.hits>=3&&(s.build.passives.thorns||s.build.passives.mirrorEdge))&&!b.priority){for(const id of ['bastion','gale'])if(ready(id))return act(id);if(ready('guard'))return act('guard');}
   if(move.hits>=3&&ready('gale'))return act('gale');
   const sequences={
-    mage:s.build.path==='fire'?(b.burnTurns<3?['ashBrand','splitSpark']:b.burnTurns>=8?['comet','splitSpark']:['splitSpark']):s.build.path==='arcane'?((b.arcane||0)>=7?['arcaneCollapse']:move.heavy?['manaWard','arcaneVolley']:['arcaneVolley']):s.build.path==='frost'?(b.frozen>0?['iceShatter','iceCage']:(b.chill||0)>=3?['iceCage','blizzard']:['blizzard']):[],
-    spellblade:s.build.path==='blade'?((b.stack||0)>=6?['finishCut']:['bladeStorm','flurry']):s.build.path==='link'?((b.stack||0)>=5?['runeBurst']:b.lastKind==='magic'?['runeSlash']:['runeEdge']):s.build.path==='counter'?((b.stack||0)>=4?['counterRush']:move.heavy||move.hits>=2?['edgeGuard','riposte']:[]):[],
-    guardian:s.build.path==='wall'?(b.shield>=25?['shieldCrash']:b.shield>12?['returnStrike']:b.shield<10?['bulwark']:[]):s.build.path==='thorns'?((b.heroThorns||0)>=15?['thornBurst']:(b.heroThorns||0)<10?['thornGrow']:move.heavy?['bastion']:[]):s.build.path==='charge'?((b.stack||0)>=6?['rampage']:(b.stack||0)<3?['warCry']:['heavyBlow']):[],
-    necromancer:s.build.path==='corpse'?((s.minions||[]).some(m=>m.hp>0&&m.hp<m.maxHp*.35)?((s.minions||[]).filter(m=>m.hp>0).length>=2?['corpseBlast','graveCall']:['graveCall']):move.heavy&&!b.boneArmor?['boneArmor']:(s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):s.build.path==='dark'?(b.weaken<1?['rot']:b.curse<10&&p.hp>20?['bloodPact']:['wither']):s.build.path==='wisp'?((b.summons||0)>=3&&b.hp>40?['wispBurst']:(b.summons||0)<3?['boneWisp','wispVolley']:['wispVolley']):[],
-    alchemist:s.build.path==='blast'?(b.charges>=5?['detonate','arcFlash']:b.charges>=3?['arcFlash','chargeVial']:['chargeVial']):s.build.path==='venom'?((b.toxin||0)>=10?['venomBurst']:b.evade<1||b.toxin<3?['toxicMist']:['emberVial']):s.build.path==='machine'?(b.devices<2?['deployTurret']:b.deviceBoost<1?['overclock','fullSalvo']:['fullSalvo']):[],
+    mage:pathOf(s)==='fire'?(b.burnTurns<3?['ashBrand','splitSpark']:b.burnTurns>=8?['comet','splitSpark']:['splitSpark']):pathOf(s)==='arcane'?((b.arcane||0)>=7?['arcaneCollapse']:move.heavy?['manaWard','arcaneVolley']:['arcaneVolley']):pathOf(s)==='frost'?(b.frozen>0?['iceShatter','iceCage']:(b.chill||0)>=3?['iceCage','blizzard']:['blizzard']):[],
+    spellblade:pathOf(s)==='blade'?((b.stack||0)>=6?['finishCut']:['bladeStorm','flurry']):pathOf(s)==='link'?((b.stack||0)>=5?['runeBurst']:b.lastKind==='magic'?['runeSlash']:['runeEdge']):pathOf(s)==='counter'?((b.stack||0)>=4?['counterRush']:move.heavy||move.hits>=2?['edgeGuard','riposte']:[]):[],
+    guardian:pathOf(s)==='wall'?(b.shield>=25?['shieldCrash']:b.shield>12?['returnStrike']:b.shield<10?['bulwark']:[]):pathOf(s)==='thorns'?((b.heroThorns||0)>=15?['thornBurst']:(b.heroThorns||0)<10?['thornGrow']:move.heavy?['bastion']:[]):pathOf(s)==='charge'?((b.stack||0)>=6?['rampage']:(b.stack||0)<3?['warCry']:['heavyBlow']):[],
+    necromancer:pathOf(s)==='corpse'?((s.minions||[]).some(m=>m.hp>0&&m.hp<m.maxHp*.35)?((s.minions||[]).filter(m=>m.hp>0).length>=2?['corpseBlast','graveCall']:['graveCall']):move.heavy&&!b.boneArmor?['boneArmor']:(s.minions||[]).some(m=>m.hp<m.maxHp*.5)?['graveCall']:[]):pathOf(s)==='dark'?(b.weaken<1?['rot']:b.curse<10&&p.hp>20?['bloodPact']:['wither']):pathOf(s)==='wisp'?((b.summons||0)>=3&&b.hp>40?['wispBurst']:(b.summons||0)<3?['boneWisp','wispVolley']:['wispVolley']):[],
+    alchemist:pathOf(s)==='blast'?(b.charges>=5?['detonate','arcFlash']:b.charges>=3?['arcFlash','chargeVial']:['chargeVial']):pathOf(s)==='venom'?((b.toxin||0)>=10?['venomBurst']:b.evade<1||b.toxin<3?['toxicMist']:['emberVial']):pathOf(s)==='machine'?(b.devices<2?['deployTurret']:b.deviceBoost<1?['overclock','fullSalvo']:['fullSalvo']):[],
   };
   for(const id of sequences[s.talent||'mage'])if(ready(id))return act(id);
   if(ready('ashBrand')&&b.burnTurns<2)return act('ashBrand');
   if(ready('drainThread')&&p.hp<p.maxHp-15)return act('drainThread');
   if(ready('sunburst')&&b.hp>60)return act('sunburst');
   // Corpse and wisp paths: the starting skill commands the corpses or calls a wisp, worth more than its number.
-  if(s.talent==='necromancer'&&s.build.path!=='dark'&&!(b.tired>=1)&&ready(primary)&&((s.minions||[]).some(m=>m.hp>0)||s.build.path==='wisp'&&(b.summons||0)<3))return act(primary);
+  if(s.talent==='necromancer'&&pathOf(s)!=='dark'&&!(b.tired>=1)&&ready(primary)&&((s.minions||[]).some(m=>m.hp>0)||pathOf(s)==='wisp'&&(b.summons||0)<3))return act(primary);
   // 빛결 베기 dulls when repeated (2026-12-28): a tired cut gives way to any other ready attack.
   const dulled=s.talent==='spellblade'&&b.lastStrike===primary;
   const alternatives=knownSpells(s).filter(id=>ready(id)&&SKILLS[id].base>0&&id!==primary&&!SKILLS[id].summon&&!SKILLS[id].device&&!SKILLS[id].detonate&&!(id==='counterRush'&&(b.stack||0)<3)&&!(SKILLS[id].summonSpend&&(b.summons||0)<2));

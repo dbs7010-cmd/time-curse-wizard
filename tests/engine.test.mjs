@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { CHAPTERS, REWARDS, ROUTE } from '../src/content.js';
 import { rewardInfo } from '../src/skills.js';
 import { choosePolicy } from './policy.mjs';
-import { actionAvailability, currentNode, intent, knownSpells, newRun, step, validRun, primarySkill } from '../src/engine.js';
+import { actionAvailability, currentNode, intent, knownSpells, step, validRun, primarySkill } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 
 export function chooseAction(s) { return choosePolicy(s,1); }
 
@@ -54,7 +55,7 @@ test('death erases books, growth, money, inventory, flags and progress; restart 
   assert.equal(s.scene,'death');const expected=newRun(1);assert.deepEqual(s.player,expected.player);
   for(const key of ['inventory','perks','completed'])assert.deepEqual(s[key],[]);
   assert.deepEqual(s.flags,{});assert.equal(s.stage,0);assert.equal(s.node,0);assert.equal(s.battle,null);assert.equal(s.reward,null);
-  const restarted=step(s,{type:'restart',seed:13}).state;assert.deepEqual(restarted,newRun(13));
+  const restarted=step(s,{type:'restart',seed:13}).state;assert.deepEqual(restarted,engineNewRun(13));
   assert.equal(validRun(s),false,'a death screen may never be persisted as a living run');
 });
 

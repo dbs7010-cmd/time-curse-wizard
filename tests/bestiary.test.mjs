@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENEMIES, SEASON_ROSTERS, ROUTE, MOVE_TELLS } from '../src/content.js';
-import { newRun, step, enemyStats, validRun, chapter, normalizeRun } from '../src/engine.js';
+import { step, enemyStats, validRun, chapter, normalizeRun } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import INDEX from '../art-runtime/index.js';
 
 test('every season has ten distinct ordinary creatures, each with its own drawing and returned form',()=>{

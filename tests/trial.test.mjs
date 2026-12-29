@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrial, APPROACH, TRIAL_SEED } from '../trial/fixture.js';
-import { newRun, step, validRun, knownSpells } from '../src/engine.js';
+import { step, validRun, knownSpells } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 
 test('reference trial reaches the guardian through legal Fireball-only-start play, without injecting growth',()=>{
   let state=newRun(TRIAL_SEED,'mage');
@@ -35,7 +36,7 @@ test('every delivered equipment picture is registered and exists',()=>{
 import { createBossDemo, DEMO_APPROACH, DEMO_SEED, DEMO_DIFFICULTY } from '../trial/demo-fixture.js';
 import { intent, actionAvailability } from '../src/engine.js';
 test('the boss demo reaches the 어려움 spring guardian by legal play, and reading its tells is what wins',()=>{
-  let s=newRun(DEMO_SEED,'mage',DEMO_DIFFICULTY);for(const a of DEMO_APPROACH){s=step(s,a).state;assert.ok(validRun(s));}
+  let s=newRun(DEMO_SEED,'mage',DEMO_DIFFICULTY,undefined,{basic:'fireball',guard:'veil'});for(const a of DEMO_APPROACH){s=step(s,a).state;assert.ok(validRun(s));}
   const demo=createBossDemo();assert.equal(demo.scene,'battle');assert.equal(demo.battle.enemyId,'spring');assert.equal(demo.difficulty,3);
   const play=style=>{let t=structuredClone(demo),n=0;while(t.scene==='battle'&&!t.battle.fallen&&n<80){const m=intent(t),can=id=>!actionAvailability(t,id),sk=knownSpells(t).filter(id=>id!=='fireball'&&can(id));
     const id=t.player.hp<t.player.maxHp*.3&&can('potion')?'potion':style==='read'&&m&&(m.heavy||m.multiplier>=1.8)&&can('guard')?'guard':style==='read'&&sk.length?sk[0]:can('fireball')?'fireball':sk[0]||'guard';t=step(t,{type:'battle',id}).state;n++;}

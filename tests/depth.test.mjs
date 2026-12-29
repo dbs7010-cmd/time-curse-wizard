@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, enemyStats } from '../src/engine.js';
+import { step, enemyStats } from '../src/engine.js';
+import { newRun, engineNewRun } from './start.mjs';
 import { sandCostFor } from '../src/resources.js';
 import { SKILLS, sandCost, rotates } from '../src/skills.js';
 import { ROAD_FOE } from '../src/content.js';

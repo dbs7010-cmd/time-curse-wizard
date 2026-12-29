@@ -3,13 +3,14 @@
 // 10% and +3 doubles the effect. A save from before v2 never sees any of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, validRun } from '../src/engine.js';
+import { step, validRun } from '../src/engine.js';
+import { newRun, engineNewRun, derived } from './start.mjs';
+import { attackLine } from '../src/skills.js';
 import { SKILLS, PATHS, TALENTS, CORE_ABILITY, talentOf, guardFactor, rewardInfo } from '../src/skills.js';
 import { RECIPES, recipeCount, recipeReady, readyRecipes, fusionPower, fusedOf, ENHANCE_MAX, mergeCard } from '../src/fusion.js';
 
-const derived=(talent,i)=>{const s=newRun(11,talent);s.build.actives[TALENTS[talent].start]=3;return step(s,{type:'startShard',index:i}).state;};
 const toBattle=s=>{while(s.scene!=='battle')s=step(s,{type:'choose',index:0}).state;return s;};
-const pathKey=s=>s.build.path;
+const pathKey=s=>attackLine(s);
 function maxAwaken(s){s.build.actives[talentOf(s).start]=5;s.build.passives[PATHS[s.talent][pathKey(s)].ability]=5;return s;}
 // Win the current battle at once and return the reward state.
 function winNow(s){s=toBattle(s);s.battle.hp=1;let t=s;for(let n=0;n<6&&t.scene==='battle';n++)t=step(t,{type:'battle',id:talentOf(t).start}).state;return t;}
@@ -72,8 +73,7 @@ test('every fusion effect resolves on the real engine without breaking the run (
   let ran=0;
   for(const [rid,r] of Object.entries(RECIPES)){
     if(r.kind==='guard'||r.talent==='common')continue;
-    const s0=newRun(7,r.talent);s0.build.actives[TALENTS[r.talent].start]=3;
-    let s=toBattle(step(s0,{type:'startShard',index:Object.keys(PATHS[r.talent]).indexOf(r.path)}).state);
+    let s=toBattle(derived(r.talent,Object.keys(PATHS[r.talent]).indexOf(r.path),7));
     s.build.actives[r.skill]=s.build.actives[r.skill]||1;s.build.fused={[rid]:3};s.battle.cooldowns={};assert.ok(validRun(s),rid+' set up');
     const t=step(s,{type:'battle',id:r.skill}).state;assert.ok(validRun(t),rid);ran++;
   }
