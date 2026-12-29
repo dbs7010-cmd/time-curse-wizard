@@ -5,6 +5,7 @@ import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BA
 import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, ENDING_STAY, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { tellTag } from '../src/tells.js';
+import { TAGS, TAG_STEPS, tagsOf, tagCounts, tagChips } from '../src/tags.js';
 import { FALL_KEY, fallMemory, marksMove, clearsMemory, statusName } from '../src/lastfall.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -218,7 +219,7 @@ function showHelp(){
   part('전투',['큰 공격 · 막기','빠른 연타 · 피하기','힘 모으기 · 두 번 때려 끊기','기술 · 모래 ⧗ 사용 · 기본 공격은 무료','금색 버튼 · 조합']);
   part('보상',['새로고침 · 첫 계절 무료','포기 · 최대 체력 +']);
   part('쓰러지면',['첫 봄부터 다시']);
-  {const box=h('section','help-part');box.append(h('h3','','능력 등급 확률'),gradeOddsTable(),h('p','grade-odds-note','능력 카드마다 · 무료·보석 새로고침 같음 · 사나운 적 보상은 새로고침 1번만큼 · 시간의 조각은 +3'));c.append(box);}
+  {const box=h('section','help-part');box.append(h('h3','','특성 등급 확률'),gradeOddsTable(),h('p','grade-odds-note','특성 카드마다 · 무료·보석 새로고침 같음 · 사나운 적 보상은 새로고침 1번만큼 · 시간의 조각은 +3'));c.append(box);}
 }
 
 function persist(next=state,enemyId=lastEnemyId){
@@ -528,14 +529,20 @@ function renderOpening(panel){
   view.append(offers);
   panel.append(view);
 }
+// Synergy tags on a card: name and count before → after, the step that switches a bonus on marked.
+function cardTags(state,id){
+  const tags=tagsOf(id);if(!tags.length)return null;const owned=Boolean(state.build.actives[id]||state.build.passives[id]),counts=tagCounts(state),row=h('span','card-tags');
+  for(const t of tags){const now=Math.floor(counts[t]||0),next=owned?now:now+1,chip=h('small','card-tag',TAGS[t].name+' '+(owned?now:now+'→'+next));if(!owned&&TAG_STEPS.includes(next))chip.dataset.on='true';row.append(chip);}
+  return row;
+}
 // A bought card keeps the name it was sold under (an ability's own name, not an old gear name).
 function soldInfo(state,id){let info=null;try{info=rewardInfo(state,id);}catch{}return info?.title?{...info,rarity:'일반'}:{...(REWARDS[id]||EQUIPMENT[id]),type:EQUIPMENT[id]?'equipment':'stat',rarity:'일반'};}
 function renderConclusion(panel){
   const view=h('section','conclusion');
   if(state.scene==='reward'){
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
-    const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 능력을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
-    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'능력':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
+    const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 특성을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
+    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'특성':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
@@ -576,16 +583,18 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
-      const tag=data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'능력 강화':'전투 시작'):data.type==='passive'?'능력':data.type==='equipment'?'장비':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const tag=data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'특성 강화':'전투 시작'):data.type==='passive'?'특성':data.type==='equipment'?'장비':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
       // 2026-12-28 (사용자 "위에 일반~레어~레전더리"): an ability card names its grade above the item.
       const gain=data.skill&&isAbility(data.skill)?Math.min(3,Number.isInteger(data.next)?data.next-(data.level||0):1):0;if(gain)choice.dataset.grade=String(gain);
+      // 2026-12-30 (핵심 루프 v2 2단계): the card's synergy tags with what taking it makes of them ('화상 1→2').
+      const tagRow=data.skill?cardTags(state,data.skill):null;if(tagRow)copy.append(tagRow);
       choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:tag),gain?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
-    {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
+    {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','특성','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
     view.append(offers);
     const candidate=selected===null?null:rewardInfo(state,state.reward.offers[selected]);
     if(candidate?.type==='fusion'){
@@ -676,7 +685,9 @@ function plainInfo(c){
     ...(st?[tile(medal(st.icon||'shield'),st.name,'자세',st.name+'\n'+st.text,'','stance')]:[]),
     ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'',ABILITY_TONE[id]||'')),
     ...combosOfRun(run).map(cb=>tile(medal('spark'),cb.name,'조합',cb.name+'\n'+cb.text,'','combo'))];
-  grid('능력',abilities,10);
+  grid('특성',abilities,10);
+  // 2026-12-30 (핵심 루프 v2 2단계): synergy tags as chips ('화상 2/4'); a bonus that is on is marked, long-press shows it.
+  const tagList=tagChips(run);if(tagList.length){const row=h('div','pi-shards pi-tags');row.append(...tagList.map(t=>{const c=h('span','pi-chip tag-chip',t.label);if(t.tier)c.dataset.on=String(t.tier);c.dataset.tip='note';c.dataset.tipText=TAGS[t.tag].name+'\n2개 · '+TAGS[t.tag].one+'\n4개 · '+TAGS[t.tag].two;return c;}));c.append(section('시너지'),row);}
   const shards=(run.shards||[]).filter(key=>BATTLE_SHARDS[key]);
   if(shards.length){const row=h('div','pi-shards');row.append(...shards.map(key=>{const s=h('span','pi-chip',BATTLE_SHARDS[key].title);s.dataset.tip='note';s.dataset.tipText=BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text;return s;}));c.append(section('시간의 조각'),row);}
   const links=h('div','pi-links');const log=button('','pi-link',()=>showHistory());log.id='info-log';log.append(icon('book'),h('span','','전투 기록'));const rank=button('','pi-link',()=>showRanking());rank.id='info-rank';rank.append(icon('check'),h('span','','랭킹 · 업적'));links.append(log,rank);c.append(links);

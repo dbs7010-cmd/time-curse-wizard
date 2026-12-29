@@ -1,4 +1,5 @@
 import { OMEN_RULES } from './content.js';
+import { tagPower,tagCrit,tagDevice,tagReagent } from './tags.js';
 import { hasCombo } from './combos.js';
 import { branchOf } from './branches.js';
 import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS, levelCap, basicOffset } from './skills.js';
@@ -45,17 +46,17 @@ export function normalizeCombat(b,talent) {
 // 화상 is one number, as in the reference: the damage it deals at the end of the turn, then 1 less.
 // More burn adds to it. burnTurns stays in saves and mirrors the number.
 export const BURN_CAP=10;
-export function addBurn(b,amount){if(amount<=0)return;b.burn=Math.min(b.burnCap||BURN_CAP,(b.burnTurns>0?b.burn:0)+amount);b.burnTurns=b.burn;}
+export function addBurn(b,amount){if(amount<=0)return;amount+=b.burnPlus||0;b.burn=Math.min(b.burnCap||BURN_CAP,(b.burnTurns>0?b.burn:0)+amount);b.burnTurns=b.burn;}
 export const burnLeft=b=>b.burnTurns>0?b.burn*(b.burn+1)/2:0;
 export function gainShield(state,amount) {
   const b=state.battle,cap=Math.min(80,Math.ceil(state.player.maxHp*.4));b.shield=Math.max(b.shield,Math.min(cap,b.shield+Math.round(amount*defScale(state)*(1+TALENT_RULES.reservoir*passiveLevel(state,'reservoir')))));
 }
-export function chargeLimit(state){return 3+(hasLine(state,'blast')?5:0)+passiveLevel(state,'capacitor');}
+export function chargeLimit(state){return 3+(hasLine(state,'blast')?5:0)+passiveLevel(state,'capacitor')+tagReagent(state);}
 // One volley of the alchemist's devices (overclocked shots are stronger).
 export function deviceVolley(state,charged=true){
   const p=state.player,b=state.battle,boosted=b.deviceBoost>0;
   if(b.devices>0&&hasCombo(state,'gearShield'))gainShield(state,2);
-  return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+3*passiveLevel(state,'gearTrain'))*atkScale(state)*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
+  return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+3*passiveLevel(state,'gearTrain'))*atkScale(state)*tagDevice(state)*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
 }
 // A raised corpse fights with the moves of the enemy it was: its attacks in the same order, and
 // one trait from that enemy's school.
@@ -95,7 +96,7 @@ export function addStack(state,n,lines){const b=state.battle;if(!b||n<=0||!stack
 const stackBonus=state=>{const line=stackLine(state),ability=line?.ability;return ability&&line.stackName&&ability!=='mirrorEdge'?passiveLevel(state,ability):0;};
 export function addChill(state,n,lines){
   const b=state.battle;if(!b||n<=0||b.hp<=0)return false;
-  b.chill=Math.min(TALENT_RULES.freezeAt,(b.chill||0)+n);
+  b.chill=Math.min(TALENT_RULES.freezeAt,(b.chill||0)+n+(b.chillPlus||0));
   if(b.chill<TALENT_RULES.freezeAt||b.frozen>0)return false;
   b.chill=0;b.frozen=2;b.skipNext=true;lines?.push('적이 얼어붙었다.');return true;
 }
@@ -211,7 +212,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.chargeDamage)base+=data.chargeDamage*(b.charges||0);
     if(data.shieldSpend&&b.shield>0){base+=Math.round(b.shield*data.shieldSpend);lines.push('보호막 '+b.shield+'을 부딪친다.');b.shield=0;}
     if(data.shatter&&(b.chill||0)>0){base+=data.shatter*b.chill;b.chill=0;}
-    base*=atkScale(state)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:LEVEL_STEP));
+    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:LEVEL_STEP));
     if(id==='returnStrike'){
       const cap=branch==='fullRelease'?60:branch==='keepWave'?20:35,rate=branch==='fullRelease'?.7:data.shieldDamage;
       base+=Math.min(cap,b.shield*rate);
@@ -273,7 +274,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(resonance){boost+=TALENT_RULES.resonanceBoost+TALENT_RULES.resonanceLevel*(coreLevel(state)-1)+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
-      const critical=random()<(p.crit??12)/100+.05*passiveLevel(state,'precision');
+      const critical=random()<(p.crit??12)/100+.05*passiveLevel(state,'precision')+tagCrit(state);
       const finish=branch==='finisher'&&i===hits-1?2:1;
       const amount=Math.max(1,Math.round((base/hits*boost*finish+Math.floor(random()*5)-2)*(critical?1.5:1)));
       totalDamage+=hurtEnemy(amount,id,critical,{hit:i,hits,pierce:piercing||finisher});

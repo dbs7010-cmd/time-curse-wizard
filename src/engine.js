@@ -8,6 +8,7 @@ export const TELL_RULES={charged:2,shellBasic:.5,flurry:true};
 import { BRANCHES,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,burnLeft,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
 import { hasCombo,COMBOS } from './combos.js';
+import { applyTagStart,tagHeal,tagEvade } from './tags.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
 // Guardian: a big body early that wears down through the middle seasons (max HP lost after seasons 2~5).
 export const TALENT_FADE={guardian:40};
@@ -266,7 +267,7 @@ function effect(state, values = {}) {
 // a battle shard is kept and acts at the start of every battle.
 function applyShard(state,id,events){
   const info=rewardInfo(state,id);if(!info)throw new Error('지금 고를 수 없는 조각');const ability=shardAbility(id);
-  if(ability){const pool=state.build.passives;if(!pool[ability]&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('능력 최대 6종');for(let n=0;n<SHARD_LEVELS&&(pool[ability]||0)<SPELLS[ability].maxLevel;n++)learnSkill(state,ability);}
+  if(ability){const pool=state.build.passives;if(!pool[ability]&&Object.keys(pool).length>=PASSIVE_LIMIT)throw new Error('특성 최대 6종');for(let n=0;n<SHARD_LEVELS&&(pool[ability]||0)<SPELLS[ability].maxLevel;n++)learnSkill(state,ability);}
   else effect(state,BATTLE_SHARDS[id.slice(6)].effect||{});
   state.shards=[...(state.shards||[]),id.slice(6)];events.push({type:'upgrade'});
 }
@@ -302,6 +303,8 @@ function startBattle(state,id,events,fromEvent=false){
   normalizeCombat(state.battle,state.talent);
   // 화상 ability: each level also lets the burn pile 3 higher.
   state.battle.burnCap=BURN_CAP+3*passiveLevel(state,'embers');
+  // 2026-12-30 (핵심 루프 v2 2단계): tag bonuses set up the fight.
+  applyTagStart(state);
   if(state.flags.carryCurse){state.battle.curse=Math.min(10,(state.battle.curse||0)+state.flags.carryCurse);delete state.flags.carryCurse;}
   // Battle shards act at the start of every battle.
   for(const key of state.shards||[]){const start=BATTLE_SHARDS[key]?.start;if(!start)continue;const b=state.battle;
@@ -576,7 +579,7 @@ function battleAction(state, id, events) {
   b.stanceGuard=false;b.stanceCounter=0;b.stanceSkip=false;
   if(!priority&&!quick)for (const key of Object.keys(b.cooldowns)) b.cooldowns[key] = Math.max(0, b.cooldowns[key] - 1);
   if(rotates(state.talent)&&!quick){const k=SPELLS[id]?.alternate?(b.lastKind==='magic'?'blade':'magic'):SPELLS[id]?.kind;b.ult=Math.min(ROTATION.ultMax,(b.ult||0)+(k&&b.lastKind&&k!==b.lastKind&&SPELLS[id]?.type==='active'?ROTATION.linkFill:1));}
-  const heal = amount => { const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + amount); if (p.hp > before) { events.push({ type: 'heal', amount: p.hp - before, hp: p.hp }); lines.push('체력 '+(p.hp-before)+' 회복'); }
+  const heal = amount => { amount=Math.round(amount*tagHeal(state)); const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + amount); if (p.hp > before) { events.push({ type: 'heal', amount: p.hp - before, hp: p.hp }); lines.push('체력 '+(p.hp-before)+' 회복'); }
     // 시체 군주: healing beyond full health flows into the raised corpses.
     const spill=Math.floor((amount-(p.hp-before))*TALENT_RULES.throneSpill);if(spill>0&&passiveLevel(state,'corpseThrone')){let mended=0;for(const m of (state.minions||[]).filter(m=>m.hp>0&&m.hp<m.maxHp)){const add=Math.min(m.maxHp-m.hp,spill);m.hp+=add;mended+=add;}if(mended){events.push({type:'minionHeal',amount:mended});lines.push('넘친 생기가 시체를 메운다. '+mended+' 회복.');}} };
   let thorned=false;
@@ -713,7 +716,7 @@ function battleAction(state, id, events) {
       if(hasCombo(state,'venomDance')){b.toxin=Math.min(30,(b.toxin||0)+3);if(b.toxin>=20){b.skipNext=true;b.toxin=Math.floor(b.toxin/2);lines.push('독 안개에 '+foe+josa(foe,'이','가')+' 휘청인다.');}}
     };
     for (let i = 0; i < move.hits; i++) {
-      const dodge=(p.evade||0)/100+passiveLevel(state,'evasion')*.04+(b.evade>0?(hasLine(state,'blade')?TALENT_RULES.sidestepChance:TALENT_RULES.evadeChance):0);
+      const dodge=(p.evade||0)/100+passiveLevel(state,'evasion')*.04+tagEvade(state)+(b.evade>0?(hasLine(state,'blade')?TALENT_RULES.sidestepChance:TALENT_RULES.evadeChance):0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');dodgeCombos();if(b.hp<=0)break;continue;}
       landed++;
       let incoming=hasSynergy(state,'bankedEmbers')&&b.burnTurns>0?Math.round(move.damage*.9):move.damage;
