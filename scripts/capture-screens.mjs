@@ -103,7 +103,7 @@ try{
   await shot(p2,'60-difficulty-max');await p2.locator('#start-journey').click();
   for(let i=0;i<40;i++){if(await p2.evaluate("Boolean(trialInspection.state()?.scene)"))break;const b=p2.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await p2.waitForTimeout(500);}
   await ready(p2);
-  for(let i=0;i<300;i++){const st=await state(p2);if(!st||st.scene==='death')break;
+  let maxEnd='';for(let i=0;i<300;i++){const st=await state(p2);if(!st||st.scene==='death')break;if(['finale','threshold'].includes(st.scene)){maxEnd=st.scene;report.screens.push({name:'max-difficulty-end',note:'reached '+st.scene+' at step '+i});break;}
     if(st.battle?.fallen){await shot(p2,'61-fallen');await p2.locator('#give-up').click();await ready(p2);continue;}
     let a=await policy(p2,st);if(st.scene==='battle'){const atk=await p2.locator('#action-panel [data-skill]:not([disabled])').first();if(await atk.count()){await atk.click();await ready(p2);continue;}}
     if(a.type==='giveUp')break;await perform(p2,a);}
