@@ -1,0 +1,63 @@
+{
+ "checks": [
+  {
+   "name": "launcher shows 5 entries",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "new run: first fight won",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "rewind: tower fight with the demon",
+   "pass": true,
+   "detail": "battle final"
+  },
+  {
+   "name": "rewind: tell tag 끊기",
+   "pass": true,
+   "detail": "끊기"
+  },
+  {
+   "name": "rewind: broken by a heavy blow",
+   "pass": true,
+   "detail": "되감기가 끊겼다 · 회복 막음 hp 752→373"
+  },
+  {
+   "name": "ending: two choices",
+   "pass": true,
+   "detail": "다리를 건넌다/탑에 남는다"
+  },
+  {
+   "name": "ending: tower ending reached",
+   "pass": true,
+   "detail": "제2장 · 마법사 · 보통 · 탑에 남음 · 첫 엔딩"
+  },
+  {
+   "name": "saves stay in this browser under tcw.* only",
+   "pass": true,
+   "detail": "tcw.clears2.v1,tcw.coach.v1,tcw.coach.v1.run,tcw.saved-at,tcw.scores.v1,tcw.spring-preview.run.v1,tcw.telemetry.seen.v1,tcw.telemetry.v1"
+  },
+  {
+   "name": "no request left 127.0.0.1",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "external": [],
+ "errors": [],
+ "storage": [
+  "tcw.clears2.v1",
+  "tcw.coach.v1",
+  "tcw.coach.v1.run",
+  "tcw.saved-at",
+  "tcw.scores.v1",
+  "tcw.spring-preview.run.v1",
+  "tcw.telemetry.seen.v1",
+  "tcw.telemetry.v1"
+ ],
+ "passed": 9,
+ "failed": 0
+}

@@ -1,0 +1,138 @@
+{
+ "checks": [
+  {
+   "name": "artifact 360x640-storage: title opens",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "artifact 360x640-storage: first battle opens",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "name": "artifact 360x640-storage: first fight won",
+   "pass": false,
+   "detail": "saves 5"
+  },
+  {
+   "name": "artifact 360x640-nostorage: title opens",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "artifact 360x640-nostorage: first battle opens",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "name": "artifact 360x640-nostorage: first fight won",
+   "pass": false,
+   "detail": "saves 0"
+  },
+  {
+   "name": "artifact 412x800-storage: title opens",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "artifact 412x800-storage: first battle opens",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "name": "artifact 412x800-storage: first fight won",
+   "pass": false,
+   "detail": "saves 5"
+  },
+  {
+   "name": "artifact 412x800-nostorage: title opens",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "artifact 412x800-nostorage: first battle opens",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "name": "artifact 412x800-nostorage: first fight won",
+   "pass": false,
+   "detail": "saves 0"
+  },
+  {
+   "name": "artifact: no request left 127.0.0.1",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "errors": [
+  "360x640-storage A bad HTTP response code (404) was received when fetching the script.",
+  "360x640-storage A bad HTTP response code (404) was received when fetching the script.",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "360x640-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-storage A bad HTTP response code (404) was received when fetching the script.",
+  "412x800-storage A bad HTTP response code (404) was received when fetching the script.",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n",
+  "412x800-nostorage Unsafe attempt to load URL http://127.0.0.1:47302/assets/ui/icons.svg from frame with URL http://127.0.0.1:47302/trial/play.html?debug=1. Domains, protocols and ports must match.\n"
+ ],
+ "external": []
+}
