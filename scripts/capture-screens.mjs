@@ -218,9 +218,9 @@ try{
         s.battle.index=C.ENEMIES.summer.pattern.findIndex(m=>!m.preparing&&!m.heavy);s.player.hp=s.player.maxHp;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
       await v.reload({waitUntil:'networkidle'});await ready(v);await v.locator('#resume-journey').click();await ready(v);await v.waitForTimeout(600);
       // Play it as a reader would: guard what the tell says to guard, otherwise the basic attack.
-      for(let turn=0;turn<12;turn++){const pick=await v.evaluate(async()=>{const E=await import('../src/engine.js'),st=trialInspection.state();if(st?.scene!=='battle'||st.battle?.fallen)return '';
-          const m=E.intent(st);const g=document.querySelector('[data-skill="guard"]:not([disabled])');return (m?.heavy||m?.tag?.[2]==='guard')&&g?'guard':(document.querySelector('[data-basic="true"]:not([disabled])')?.dataset.skill||'');});
-        if(!pick)break;await perform(v,{type:'battle',id:pick});await ready(v).catch(()=>{});await v.waitForTimeout(700);}
+      for(let turn=0;turn<12;turn++){await ready(v).catch(()=>{});const pick=await v.evaluate(async()=>{const {choosePolicy}=await import('../tests/policy.mjs'),st=trialInspection.state();if(st?.scene!=='battle'||st.battle?.fallen)return '';
+          const a=choosePolicy(st,0,{revive:false});return a?.type==='battle'?a.id:'';});
+        if(!pick)break;await perform(v,{type:'battle',id:pick});await v.waitForTimeout(900);}
       const vid=v.video();await ctx.close();if(vid){const path=await vid.path();const fs=await import('node:fs');fs.copyFileSync(path,OUT+'/promo-raw.webm');}
     }catch(e){report.errors.push('promo '+String(e));}}
   {const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio-boss.json',JSON.stringify(audioBoss,null,1));}
