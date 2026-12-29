@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      # 2026-12-29: App Store uploads need Xcode 26 or later (iOS 26 SDK) since 2026-04.
+      - name: Select Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: npm ci
       - run: npm run check && npm test
       - run: npm run build:native

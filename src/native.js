@@ -89,6 +89,9 @@ function createAds(){
   return {
     async showRewarded({placement}){
       await ready;
+      // 2026-12-29 (iOS 준비): ask once for tracking (App Tracking Transparency) before the first ad on iOS.
+      // A refusal changes nothing in the game; ads still play, unpersonalised.
+      if(platform==='ios'){try{const st=await AdMob.trackingAuthorizationStatus();if(st?.status==='notDetermined')await AdMob.requestTrackingAuthorization();}catch(_){}}
       let rewarded=false;const listener=await AdMob.addListener('onRewardedVideoAdReward',()=>{rewarded=true;});
       try{
         const user=await account.current();
