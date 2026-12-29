@@ -66,3 +66,37 @@ test('the epilogue keeps the story rules: the demon\'s last words, no years, no 
   assert.ok(!/[0-9]/.test(text),'no numbers of years');
   assert.ok(!/저주(가|는)? ?(풀|끝)/.test(text),'the lifted curse is shown, not stated');
 });
+
+import {ENDING_STAY,ENDING_CHOICES} from '../src/content.js';
+test('2026-12-29: after the demon falls the player picks one of two endings, once, and it is kept in the save',()=>{
+  let s=step(atThreshold('spellblade'),{type:'ascend'}).state;
+  s.battle.hp=1;s.battle.enemyShield=0;
+  for(let n=0;n<20&&s.scene==='battle';n++)s=step(s,choosePolicy(s,1)).state;
+  assert.equal(s.scene,'finale');assert.equal(s.ending,undefined);
+  assert.throws(()=>step(s,{type:'ending',id:'elsewhere'}));
+  for(const id of ENDING_CHOICES.map(c=>c.id)){
+    const t=step(s,{type:'ending',id}).state;assert.equal(t.ending,id);assert.ok(validRun(t));
+    assert.throws(()=>step(t,{type:'ending',id}),'chosen once');
+    assert.deepEqual(decodeSpringSave(encodeSpringSave(t,{})).state,t);
+  }
+  assert.throws(()=>step(newRun(5),{type:'ending',id:'stay'}),'only in the epilogue');
+  const forged=structuredClone(s);forged.ending='stay';forged.scene='battle';assert.equal(validRun(forged),false);
+});
+
+test('the tower ending keeps the story rules too: same last words, no years, no name, no spoken curse',()=>{
+  const text=ENDING_STAY.lines.join(' ');
+  assert.equal(ENDING_STAY.lines[0],ENDING.lines[0],'both endings open on the demon\'s last words');
+  assert.ok(text.includes('리본')&&text.includes('돌다리'));assert.ok(!/[0-9]/.test(text));
+  assert.ok(!/저주(가|는)? ?(풀|끝|남)/.test(text));assert.equal(ENDING_STAY.labels.length,ENDING_STAY.lines.length);
+});
+
+test('the demon\'s second act rewinds time unless it is broken by two blows or one heavy blow',()=>{
+  const mask=ENEMIES.final.phaseTwo.find(m=>m.bloom);assert.ok(mask&&mask.preparing&&mask.tag?.[2]==='break');
+  const base=step(atThreshold('mage'),{type:'ascend'}).state;
+  base.battle.hp=Math.floor(base.battle.maxHp*.25);base.battle.enemyShield=0;
+  base.battle.index=ENEMIES.final.phaseTwo.indexOf(mask);
+  assert.equal(intent(base).name,mask.name);
+  const left=step(structuredClone(base),{type:'battle',id:'guard'});
+  assert.ok(left.events.some(e=>e.type==='enemyHeal'),'left alone, time rewinds');
+  assert.ok(left.state.battle.hp<=Math.floor(left.state.battle.maxHp*.35),'but never back over the act line');
+});

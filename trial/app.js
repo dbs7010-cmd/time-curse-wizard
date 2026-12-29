@@ -258,8 +258,8 @@ function syncPainting(){
   if(!menu&&state.scene==='finale'){
     const page=journeyViews.endingPage();
     const partOne=partOf(state)!==2;
-    finaleKey=partOne?[battleBackgroundKey('winter',3),backgroundKey(3,'event'),illustrationKey('ending-snow')||backgroundKey(3,'boss'),illustrationKey('title-backdrop')||backgroundKey(3,'event'),illustrationKey('ending-bridge')][Math.min(page,4)]:page===0?battleBackgroundKey('final',stageIndex):page===1?null:page===2?illustrationKey('ending-bridge'):illustrationKey('reunion')||illustrationKey('ending-bridge');
-    if(!partOne&&page===1&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
+    finaleKey=partOne?[battleBackgroundKey('winter',3),backgroundKey(3,'event'),illustrationKey('ending-snow')||backgroundKey(3,'boss'),illustrationKey('title-backdrop')||backgroundKey(3,'event'),illustrationKey('ending-bridge')][Math.min(page,4)]:state.ending==='stay'?[battleBackgroundKey('final',stageIndex),battleBackgroundKey('final',stageIndex),illustrationKey('ending-snow')||battleBackgroundKey('final',stageIndex),illustrationKey('ending-bridge'),battleBackgroundKey('final',stageIndex)][Math.min(page,4)]:page===0?battleBackgroundKey('final',stageIndex):page===1?null:page===2?illustrationKey('ending-bridge'):illustrationKey('reunion')||illustrationKey('ending-bridge');
+    if(!partOne&&state.ending!=='stay'&&page===1&&!glimpsed&&paintingReady&&illustrationKey('ending-snow')){
       glimpsed=true;glimpsing=true;const names=['ending-snow','ending-archive','ending-summer'].map(n=>illustrationKey(n)),hold=settings.reducedMotion?900:1800;
       names.forEach((k,i)=>setTimeout(()=>{if(state?.scene==='finale'&&journeyViews.endingPage()===1)renderer.show(k,{story:true,season:'winter'});},i*hold));
       setTimeout(()=>{glimpsing=false;},names.length*hold);

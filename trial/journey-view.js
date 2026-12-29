@@ -1,7 +1,7 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
 import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill, TALENT_FADE, partOf, lastStage } from '../src/engine.js';
-import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART_TWO_LEVELS, ENDING, ENDING_ONE, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
+import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART_TWO_LEVELS, ENDING, ENDING_ONE, ENDING_STAY, ENDING_CHOICES, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
 import { sandMax } from '../src/resources.js';
 import { springStory } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
@@ -214,21 +214,22 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
         if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')+(r.total>0&&r.best>r.total?' · '+(r.best-r.total).toLocaleString('ko-KR')+'점 남음':'')));
         if(box.childElementCount)view.append(box);}}}
     else if(state.scene==='threshold'){
-      view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
+      view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','돌다리의 아이가 쥐여 준 리본이 손목에서 떨린다. “할머니가 탑 문은 이걸로 연다고 했어요.”'),h('p','','리본을 문고리에 대자 책 네 권이 낮게 문장을 읊고, 탑의 문이 천천히 열린다.'));
       const climb=button('탑에 오른다','primary',()=>dispatch({type:'ascend'}));climb.dataset.ascend='true';climb.disabled=isBusy();view.append(climb);panel.append(view);return;
     }
     else if(state.scene==='finale'){
-      const lines=partOf(state)===2?ENDING.lines:ENDING_ONE.lines,last=endPage>=lines.length-1;
+      const two=partOf(state)===2,lines=two?(state.ending==='stay'?ENDING_STAY.lines:ENDING.lines):ENDING_ONE.lines,last=endPage>=lines.length-1,choosing=two&&!state.ending&&endPage===0;
       view.classList.add('ending-view');view.append(h('span','eyebrow','에필로그 · '+(endPage+1)+' / '+lines.length));
       const text=h('p','prologue-text ending-line'),full=h('span','sr-only',lines[endPage]);text.setAttribute('aria-hidden','true');
       const writer=typewriter(text,lines[endPage],{instant:reduced(),tick});
       const armed=Date.now()+450,ready=()=>Date.now()>=armed;
-      const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last)return;endPage+=1;repaint();};
+      const advance=()=>{if(!ready())return;if(!writer.done){writer.skip();return;}if(last||choosing)return;endPage+=1;repaint();};
       const body=button('','prologue-body',advance);body.append(text,full);body.setAttribute('aria-label',lines[endPage]);view.append(body);pageTap={body,advance};
+      if(choosing){const row=h('div','ending-choices');for(const c of ENDING_CHOICES){const b=button(c.label,c.id==='return'?'primary':'',()=>{if(!writer.done){writer.skip();return;}endPage=1;dispatch({type:'ending',id:c.id});});b.dataset.ending=c.id;b.disabled=isBusy();row.append(b);}view.append(row);panel.append(view);return;}
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
       const {count,fresh}=recordClear(state);const sc=recordScore(state,{achievements:fresh.length});
-      view.append(h('p','ending-record',(partOf(state)===2?'제2장 · ':'제1장 끝 · ')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
+      view.append(h('p','ending-record',(partOf(state)===2?'제2장 · ':'제1장 끝 · ')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+(partOf(state)===2&&state.ending?' · '+(state.ending==='stay'?'탑에 남음':'다리를 건넘'):'')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
       {const row=h('div','run-score-box');row.append(h('strong','run-score','점수 '+sc.total.toLocaleString('ko-KR')),h('small','run-score-parts','적 '+sc.kills+' · 수호자 '+sc.guardians+' · 엔딩 '+sc.ending+(sc.achievements?' · 업적 '+sc.achievements:'')+' · 난이도 ×'+sc.mult));view.append(row);}
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
       if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}

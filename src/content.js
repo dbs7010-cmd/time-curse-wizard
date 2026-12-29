@@ -438,7 +438,7 @@ ENEMIES.final={name:'시간의 악마',sprite:6,facing:'left',hp:360,attack:19,b
  {name:'흩어진 초침',multiplier:.5,hits:4,tell:'부서진 초침 여러 개가 잇달아 떠오른다.'},
  {name:'갑주의 일격',multiplier:1.1,hits:1,tell:'어두운 갑주가 한 걸음 다가온다.'},
 ],phaseTwo:[
- {name:'금 간 가면',multiplier:0,shield:18,preparing:true,tell:'갈라진 가면을 손으로 감싸며 몸을 웅크린다.'},
+ {name:'금 간 가면',multiplier:0,shield:18,preparing:true,tell:'갈라진 가면을 손으로 감싸며 몸을 웅크린다.',bloom:.05,tag:['끊기','연타나 큰 한 방 · 놔두면 되감김','break']},
  {name:'멈춘 시간의 무게',multiplier:2.3,hits:1,heavy:true,pierce:.25,tell:'탑 전체의 무게를 온몸에 싣는다.'},
  {name:'거꾸로 도는 고리',multiplier:.75,hits:3,tell:'고리 여러 개가 잇달아 거꾸로 돈다.'},
  {name:'잔향 흡수',multiplier:1,hits:1,drain:.5,tell:'가면의 틈으로 주변의 빛을 빨아들이려 한다.'},
@@ -477,6 +477,18 @@ export const ENDING={
     '그는 대답 대신 소매의 리본을 풀어 그녀 손에 쥐여 준다. 이번에는 길을 떠나지 않고, 다리를 건넌다.'
   ]
 };
+
+// 2026-12-29 19:25 (user: 제안대로 — 엔딩 2개): after the demon falls the player picks: let the pendulum go
+// and cross the bridge (ENDING, the approved epilogue), or hold it and stay in the tower. STORY_CORE rules hold:
+// no numbers of years, the girl has no name, the curse is shown and never stated.
+export const ENDING_STAY={lines:[
+  '가면이 벗겨진다. 시간의 악마는 오래 갇혀 있던 목소리로 한마디만 한다. “빼앗은 것은 너희였지.”',
+  '진자가 멈춰 있다. 손을 떼면 탑이 붙잡고 있던 계절들이 한꺼번에 풀려 나간다. 그는 손을 떼지 않는다.',
+  '손끝의 문양이 다시 달아오른다. 창밖에서 흩날리던 눈이 공중에 멈춘다.',
+  '탑 아래 돌다리에서 리본을 맨 아이가 탑을 올려다본다. 할머니께 들은 이야기 속 마법사를 찾는 눈이다.',
+  '그는 소매의 잘린 리본을 진자에 묶는다. 봄의 땅에는 올해도 봄이 온다.'],
+  labels:['탑 꼭대기','멈춘 진자','멈춘 눈','돌다리의 아이','진자의 리본']};
+export const ENDING_CHOICES=[{id:'return',label:'다리를 건넌다'},{id:'stay',label:'탑에 남는다'}];
 
 // 2026-12-15 (user: 겜이 너무 단조로워): every run draws one omen, a good side and a bad side together,
 // so no two runs play the same. Shown on the first season card and in the info window.

@@ -199,6 +199,25 @@ try{
       localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));return ok;});
     await resume(q);await q.waitForTimeout(500);report.danger={hp:found,tag:await q.evaluate(()=>document.querySelector('#turn-log .tell-danger')?.textContent||'')};
     await shot(q,'70-danger','danger word on the move tag');await cq.close();}catch(e){report.errors.push('danger '+String(e));}
+  // 2026-12-29 19:25 (user: 제안대로): the tower gate, the demon's rewind act, the ending choice and the tower ending.
+  try{const {page:q,context:cq}=await open(62);
+    const toGate=async(extra)=>q.evaluate(async(extra)=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(2,'mage',2,2);for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
+      if(s.scene!=='threshold')return 'no gate '+s.scene;let opt={};
+      if(extra!=='gate'){s=E.step(s,{type:'ascend'}).state;opt={enemyId:'final'};
+        if(extra==='rewind'){const mask=C.ENEMIES.final.phaseTwo.findIndex(m=>m.bloom);s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=mask;s.battle.telegraphed=true;}
+        else{s.battle.hp=1;s.battle.enemyShield=0;for(let n=0;n<20&&s.scene==='battle';n++)s=E.step(s,choosePolicy(s,1)).state;opt={};}}
+      localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,opt));return s.scene;},extra);
+    const tower={};
+    tower.gate=await toGate('gate');await resume(q);await q.waitForTimeout(400);tower.gateText=await q.evaluate(()=>document.querySelector('.story-scene, #journey-panel')?.innerText?.slice(0,200)||'');await shot(q,'71-tower-gate','tower gate with the ribbon key');
+    tower.rewind=await toGate('rewind');await resume(q);await q.waitForTimeout(400);tower.rewindTag=await q.evaluate(()=>document.querySelector('#turn-log .tell-tag')?.textContent||'');await shot(q,'72-final-rewind','demon second act: rewind tell');
+    await perform(q,{type:'battle',id:'guard'});await ready(q).catch(()=>{});await q.waitForTimeout(900);tower.rewindLog=await q.evaluate(()=>[...document.querySelectorAll('#turn-log p, #turn-log li')].map(e=>e.textContent).join(' | ').slice(0,300));await shot(q,'73-final-rewound','left alone, time rewinds');
+    tower.finale=await toGate('finale');await resume(q);await q.waitForTimeout(1200);
+    tower.choices=await q.evaluate(()=>[...document.querySelectorAll('.ending-choices button')].map(b=>b.textContent));await shot(q,'74-ending-choice','two endings');
+    await q.locator('.ending-choices [data-ending="stay"]').click();await q.waitForTimeout(900);
+    for(let i=0;i<10;i++){if(await q.locator('.ending-mark').count())break;const go=q.locator('#ending-next');if(!(await go.count()))break;await go.click();await q.waitForTimeout(700);await go.click().catch(()=>{});await q.waitForTimeout(500);}
+    tower.record=await q.evaluate(()=>document.querySelector('.ending-record')?.textContent||'');tower.ending=await q.evaluate(()=>trialInspection.state()?.ending);
+    await shot(q,'75-ending-stay','tower ending, last page');report.tower=tower;await cq.close();}catch(e){report.errors.push('tower '+String(e));}
   // 2026-12-29 (HQ 16:49): a burn on the hero shows on the hero (motion on, so the motes draw).
   try{const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true});await ctx.addInitScript('globalThis.process??={env:{}};');
     const q=await ctx.newPage();await q.goto(PLAY,{waitUntil:'networkidle'});await ready(q);

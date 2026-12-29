@@ -664,7 +664,7 @@ function battleAction(state, id, events) {
   else if (move.preparing&&(events.filter(e=>e.type==='hit'&&e.target==='enemy'&&e.amount>0).length>=2||(state.talent==='guardian'&&id===talentOf(state).start)||(move.bloom&&events.some(e=>e.type==='hit'&&e.target==='enemy'&&e.amount>=b.maxHp*BOSS_ACTS.bloomBlow)))) {
     // 끊기 (2026-12-11): two or more blows while it gathers itself break the wind-up.
     // 봄 2막 (2026-12-29 HQ 07:26: 단발 빌드도 답이 있게): one heavy blow also knocks the bloom off.
-    events.push({type:'enemyPrepare'});if(move.bloom)events.push({type:'habit',ok:true});lines.push(move.bloom?'꽃잎이 떨어졌다 · 회복 막음':foe+josa(foe,'이','가')+' 모으던 힘이 연타에 흐트러졌다.');
+    events.push({type:'enemyPrepare'});if(move.bloom)events.push({type:'habit',ok:true});lines.push(move.bloom?(b.enemyId==='final'?'되감기가 끊겼다 · 회복 막음':'꽃잎이 떨어졌다 · 회복 막음'):foe+josa(foe,'이','가')+' 모으던 힘이 연타에 흐트러졌다.');
   }
   else if (move.preparing) {
     const R=SCHOOL_RULES,attack=enemyStats(state).attack;
@@ -675,7 +675,7 @@ function battleAction(state, id, events) {
     if(move.raise&&b.eMinions<R.minionCap){b.eMinions++;lines.push('쓰러진 것들의 그림자가 일어나 곁에 선다.');}
     if(move.device&&b.eDevices<R.deviceCap){b.eDevices++;lines.push('딸깍거리는 장치가 자리를 잡았다.');}
     // 봄 수호자 2막: an unbroken bloom heals, but never back over the half line (the act stays the act).
-    if(move.bloom){const old=b.hp,cap=Math.max(old,Math.floor(b.maxHp*phaseAt(b.enemyId))),withered=foeAfflicted(b);b.hp=Math.min(cap,b.hp+Math.round(b.maxHp*move.bloom*(withered?.5:1)));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push((withered?'시든 꽃 · ':'꽃이 만개했다 · ')+(b.hp-old)+' 회복');}}
+    if(move.bloom){const old=b.hp,cap=Math.max(old,Math.floor(b.maxHp*phaseAt(b.enemyId))),withered=foeAfflicted(b);b.hp=Math.min(cap,b.hp+Math.round(b.maxHp*move.bloom*(withered?.5:1)));if(b.hp>old){events.push({type:'enemyHeal',amount:b.hp-old,hp:b.hp});lines.push((b.enemyId==='final'?(withered?'흐려진 되감기 · ':'시간이 되감긴다 · '):(withered?'시든 꽃 · ':'꽃이 만개했다 · '))+(b.hp-old)+' 회복');}}
   } else {
     attacked=true;
     events.push({ type: 'enemyAttack', heavy: Boolean(move.heavy), text: move.name, hits: move.hits, school: move.school });
@@ -902,6 +902,11 @@ export function step(previous, action) {
     state.player.hp=state.player.maxHp;restock(state,true);
     startBattle(state,'final',events);state.battle.finale=true;
     events.push({type:'chapter'});
+  } else if (action.type === 'ending') {
+    // 2026-12-29: the two endings of part two (ENDING_CHOICES). Chosen once, on the epilogue's first page.
+    if(state.scene!=='finale'||partOf(state)!==2||state.ending)throw new Error('지금 엔딩 선택 불가');
+    if(!['return','stay'].includes(action.id))throw new Error('없는 엔딩');
+    state.ending=action.id;events.push({type:'choice'});
   } else if (action.type === 'tome') {
     // One spellbook may be taken at a season's end; leaving without one is allowed.
     if(state.scene!=='chapter'||!state.tomes||state.tomes.taken)throw new Error('지금 마법서 선택 불가');
@@ -982,6 +987,7 @@ export function validRun(s) {
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
     if (s.scene==='finale' && s.stage!==lastStage(s)) return false;
+    if (s.ending!==undefined && !(['return','stay'].includes(s.ending)&&s.scene==='finale'&&s.part===2)) return false;
     if (s.scene==='threshold' && (partOf(s)!==2||s.stage!==lastStage(s))) return false;
     return true;
   } catch (_) { return false; }
