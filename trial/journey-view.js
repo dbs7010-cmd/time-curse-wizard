@@ -211,7 +211,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
         if(r.where)box.append(h('p','recap-line',r.where));
         if(r.killer)box.append(h('p','recap-line','적 · '+r.killer));
         if(r.hint?.unknown)box.append(h('p','recap-hint unknown','원인 기록 없음'));else if(r.hint?.status)box.append(h('p','recap-hint',(r.hint.act2?'2막 · ':'')+r.hint.fact),...(r.hint.answer?[h('p','recap-tip',r.hint.answer)]:[]));else if(r.hint)box.append(h('p','recap-hint',r.hint.answer?(r.hint.act2?'2막 · ':'')+r.hint.move+' → '+r.hint.answer:'막기 · “'+r.hint.tell+'”'+(r.hint.pierce?' (일부 관통)':'')));
-        if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')));
+        if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')+(r.total>0&&r.best>r.total?' · '+(r.best-r.total).toLocaleString('ko-KR')+'점 남음':'')));
         if(box.childElementCount)view.append(box);}}}
     else if(state.scene==='threshold'){
       view.append(h('span','eyebrow','되짚는 길의 끝'),h('h2','','시간의 탑 앞에서'),h('p','','네 권의 책을 품고, 처음 저주를 받았던 시간의 탑 아래로 돌아왔다.'),h('p','','지나온 계절을 모두 되짚었다. 책이 낮게 문장을 읊자, 탑의 문이 천천히 열린다.'));
