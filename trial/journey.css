@@ -1564,3 +1564,4 @@ body[data-mode="journey"] #details .pi-links{position:sticky;bottom:-1px;z-index
   body[data-mode="journey"][data-scene="story"] .story-choice{min-height:40px!important;padding-block:6px!important}
 }
 body[data-mode="journey"] .story-prose-box::after{content:'';position:sticky;bottom:-9px;display:block;height:14px;margin:0 -12px -9px;background:linear-gradient(#1f1b1400,#1f1b14);pointer-events:none}
+body[data-mode="journey"] .run-recap{padding:7px 11px!important;margin:4px auto 10px!important}
