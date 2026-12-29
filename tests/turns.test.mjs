@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { newRun, step, intent } from '../src/engine.js';
 import { TALENTS, guardOf, TALENT_GUARDS } from '../src/skills.js';
 
-function battle(talent,pick=null){let s=newRun(77,talent);if(pick!==null)s=step(s,{type:'startShard',index:pick}).state;while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;s.battle.hp=s.battle.maxHp=9999;s.battle.priority=0;return s;}
+function battle(talent,pick=null){let s=newRun(77,talent);if(pick!==null){s.build.actives[TALENTS[talent].start]=3;s=step(s,{type:'startShard',index:pick}).state;}while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;s.battle.hp=s.battle.maxHp=9999;s.battle.priority=0;return s;}
 
 test('turn-based: the enemy move is shown from the first turn, and every action is answered by exactly one enemy move',()=>{
   for(const talent of Object.keys(TALENTS)){

@@ -55,6 +55,17 @@ export function guardChoices(state){
 export function josa(word,withFinal,withoutFinal){const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<=11171&&code%28?withFinal:withoutFinal;}
 export const ACTIVE_LIMIT=4; // basic attack + three free slots (guard sits apart)
 export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start===id);
+// 2026-12-30 (엉성이님 핵심 루프 v2): a run begins with the talent's first basic attack (Lv1~3). At Lv3 (or by spring's
+// 9th square) it derives into one of three basic attacks, one per path; the derived attack climbs Lv1~5 and hits as
+// hard at Lv1 as the first attack did at Lv3 (DERIVED_OFFSET levels).
+export const BASIC_FIRST_MAX=3,BASIC_DERIVED_MAX=5,DERIVED_OFFSET=2;
+export const isDerived=state=>state?.basicPick===1&&Boolean(state.build?.path);
+export function levelCap(state,id){
+  const data=SKILLS[id];if(!data)return 0;
+  if(state?.basicPick===1&&data.type==='active'&&id===talentOf(state).start)return state.build?.path?BASIC_DERIVED_MAX:BASIC_FIRST_MAX;
+  return data.maxLevel;
+}
+export const basicOffset=(state,id)=>isDerived(state)&&id===talentOf(state).start?DERIVED_OFFSET:0;
 // 2026-12-15 (user: "길을 따로 잡지 않고 각자 조합하면서 시너지"): no path pick. A line is 'entered' by holding its
 // opening skill or its ability; deeper skills of a line appear once it is entered, and lines mix freely.
 let pathStarts=null;
@@ -311,8 +322,8 @@ export function parseTome(id){const m=/^tome:([A-Za-z]+):([2-3])$/.exec(id);retu
 export function tomeInfo(state,id){
   if(id.startsWith('fuse:'))return rewardInfo(state,id);
   const t=parseTome(id);const data=t&&SKILLS[t.skill];if(!data||!['active','basic'].includes(data.type))return null;
-  const level=skillLevel(state,t.skill),next=Math.min(data.maxLevel,Math.max(level+1,t.grade));
-  if(level>=data.maxLevel)return null;
+  const cap=levelCap(state,t.skill),level=skillLevel(state,t.skill),next=Math.min(cap,Math.max(level+1,t.grade));
+  if(level>=cap)return null;
   return {type:'tome',skill:t.skill,grade:t.grade,level,next,title:data.name,icon:data.icon,role:skillRole(t.skill),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:''};
 }
 export const focusBoost=state=>.2+.1*((state.build?.actives?.focus||1)-1)+(legendOf(state,'focus')==='clarity'?.4:0);
@@ -414,7 +425,7 @@ export const isUnlocked=(state,id)=>!UNLOCKS[id]||owns(state,id)||UNLOCKS[id].so
 // What picking this card would open next (shown on long-press).
 export const opensFrom=(state,id)=>Object.entries(UNLOCKS).filter(([k,need])=>need.includes(id)&&!isUnlocked(state,k)&&SKILLS[k]&&(SKILLS[k].talent===state.talent)&&(!SKILLS[k].route||hasLine(state,SKILLS[k].route)||SKILLS[k].route===state.build?.path)).map(([k])=>k);
 export function skillPool(state,type) {
-  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(PATH_STARTS.has(id)||((!data.necroPath||hasLine(state,data.necroPath))&&(!data.route||hasLine(state,data.route))))&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<data.maxLevel).map(([id])=>id);
+  return Object.entries(SKILLS).filter(([id,data])=>data.type===type&&!data.retired&&isUnlocked(state,id)&&(PATH_STARTS.has(id)||((!data.necroPath||hasLine(state,data.necroPath))&&(!data.route||hasLine(state,data.route))))&&(!isTalentStart(id)||id===talentOf(state).start)&&(data.talent==='common'||data.talent===(state.talent||'mage'))&&(type!=='active'||skillLevel(state,id)||Object.keys(state.build.actives).length<ACTIVE_LIMIT)&&(!data.book||state.player.books.includes(data.book))&&(type!=='passive'||skillLevel(state,id)||Object.keys(state.build.passives).length<PASSIVE_LIMIT)&&skillLevel(state,id)<levelCap(state,id)).map(([id])=>id);
 }
 
 export function passiveBrief(id,level=1){

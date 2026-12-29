@@ -7,7 +7,7 @@ import { SKILLS, skillPool } from '../src/skills.js';
 
 const normal=Object.keys(ENEMIES).find(id=>!ENEMIES[id].boss),boss=Object.keys(ENEMIES).find(id=>ENEMIES[id].boss);
 function battle(talent,patch={},pick=null){
-  let s=newRun(77,talent);if(pick!==null)s=step(s,{type:'startShard',index:pick}).state;while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;
+  let s=newRun(77,talent);if(pick!==null){s.build.actives.boneCharge=3;s=step(s,{type:'startShard',index:pick}).state;}while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;
   Object.assign(s.battle,patch);return s;
 }
 test('a necromancer raises a fallen normal enemy by picking the corpse card, one of the two choices, at most two',()=>{
@@ -81,7 +81,7 @@ test('뼈 방벽: with a corpse standing, the necromancer takes nothing from the
 });
 
 test('no path card: the first win offers ordinary cards; a line card adds skills but never moves the picked path',()=>{
-  let s=battle('necromancer');s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
+  let s=battle('necromancer',{},0);s.battle.hp=1;s=step(s,{type:'battle',id:'boneCharge'}).state;
   assert.ok(!s.reward.offers.some(id=>id.startsWith('path:')));assert.ok(validRun(s));
   const t=structuredClone(s),hp=t.player.maxHp;learnSkill(t,'darkBolt');assert.equal(t.build.path,'corpse');assert.ok(t.build.actives.boneCharge&&t.build.actives.darkBolt);
   learnSkill(t,'wispCall');assert.equal(t.build.path,'corpse');assert.equal(t.player.maxHp,hp);assert.ok(t.flags.lines.wisp);assert.ok(validRun(t));
@@ -99,7 +99,7 @@ test('a corpse fights with the moves of the enemy it was, in order, and 시체 �
 
 // 2026-12-30 (엉성이님: 네크 시작 시체만 남기기): the necromancer starts with one raised corpse.
 test('a necromancer who picks 시체 돌격 starts with one corpse; the other picks start with none',()=>{
-  const pick=i=>step(newRun(5,'necromancer'),{type:'startShard',index:i}).state;
+  const pick=i=>{const n=newRun(5,'necromancer');n.build.actives.boneCharge=3;return step(n,{type:'startShard',index:i}).state;};
   const n=pick(0);assert.equal(n.build.path,'corpse');assert.equal(n.minions.length,1);assert.ok(n.minions[0].hp>0&&n.minions[0].attack>0);assert.ok(validRun(n));
   assert.equal(pick(1).minions.length,0);assert.equal(pick(2).minions.length,0);assert.equal((newRun(5,'mage').minions||[]).length,0);
 });

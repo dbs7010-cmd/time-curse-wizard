@@ -107,7 +107,8 @@ function atMask(talent){const mask=ENEMIES.final.phaseTwo.findIndex(m=>m.bloom),
 const enemyHits=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy');
 const broke=r=>r.events.some(e=>e.type==='habit'&&e.ok)&&!r.events.some(e=>e.type==='enemyHeal');
 test('two light blows break the rewind (spellblade, each blow under the heavy line)',()=>{
-  const s=atMask('spellblade'),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+  // 2026-12-30: a derived 빛결 베기 can reach Lv5; set it to Lv1 so every blow stays under the heavy line.
+  const s=atMask('spellblade');s.build.actives[primarySkill(s)]=1;const need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
   assert.ok(hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need),JSON.stringify(hits.map(h=>h.amount)));
   assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
 });

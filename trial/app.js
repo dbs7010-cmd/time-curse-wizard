@@ -508,10 +508,11 @@ function renderActions(){
   if(ready.length){const row=h('div','combo-actions');for(const id of ready){const cell=h('div','skill-cell');const b=button(SKILLS[id].name,'combo-action',()=>act({type:'battle',id}));b.dataset.skill=id;b.disabled=busy;cell.dataset.tip=id;cell.append(b);row.append(cell);}panel.append(row);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
-// 2026-12-30 (엉성이님 '1단계 시작해', 겨울의 탑 기준): the journey opens with three basic attacks, one per path, in the
+// 2026-12-30 (엉성이님 핵심 루프 v2): the derive pick offers three basic attacks, one per path, in the
 // same middle window as rewards. Each card shows what the pick fixes for the whole run: path, defence, health. Labels only.
 function renderOpening(panel){
-  const view=h('section','conclusion opening-basic');view.append(h('h2','','기본 공격'),h('span','eyebrow','길 하나 고르기'));
+  // 2026-12-30 핵심 루프 v2: shown when the first basic attack reaches Lv3 (or by spring square 9).
+  const view=h('section','conclusion opening-basic');view.append(h('h2','','기본 공격 파생'),h('span','eyebrow','하나 고르기'));
   const offers=h('div','reward-options');const list=startShardOffers(state);offers.dataset.count=list.length;
   list.forEach((id,index)=>{
     const key=id.slice(5),path=PATHS[state.talent]?.[key];if(!path)return;
@@ -520,7 +521,7 @@ function renderOpening(panel){
     choice.dataset.reward=id;choice.dataset.kind='basic';choice.dataset.path=key;choice.dataset.tip=path.start;choice.disabled=busy;
     const copy=h('span');copy.append(h('strong','',SKILLS[path.start]?.name||path.name));
     const facts=h('span','basic-facts');
-    if(preview){facts.append(h('small','basic-guard','방어 '+guardOf(preview).name),h('small','basic-hp','체력 '+preview.player.maxHp));if(preview.minions?.length)facts.append(h('small','basic-corpse','시체 1'));}
+    if(preview){const gain=preview.player.maxHp-state.player.maxHp;facts.append(h('small','basic-guard','방어 '+guardOf(preview).name),h('small','basic-hp','최대 체력 '+(gain>=0?'+':'−')+Math.abs(gain)));if(preview.minions?.length)facts.append(h('small','basic-corpse','시체 1'));}
     copy.append(facts);
     choice.append(h('small','reward-rarity basic-path',path.name),skillArt(path.start,icon(path.icon),'reward-art'),copy);offers.append(choice);
   });

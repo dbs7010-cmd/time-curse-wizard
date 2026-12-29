@@ -52,11 +52,9 @@ test('the copy-and-step danger check is deterministic: the same action on two co
   assert.equal(a.state.player.hp, b.state.player.hp); assert.equal(a.state.battle?.hp, b.state.battle?.hp);
 });
 
-// 2026-12-29 (민건님 21:20): the opening shard never offers an ability the starting kit cannot use yet.
-import { startShardOffers, INERT_AT_START } from '../src/engine.js';
-test('opening shards skip abilities that do nothing with the starting kit',async()=>{
-  const {newRun:nr}=await import('../src/engine.js');
-  for(const [talent,ids] of Object.entries(INERT_AT_START))for(let seed=1;seed<=200;seed++){
-    const offers=startShardOffers(nr(seed,talent));assert.ok(offers.length===3,talent+' '+seed);
-    for(const id of ids)assert.ok(!offers.includes('shard:'+id),talent+' seed '+seed+' offered '+id+' at the start');}
+// 2026-12-30 (핵심 루프 v2): the opening shard pick is gone; a run starts with the first basic attack alone.
+import { startShardOffers } from '../src/engine.js';
+test('a run opens with no shard and no pick: only the first basic attack',async()=>{
+  const {newRun:nr}=await import('../src/engine.js');const {TALENTS}=await import('../src/skills.js');
+  for(const talent of Object.keys(TALENTS)){const s=nr(3,talent);assert.deepEqual(startShardOffers(s),[]);assert.deepEqual(Object.keys(s.build.actives),[TALENTS[talent].start]);}
 });
