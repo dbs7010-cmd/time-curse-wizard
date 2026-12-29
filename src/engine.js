@@ -774,6 +774,8 @@ function battleAction(state, id, events) {
   if(b.frozen>0)b.frozen--;
   // A second-act habit's outcome comes last, so the one line the battle shows is the one that matters.
   if(habitTail)lines.push(habitTail);
+  // 2026-12-29: a second-act heal (bloom, rewind) is the line the player must see, so it closes the turn.
+  {const rw=lines.findIndex(l=>/^(꽃이 만개했다|시든 꽃|시간이 되감긴다|흐려진 되감기) · /.test(l));if(rw>=0&&rw<lines.length-1)lines.push(lines.splice(rw,1)[0]);}
   b.turn++; b.log = [...b.log, ...lines].slice(-40);
   return state;
 }
