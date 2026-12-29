@@ -1,0 +1,31 @@
+name: QA test package
+# Push to claude/qa-pack-*: builds the local test package and plays it end to end; report pushed to claude/qa-pack-report.
+on:
+  push:
+    branches: ['claude/qa-pack-*']
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+        env:
+          ANDROID_VERSION_NAME: qa-web
+      - run: node scripts/qa-pack.mjs /tmp/pack | tee /tmp/pack-summary.json
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: python3 -m http.server 47301 --bind 127.0.0.1 --directory /tmp/pack >/dev/null 2>&1 &
+      - run: sleep 2 && OUT=qa-report node scripts/qa-pack-check.mjs || true
+      - if: always()
+        run: |
+          mkdir -p qa-report && cp /tmp/pack-summary.json qa-report/ && cp /tmp/pack/MANIFEST.sha256 qa-report/ || true
+          rm -rf /tmp/v && cp -r qa-report /tmp/v && cd /tmp/v
+          git init -q && git checkout -q -b claude/qa-pack-report
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "QA package for ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/qa-pack-report
