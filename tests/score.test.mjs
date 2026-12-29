@@ -54,7 +54,7 @@ test('a fallen hero can rise twice a run, then the run ends for good; giving up 
 
 test('the blow that fells a hero ends the enemy turn: a revived hero faces its next move, not the same blow again',()=>{
   let checked=0;
-  for(const [seed,talent,difficulty] of [[7,'mage',5],[9,'mage',5],[11,'spellblade',5],[13,'spellblade',4]]){
+  for(const [seed,talent,difficulty] of [[7,'mage',5],[9,'mage',5],[11,'spellblade',5],[13,'spellblade',4],[15,'necromancer',5],[17,'alchemist',5]]){
     let s=newRun(seed,talent,difficulty);
     for(let i=0;i<4000&&!['death','finale'].includes(s.scene);i++){
       if(s.battle?.fallen){if(revivesLeft(s)>0){s=step(s,{type:'revive'}).state;continue;}break;}

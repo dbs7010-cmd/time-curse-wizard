@@ -111,7 +111,7 @@ const broke=r=>r.events.some(e=>e.type==='habit'&&e.ok)&&!r.events.some(e=>e.typ
 test('two light blows break the rewind (spellblade, each blow under the heavy line)',()=>{
   // 2026-12-30 (핵심 루프 v2): builds now grow further, so the test sets the hero's power for the case it checks:
   // every blow under the heavy line.
-  const s=tuned(atMask('spellblade'),(hits,need)=>hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need));const need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+  const s=tuned((t=>{delete t.build.fused;return t;})(atMask('spellblade')),(hits,need,r)=>hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need)&&r.state.scene==='battle');const need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
   assert.ok(hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need),JSON.stringify(hits.map(h=>h.amount)));
   assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
 });
