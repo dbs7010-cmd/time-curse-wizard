@@ -98,10 +98,10 @@ test('a corpse fights with the moves of the enemy it was, in order, and 시체 �
 });
 
 // 2026-12-30 (엉성이님: 네크 시작 시체만 남기기): the necromancer starts with one raised corpse.
-test('a necromancer who picks 시체 돌격 starts with one corpse; the other picks start with none',()=>{
+test('a necromancer starts with one corpse whichever basic attack it derives into',()=>{
   const pick=i=>{const n=newRun(5,'necromancer');n.build.actives.boneCharge=3;return step(n,{type:'startShard',index:i}).state;};
   const n=pick(0);assert.equal(n.build.path,'corpse');assert.equal(n.minions.length,1);assert.ok(n.minions[0].hp>0&&n.minions[0].attack>0);assert.ok(validRun(n));
-  assert.equal(pick(1).minions.length,0);assert.equal(pick(2).minions.length,0);assert.equal((newRun(5,'mage').minions||[]).length,0);
+  assert.equal(pick(1).minions.length,1);assert.equal(pick(2).minions.length,1);assert.equal((newRun(5,'mage').minions||[]).length,0);
 });
 
 // 2026-12-30 (엉성이님 00:41: 연금술사 방어형 첫 조각이 이어지게): once an alchemist picks a road, the item reward always

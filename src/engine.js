@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
 import { hasLine,linesOf,PATH_STARTS,BASIC_FIRST_MAX,levelCap,isDerived,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,rotates,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
@@ -45,7 +45,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };state.basicPick=1;if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
+  };state.basicPick=1;if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer'){state.minions=[];startCorpse(state);}normalizeResources(state);return state;
 }
 
 // Ability grades (ABILITY_GRADES): each ability card in a battle or story reward rolls 1 (일반), 2 (레어) or 3 (레전더리) levels.
@@ -206,8 +206,13 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=tr
   const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
   const seasonFoe=foe&&partOf(state)!==2&&SEASON_RULES[state.stage]?.foe||{hp:1,attack:1};
   const roadFoe=road&&!base.boss?ROAD_FOE:{hp:1,attack:1};
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)*seasonFoe.hp*roadFoe.hp), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)*seasonFoe.attack*roadFoe.attack) };
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)*seasonFoe.hp*roadFoe.hp*v2Pace(state,base.boss)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)*seasonFoe.attack*roadFoe.attack/Math.sqrt(v2Pace(state,base.boss))*v2PaceAttack(state)) };
 }
+// 2026-12-30 (6단계): on a v2 run the guardian's seasonal fade stops at this maximum health, so a low-health path (가시 반격)
+// is not left with 14 health by winter.
+const GUARDIAN_FADE_FLOOR=90;
+function v2PaceAttack(state){if(state.basicPick!==1||!state.build?.path)return 1;return V2_PACE[state.talent]?.[state.build.path]?.[2]??1;}
+function v2Pace(state,boss){if(state.basicPick!==1||!state.build?.path)return 1;const p=V2_PACE[state.talent]?.[state.build.path];return p?p[boss?1:0]:1;}
 export function intent(state) {
   if (!state.battle) return null;
   const enemy = enemyStats(state), b = state.battle;
@@ -294,7 +299,7 @@ export function startShardOffers(state){
 export const startBasicOffers=startShardOffers;
 const homePath=state=>Object.entries(PATHS[state.talent]||{}).find(([,p])=>p.start===TALENTS[state.talent]?.start)?.[0]||Object.keys(PATHS[state.talent]||{})[0];
 function pickBasic(state,key,events){
-  choosePath(state,key);if(state.talent==='necromancer'&&key==='corpse'&&!(state.minions||[]).length)startCorpse(state);
+  choosePath(state,key);if(state.talent==='necromancer'&&key==='corpse'&&!(state.minions||[]).length)startCorpse(state); // 2026-12-30 (6단계): every v2 necromancer starts with one corpse, so this tops up only an empty bench
   state.flags??={};state.flags.lines={...(state.flags.lines||{}),[key]:true};events.push({type:'upgrade',basic:state.build.basic,path:key});
 }
 function startBattle(state,id,events,fromEvent=false){
@@ -939,7 +944,7 @@ export function step(previous, action) {
         events.push({ type: 'book', season });
       }
       // 2026-12-10: items no longer carry stats, so each cleared season makes the hero stronger instead.
-      if (!state.completed.includes(state.stage)){ state.completed.push(state.stage);effect(state,{heal:SEASON_GROWTH.heal});if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4)effect(state,{maxHp:-TALENT_FADE.guardian}); }
+      if (!state.completed.includes(state.stage)){ state.completed.push(state.stage);effect(state,{heal:SEASON_GROWTH.heal});if(state.talent==='guardian'&&state.stage>=1&&state.stage<=4){const fade=state.basicPick===1?Math.max(0,Math.min(TALENT_FADE.guardian,state.player.maxHp-GUARDIAN_FADE_FLOOR)):TALENT_FADE.guardian;if(fade)effect(state,{maxHp:-fade});} }
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + Math.ceil(state.player.maxHp * 0.32));
       state.player.mana = state.player.maxMana;
       state.scene = 'chapter';state.tomes={offers:tomeOffers(state),taken:false};

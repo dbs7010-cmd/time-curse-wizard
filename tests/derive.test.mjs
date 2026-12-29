@@ -63,9 +63,8 @@ test('played runs: every build derives before the spring guardian, and nothing c
   assert.ok(checked>=1000,'checked '+checked);
 });
 
-test('only the corpse line brings a corpse at the derive',()=>{
-  assert.equal(derive('necromancer',0).state.minions.length,1);for(const i of [1,2])assert.equal(derive('necromancer',i).state.minions.length,0);
-  assert.equal(newRun(5,'necromancer').minions.length,0,'no corpse before the derive');
+test('every v2 necromancer starts with one corpse; the derive adds none (6단계, 첫 전투가 시체 없이 30턴 넘게 끌던 문제)',()=>{
+  assert.equal(newRun(5,'necromancer').minions.length,1,'one corpse from the start');for(const i of [0,1,2])assert.equal(derive('necromancer',i).state.minions.length,1);
 });
 
 test('a basic attack never costs sand or waits, before and after the derive',()=>{

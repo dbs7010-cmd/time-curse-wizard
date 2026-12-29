@@ -94,6 +94,18 @@ export const GEM_REFRESH={ownedBoost:3};
 export const ABILITY_GRADES={base:{rare:.25,legend:.05},step:{rare:.1,legend:.05},cap:{rare:.45,legend:.2}};
 export function gradeOdds(steps=0){const n=Math.max(0,Math.min(10,Math.floor(steps)||0)),{base,step,cap}=ABILITY_GRADES;const legend=Math.min(cap.legend,base.legend+step.legend*n),rare=Math.min(cap.rare,base.rare+step.rare*n);return {common:Math.round((1-rare-legend)*100)/100,rare,legend};}
 export const FIGHT_PACE={hp:2.6,attack:.55,firstHp:1.7,firstAttack:.5};
+// 2026-12-30 (엉성이님 핵심 루프 v2 6단계, 목표 '2': 일반 4~5턴·보스 10~12턴): a v2 run's foes take their health from the
+// path the hero derived into, so every build meets the same fight length; their attack falls by the square root of it, so a
+// longer fight is not that much deadlier. An optional third number trims their attack further for a build that falls
+// too often at that length. [normal, guardian] health multipliers, measured
+// on 보통 (8 runs × 15 builds, /tmp turns script) and tuned toward 4.5 and 11 turns. Before the derive: 1.
+export const V2_PACE={
+  mage:{fire:[1.8,2.4],arcane:[1.9,1.9,.72],frost:[1.75,1.83]},
+  spellblade:{blade:[1.34,1.9],link:[.84,.85],counter:[.74,.7]},
+  guardian:{wall:[2.07,1.6],thorns:[1.7,1.85],charge:[1.34,1.16]},
+  necromancer:{corpse:[2.6,2.66],dark:[1.1,.75],wisp:[1.16,1.63]},
+  alchemist:{blast:[.81,1.01],venom:[1.05,1.46],machine:[1.02,1.45]},
+};
 export const ENCOUNTER_SCALING={normal:{hp:14,hpCurve:3,attack:2,attackCurve:2},guardian:{hp:35,hpCurve:9,attack:2,attackCurve:2}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];
