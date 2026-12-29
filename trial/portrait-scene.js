@@ -346,6 +346,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     // Status words over the target when one lands, and lingering marks while it stays.
     statusPop(list){if(scene&&!story&&list.length)fx.pop(list);},
     statusAura(ids){if(scene&&!story)fx.aura(ids);else fx.reset();},
+    heroAura(ids){if(scene&&!story)fx.heroAura(ids);},
     inspect(){return {corpses:[...corpses.keys()],wisps:wisps.length,style:'b-art-stage',art,story,season,reverse,encounter,flash,ambient:{spring:'petals',summer:'light',autumn:'leaves',winter:'snow'}[season],petals:particles,residentArt:scene?scene.textures.getTextureKeys().filter(key=>B_MANIFEST[key]):[],effectTextures:variants.size,actors:!story?{hero:{key:hero.getData('baseKey'),face:anchor('player','face'),hand:anchor('player','hand'),bounds:hero.getBounds()},enemy:{key:enemy.getData('baseKey'),face:anchor('enemy','face'),bounds:enemy.getBounds()}}:null,frame:game.loop.frame,canvasWidth:game.scale.gameSize.width,canvasHeight:game.scale.gameSize.height};},
     destroy(){game.destroy(true);},
   };

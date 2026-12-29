@@ -841,6 +841,7 @@ function render(){
   if(journeyMode&&!demoMode)maybeGuide();
   if(demoMode)renderDemo();
   if(journeyMode&&paintingReady)renderer.statusAura?.(!menu&&state?.scene==='battle'?enemyStatuses(state).map(st=>st.id):[]);
+  if(journeyMode&&paintingReady)renderer.heroAura?.(!menu&&state?.scene==='battle'&&!state.battle?.fallen?heroStatuses(state).map(st=>st.id).filter(id=>['burn','toxin','curse'].includes(id)):[]);
   const music=menu?'title':state.scene==='battle'?(enemyStats(state).boss?'boss':'battle'):state.scene==='death'?'death':['chapter','threshold','finale'].includes(state.scene)?'chapter':chapter(state).season;
   if(journeyMode)void sound.change(music);
   // 2026-12-29: the season's ambience under everything but the title and the death screen.
@@ -860,7 +861,7 @@ function statusGains(before,after){
   const num=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:0;},gains=[];
   const diff=(list0,list1,side,only)=>{const old=new Map(list0.map(st=>[st.id+'|'+st.name,num(st.n)]));
     for(const st of list1){if(only&&!only.includes(st.id))continue;if(st.name==='공명')continue;const was=old.get(st.id+'|'+st.name)||0,now=num(st.n);if(now>was)gains.push({id:st.id,name:st.name,delta:now-was,side});}};
-  if(before?.battle&&after?.battle){diff(enemyStatuses(before),enemyStatuses(after),'enemy',['burn','toxin','curse','chill','frozen','weaken','reagent']);diff(heroStatuses(before),heroStatuses(after),'hero',['charge','stack','thorns','evade']);}
+  if(before?.battle&&after?.battle){diff(enemyStatuses(before),enemyStatuses(after),'enemy',['burn','toxin','curse','chill','frozen','weaken','reagent']);diff(heroStatuses(before),heroStatuses(after),'hero',['charge','stack','thorns','evade','burn','toxin','curse']);}
   return gains;
 }
 const effectNames={fallen:'death-sfx',revive:'heal',cast:'cast',hit:'impact',guard:'guard',focus:'focus',heal:'heal',enemyHeal:'heal',reward:'reward',choice:'choice',upgrade:'upgrade',death:'death-sfx',rewind:'rewind',victory:'victory',boss:'boss-intro'};

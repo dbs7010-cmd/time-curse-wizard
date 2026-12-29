@@ -336,6 +336,20 @@ export function createTalentFx(k){
       tween(mote,{y:y-(id==='chill'||id==='frozen'?-30:70),x:x+(Math.random()-.5)*30,alpha:0,scale:id==='curse'?2.2:1,duration:1100}).then(()=>discard(mote));
     }});
   }
-  function reset(){auras=[];frozenTint=false;stopPulse();}
-  return {attack,guard,pop,aura,reset,styleOf,impact,gather,heal,stars,zoom,claw,burstMotes,lite,ringAt:ring,flyFrom:(from,color,o={})=>fly('orb',color,{from,...o})};
+  // 2026-12-29 (HQ 16:49: 상태별 이펙트를 실제 턴과 연결): a burn, poison or curse on the hero shows on the
+  // hero too, as rising motes in its colour while the status lasts. It follows the same battle state
+  // as the chips (heroStatuses), so it starts on the turn it lands and stops on the turn it wears off.
+  let heroAuras=[],heroTimer=null;
+  function heroAura(list){
+    heroAuras=list.filter(id=>AURA[id]);
+    if(!heroTimer&&S())heroTimer=S().time.addEvent({delay:210,loop:true,callback:()=>{
+      const h=k.actor('player');if(!heroAuras.length||!motion()||!h?.visible)return;
+      const id=heroAuras[Math.floor(Math.random()*heroAuras.length)],color=AURA[id],w=h.displayWidth*.5,left=h.x-w/2,top=h.y-h.displayHeight*.8;
+      const x=left+Math.random()*w,y=top+Math.random()*h.displayHeight*.55,curse=id==='curse';
+      const mote=keep(S().add.circle(x,y,curse?12:7,color,curse?.5:.9).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
+      tween(mote,{y:y-(id==='burn'?80:55),x:x+(Math.random()-.5)*26,alpha:0,scale:curse?2:1,duration:id==='burn'?800:1200}).then(()=>discard(mote));
+    }});
+  }
+  function reset(){auras=[];heroAuras=[];frozenTint=false;stopPulse();}
+  return {attack,guard,pop,aura,heroAura,reset,styleOf,impact,gather,heal,stars,zoom,claw,burstMotes,lite,ringAt:ring,flyFrom:(from,color,o={})=>fly('orb',color,{from,...o})};
 }
