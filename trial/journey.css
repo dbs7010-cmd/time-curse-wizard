@@ -1490,5 +1490,5 @@ body[data-habit="fail"] :is(#battle-painting,#render-host){animation:habit-fail 
 @media (prefers-reduced-motion:reduce){body[data-habit] :is(#battle-painting,#render-host){animation:none}}
 
 /* 2026-12-29: the move that ended the last run, marked when it comes again. */
-.prose-tell[data-last-fall="true"]{position:relative;box-shadow:0 0 0 2px rgba(220,90,70,.75) inset}
-.prose-tell .tell-last{position:absolute;top:-9px;right:10px;padding:1px 8px;border-radius:9px;background:#b8432f;color:#fff3e6;font-size:11px;font-weight:600;letter-spacing:.04em}
+.prose-tell[data-last-fall="true"]{box-shadow:0 0 0 2px rgba(220,90,70,.75) inset}
+.prose-tell .tell-last{position:static;flex:none;align-self:center;margin-left:6px;padding:2px 8px;border-radius:9px;background:#b8432f;color:#fff3e6;font-size:11px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
