@@ -1,7 +1,7 @@
-# Local test server for the 시간과 저주와 마법사 test build. Serves this folder on http://127.0.0.1:47301/ only.
+# Local test server for the 시간과 저주와 마법사 test build. Serves this folder on this computer only (port 47301).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$prefix = 'http://127.0.0.1:47301/'
+$prefix = 'http://localhost:47301/'  # Windows lets an ordinary user listen on localhost without admin rights
 $types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.mjs'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.json'='application/json'; '.webmanifest'='application/manifest+json'; '.svg'='image/svg+xml'; '.png'='image/png'; '.webp'='image/webp'; '.jpg'='image/jpeg'; '.woff2'='font/woff2'; '.ogg'='audio/ogg'; '.mp3'='audio/mpeg'; '.wav'='audio/wav'; '.txt'='text/plain; charset=utf-8'; '.md'='text/plain; charset=utf-8' }
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add($prefix)
