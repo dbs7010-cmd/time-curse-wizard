@@ -118,3 +118,8 @@ test('a fall to a lingering status says the fact and the herb/guard counter, nev
     assert.equal(r.hint.fact,w+' 피해로 쓰러짐');assert.match(r.hint.answer,/^약초로 해독/);assert.doesNotMatch(r.hint.answer,/이 안 남음/);
   }
 });
+
+test('felled through a guard: the recap says so and does not tell the player to guard',()=>{
+  const r=runRecap(act2('summer','눈부신 정오'),[],{known:true,felled:{kind:'blow',move:'눈부신 정오',guarded:true}});
+  assert.equal(r.hint.fact,'눈부신 정오 · 막고도 쓰러짐');assert.equal(r.hint.answer,'');
+});

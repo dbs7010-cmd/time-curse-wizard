@@ -181,7 +181,9 @@ try{
     await q.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
       let s=E.newRun(95,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
       s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
-      s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.player.hp=3;s.revives=9;s.supplies.guard=9;s.battle.poison=6;s.battle.poisonKind='ember';
+      s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.revives=9;s.supplies.guard=9;s.battle.poison=6;s.battle.poisonKind='ember';
+      // the lowest HP that survives the guarded glare and then falls to the burn tick (HQ 16:14 case)
+      for(let hp=1;hp<200;hp++){const t=structuredClone(s);t.player.hp=hp;const r=E.step(t,{type:'battle',id:'guard'});const f=r.events.find(e=>e.type==='felled');if(f&&f.kind==='ember'){s.player.hp=hp;break;}}
       localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
     await resume(q);await perform(q,{type:'battle',id:'guard'});await ready(q).catch(()=>{});await q.waitForTimeout(1200);
     fallCases.finalBurn={scene:await q.evaluate(()=>trialInspection.state()?.scene),memory:await q.evaluate(()=>localStorage.getItem('tcw.last-fall.v1')),recap:await q.evaluate(()=>document.querySelector('.recap-hint')?.textContent||'')};

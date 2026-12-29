@@ -748,7 +748,7 @@ function battleAction(state, id, events) {
     if(move.edge)b.eLast=move.edge;
     lines.push(foe+josa(foe,'의','의')+' '+move.name+'! '+(corpseTotal&&!total?'시체가 대신 '+corpseTotal+' 피해를 받았다.':total?(guard?'막아 내고 '+total+' 피해만 입었다.':total+' 피해를 입었다.'):'상처 없이 버텼다.'));
     habitTail=habitLine;
-    if (p.hp <= 0) return die(state, events, {kind:'blow',move:move.name});
+    if (p.hp <= 0) return die(state, events, guard?{kind:'blow',move:move.name,guarded:true}:{kind:'blow',move:move.name});
     if (b.hp <= 0) {win(state,events);return state;}
   }
   b.rally=0;b.boneWall=false;

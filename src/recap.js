@@ -34,7 +34,9 @@ export function runRecap(previous,scoresBefore=[],cause=null){
       // A burn or poison that finishes the hero is the lesson, not the blow: it only sticks when the hit is not guarded.
       // A fallen hero's battle already shows the next move: what felled them is kept in battle.felled.
       const act2=Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId)),felled=cause?.known?cause.felled:b.felled;
-      if(felled?.kind==='blow'){const m=[...(enemy.pattern||[]),...(enemy.phaseTwo||[])].find(x=>x.name===felled.move);const tag=m?tellTag(m,0):null;hint={move:felled.move,tell:m?.tell||'',pierce:Boolean(m?.pierce),answer:tag?tag[0]+' · '+tag[1]:'',act2};}
+      // 2026-12-29 (HQ 16:29): guarded and still felled → the fact only, no advice to guard again.
+      if(felled?.kind==='blow'&&felled.guarded)hint={status:'guarded',move:felled.move,tell:'',fact:felled.move+' · 막고도 쓰러짐',answer:'',act2};
+      else if(felled?.kind==='blow'){const m=[...(enemy.pattern||[]),...(enemy.phaseTwo||[])].find(x=>x.name===felled.move);const tag=m?tellTag(m,0):null;hint={move:felled.move,tell:m?.tell||'',pierce:Boolean(m?.pierce),answer:tag?tag[0]+' · '+tag[1]:'',act2};}
       else if(['ember','poison','hex'].includes(felled?.kind)){hint=statusHint(felled.kind,act2);}
       else if(felled){hint={move:'',tell:'',answer:'',unknown:true,act2};}
       if(felled)return finish();
