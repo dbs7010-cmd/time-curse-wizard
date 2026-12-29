@@ -1524,4 +1524,6 @@ body[data-mode="journey"] #turn-log .prose-tell[data-danger] .tell-tag{box-shado
 body[data-mode="journey"] .combo-mark.combo-step{opacity:.85;background:#2a2316;border-color:#d9b26a55}
 
 /* 2026-12-29 엔딩 2개 */
-.ending-choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.ending-choices button{min-width:132px}
+.ending-choices{display:flex;flex-direction:column;gap:10px;margin-top:10px}.ending-choices button{width:100%;min-height:46px}
+.ending-choices button:not(.primary){background:transparent;border:1px solid #c9a65a;border-radius:12px;color:#f1dfb2;font:inherit;font-weight:600;font-size:15px}
+body[data-mode="journey"][data-scene="finale"] #tabbar{display:none!important}

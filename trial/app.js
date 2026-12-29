@@ -3,7 +3,7 @@ import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost } from '../src/skills.js';
-import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
+import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, ENDING_STAY, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { tellTag } from '../src/tells.js';
 import { FALL_KEY, fallMemory, marksMove, clearsMemory, statusName } from '../src/lastfall.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
@@ -270,7 +270,7 @@ function syncPainting(){
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
   else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle&&enemyStats(state,id).boss&&state.battle.hp<=state.battle.maxHp*(state.battle.finale?.35:.5)),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
-  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'마을로 가는 길':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
+  $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'마을로 가는 길':state.ending==='stay'?ENDING_STAY.labels[journeyViews.endingPage()]||'시간의 탑 꼭대기':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
 function health(target,hp,max){
