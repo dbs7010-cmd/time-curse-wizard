@@ -1,6 +1,7 @@
 import { OMEN_RULES } from './content.js';
 import { tagPower,tagCrit,tagDevice,tagReagent } from './tags.js';
 import { hasCombo } from './combos.js';
+import { fusionPower,fusionHeal,fusionWard,applyFusion } from './fusion.js';
 import { branchOf } from './branches.js';
 import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS, levelCap, basicOffset, SKILL_STEP_V2 } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
@@ -102,7 +103,7 @@ export function addChill(state,n,lines){
 }
 export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyName='적'}) {
   const p=state.player,b=state.battle,data=SKILLS[id],level=skillLevel(state,id)||1,legend=legendOf(state,id);
-  const healMul=legend==='spring'?2.2:1,shieldMul=legend==='bulwark'?2.2:1;
+  const healMul=(legend==='spring'?2.2:1)*fusionHeal(state,id),shieldMul=(legend==='bulwark'?2.2:1)*fusionWard(state,id);
   const branch=branchOf(state,id);
   // Branches (branches.js) reshape the skill's numbers before it resolves.
   const shieldBranch={runeWard:2,heavyBash:0,thornWall:.7,solidWall:1.4,sapWall:.6,spikes:0,stable:2,redline:0}[branch]??1;
@@ -182,7 +183,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   if(branch==='rally'||branch==='bleedCut')b.rally=1;
   if(id==='chargeStrike'&&branch==='stunCharge'){b.chargeCount=((b.chargeCount||0)+1)%3;if(!b.chargeCount){skip=true;lines.push('들이받힌 적이 휘청인다.');}}
   if(branch==='stagger'){b.bashCount=((b.bashCount||0)+1)%4;if(!b.bashCount){skip=true;lines.push('울림에 적이 휘청인다.');}}
-  let totalDamage=0;
+  let totalDamage=0,fuseBase=0,fuseBoost=1;
   if(data.base>0){
     let base=data.base*hits;
     // Branches change how the skill works (branches.js).
@@ -212,7 +213,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.chargeDamage)base+=data.chargeDamage*(b.charges||0);
     if(data.shieldSpend&&b.shield>0){base+=Math.round(b.shield*data.shieldSpend);lines.push('보호막 '+b.shield+'을 부딪친다.');b.shield=0;}
     if(data.shatter&&(b.chill||0)>0){base+=data.shatter*b.chill;b.chill=0;}
-    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:state.basicPick===1?SKILL_STEP_V2:LEVEL_STEP));
+    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:state.basicPick===1?SKILL_STEP_V2:LEVEL_STEP))*fusionPower(state,id);
     if(id==='returnStrike'){
       const cap=branch==='fullRelease'?60:branch==='keepWave'?20:35,rate=branch==='fullRelease'?.7:data.shieldDamage;
       base+=Math.min(cap,b.shield*rate);
@@ -272,6 +273,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(branch==='seed'){b.seeds++;if(b.seeds>=4){boost+=2;b.seeds=0;lines.push('심어 둔 불씨가 한꺼번에 터진다.');}}
     if(branch==='shatter'&&b.enemyShield>0){boost+=.8;}
     if(resonance){boost+=TALENT_RULES.resonanceBoost+TALENT_RULES.resonanceLevel*(coreLevel(state)-1)+(branch==='overflow'?.5:0);if(branch==='resonantWard')gainShield(state,8);lines.push('공명이 터진다.');}
+    fuseBase=base/hits;fuseBoost=boost;
     for(let i=0;i<hits;i++){
       if(b.hp<=0)break;
       const critical=random()<(p.crit??12)/100+.05*passiveLevel(state,'precision')+tagCrit(state);
@@ -322,6 +324,8 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.drain){const rate=data.drain+.05*(level-1)+(branch==='deepDrain'?.2:branch==='cursedThread'?-.1:0),amount=Math.round(totalDamage*rate);
       if(branch==='bloodShield')gainShield(state,amount);else{if(hasSynergy(state,'borrowedBreath'))gainShield(state,Math.min(8,Math.max(0,amount-(p.maxHp-p.hp))));heal(amount);}}
   }
+  // 2026-12-30 (핵심 루프 v2 4단계): a fused skill's effect lands after its blow.
+  {const f=applyFusion(state,id,{base:fuseBase,boost:fuseBoost,hurtEnemy,lines,gainShield,addBurn,addChill,addStack,corpseStrike,deviceVolley,chargeLimit});totalDamage+=f.total;if(f.skip)skip=true;}
   lines.push(totalDamage?data.name+josa(data.name,'이','가')+' '+enemyName+'에게 꽂혔다. '+totalDamage+' 피해.':data.name+josa(data.name,'을','를')+' 펼쳤다.');
   return {guard:Boolean(data.guard)||branch==='parry',skip:id==='gale'||skip,counter};
 }

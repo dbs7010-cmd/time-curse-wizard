@@ -255,6 +255,8 @@ export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,ripo
 export function talentOf(state) { const t=TALENTS[state?.talent] || TALENTS.mage,b=state?.build?.basic;return b&&b!==t.start?{...t,start:b}:t; }
 // tags.js fills TAG_HOOKS (it imports this file, so the hook avoids a cycle).
 export const TAG_HOOKS={corpse:()=>0};
+// fusion.js fills MERGE_HOOK for the same reason.
+export const MERGE_HOOK={info:()=>null};
 export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+(passiveLevel(state,'corpseLord')>=7?1:0)+TAG_HOOKS.corpse(state);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
@@ -302,7 +304,7 @@ export const PATHS={
 };
 export function skillLevel(state,id) { return SKILLS[id]?.type==='basic'?basicLevel(state,id):state.build?.actives?.[id] || state.build?.passives?.[id] || 0; }
 export function basicLevel(state,id){return state.build?.basics?.[id]||1;}
-export const guardFactor=state=>Math.max(.05,(legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1])-(state?.build?.guard==='firm'?.08:0));
+export const guardFactor=state=>Math.max(.05,(legendOf(state,'guard')==='bulwark'?.1:[.3,.25,.2,.15][basicLevel(state,'guard')-1])-(state?.build?.guard==='firm'?.08:0)-(state?.build?.fused?.['guard:'+state?.build?.path]!==undefined?.05*(1+(state.build.fused['guard:'+state.build.path]>=3?1:0)):0));
 // Grades: picking the same skill again raises it 일반 → 고급 → 희귀 → 에픽 (Lv.1-4).
 // An epic skill can be fused into one of two legendary forms (grade 5).
 // 2026-12-10 (user): a skill has Lv1–3. Legendary stays as a rare last step: one per run, never the
@@ -370,6 +372,7 @@ export function skillOffers(state,id){
   return (taken?[taken]:Object.keys(BRANCHES[id])).map(key=>skillOfferId(id)+':'+key);
 }
 export function rewardInfo(state,id) {
+  if(id.startsWith('merge:'))return MERGE_HOOK.info(state,id);
   if(id.startsWith('fuse:')){const key=id.slice(5);if(!fusable(state).includes(key))return null;const options=legendOptions(key);return {type:'fusion',kind:'합성',rarity:'레전더리',icon:SKILLS[key].icon,skill:key,title:SKILLS[key].name+' 합성',options,text:'에픽 '+SKILLS[key].name+'을(를) 레전더리로 바꾼다. '+options.map(o=>o.name+': '+o.text).join(' / '),brief:''};}
   // Necromancer: raising the fallen enemy is one of the two reward cards.
   if(id.startsWith('path:')){const path=PATHS[state.talent]?.[id.slice(5)];if(state.build.path||!path)return null;const hp=PATH_HP[id.slice(5)]||0;return {type:'path',kind:'길 고르기',rarity:'희귀',icon:path.icon,title:path.name,text:path.text+(hp?` 최대 체력 ${hp>0?'+':'−'}${Math.abs(hp)}.`:'')+(state.talent==='necromancer'?' 이번에 쓰러뜨린 적도 시체로 일으킨다.':'')};}

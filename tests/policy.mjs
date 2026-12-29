@@ -14,6 +14,7 @@ export function rewardScore(s,id,path,ban=''){
   if(process.env.BRUTE)return bruteScore(s,id,data);
   if(data.skill===ban)return -100;
   if(data.type==='fusion')return 20;
+  if(data.type==='merge')return data.kind==='합성'?22:14;
   if(data.type==='shard')return data.skill?(data.skill===data.core?7:6)+pathFit(s,data):5;
   let score=data.type==='equipment'?6:data.type==='stat'?4:data.type==='passive'?4:2;
   if(data.type==='guardForm')return process.env.GUARDPICK&&!s.build.guard?20:1;

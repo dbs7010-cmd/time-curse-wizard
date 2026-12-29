@@ -6,6 +6,7 @@ import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, s
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, ENDING_STAY, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
 import { tellTag } from '../src/tells.js';
 import { TAGS, TAG_STEPS, tagsOf, tagCounts, tagChips } from '../src/tags.js';
+import { RECIPES, fusedOf } from '../src/fusion.js';
 import { FALL_KEY, fallMemory, marksMove, clearsMemory, statusName } from '../src/lastfall.js';
 import { remainingUses, maxUses, guardCapacity, sandShort, SAND_MAX, sandMax, sandCostFor, sandFlow } from '../src/resources.js';
 import { Soundscape } from '../src/audio.js';
@@ -80,6 +81,7 @@ function rewardArtId(id,data){
   if(id.startsWith('gear:')&&skillIconUrl(id))return id;
   if(data?.skill==='guard')return guardArtId(state);
   if(data?.skill)return data.skill;
+  if(id.startsWith('merge:'))return data?.artSkill==='guard'?guardArtId(state):data?.artSkill||id;
   if(id.startsWith('path:'))return PATHS[state?.talent]?.[id.slice(5)]?.start||id;
   if(id.startsWith('shard:'))return BATTLE_SHARD_ART[id.slice(6)]||id;
   if(id==='corpse:raise')return 'corpseLord';
@@ -482,6 +484,8 @@ function renderActions(){
     if(data.quick)action.dataset.quick='true';
     cell.dataset.tip=id;
     let shownName=legendOf(state,id)?legendName(id,legendOf(state,id)):data.name;if(id===TALENTS[state.talent].start)shownName=comboTile(cell,action,'basic',shownName);
+    // 2026-12-30 (핵심 루프 v2 4·5단계): a fused skill shows its fused name and enhancement in gold.
+    {const f=fusedOf(state,id);if(f&&f.kind!=='guard'){const rank=state.build.fused[f.id]||0;shownName=f.name+(rank?' +'+rank:'');action.dataset.fused='true';action.dataset.grade='5';}}
     cell.append(action,h('span','skill-name'+(action.classList.contains('combo-on')?' combo-name-on':''),shownName));return cell;
   };
   const guardTile=id=>{
@@ -583,7 +587,8 @@ function renderConclusion(panel){
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
       const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?'Lv'+data.level+' → Lv'+(data.next||data.level+1):'';
-      const tag=data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'특성 강화':'전투 시작'):data.type==='passive'?'특성':data.type==='equipment'?'장비':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
+      const mergeGrade=data.type==='merge'?(state.reward.grades?.[id]||1):0;
+      const tag=data.type==='merge'?(data.kind==='합성'?'합성':GRADE_NAMES[mergeGrade]+' 강화'):data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'특성 강화':'전투 시작'):data.type==='passive'?'특성':data.type==='equipment'?'장비':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
@@ -591,6 +596,8 @@ function renderConclusion(panel){
       const gain=data.skill&&(isAbility(data.skill)||data.grade>1)?Math.min(3,Number.isInteger(data.next)?data.next-(data.level||0):1):0;if(gain)choice.dataset.grade=String(gain);
       // 2026-12-30 (핵심 루프 v2 2단계): the card's synergy tags with what taking it makes of them ('화상 1→2').
       const tagRow=data.skill?cardTags(state,data.skill):null;if(tagRow)copy.append(tagRow);
+      // 2026-12-30 (핵심 루프 v2 4·5단계): a fusion card is gold and names what it is made of; an enhancement wears its grade.
+      if(data.type==='merge'){choice.dataset.grade=data.kind==='합성'?'5':String(mergeGrade);choice.dataset.merge=data.kind==='합성'?'fuse':'enhance';copy.append(h('small','merge-from',data.brief));choice.dataset.tipText=data.title+'\n'+data.text;}
       choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:tag),gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
@@ -688,6 +695,8 @@ function plainInfo(c){
   grid('특성',abilities,10);
   // 2026-12-30 (핵심 루프 v2 2단계): synergy tags as chips ('화상 2/4'); a bonus that is on is marked, long-press shows it.
   const tagList=tagChips(run);if(tagList.length){const row=h('div','pi-shards pi-tags');row.append(...tagList.map(t=>{const c=h('span','pi-chip tag-chip',t.label);if(t.tier)c.dataset.on=String(t.tier);c.dataset.tip='note';c.dataset.tipText=TAGS[t.tag].name+'\n2개 · '+TAGS[t.tag].one+'\n4개 · '+TAGS[t.tag].two;return c;}));c.append(section('시너지'),row);}
+  // 2026-12-30 (핵심 루프 v2 4·5단계): fused items with their enhancement.
+  {const fused=Object.entries(run.build.fused||{}).filter(([rid])=>RECIPES[rid]);if(fused.length){const row=h('div','pi-shards pi-fused');row.append(...fused.map(([rid,rank])=>{const r=RECIPES[rid],c=h('span','pi-chip fused-chip',r.name+(rank?' +'+rank:''));c.dataset.grade=String(rank>=3?3:rank>=1?2:5);c.dataset.tip='note';c.dataset.tipText=r.name+(rank?' +'+rank:'')+'\n'+r.text+(rank?'\n위력 +'+(10*rank)+'%'+(rank>=3?', 효과 2배':''):'');return c;}));c.append(section('합성'),row);}}
   const shards=(run.shards||[]).filter(key=>BATTLE_SHARDS[key]);
   if(shards.length){const row=h('div','pi-shards');row.append(...shards.map(key=>{const s=h('span','pi-chip',BATTLE_SHARDS[key].title);s.dataset.tip='note';s.dataset.tipText=BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text;return s;}));c.append(section('시간의 조각'),row);}
   const links=h('div','pi-links');const log=button('','pi-link',()=>showHistory());log.id='info-log';log.append(icon('book'),h('span','','전투 기록'));const rank=button('','pi-link',()=>showRanking());rank.id='info-rank';rank.append(icon('check'),h('span','','랭킹 · 업적'));links.append(log,rank);c.append(links);

@@ -9,6 +9,7 @@ import { BRANCHES,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,burnLeft,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
 import { hasCombo,COMBOS } from './combos.js';
 import { applyTagStart,tagHeal,tagEvade } from './tags.js';
+import { RECIPES,ENHANCE_MAX,mergeCard,fuse,recipeReady } from './fusion.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
 // Guardian: a big body early that wears down through the middle seasons (max HP lost after seasons 2~5).
 export const TALENT_FADE={guardian:40};
@@ -53,7 +54,7 @@ function rollGrades(state){
   const odds=gradeOdds((r.refreshes||0)+(r.elite?1:0)),grades={};
   // Its own hash of the run, place, refresh count and card, so the main random stream (and every recorded run) is untouched.
   // 2026-12-30 (핵심 루프 v2 3단계): on a v2 run skill cards roll the same grades (일반 +1 / 레어 +2 / 레전더리 +3).
-  for(const id of r.offers)if(EQUIPMENT[id]||(state.basicPick===1&&rewardSkill(id)&&SPELLS[rewardSkill(id)]?.type!=='basic')){const roll=gradeRoll(state.id+'|'+state.rng+'|'+state.stage+'|'+state.node+'|'+(r.refreshes||0)+'|'+id);grades[id]=roll<odds.legend?3:roll<odds.legend+odds.rare?2:1;}
+  for(const id of r.offers)if(EQUIPMENT[id]||(state.basicPick===1&&rewardSkill(id)&&SPELLS[rewardSkill(id)]?.type!=='basic')||(state.basicPick===1&&id.startsWith('merge:')&&state.build.fused?.[id.slice(6)]!==undefined)){const roll=gradeRoll(state.id+'|'+state.rng+'|'+state.stage+'|'+state.node+'|'+(r.refreshes||0)+'|'+id);grades[id]=roll<odds.legend?3:roll<odds.legend+odds.rare?2:1;}
   if(Object.keys(grades).length)r.grades=grades;else delete r.grades;
 }
 // A grade belongs to a card on the screen; a card swapped out (for the corpse card) takes its grade with it.
@@ -409,7 +410,11 @@ function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
   // 2026-12-30 (핵심 루프 v2 3단계): every battle reward of a v2 run holds three cards.
   const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&state.basicPick!==1&&!out.some(id=>id.startsWith('guardForm:'))&&state.omen!=='redMoon'?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
-  return out.slice(0,size);
+  // 2026-12-30 (핵심 루프 v2 4·5단계): a fusion that is ready takes the first slot (a boss adds it as a fourth card);
+  // otherwise an enhancement of a fused item shows up now and then in the last slot.
+  const final=out.slice(0,size),merge=state.basicPick===1?mergeCard(state,()=>random(state)):null;
+  if(merge&&!exclude.includes(merge)){const boss=Boolean(state.battle&&enemyStats(state).boss);if(boss)final.push(merge);else if(merge.startsWith('merge:')&&RECIPES[merge.slice(6)]&&recipeReady(state,merge.slice(6)))final[0]=merge;else final[final.length-1]=merge;}
+  return final;
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
   const pick=pool=>{let list=pool.filter(id=>!exclude.includes(id));if(!list.length)list=pool;const weights=list.map(id=>{const data=rewardInfo(state,id);let weight=data?.rarity==='희귀'?(state.stage>1?.6:.35):data?.rarity==='고급'?.7:1;if(data?.foreign)weight*=.45;
@@ -494,7 +499,7 @@ function tomeOffers(state){
   const pool=[...skillPool(state,'active').filter(id=>state.stage>0||own(id)),...skillPool(state,'basic')];
   const picks=[],fuse=fusable(state);
   // Legendary is the rare last step: from the second half of the journey, and only sometimes.
-  if(fuse.length&&state.stage>=LEGEND_FROM_STAGE&&random(state)<LEGEND_CHANCE)picks.push('fuse:'+fuse[Math.floor(random(state)*fuse.length)]);
+  if(state.basicPick!==1&&fuse.length&&state.stage>=LEGEND_FROM_STAGE&&random(state)<LEGEND_CHANCE)picks.push('fuse:'+fuse[Math.floor(random(state)*fuse.length)]);
   const epic=0,rare=.08+.03*state.stage;
   for(let n=0;picks.length<3&&n<30;n++){
     const left=pool.filter(id=>!picks.some(p=>p.split(':')[1]===id));if(!left.length)break;
@@ -913,6 +918,7 @@ export function step(previous, action) {
       const id=state.reward.offers[action.index];
       if(id===CORPSE_OFFER){raiseCorpse(state,events,Number.isInteger(action.replace)?action.replace:weakestCorpse(state));}
       else if(id?.startsWith('shard:'))applyShard(state,id,events);
+      else if(id?.startsWith('merge:')){if(!rewardInfo(state,id))throw new Error('지금 합성 불가');const how=fuse(state,id.slice(6),rewardGrade(state,id));events.push({type:'upgrade',fusion:id.slice(6),how});}
       else if(id?.startsWith('guardForm:')){if(!rewardInfo(state,id))throw new Error('지금 그 방어로 변경 불가');state.build.guard=id.slice(10);events.push({type:'upgrade'});}
       else if(id?.startsWith('path:')){if(!rewardInfo(state,id))throw new Error('지금 길 선택 불가');choosePath(state,id.slice(5));if(state.reward.corpse)raiseCorpse(state,events,weakestCorpse(state));events.push({type:'upgrade'});}
       else{
@@ -1027,10 +1033,11 @@ export function validRun(s) {
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;
       if(b.turnLog!==undefined&&(!Array.isArray(b.turnLog)||b.turnLog.length>2||b.turnLog.some(line=>!line||!['hero','enemy'].includes(line.side)||typeof line.icon!=='string'||typeof line.text!=='string'||line.text.length>70)))return false;
     } else if (s.battle !== null) return false;
-    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&s.basicPick!==1&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
+    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&s.basicPick!==1&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)+(s.basicPick===1&&s.reward.boss&&s.reward.offers.length===4&&s.reward.offers[3].startsWith('merge:')?1:0)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if(s.reward&&s.reward.refreshes!==undefined&&(!Number.isInteger(s.reward.refreshes)||s.reward.refreshes<0||s.reward.refreshes>10))return false;
-    if(s.reward&&s.reward.grades!==undefined&&(!s.reward.grades||typeof s.reward.grades!=='object'||Object.entries(s.reward.grades).some(([id,g])=>!(EQUIPMENT[id]||(s.basicPick===1&&rewardSkill(id)))||!s.reward.offers.includes(id)||![1,2,3].includes(g))))return false;
+    if(s.reward&&s.reward.grades!==undefined&&(!s.reward.grades||typeof s.reward.grades!=='object'||Object.entries(s.reward.grades).some(([id,g])=>!(EQUIPMENT[id]||(s.basicPick===1&&(rewardSkill(id)||id.startsWith('merge:'))))||!s.reward.offers.includes(id)||![1,2,3].includes(g))))return false;
+    if(s.build.fused!==undefined&&(s.basicPick!==1||!s.build.fused||typeof s.build.fused!=='object'||Object.entries(s.build.fused).some(([rid,rank])=>!RECIPES[rid]||!Number.isInteger(rank)||rank<0||rank>ENHANCE_MAX)))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
     if (s.scene==='finale' && s.stage!==lastStage(s)) return false;
