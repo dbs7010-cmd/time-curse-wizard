@@ -23,7 +23,7 @@ test('증기 폭발 shows only on a frozen, burning enemy and sets every burn of
 });
 
 test('제물 gives up a corpse without spending the turn', () => {
-  const s = fight('necromancer'); s.build.passives.corpseThrone = 3; s.build.passives.corpseLord = 3;
+  const s = fight('necromancer'); s.minions = []; s.build.passives.corpseThrone = 3; s.build.passives.corpseLord = 3;
   assert.ok(!comboReady(s, 'sacrifice'));
   s.minions = [{ id: 'thorn', name: '가시뿌리', level: 1, maxHp: 30, hp: 30, attack: 5 }]; s.player.hp = 20;
   assert.ok(comboReady(s, 'sacrifice'));

@@ -43,7 +43,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
+  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer'){state.minions=[];startCorpse(state);}normalizeResources(state);return state;
 }
 
 // Ability grades (ABILITY_GRADES): each ability card in a battle or story reward rolls 1 (일반), 2 (레어) or 3 (레전더리) levels.
@@ -364,6 +364,10 @@ function choosePath(state,path){
   if(after!==before){const level=state.build.actives[before]||1;delete state.build.actives[before];if(state.build.branch)delete state.build.branch[before];state.build.actives[after]=level;}
   const hp=PATH_HP[path]||0;if(hp){state.player.maxHp=Math.max(40,state.player.maxHp+hp);state.player.hp=Math.max(1,Math.min(state.player.maxHp,state.player.hp+hp));}
 }
+// 2026-12-30 (엉성이님 00:41: 네크 시작 시체만 남기기): the necromancer walks out with one corpse already raised,
+// so the corpse and wisp paths have something to command before the first reward.
+function startCorpse(state){const plain={...state,difficulty:DEFAULT_DIFFICULTY,battle:null},id='thorn',e=enemyStats(plain,id),size=Math.min(e.maxHp,Math.round(enemyStats(plain,id,{paced:false}).maxHp*1.4)),hp=Math.max(1,Math.round(size*TALENT_RULES.corpseHp));
+  state.minions.push({id,name:e.name,level:1,maxHp:hp,hp,attack:Math.max(1,TALENT_RULES.corpseBase+Math.round(e.attack*TALENT_RULES.corpseAttack))});}
 function raiseCorpse(state,events,replace){
   state.minions??=[];
   if(state.minions.length>=corpseLimit(state)){if(!Number.isInteger(replace)||!state.minions[replace])throw new Error('보낼 시체 먼저 선택');state.minions.splice(replace,1);}
