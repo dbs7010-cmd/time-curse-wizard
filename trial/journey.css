@@ -1550,3 +1550,17 @@ body[data-mode="journey"] .story-choice{background:linear-gradient(180deg,#2b251
 body[data-mode="journey"] .story-choice:active{background:linear-gradient(180deg,#3a3122,#2a2418)!important}
 body[data-mode="journey"] dialog#details{inset:8px 0 calc(66px + env(safe-area-inset-bottom)) 0;margin:auto;max-height:calc(var(--app-h,100dvh) - 82px - env(safe-area-inset-bottom))}
 body[data-mode="journey"] #details .pi-links{position:sticky;bottom:-1px;z-index:2;margin-top:10px;padding:8px 0 2px;background:linear-gradient(#1f1a1300,#1f1a13 30%)}
+/* 2026-12-29: short phones (≤700px tall) — the info window fits above the tab bar without scrolling;
+   the story text shows a soft fade when it scrolls; story choices are a little shorter. */
+@media (max-height:700px){
+  body[data-mode="journey"] #details .pi-hero{padding:7px 9px;gap:10px}
+  body[data-mode="journey"] #details .pi-face{width:54px;height:64px}
+  body[data-mode="journey"] #details .pi-stats{margin-top:7px}
+  body[data-mode="journey"] #details .pi-stat{padding:3px 0}
+  body[data-mode="journey"] #details .pi-section{margin:8px 0 5px}
+  body[data-mode="journey"] #details .pi-grid{gap:5px 6px}
+  body[data-mode="journey"] #details .pi-name{margin-top:3px}
+  body[data-mode="journey"] #details .pi-links{margin-top:6px;padding-top:6px}
+  body[data-mode="journey"][data-scene="story"] .story-choice{min-height:40px!important;padding-block:6px!important}
+}
+body[data-mode="journey"] .story-prose-box::after{content:'';position:sticky;bottom:-9px;display:block;height:14px;margin:0 -12px -9px;background:linear-gradient(#1f1b1400,#1f1b14);pointer-events:none}
