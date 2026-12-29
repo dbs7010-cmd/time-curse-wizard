@@ -11,7 +11,7 @@ function battle(talent,patch={}){
   Object.assign(s.battle,patch);return s;
 }
 test('a necromancer raises a fallen normal enemy by picking the corpse card, one of the two choices, at most two',()=>{
-  let s=battle('necromancer');s.build.path='dark';s.build.actives.darkBolt=1;s.battle.hp=1;s=step(s,{type:'battle',id:'darkBolt'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
+  let s=battle('necromancer');s.minions=[];s.build.path='dark';s.build.actives.darkBolt=1;s.battle.hp=1;s=step(s,{type:'battle',id:'darkBolt'}).state;assert.equal(s.scene,'reward');assert.ok(s.reward.corpse);
   assert.equal(s.reward.offers.at(-1),'corpse:raise');assert.ok(validRun(s));
   assert.throws(()=>step(s,{type:'raise'}),/보상 카드/);
   const rerolled=step(s,{type:'reroll'}).state;assert.equal(rerolled.reward.offers.at(-1),'corpse:raise');assert.notEqual(rerolled.reward.offers[0],s.reward.offers[0]);
@@ -95,4 +95,11 @@ test('a corpse fights with the moves of the enemy it was, in order, and 시체 �
   assert.equal(corpseMoves(s.minions[0]).every(m=>!m.preparing),true);
   s=r.state;learnSkill(s,'corpseBlast');s.battle.priority=1;const before=s.battle.hp;r=step(s,{type:'battle',id:'corpseBlast'});
   assert.equal(r.state.minions.length,0);assert.ok(before-r.state.battle.hp>=30);
+});
+
+// 2026-12-30 시험판 (엉성이님 '시험판 만들어'): the necromancer starts with one raised corpse; the plain device bites.
+test('trial: a new necromancer run starts with one corpse; the alchemist device is 7 plus 2 per 장치 level',()=>{
+  const n=newRun(5,'necromancer');assert.equal(n.minions.length,1);assert.ok(n.minions[0].hp>0&&n.minions[0].attack>0);assert.ok(validRun(n));
+  assert.equal((newRun(5,'mage').minions||[]).length,0);
+  assert.equal(TALENT_RULES.deviceBase,7);assert.equal(TALENT_RULES.deviceGear,2);
 });

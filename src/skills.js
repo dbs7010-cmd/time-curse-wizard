@@ -131,7 +131,7 @@ export const SKILLS = {
   emberVial:active('불씨 약병','alchemist','장치 강화','fire',6,2,{bound:true,burn:5,toxin:3,cooldown:1,description:'화상 5와 독 3을 더한다.'}),
   detonate:active('압력꽃 폭발','alchemist','폭발 연계','fire',20,3,{detonate:7,toxinBurst:2,cooldown:2,description:'모든 충전을 써서 충전마다 추가 폭발 피해. 적의 독 1마다 피해 +2, 독은 절반으로 준다.'}),
   overclock:active('태엽을 더 감기','alchemist','장치 강화','clock',0,3,{charge:3,shield:12,cooldown:3,description:'충전 3과 보호막 12. 다음 세 장치 공격: +60%, 장치당 숙련 레벨 ×2 추가.'}),
-  gearTrain:passive('장치','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 3 증가한다.'),
+  gearTrain:passive('장치','alchemist','자동 장치','gear','장치 하나의 턴당 피해가 레벨당 2 증가한다.'),
   blastSalt:passive('폭발','alchemist','폭발 연계','fire','폭발의 충전당 피해 +4, 화상 +3. 레벨마다 증가한다.'),
   venomGland:passive('독','alchemist','독 연막','leaf','독 피해가 레벨당 20% 증가한다.'),
   refinedMix:passive('정제된 시약','alchemist','폭발 연계','drop','기술 피해와 독 피해가 레벨당 8% 증가한다.',{retired:true}),
@@ -424,7 +424,7 @@ export function passiveBrief(id,level=1){
   edgeDrive:`검기 하나당 +${level}`,mirrorEdge:`반격 +${2*level}`,pairedRunes:`룬 하나당 +${level}`,swordSense:`검술 피해 +${10*level}%`,
   denseArmor:`받는 피해 −${Math.ceil(level/2)}`,reservoir:`보호막 +${15*level}%`,thorns:`가시 +${3*level}`,chargeWeight:`기세 하나당 +${level}`,
   graveInk:`저주 +${level}`,siphonSeal:`저주 흡수 ${15*level}%`,corpseThrone:`시체 공격 +${8*level}%`,wispChorus:`망령 피해 +${2*level}`,
-  gearTrain:`장치 피해 +${3*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,capacitor:`최대 충전 +${level}`,
+  gearTrain:`장치 피해 +${2*level}`,blastSalt:`충전당 폭발 +${4*level}`,venomGland:`독 피해 +${20*level}%`,capacitor:`최대 충전 +${level}`,
   focusLens:`방어 후 첫 공격 +${35*level}%`,deathPulse:`저주·시체 피해 +${10*level}%`,refinedMix:`기술·독 피해 +${8*level}%`,runeLeech:`흡수 ${4*level}%`,recovery:`전투 후 회복 ${2*level}%`,
  };
  return notes[id]||SKILLS[id].description;

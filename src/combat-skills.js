@@ -25,7 +25,7 @@ export const TALENT_RULES={
   parry:4,smokeTurns:2,                      // 마법기사 받아치기 counter 4 + 20% power; 연금술사 연막 evade 2 turns
   shieldCounter:6,shieldCounterPower:.05,     // 수호자 반격: each blow caught on the shield answers 1 + 5% power
   curseHeal:.25,                              // 네크로맨서 저주: curse ticks heal 25% of their damage
-  deviceBase:3,devicePower:.3,idleDevice:0,  // 연금술사 장치: per device 3 + 30% power each charged turn
+  deviceBase:7,deviceGear:2,devicePower:.3,idleDevice:0,  // 연금술사 장치 (2026-12-30 시험판): per device 7 + 2 per 장치 level, so the plain device bites and the device path stays where it was
   armorCap:.55,reservoir:.15,
   corpseLimit:2,corpseHp:.3,corpseAttack:.5,corpseBase:4,corpsePower:.3,  // 네크로맨서 시체: from a fallen normal enemy
   corpseShare:.1,corpseGrowth:.04,corpseLevelMax:8,corpseMend:.05,  // takes 10% of each blow; +4% per win up to Lv.8
@@ -55,7 +55,7 @@ export function chargeLimit(state){return 3+(hasLine(state,'blast')?5:0)+passive
 export function deviceVolley(state,charged=true){
   const p=state.player,b=state.battle,boosted=b.deviceBoost>0;
   if(b.devices>0&&hasCombo(state,'gearShield'))gainShield(state,2);
-  return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+3*passiveLevel(state,'gearTrain'))*atkScale(state)*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
+  return {boosted,amount:Math.round(b.devices*(TALENT_RULES.deviceBase+TALENT_RULES.deviceGear*passiveLevel(state,'gearTrain'))*atkScale(state)*(charged?1:TALENT_RULES.idleDevice)*(boosted?1.6:1)+(boosted?b.devices*2*(state.build.actives.overclock||1):0))};
 }
 // A raised corpse fights with the moves of the enemy it was: its attacks in the same order, and
 // one trait from that enemy's school.

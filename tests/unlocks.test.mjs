@@ -19,7 +19,7 @@ test('a payoff never turns up before the pick that opens it',()=>{
 });
 
 test('raising a corpse opens 시체 방패',()=>{
-  const s=newRun(5,'necromancer');s.build.path='corpse';
+  const s=newRun(5,'necromancer');s.minions=[];s.build.path='corpse';
   assert.equal(isUnlocked(s,'corpseThrone'),false);assert.ok(!skillPool(s,'passive').includes('corpseThrone'));
   s.flags.raised=true;assert.ok(isUnlocked(s,'corpseThrone'));assert.ok(skillPool(s,'passive').includes('corpseThrone'));
   const m=newRun(5,'mage');m.build.path='fire';assert.ok(opensFrom(m,'ashBrand').includes('comet'));
