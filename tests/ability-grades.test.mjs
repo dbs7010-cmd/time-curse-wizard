@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { levelCap } from '../src/skills.js';
 import assert from 'node:assert/strict';
 import { gradeOdds, ABILITY_GRADES } from '../src/content.js';
 import { newRun, step, validRun, rewardGrade } from '../src/engine.js';
@@ -16,7 +17,7 @@ test('ability grade odds start at 70 / 25 / 5 and each refresh lifts rare and le
 function toItemReward(seed){
   let s=newRun(seed,'mage',2,1);
   for(let i=0;i<600&&s.scene!=='death';i++){
-    if(s.scene==='reward'&&s.reward.grades&&Object.keys(s.reward.grades).length)return s;
+    if(s.scene==='reward'&&s.reward.grades&&s.reward.offers.some(id=>EQUIPMENT[id]&&s.reward.grades[id]))return s;
     s=step(s,s.scene==='threshold'?{type:'ascend'}:choosePolicy(s,0,{rerolls:'never',revive:true})).state;
   }
   return null;
@@ -29,8 +30,8 @@ test('an ability card in a battle reward carries a grade, shows it, and taking i
     const index=s.reward.offers.findIndex(id=>EQUIPMENT[id]);const id=s.reward.offers[index],grade=rewardGrade(s,id);
     assert.ok([1,2,3].includes(grade));assert.ok(validRun(s));
     const info=rewardInfo(s,id),passive=EQUIPMENT[id].passive,before=s.build.passives[passive]||0;
-    assert.equal(info.next,Math.min(7,before+grade));
-    const after=step(s,{type:'take',index}).state;assert.equal(after.build.passives[passive],Math.min(7,before+grade));found++;
+    assert.equal(info.next,Math.min(levelCap(s,passive),before+grade));
+    const after=step(s,{type:'take',index}).state;assert.equal(after.build.passives[passive],Math.min(levelCap(s,passive),before+grade));found++;
   }
   assert.ok(found>=3);
 });

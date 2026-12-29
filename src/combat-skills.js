@@ -2,7 +2,7 @@ import { OMEN_RULES } from './content.js';
 import { tagPower,tagCrit,tagDevice,tagReagent } from './tags.js';
 import { hasCombo } from './combos.js';
 import { branchOf } from './branches.js';
-import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS, levelCap, basicOffset } from './skills.js';
+import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS, levelCap, basicOffset, SKILL_STEP_V2 } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses,sandHp,sandShort,sandCostFor,sandFlow } from './resources.js';
 import { ENEMIES } from './content.js';
@@ -212,7 +212,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.chargeDamage)base+=data.chargeDamage*(b.charges||0);
     if(data.shieldSpend&&b.shield>0){base+=Math.round(b.shield*data.shieldSpend);lines.push('보호막 '+b.shield+'을 부딪친다.');b.shield=0;}
     if(data.shatter&&(b.chill||0)>0){base+=data.shatter*b.chill;b.chill=0;}
-    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:LEVEL_STEP));
+    base*=atkScale(state)*tagPower(state,id)*(1+(level+basicOffset(state,id)-1)*(id===talentOf(state).start?BASIC_STEP:state.basicPick===1?SKILL_STEP_V2:LEVEL_STEP));
     if(id==='returnStrike'){
       const cap=branch==='fullRelease'?60:branch==='keepWave'?20:35,rate=branch==='fullRelease'?.7:data.shieldDamage;
       base+=Math.min(cap,b.shield*rate);

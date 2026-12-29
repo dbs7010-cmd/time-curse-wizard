@@ -52,9 +52,12 @@ function rollGrades(state){
   const r=state.reward;if(!r||!['item','legacy','skill'].includes(r.kind))return;
   const odds=gradeOdds((r.refreshes||0)+(r.elite?1:0)),grades={};
   // Its own hash of the run, place, refresh count and card, so the main random stream (and every recorded run) is untouched.
-  for(const id of r.offers)if(EQUIPMENT[id]){const roll=gradeRoll(state.id+'|'+state.rng+'|'+state.stage+'|'+state.node+'|'+(r.refreshes||0)+'|'+id);grades[id]=roll<odds.legend?3:roll<odds.legend+odds.rare?2:1;}
+  // 2026-12-30 (핵심 루프 v2 3단계): on a v2 run skill cards roll the same grades (일반 +1 / 레어 +2 / 레전더리 +3).
+  for(const id of r.offers)if(EQUIPMENT[id]||(state.basicPick===1&&rewardSkill(id)&&SPELLS[rewardSkill(id)]?.type!=='basic')){const roll=gradeRoll(state.id+'|'+state.rng+'|'+state.stage+'|'+state.node+'|'+(r.refreshes||0)+'|'+id);grades[id]=roll<odds.legend?3:roll<odds.legend+odds.rare?2:1;}
   if(Object.keys(grades).length)r.grades=grades;else delete r.grades;
 }
+// A grade belongs to a card on the screen; a card swapped out (for the corpse card) takes its grade with it.
+function pruneGrades(r){if(!r?.grades)return;for(const id of Object.keys(r.grades))if(!r.offers.includes(id))delete r.grades[id];if(!Object.keys(r.grades).length)delete r.grades;}
 function gradeRoll(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return (h>>>0)/4294967296;}
 export function rewardGrade(state,id){const g=state.reward&&state.reward.kind!=='shop'?state.reward.grades?.[id]:null;return [1,2,3].includes(g)?g:1;}
 function random(state) {
@@ -396,7 +399,7 @@ function raiseCorpse(state,events,replace){
   state.reward.corpse=null;state.flags.raised=true;events.push({type:'raise',text:e.name});
 }
 // How often an owned skill's next grade turns up (×weight): Lv1→2, Lv2→3. The basic attack also ×basic.
-export const UPGRADE_ODDS={owned:[1.4,.35,0],basic:.5};
+export const UPGRADE_ODDS={owned:[1.4,.35,0],basic:.5,ownedV2:[1.4,.8,.55,.4,0]};
 export const GUARD_OFFER_ODDS=.22;
 // Pedlar prices in silver (a fight pays 7, a guardian 20).
 export const SHOP_PRICES={gear:32,stat:20,potion:10};
@@ -404,7 +407,8 @@ export function shopPrice(id){return id==='potion'?SHOP_PRICES.potion:EQUIPMENT[
 // When every skill and ability is already at its top, plain growth cards fill the empty places.
 function offers(state,exclude=[],kind=state.reward?.kind||'legacy',options={}){
   const list=rawOffers(state,exclude,kind,options);if(!['skill','item','legacy'].includes(kind))return list.filter(Boolean);
-  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&!out.some(id=>id.startsWith('guardForm:'))&&state.omen!=='redMoon'?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
+  // 2026-12-30 (핵심 루프 v2 3단계): every battle reward of a v2 run holds three cards.
+  const out=[...new Set(list.filter(Boolean))],size=kind==='skill'&&state.basicPick!==1&&!out.some(id=>id.startsWith('guardForm:'))&&state.omen!=='redMoon'?2:3;for(const id of ['ember','heart','dew'])if(out.length<size&&!out.includes(id))out.push(id);
   return out.slice(0,size);
 }
 function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoost=1,inner=false}={}) {
@@ -413,7 +417,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // The three branches of one skill share its chance between them.
     if(data?.branch&&!state.build.branch?.[data.skill])weight/=3;
     // 2026-12-10 (user): each grade is harder to reach than the last, the basic attack most of all.
-    if(data?.skill&&data.type==='active'){const lv=state.build.actives[data.skill]||0;if(data.skill===talentOf(state).start)weight*=UPGRADE_ODDS.basic;if(lv)weight*=UPGRADE_ODDS.owned[lv-1]??0;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;
+    if(data?.skill&&data.type==='active'){const lv=state.build.actives[data.skill]||0;if(data.skill===talentOf(state).start)weight*=UPGRADE_ODDS.basic;if(lv)weight*=(state.basicPick===1?UPGRADE_ODDS.ownedV2:UPGRADE_ODDS.owned)[lv-1]??0;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;
     // A gem refresh leans toward upgrades of skills the hero already owns.
     if(ownedBoost!==1&&data?.skill&&(state.build.actives[data.skill]||state.build.passives[data.skill]||state.build.basics?.[data.skill]))weight*=ownedBoost;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
@@ -437,7 +441,10 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     const second=pick(other.length?other:stats.filter(id=>id!==first));
     const guards=guardChoices(state).map(k=>'guardForm:'+k).filter(id=>!exclude.includes(id));
     // A defence swap joins as a third card now and then, once a path is chosen.
-    if(guards.length&&state.stage>0&&random(state)<GUARD_OFFER_ODDS)return [first,second,guards[Math.floor(random(state)*guards.length)]];
+    // (A v2 run has no defence-swap card: its defence grows by level and awakening, 설계 2-3.)
+    if(state.basicPick!==1&&guards.length&&state.stage>0&&random(state)<GUARD_OFFER_ODDS)return [first,second,guards[Math.floor(random(state)*guards.length)]];
+    // v2: the third card is a trait (its path's trait first when one can still grow), so skills and traits share one screen.
+    if(state.basicPick===1){const road=stats.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&rewardInfo(state,id)),rest=stats.filter(id=>rewardInfo(state,id)),third=pick(road.length&&random(state)<.5?road:rest.length?rest:other.filter(id=>id!==second));return [first,second,third];}
     return [first,second];
   }
   // Story rewards: a training ground upgrades a skill the hero already owns, a carved stone
@@ -471,6 +478,8 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // card again when another fits, and the three cards come in a shuffled order.
     const last=state.inventory?.at(-1),fresh=mine.filter(id=>id!==last),lead=fresh.length?fresh:mine;
     const selected=lead.length?[pick(lead)]:[];for(let n=selected.length;n<3;n++){const left=stats.filter(id=>!selected.includes(id)),more=left.length?left:[...passive,...active].filter(id=>!selected.includes(id));if(!more.length)break;selected.push(pick(more));}
+    // v2: one of the three is a skill card, so a trait reward can still grow the skill bar.
+    if(state.basicPick===1&&selected.length===3){const skills=active.filter(id=>rewardInfo(state,id)&&!selected.includes(id));if(skills.length)selected[2]=pick(skills);}
     const order=[];while(selected.length)order.push(selected.splice(selected.indexOf(pick(selected)),1)[0]);return order;
   }
   if(state.stage===0&&state.node===1&&state.talent==='spellblade'&&!exclude.length&&!state.build.actives.runeEdge&&blades.length){
@@ -525,7 +534,7 @@ function win(state, events) {
     // Corpses that survive a battle grow stronger and mend a little.
     for(const m of state.minions||[]){m.shield=0;m.next=0;if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
     // The fallen enemy can rise: that is one of the two choices, in place of the second card.
-    if(!boss){state.reward.corpse=state.battle.enemyId;state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];}
+    if(!boss){state.reward.corpse=state.battle.enemyId;state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];pruneGrades(state.reward);}
   }
   // The first win asks which way the talent goes (PATHS in skills.js): each path has its own basic attack.
   state.battle = null;
@@ -881,7 +890,7 @@ export function step(previous, action) {
     if(state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('길 선택 변경 불가');
     const corpse=state.reward.offers.includes(CORPSE_OFFER);
     state.reward.offers=offers(state,state.reward.offers,undefined,action.gems?{ownedBoost:GEM_REFRESH.ownedBoost}:{});
-    if(corpse)state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];
+    if(corpse){state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];pruneGrades(state.reward);}
     state.reward.refreshes=Math.min(10,(state.reward.refreshes||0)+1);rollGrades(state);
     events.push({type:'choice'});
   } else if (action.type === 'take' || action.type === 'restReward') {
@@ -909,7 +918,7 @@ export function step(previous, action) {
       else{
       const reward=rewardInfo(state,id);if(!reward)throw new Error('없는 보상');
       const skill=rewardSkill(id);
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<SPELLS[passive].maxLevel;n++)learnSkill(state,passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<levelCap(state,passive);n++)learnSkill(state,passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);if(state.basicPick===1&&SPELLS[skill]?.type!=='basic'){const grade=rewardGrade(state,id);for(let n=1;n<grade&&(state.build.actives[skill]||state.build.passives[skill]||0)<levelCap(state,skill);n++)learnSkill(state,skill);}const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
       }
     }
@@ -1018,10 +1027,10 @@ export function validRun(s) {
       if (!b.cooldowns || typeof b.cooldowns !== 'object' || Object.entries(b.cooldowns).some(([key,value]) => !SPELLS[key] || !Number.isInteger(value) || value < 0 || value > 8) || !Array.isArray(b.log) || b.log.some(v => typeof v !== 'string')) return false;
       if(b.turnLog!==undefined&&(!Array.isArray(b.turnLog)||b.turnLog.length>2||b.turnLog.some(line=>!line||!['hero','enemy'].includes(line.side)||typeof line.icon!=='string'||typeof line.text!=='string'||line.text.length>70)))return false;
     } else if (s.battle !== null) return false;
-    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
+    if (s.scene === 'reward' && (!s.reward || !Array.isArray(s.reward.offers) || (STORY_REWARDS.includes(s.reward.kind)?s.reward.offers.length<1||s.reward.offers.length>4:s.reward.offers.length !== (s.reward.kind==='skill'&&s.basicPick!==1&&!s.reward.offers.some(id=>id.startsWith('guardForm:'))&&s.omen!=='redMoon'?2:3)) || new Set(s.reward.offers).size!==s.reward.offers.length || s.reward.offers.some((id,i) => !s.reward.sold?.includes(i)&&!rewardInfo(s,id)) || (s.reward.kind==='shop'&&(!Array.isArray(s.reward.sold)||s.reward.sold.some(i=>!Number.isInteger(i)||i<0||i>=s.reward.offers.length))) || ![undefined,'legacy','skill','item',...STORY_REWARDS].includes(s.reward.kind) || typeof s.reward.boss !== 'boolean')) return false;
     if(s.reward && s.reward.rerolls!==undefined && ![0,1].includes(s.reward.rerolls))return false;
     if(s.reward&&s.reward.refreshes!==undefined&&(!Number.isInteger(s.reward.refreshes)||s.reward.refreshes<0||s.reward.refreshes>10))return false;
-    if(s.reward&&s.reward.grades!==undefined&&(!s.reward.grades||typeof s.reward.grades!=='object'||Object.entries(s.reward.grades).some(([id,g])=>!EQUIPMENT[id]||!s.reward.offers.includes(id)||![1,2,3].includes(g))))return false;
+    if(s.reward&&s.reward.grades!==undefined&&(!s.reward.grades||typeof s.reward.grades!=='object'||Object.entries(s.reward.grades).some(([id,g])=>!(EQUIPMENT[id]||(s.basicPick===1&&rewardSkill(id)))||!s.reward.offers.includes(id)||![1,2,3].includes(g))))return false;
     if (s.scene !== 'reward' && s.reward !== null) return false;
     if (['chapter','threshold','finale'].includes(s.scene) && !s.completed.includes(s.stage)) return false;
     if (s.scene==='finale' && s.stage!==lastStage(s)) return false;

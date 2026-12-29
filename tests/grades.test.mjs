@@ -19,10 +19,11 @@ test('picking the same skill raises its grade up to epic', () => {
   const s = newRun(3, 'mage');
   // 2026-12-10 (user): Lv1–3, then a rare legendary.
   assert.deepEqual(GRADES, ['Lv1', 'Lv2', 'Lv3', '레전더리']);
+  // 2026-12-30 (핵심 루프 v2): skills now climb Lv1~5.
   learnSkill(s, 'mend');
   const names = [gradeName(s, 'mend')];
-  for (let n = 0; n < 2; n++) { learnSkill(s, 'mend'); names.push(gradeName(s, 'mend')); }
-  assert.deepEqual(names, ['Lv1', 'Lv2', 'Lv3']);
+  for (let n = 0; n < 4; n++) { learnSkill(s, 'mend'); names.push(gradeName(s, 'mend')); }
+  assert.deepEqual(names, ['Lv1', 'Lv2', 'Lv3', 'Lv4', 'Lv5']);
   assert.throws(() => learnSkill(s, 'mend'));
   assert.ok(!skillPool(s, 'active').includes('mend'));
   assert.deepEqual(fusable(s), ['mend']);

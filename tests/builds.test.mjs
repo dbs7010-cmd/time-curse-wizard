@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { passiveLevel } from '../src/skills.js';
+import { tagHeal } from '../src/tags.js';
 import assert from 'node:assert/strict';
 import {newRun,step,intent,enemyStats,chapter,validRun} from '../src/engine.js';
 import {learnSkill,TALENT_RULES} from '../src/combat-skills.js';
@@ -16,7 +18,7 @@ const hits=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy');
 
 test('evasion avoids the attack and cannot also trigger a counter or consume a shield',()=>{const s=fight('guardian');learnSkill(s,'bastion');learnSkill(s,'thorns');for(let i=0;i<3;i++)learnSkill(s,'evasion');s.rng=1;s.battle.index=1;const r=act(s,'bastion');assert.ok(r.events.some(e=>e.type==='dodge'));assert.ok(!hits(r).some(e=>e.spell==='counter'));assert.equal(r.state.player.hp,s.player.hp);assert.equal(r.state.battle.shield,10);}); // 6 × 방어 16/10
 test('leech uses actual damage and cannot heal from overkill or counter damage',()=>{const s=fight();for(let i=0;i<3;i++)learnSkill(s,'runeLeech');s.player.hp=40;s.battle.hp=1;const r=act(s,'fireball');assert.equal(r.state.scene,'reward');assert.equal(hits(r)[0].amount,1);assert.equal(r.state.player.hp,40);});
-test('post-battle recovery provides an alternative to an active healing spell',()=>{const s=fight('mage',false);learnSkill(s,'recovery');learnSkill(s,'recovery');s.player.hp=40;s.battle.hp=1;const r=act(s,'fireball');assert.equal(r.state.scene,'reward');assert.equal(r.state.player.hp,40+Math.ceil(s.player.maxHp*.02*2));});
+test('post-battle recovery provides an alternative to an active healing spell',()=>{const s=fight('mage',false);learnSkill(s,'recovery');learnSkill(s,'recovery');s.player.hp=40;s.battle.hp=1;const r=act(s,'fireball');assert.equal(r.state.scene,'reward');assert.equal(r.state.player.hp,40+Math.round(Math.ceil(s.player.maxHp*.02*passiveLevel(s,'recovery'))*tagHeal(s)));});
 test('high armor cannot erase all damage from repeated small hits',()=>{const s=fight();s.player.hp=80;s.player.armor=20;s.battle.index=2;assert.ok(act(s,TALENTS[s.talent].start).state.player.hp<80);});
 
 for(const [stage,season] of ['spring','summer','autumn','winter'].entries())test(season+': low-health guardian uses a distinct, visible second-phase pattern',()=>{const s=fight();s.stage=stage;s.node=chapter(s).nodes.length-1;s.battle.enemyId=season;s.battle.maxHp=s.battle.hp=enemyStats(s).maxHp;const before=intent(s);s.battle.hp=Math.floor(s.battle.maxHp*.35);const after=intent(s);assert.ok(after.enraged);assert.notEqual(after.name,before.name);assert.ok(validRun(s));});

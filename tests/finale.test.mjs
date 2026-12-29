@@ -105,16 +105,20 @@ test('the demon\'s second act rewinds time unless it is broken by two blows or o
 function atMask(talent){const mask=ENEMIES.final.phaseTwo.findIndex(m=>m.bloom),s=step(atThreshold(talent),{type:'ascend'}).state;
   s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=mask;s.battle.telegraphed=true;return s;}
 const enemyHits=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy');
+// Find a power for the hero at which the basic attack lands as the case needs (deterministic: same state, same rng).
+function tuned(s,ok){const need=s.battle.maxHp*BOSS_ACTS.bloomBlow;for(let p=1;p<=400;p+=1){const t=structuredClone(s);t.player.power=p;const r=step(structuredClone(t),{type:'battle',id:primarySkill(t)});if(ok(enemyHits(r),need,r))return t;}throw new Error('no power fits');}
 const broke=r=>r.events.some(e=>e.type==='habit'&&e.ok)&&!r.events.some(e=>e.type==='enemyHeal');
 test('two light blows break the rewind (spellblade, each blow under the heavy line)',()=>{
-  // 2026-12-30: a derived 빛결 베기 can reach Lv5; set it to Lv1 so every blow stays under the heavy line.
-  const s=atMask('spellblade');s.build.actives[primarySkill(s)]=1;const need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+  // 2026-12-30 (핵심 루프 v2): builds now grow further, so the test sets the hero's power for the case it checks:
+  // every blow under the heavy line.
+  const s=tuned(atMask('spellblade'),(hits,need)=>hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need));const need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
   assert.ok(hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need),JSON.stringify(hits.map(h=>h.amount)));
   assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
 });
 test('one heavy blow breaks the rewind (mage, a single hit over the heavy line)',()=>{
-  // 2026-12-30: a fire mage's 잔불 tick also lands; the blow itself is the one fireball hit.
-  const s=atMask('mage'),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r).filter(h=>h.spell===primarySkill(s));
+  // 2026-12-30: a fire mage's 잔불 tick also lands; the blow itself is the one fireball hit. The hero's power is set so
+  // the blow is over the heavy line without ending the fight.
+  const s=tuned(atMask('mage'),(hits,need,r)=>{const own=hits.filter(h=>h.spell===primarySkill(r.state));return own.length===1&&own[0].amount>=need&&r.state.scene==='battle';}),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r).filter(h=>h.spell===primarySkill(s));
   assert.equal(hits.length,1);assert.ok(hits[0].amount>=need,hits[0].amount+' < '+need);
   assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
 });

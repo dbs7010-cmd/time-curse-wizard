@@ -59,10 +59,16 @@ export const isTalentStart=id=>Object.values(TALENTS).some(talent=>talent.start=
 // 9th square) it derives into one of three basic attacks, one per path; the derived attack climbs Lv1~5 and hits as
 // hard at Lv1 as the first attack did at Lv3 (DERIVED_OFFSET levels).
 export const BASIC_FIRST_MAX=3,BASIC_DERIVED_MAX=5,DERIVED_OFFSET=2;
+// 2026-12-30 (핵심 루프 v2 3단계): skills and traits climb Lv1~5. A trait's Lv5 equals the old Lv7 (TRAIT_SCALE), so every
+// trait formula keeps its numbers; skills gain 20% a level. Runs saved before the derive rule keep their old caps.
+export const SKILL_MAX_V2=5,TRAIT_MAX_V2=5,TRAIT_SCALE=1.5,SKILL_STEP_V2=.2;
+export const isV2=state=>state?.basicPick===1;
 export const isDerived=state=>state?.basicPick===1&&Boolean(state.build?.path);
 export function levelCap(state,id){
   const data=SKILLS[id];if(!data)return 0;
   if(state?.basicPick===1&&data.type==='active'&&id===talentOf(state).start)return state.build?.path?BASIC_DERIVED_MAX:BASIC_FIRST_MAX;
+  if(state?.basicPick===1&&data.type==='active'&&data.maxLevel>1)return SKILL_MAX_V2;
+  if(state?.basicPick===1&&data.type==='passive')return TRAIT_MAX_V2;
   return data.maxLevel;
 }
 export const basicOffset=(state,id)=>isDerived(state)&&id===talentOf(state).start?DERIVED_OFFSET:0;
@@ -249,7 +255,7 @@ export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,ripo
 export function talentOf(state) { const t=TALENTS[state?.talent] || TALENTS.mage,b=state?.build?.basic;return b&&b!==t.start?{...t,start:b}:t; }
 // tags.js fills TAG_HOOKS (it imports this file, so the hook avoids a cycle).
 export const TAG_HOOKS={corpse:()=>0};
-export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0)+TAG_HOOKS.corpse(state);
+export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+(passiveLevel(state,'corpseLord')>=7?1:0)+TAG_HOOKS.corpse(state);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).
 export const PATH_HP={fire:25,blade:15,link:100,counter:160,wall:-15,thorns:-60,charge:15,corpse:110,dark:90,wisp:25,arcane:-30,frost:100,blast:160,venom:55,machine:-10};
@@ -307,7 +313,8 @@ export const MAX_SKILL_LEVEL=3;
 export const LEGEND_FROM_STAGE=3,LEGEND_CHANCE=.35;
 export const legendOf=(state,id)=>state.build?.legend?.[id]||'';
 export function gradeOf(state,id){return legendOf(state,id)?4:Math.min(MAX_SKILL_LEVEL,Math.max(1,skillLevel(state,id)));}
-export const gradeName=(state,id)=>GRADES[gradeOf(state,id)-1];
+// 2026-12-30 (핵심 루프 v2): a v2 run names levels up to Lv5.
+export const gradeName=(state,id)=>legendOf(state,id)?'레전더리':isV2(state)?'Lv'+Math.max(1,skillLevel(state,id)):GRADES[gradeOf(state,id)-1];
 const LEGENDS={
   attack:[{key:'surge',name:'격류',text:'피해 +120%'},{key:'echo',name:'메아리',text:'명중 뒤 같은 위력으로 한 번 더'}],
   guard:[{key:'bulwark',name:'불굴',text:'보호 효과 +120%'},{key:'thorn',name:'가시',text:'쓸 때마다 반격 = 공격의 100%'}],
@@ -338,7 +345,9 @@ export function skillRole(id){
   if(!data.base&&(data.shield||data.guard)&&!data.charge)return 'guard';
   return 'attack';
 }
-export function passiveLevel(state,id) { return state.build?.passives?.[id] || 0; }
+export function passiveLevel(state,id) { const raw=state?.build?.passives?.[id] || 0;return isV2(state)&&raw>1?Math.round(1+(raw-1)*TRAIT_SCALE):raw; }
+// The level a trait's numbers use (old 1~7 scale): Lv5 on a v2 run reads as 7.
+export const traitPower=(state,level)=>isV2(state)&&level>1?Math.round(1+(level-1)*TRAIT_SCALE):level;
 export const CORE_ABILITY={mage:'resonance',spellblade:'linkArt',guardian:'counterCore',necromancer:'corpseLord',alchemist:'reagentArt'};
 // A talent's own ability counts as Lv1 even on a save from before it existed.
 export const coreLevel=state=>Math.max(1,passiveLevel(state,CORE_ABILITY[state?.talent]));
@@ -372,13 +381,13 @@ export function rewardInfo(state,id) {
     const data=SKILLS[ability],item=Object.values(EQUIPMENT).find(e=>e.passive===ability&&!e.retired);if(!data||!item||(data.talent!=='common'&&data.talent!==state.talent))return null;
     const level=state.build.passives[ability]||0,next=Math.min(data.maxLevel,level+SHARD_LEVELS);if(level>=data.maxLevel)return null;
     const e=item.effect,bonus=e.power?'공격 +'+e.power:e.crit?'치명 +'+e.crit+'%':e.evade?'회피 +'+e.evade+'%':'체력 +'+e.maxHp;
-    const line=(level?passiveBrief(ability,level)+' → ':'새 특성 · ')+passiveBrief(ability,next);
+    const line=(level?passiveBrief(ability,traitPower(state,level))+' → ':'새 특성 · ')+passiveBrief(ability,traitPower(state,next));
     return {type:'shard',kind:'시간의 조각',rarity:'희귀',icon:data.icon,skill:ability,level,next,title:data.name+' +'+(next-level)+'Lv',text:line,brief:line};
   }
-  if(EQUIPMENT[id]){const item=EQUIPMENT[id],level=state.build.passives[item.passive]||0;if(item.retired||SKILLS[item.passive]?.retired||(item.talent!==state.talent&&item.talent!=='common')||level>=SKILLS[item.passive].maxLevel)return null;
+  if(EQUIPMENT[id]){const item=EQUIPMENT[id],level=state.build.passives[item.passive]||0;if(item.retired||SKILLS[item.passive]?.retired||(item.talent!==state.talent&&item.talent!=='common')||level>=levelCap(state,item.passive))return null;
     // An ability card: what it makes stronger, before → after.
-    const g=state.reward&&state.reward.kind!=='shop'&&[1,2,3].includes(state.reward.grades?.[id])?state.reward.grades[id]:1,next=Math.min(SKILLS[item.passive].maxLevel,level+g);
-    const line=(level?passiveBrief(item.passive,level)+' → ':'새 특성 · ')+passiveBrief(item.passive,next);
+    const g=state.reward&&state.reward.kind!=='shop'&&[1,2,3].includes(state.reward.grades?.[id])?state.reward.grades[id]:1,next=Math.min(levelCap(state,item.passive),level+g);
+    const line=(level?passiveBrief(item.passive,traitPower(state,level))+' → ':'새 특성 · ')+passiveBrief(item.passive,traitPower(state,next));
     return {...item,title:SKILLS[item.passive].name,type:'equipment',kind:'특성',rarity:'고급',skill:item.passive,level,next,grade:g,text:line,brief:line};}
   if(REWARDS[id])return {...REWARDS[id],type:'stat',rarity:'일반'};
   const key=rewardSkill(id);let data=SKILLS[key];if(!data)return null;
@@ -387,7 +396,10 @@ export function rewardInfo(state,id) {
   if(id.split(':').length>3)return null;
   if(form)return {...data,branch:branchKey,family:data.name,title:form.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:'갈래',text:form.text+' · '+skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:form.text+' · '+data.name+' 계열',skill:key,level};
   if(key==='guard')data={...data,name:guardOf(state).name,icon:guardOf(state).icon};
-  return {...data,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?(data.stat?'공용 특성':data.core?'고유 특성':(TALENTS[data.talent]?.name||'')+' 특성'):data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,level+1)+' · Lv.'+(level?level+' → '+(level+1):'1'),brief:data.type==='passive'?passiveBrief(key,level+1):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
+  // 2026-12-30 (핵심 루프 v2 3단계): a graded skill card shows where it takes the skill (Lv.2 → 4 for a 레어).
+  const grade=state.basicPick===1&&data.type!=='basic'&&state.reward&&state.reward.kind!=='shop'&&[1,2,3].includes(state.reward.grades?.[id])?state.reward.grades[id]:1,cap=levelCap(state,key),next=Math.min(cap,level+grade);
+  if(state.basicPick===1&&level>=cap)return null;
+  return {...data,grade,next,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?(data.stat?'공용 특성':data.core?'고유 특성':(TALENTS[data.talent]?.name||'')+' 특성'):data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,next)+' · Lv.'+(level?level+' → '+next:String(next)),brief:data.type==='passive'?passiveBrief(key,traitPower(state,next)):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
 }
 export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   const data=SKILLS[id];if(data.type==='passive')return data.description;

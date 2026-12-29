@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { passiveLevel } from '../src/skills.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {newRun,step,intent,actionAvailability,knownSpells,currentNode,validRun,normalizeRun,enemyStats,primarySkill} from '../src/engine.js';
@@ -41,20 +42,21 @@ test('crossing a chapter restores health, with growth unchanged',()=>{
 
 
 
-test('skill rewards have two options, gear rewards three; passive growth reaches seven but active growth keeps its own cap',()=>{
+test('battle rewards hold three cards; trait growth reaches Lv5 (the old seven) but active growth keeps its own cap',()=>{
   let s=newRun(10),seen=new Set();
   while(s.scene!=='chapter'&&s.scene!=='death'){
-    if(s.reward&&['skill','item'].includes(s.reward.kind)&&!s.reward.offers.some(id=>id.startsWith('path:'))){seen.add(s.reward.kind);assert.equal(s.reward.offers.length,s.reward.kind==='skill'?2:3);assert.equal(new Set(s.reward.offers).size,s.reward.offers.length);const next=step(s,{type:'reroll'}).state;assert.equal(next.reward.kind,s.reward.kind);assert.equal(next.reward.offers.length,s.reward.offers.length);}
+    if(s.reward&&['skill','item'].includes(s.reward.kind)&&!s.reward.offers.some(id=>id.startsWith('path:'))){seen.add(s.reward.kind);assert.equal(s.reward.offers.length,3,'v2: every battle reward holds three cards');assert.equal(new Set(s.reward.offers).size,s.reward.offers.length);const next=step(s,{type:'reroll'}).state;assert.equal(next.reward.kind,s.reward.kind);assert.equal(next.reward.offers.length,s.reward.offers.length);}
     s=step(s,choosePolicy(s,2)).state;
   }assert.deepEqual(seen,new Set(['skill','item']));
-  const grown=newRun(1);for(let n=0;n<7;n++)learnSkill(grown,'focusLens');assert.equal(grown.build.passives.focusLens,7);assert.equal(SKILLS.focusLens.maxLevel,7);assert.ok(!skillPool(grown,'passive').some(skill=>skill.id==='focusLens'));assert.throws(()=>learnSkill(grown,'focusLens'));assert.equal(SKILLS.fireball.maxLevel,3);
+  // 2026-12-30 (핵심 루프 v2): a trait climbs Lv1~5 on a v2 run; its Lv5 reads as the old Lv7.
+  const grown=newRun(1);for(let n=0;n<5;n++)learnSkill(grown,'focusLens');assert.equal(grown.build.passives.focusLens,5);assert.equal(passiveLevel(grown,'focusLens'),7);assert.throws(()=>learnSkill(grown,'focusLens'),/최대/);assert.ok(!skillPool(grown,'passive').some(skill=>skill.id==='focusLens'));assert.throws(()=>learnSkill(grown,'focusLens'));assert.equal(SKILLS.fireball.maxLevel,3);
 });
 
 
 
-test('a seven-level capacitor can legally retain more than six charges after its device fires',()=>{
+test('a top-level capacitor can legally retain more than six charges after its device fires',()=>{
   let s=newRun(1,'alchemist');while(s.scene!=='battle')s=step(s,choosePolicy(s,2)).state;
-  for(let n=0;n<7;n++)learnSkill(s,'capacitor');
+  for(let n=0;n<5;n++)learnSkill(s,'capacitor');
   for(let n=0;n<9;n++)s=step(s,{type:'battle',id:'guard'}).state;
   assert.equal(s.battle.charges,9);assert.ok(validRun(s));assert.deepEqual(normalizeRun(JSON.parse(JSON.stringify(s))),s);
   const forged=structuredClone(s);forged.battle.charges=chargeLimit(s)+1;assert.equal(validRun(forged),false);

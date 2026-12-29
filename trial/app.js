@@ -582,16 +582,16 @@ function renderConclusion(panel){
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
-      const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?GRADES[data.level-1]+' → '+GRADES[data.level]:'';
+      const grade=data.skill&&!['passive','fusion','equipment','shard'].includes(data.type)&&data.level?'Lv'+data.level+' → Lv'+(data.next||data.level+1):'';
       const tag=data.type==='guardForm'?'방어 자세':data.type==='path'?'길':data.type==='corpse'?'시체 · '+enemyStats(state,state.reward.corpse).name:data.sigil?'문장':data.type==='active'&&!data.level?'새 기술':data.type==='fusion'?'레전더리 합성':data.type==='shard'?(data.skill?'특성 강화':'전투 시작'):data.type==='passive'?'특성':data.type==='equipment'?'장비':grade||(data.level?'Lv.'+data.level+' → '+(data.level+1):data.type==='active'?ROLE_NAMES[skillRole(data.skill||id)]+(data.foreign?' · '+data.foreign:''):data.type==='passive'?'패시브':'');
       choice.dataset.grade=data.type==='fusion'?'5':data.level&&data.type!=='passive'?String(data.level+1):'1';
       if(data.level)choice.dataset.upgrade='true';
       if(data.skill&&isAbility(data.skill))choice.dataset.ability='true';
       // 2026-12-28 (사용자 "위에 일반~레어~레전더리"): an ability card names its grade above the item.
-      const gain=data.skill&&isAbility(data.skill)?Math.min(3,Number.isInteger(data.next)?data.next-(data.level||0):1):0;if(gain)choice.dataset.grade=String(gain);
+      const gain=data.skill&&(isAbility(data.skill)||data.grade>1)?Math.min(3,Number.isInteger(data.next)?data.next-(data.level||0):1):0;if(gain)choice.dataset.grade=String(gain);
       // 2026-12-30 (핵심 루프 v2 2단계): the card's synergy tags with what taking it makes of them ('화상 1→2').
       const tagRow=data.skill?cardTags(state,data.skill):null;if(tagRow)copy.append(tagRow);
-      choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:tag),gain?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:tag),gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
     {const tags=[...offers.querySelectorAll('.reward-rarity')];if(tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','특성','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
