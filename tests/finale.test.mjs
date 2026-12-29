@@ -112,7 +112,8 @@ test('two light blows break the rewind (spellblade, each blow under the heavy li
   assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
 });
 test('one heavy blow breaks the rewind (mage, a single hit over the heavy line)',()=>{
-  const s=atMask('mage'),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+  // 2026-12-30: a fire mage's 잔불 tick also lands; the blow itself is the one fireball hit.
+  const s=atMask('mage'),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r).filter(h=>h.spell===primarySkill(s));
   assert.equal(hits.length,1);assert.ok(hits[0].amount>=need,hits[0].amount+' < '+need);
   assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
 });

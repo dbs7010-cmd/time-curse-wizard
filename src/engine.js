@@ -43,7 +43,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
     battle: null, reward: null, outcome: null, pendingEnemy: null,
-  };if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer'){state.minions=[];startCorpse(state);}normalizeResources(state);return state;
+  };state.basicPick=1;if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];normalizeResources(state);return state;
 }
 
 // Ability grades (ABILITY_GRADES): each ability card in a battle or story reward rolls 1 (일반), 2 (레어) or 3 (레전더리) levels.
@@ -273,12 +273,20 @@ function applyShard(state,id,events){
 // The journey opens with one shard picked from three. The three are fixed by the run's id (not its
 // random stream), so offering them changes nothing else about the run and a reload shows the same three.
 export const INERT_AT_START={alchemist:['reagentArt'],necromancer:['corpseLord']};
+// 2026-12-30 (엉성이님: 겨울의 탑 기준 개편 1단계): the journey opens with the talent's three basic attacks, one per path.
+// The pick fixes the path, its defence and its starting health for the whole run; nothing later changes them.
+// (The name stays for old callers; the opening 시간의 조각 pick is gone.)
 export function startShardOffers(state){
-  if(state.scene!=='story'||state.stage!==0||state.node!==0||state.shards)return [];
-  let seed=7;for(const ch of String(state.id))seed=(seed*31+ch.charCodeAt(0))>>>0;
-  // 2026-12-11 user: the opening shard pick has one free refresh, like a reward.
-  seed=(seed+7919*(state.shardRoll||0))>>>0;
-  return offers({...state,rng:seed||1},[],'shard');
+  // Only runs begun with the pick (basicPick 1) are offered it. A run saved before the pick keeps exactly what it had:
+  // its talent's basic attack, its defence and its health, with no prompt (저장 이전 = no change, 설계 10절).
+  if(state.basicPick!==1||state.scene!=='story'||state.node!==0||state.build?.path||!(state.stage===0||(state.part===2&&state.stage===PART_ONE_LAST+1)))return [];
+  return Object.keys(PATHS[state.talent]||{}).map(k=>'path:'+k);
+}
+export const startBasicOffers=startShardOffers;
+const homePath=state=>Object.entries(PATHS[state.talent]||{}).find(([,p])=>p.start===TALENTS[state.talent]?.start)?.[0]||Object.keys(PATHS[state.talent]||{})[0];
+function pickBasic(state,key,events){
+  choosePath(state,key);if(state.talent==='necromancer'&&key==='corpse'&&!(state.minions||[]).length)startCorpse(state);
+  state.flags??={};state.flags.lines={...(state.flags.lines||{}),[key]:true};events.push({type:'upgrade',basic:state.build.basic,path:key});
 }
 function startBattle(state,id,events,fromEvent=false){
   const enemy=enemyStats(state,id);
@@ -359,13 +367,13 @@ function storyUpgrade(state,kind){
 export const CORPSE_OFFER='corpse:raise';
 function weakestCorpse(state){const m=state.minions||[];if(m.length<corpseLimit(state))return undefined;return m.map((c,i)=>({i,v:c.hp*c.level})).sort((a,b)=>a.v-b.v)[0].i;}
 function choosePath(state,path){
-  const before=talentOf(state).start;state.build.path=path;const after=talentOf(state).start;
+  const before=talentOf(state).start,after=PATHS[state.talent]?.[path]?.start||before;state.build.path=path;state.build.basic=after;
   // The basic attack changes with the path; its grade carries over.
   if(after!==before){const level=state.build.actives[before]||1;delete state.build.actives[before];if(state.build.branch)delete state.build.branch[before];state.build.actives[after]=level;}
   const hp=PATH_HP[path]||0;if(hp){state.player.maxHp=Math.max(40,state.player.maxHp+hp);state.player.hp=Math.max(1,Math.min(state.player.maxHp,state.player.hp+hp));}
 }
-// 2026-12-30 (엉성이님 00:41: 네크 시작 시체만 남기기): the necromancer walks out with one corpse already raised,
-// so the corpse and wisp paths have something to command before the first reward.
+// 2026-12-30: a necromancer who picks 시체 돌격 walks out with one corpse already raised, so the basic attack has
+// something to command before the first reward (설계 2절).
 function startCorpse(state){const plain={...state,difficulty:DEFAULT_DIFFICULTY,battle:null},id='thorn',e=enemyStats(plain,id),size=Math.min(e.maxHp,Math.round(enemyStats(plain,id,{paced:false}).maxHp*1.4)),hp=Math.max(1,Math.round(size*TALENT_RULES.corpseHp));
   state.minions.push({id,name:e.name,level:1,maxHp:hp,hp,attack:Math.max(1,TALENT_RULES.corpseBase+Math.round(e.attack*TALENT_RULES.corpseAttack))});}
 function raiseCorpse(state,events,replace){
@@ -445,7 +453,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // No path pick (2026-12-15): items for any ability the hero already grows come first, so a mixed build is fed.
     // 2026-12-30 (엉성이님 00:41: 연금술사 방어형 첫 조각이 이어지게): an alchemist's lead card is never 시약 거름망 while
     // no blast skill can use it, and once a road is chosen its own ability's item leads. The other cards are unchanged.
-    const alch=state.talent==='alchemist',idleLead=id=>alch&&EQUIPMENT[id]?.passive==='reagentArt'&&!Object.keys(state.build.actives).some(k=>SPELLS[k]?.detonate),usable=stats.filter(id=>!idleLead(id)),road=alch?usable.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&EQUIPMENT[id]?.talent===state.talent):[];
+    const alch=state.talent==='alchemist',idleLead=id=>alch&&EQUIPMENT[id]?.passive==='reagentArt'&&!Object.keys(state.build.actives).some(k=>SPELLS[k]?.detonate),usable=stats.filter(id=>!idleLead(id)),road=usable.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&EQUIPMENT[id]?.talent===state.talent);
     const path=usable.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=road.length?road:path.length?path:usable.filter(id=>EQUIPMENT[id]?.talent===state.talent);
     // 2026-12-16 (point check: 수호자 got '장비 반격' first five times): the item taken last time is not the lead
     // card again when another fits, and the three cards come in a shuffled order.
@@ -809,6 +817,9 @@ export function step(previous, action) {
   if(action.type==='revive'||action.type==='giveUp')throw new Error('지금 불가');
   if (action.type === 'choose') {
     if (state.scene !== 'story') throw new Error('지금 선택 불가');
+    // The screen always asks for the basic attack first. An older client or script that goes straight to the story
+    // gets the talent's own basic attack (its first path), the same attack it had before the pick existed.
+    if (startShardOffers(state).length) pickBasic(state,homePath(state),events);
     const choice = currentNode(state)?.choices[action.index];
     if (!choice||choice.legacy) throw new Error('없는 선택');
     if (choice.requires?.coins > state.player.coins) throw new Error('은화 부족');
@@ -832,12 +843,11 @@ export function step(previous, action) {
     // Flow v3: no result screen. The choice leads straight to its reward or the next scene.
     proceed(state,state.outcome,events);
   } else if(action.type === 'rerollShard') {
-    if(!startShardOffers(state).length)throw new Error('지금 조각 선택 불가');
-    if((state.shardRoll||0)>=1)throw new Error('조각 새로고침 1회');
+    throw new Error('기본 공격은 새로고침 없음');
     state.shardRoll=1;events.push({type:'choice'});
   } else if(action.type === 'startShard') {
-    const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금 조각 선택 불가');
-    applyShard(state,id,events);
+    const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금 기본 공격 선택 불가');
+    pickBasic(state,id.slice(5),events);
   } else if(action.type === 'continue') {
     // Flow v3 has no result screen: a stray 'continue' (older client, old test script) changes nothing.
     if(state.scene==='outcome')proceed(state,state.outcome,events);
@@ -958,6 +968,9 @@ export function validRun(s) {
     if(s.events&&Object.values(s.events).some(value=>!Number.isInteger(value)||value<0||value>=Math.max(RANDOM_EVENTS.length,FORK_PAIRS.length)))return false;
     if(s.player?.level!==undefined&&(!Number.isInteger(s.player.level)||s.player.level<1||s.player.level>30||!Number.isInteger(s.player.xp)||s.player.xp<0||s.player.xp>1000))return false;
     if(s.build){
+      if(s.basicPick!==undefined&&s.basicPick!==1)return false;
+      // 2026-12-30: a picked basic attack belongs to the run's own path.
+      if(s.build.basic!==undefined&&(!s.build.path||PATHS[s.talent]?.[s.build.path]?.start!==s.build.basic))return false;
       if(!s.build.actives||!s.build.passives||Object.keys(s.build.actives).length<1||Object.keys(s.build.actives).length>ACTIVE_LIMIT||!s.build.actives[talentOf(s).start])return false;
       for(const type of ['actives','passives'])for(const [id,level] of Object.entries(s.build[type]))if(!SPELLS[id]||SPELLS[id].type!==(type==='actives'?'active':'passive')||!Number.isInteger(level)||level<1||level>SPELLS[id].maxLevel||(SPELLS[id].talent!=='common'&&SPELLS[id].talent!==(s.talent||'mage')&&(type!=='actives'||isTalentStart(id))))return false;
       if(s.build.basics!==undefined&&(!s.build.basics||typeof s.build.basics!=='object'||Object.keys(s.build.basics).some(id=>!BASIC_SKILLS.includes(id))||Object.values(s.build.basics).some(level=>!Number.isInteger(level)||level<1||level>4)))return false;

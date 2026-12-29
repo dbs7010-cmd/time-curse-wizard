@@ -233,7 +233,9 @@ export function sandCost(id){const d=SKILLS[id];if(!d||d.type!=='active'||isTale
 export const SKILL_USES={focus:3,comet:3,splitSpark:5,ashBrand:4,runeEdge:5,riposte:5,flurry:5,bulwark:4,returnStrike:5,bastion:4,drainThread:5,boneWisp:3,bloodPact:3,deployTurret:3,detonate:4,overclock:4,mend:4,wardWeave:5,bloom:4,sunburst:3,gale:3,frost:4,rot:4,graveCall:3,toxicMist:5,emberVial:6};
 
 // Each path has its own basic attack (and defense, see guardOf).
-export function talentOf(state) { return TALENTS[state.talent] || TALENTS.mage; }
+// 2026-12-30 (엉성이님: 겨울의 탑처럼 빌드마다 기본 공격을 고른다): a run's basic attack is the one picked at the
+// start (state.build.basic); a run from before the pick keeps the talent's own.
+export function talentOf(state) { const t=TALENTS[state?.talent] || TALENTS.mage,b=state?.build?.basic;return b&&b!==t.start?{...t,start:b}:t; }
 export const corpseLimit=state=>(hasLine(state,'corpse')?3:2)+((state.build?.passives?.corpseLord||0)>=7?1:0);
 // Paths, picked after the first win. A path is set by its basic attack; its defense fits it.
 // Each path sets its own health: sturdy paths give some up, fragile ones get more (2026-12-10).

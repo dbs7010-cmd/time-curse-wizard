@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { newRun, step, intent } from '../src/engine.js';
 import { TALENTS, guardOf, TALENT_GUARDS } from '../src/skills.js';
 
-function battle(talent){let s=newRun(77,talent);while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;s.battle.hp=s.battle.maxHp=9999;s.battle.priority=0;return s;}
+function battle(talent,pick=null){let s=newRun(77,talent);if(pick!==null)s=step(s,{type:'startShard',index:pick}).state;while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;s.battle.hp=s.battle.maxHp=9999;s.battle.priority=0;return s;}
 
 test('turn-based: the enemy move is shown from the first turn, and every action is answered by exactly one enemy move',()=>{
   for(const talent of Object.keys(TALENTS)){
@@ -22,7 +22,8 @@ test('each talent has its own defense skill with its own effect',()=>{
   const g=step(battle('guardian'),{type:'battle',id:'guard'});
   assert.ok(g.state.battle.shield>=4||g.events.some(e=>e.absorbed>0),'버티기 builds shield');
   assert.ok(after('alchemist').battle.evade>=1,'연막 gives evasion');
-  assert.ok(after('mage').battle.casts>=1,'마력 장막 fills resonance');
+  // 2026-12-30: the defence comes with the picked basic attack; the 비전 bolt brings 마력 장막.
+  assert.ok(step(battle('mage',1),{type:'battle',id:'guard'}).state.battle.casts>=1,'마력 장막 fills resonance');
   assert.equal(guardOf({talent:'necromancer'}).name,'뼈 방벽');
 });
 test('the necromancer starts with 시체 돌격, and an old 시드는 매듭 save becomes it',async()=>{

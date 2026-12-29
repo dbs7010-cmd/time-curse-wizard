@@ -29,7 +29,7 @@ test('telemetry v1: a real played run records first battle, bosses, seasons and 
   for(let i=0;i<6000&&!['death','finale'].includes(s.scene);i++){const a=s.scene==='threshold'?{type:'ascend'}:choosePolicy(s,0,{rerolls:'free',revive:true});const next=step(s,a).state;log.progress(s,next);s=next;}
   const out=log.export();assert.equal(out.schemaVersion,1);assert.ok(out.events.every(validTelemetry));
   const stages=out.events.map(e=>e.stage);
-  for(const need of ['run_start','talent_mage','first_battle_start','first_battle_win','boss_s0_reach','boss_s0_clear','season_s1_reach','season_s0_clear'])assert.ok(stages.includes(need),need);
+  for(const need of ['run_start','talent_mage','basic_fire','first_battle_start','first_battle_win','boss_s0_reach','boss_s0_clear','season_s1_reach','season_s0_clear'])assert.ok(stages.includes(need),need);
   assert.ok(stages.includes('ending')||stages.some(x=>x.startsWith('death_')),'the run ends in an ending or a death');
   for(const once of ['first_battle_start','first_battle_win','boss_s0_reach','season_s1_reach'])assert.equal(stages.filter(x=>x===once).length,1,once);
   assert.ok(out.events.every(e=>TELEMETRY_EVENTS.includes(e.event)));

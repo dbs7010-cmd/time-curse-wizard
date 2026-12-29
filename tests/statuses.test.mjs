@@ -47,8 +47,12 @@ test('회피 and 약화 are spent only on turns the enemy actually attacks',()=>
   assert.ok(r2.events.some(e=>e.type==='enemyAttack'));assert.equal(r2.state.battle.evade,2);assert.equal(r2.state.battle.weaken,1);
 });
 
-test('a mage line is entered by its card; the defense follows the first line, the basic attack stays',async()=>{
-  const {guardOf,talentOf}=await import('../src/skills.js');const {validRun}=await import('../src/engine.js');const {learnSkill}=await import('../src/combat-skills.js');
-  const guards=['frostHeart','echoRune','embers'].map(id=>{const t=newRun(5,'mage');learnSkill(t,id);assert.ok(validRun(t));assert.equal(talentOf(t).start,'fireball');return guardOf(t).name;});
-  assert.equal(new Set(guards).size,3);
+// 2026-12-30 (개편 1단계): the defence follows the basic attack picked at the start; a later line card changes nothing.
+test('a mage picks one of three basic attacks; each brings its own defence, and a later line card keeps it',async()=>{
+  const {guardOf,talentOf}=await import('../src/skills.js');const {validRun,step}=await import('../src/engine.js');const {learnSkill}=await import('../src/combat-skills.js');
+  const picked=[0,1,2].map(i=>step(newRun(5,'mage'),{type:'startShard',index:i}).state);
+  assert.deepEqual(picked.map(t=>talentOf(t).start),['fireball','arcaneBolt','iceLance']);
+  assert.equal(new Set(picked.map(t=>guardOf(t).name)).size,3);
+  const t=picked[0],guard=guardOf(t).name,hp=t.player.maxHp;learnSkill(t,'frostHeart');
+  assert.equal(guardOf(t).name,guard);assert.equal(t.player.maxHp,hp);assert.equal(t.build.path,'fire');assert.ok(validRun(t));
 });

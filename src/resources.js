@@ -9,7 +9,7 @@ export const SAND_MAX=16,SAND_BLOOD=.05;
 // 2026-12-28 (user: 마법기사 반복 줄이기): right after 빛결 베기, the spellblade's next other skill costs one sand less,
 // so cut → skill → cut is a rhythm the hourglass can afford instead of cut, cut, cut.
 export const sandFlow=(state,id)=>!rotates('spellblade')&&state?.talent==='spellblade'&&state.battle?.lastStrike===talentOf(state).start&&id!==talentOf(state).start&&sandCost(id)>0?1:0;
-export const sandCostFor=(state,id)=>Math.max(0,sandCost(id)-sandFlow(state,id));
+export const sandCostFor=(state,id)=>id===talentOf(state).start?0:Math.max(0,sandCost(id)-sandFlow(state,id));
 export const sandHp=(state,id)=>Math.max(1,Math.round(state.player.maxHp*SAND_BLOOD*sandCostFor(state,id)));
 export const sandMax=state=>state?.omen==='drySand'?OMEN_RULES.drySand:SAND_MAX;
 export const sandShort=(state,id)=>sandCostFor(state,id)>(state.supplies?.sand??sandMax(state));

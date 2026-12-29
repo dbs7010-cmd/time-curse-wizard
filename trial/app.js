@@ -508,21 +508,23 @@ function renderActions(){
   if(ready.length){const row=h('div','combo-actions');for(const id of ready){const cell=h('div','skill-cell');const b=button(SKILLS[id].name,'combo-action',()=>act({type:'battle',id}));b.dataset.skill=id;b.disabled=busy;cell.dataset.tip=id;cell.append(b);row.append(cell);}panel.append(row);}
   panel.append(skills,h('p','input-note',notice||(busy&&!journeyMode?'행동 중…':'')));
 }
-// The journey opens with one 시간의 조각 picked from three, in the same middle window as rewards.
+// 2026-12-30 (엉성이님 '1단계 시작해', 겨울의 탑 기준): the journey opens with three basic attacks, one per path, in the
+// same middle window as rewards. Each card shows what the pick fixes for the whole run: path, defence, health. Labels only.
 function renderOpening(panel){
-  const view=h('section','conclusion');view.append(h('h2','','시간의 조각'),h('span','eyebrow','길을 떠나기 전, 조각 하나를 고른다'));
+  const view=h('section','conclusion opening-basic');view.append(h('h2','','기본 공격'),h('span','eyebrow','길 하나 고르기'));
   const offers=h('div','reward-options');const list=startShardOffers(state);offers.dataset.count=list.length;
   list.forEach((id,index)=>{
-    const data=rewardInfo(state,id),choice=button('','reward-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
-    choice.dataset.reward=id;choice.dataset.rarity=data.rarity;choice.dataset.kind='shard';choice.dataset.shard=data.skill?'level':'battle';choice.disabled=busy;
-    // 2026-12-11 user: no effect line under the card; long-press shows it.
-    const copy=h('span');copy.append(h('strong','',data.skill&&isAbility(data.skill)?SKILLS[data.skill].name:data.title));choice.dataset.tip=data.skill||id;
-    const gain=data.skill&&isAbility(data.skill)?Math.min(3,data.next-(data.level||0)):0;if(gain)choice.dataset.grade=String(gain);
-    choice.append(h('small','reward-rarity',gain?GRADE_NAMES[gain]:data.skill?'능력 강화':'전투 시작'),gain?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art'),copy);offers.append(choice);
+    const key=id.slice(5),path=PATHS[state.talent]?.[key];if(!path)return;
+    let preview=null;try{preview=step(state,{type:'startShard',index}).state;}catch{}
+    const choice=button('','reward-option basic-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
+    choice.dataset.reward=id;choice.dataset.kind='basic';choice.dataset.path=key;choice.dataset.tip=path.start;choice.disabled=busy;
+    const copy=h('span');copy.append(h('strong','',SKILLS[path.start]?.name||path.name));
+    const facts=h('span','basic-facts');
+    if(preview){facts.append(h('small','basic-guard','방어 '+guardOf(preview).name),h('small','basic-hp','체력 '+preview.player.maxHp));if(preview.minions?.length)facts.append(h('small','basic-corpse','시체 1'));}
+    copy.append(facts);
+    choice.append(h('small','reward-rarity basic-path',path.name),skillArt(path.start,icon(path.icon),'reward-art'),copy);offers.append(choice);
   });
   view.append(offers);
-  const more=h('div','reward-more');more.dataset.count='1';const used=(state.shardRoll||0)>=1;
-  const reroll=button('','reward-extra reward-reroll',()=>{void sound.effect('tap');act({type:'rerollShard'});});reroll.id='reroll-shard';reroll.append(icon('clock'),h('strong','','새로고침'),h('small','',used?'사용함':'무료 1회'));reroll.disabled=busy||used;more.append(reroll);view.append(more);
   panel.append(view);
 }
 // A bought card keeps the name it was sold under (an ability's own name, not an old gear name).

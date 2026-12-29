@@ -1,7 +1,7 @@
 import { OMEN_RULES } from './content.js';
 import { hasCombo } from './combos.js';
 import { branchOf } from './branches.js';
-import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP } from './skills.js';
+import { hasLine, linesOf, SKILLS, TALENTS, PATHS, pathAbility, passiveLevel, coreLevel, skillLevel, talentOf, focusBoost, ACTIVE_LIMIT, isTalentStart, legendOf, josa, sandCost, PATH_HP, PATH_STARTS } from './skills.js';
 import { hasSynergy,PASSIVE_LIMIT } from './builds.js';
 import { maxUses,remainingUses,sandHp,sandShort,sandCostFor,sandFlow } from './resources.js';
 import { ENEMIES } from './content.js';
@@ -107,7 +107,10 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   const shieldBranch={runeWard:2,heavyBash:0,thornWall:.7,solidWall:1.4,sapWall:.6,spikes:0,stable:2,redline:0}[branch]??1;
   const healSkill=amount=>{const before=p.hp;heal(Math.round(amount*healMul));if(legend==='ward')gainShield(state,p.hp-before);};
   const sand=sandCostFor(state,id);if(sandFlow(state,id))lines.push('검결 잇기 · 모래 −1');if(sand){if(sandShort(state,id)){const cost=sandHp(state,id);p.hp=Math.max(1,p.hp-cost);lines.push('모래가 없다. 저주가 체력을 '+cost+' 가져간다.');events.push({type:'sandBlood',amount:cost,hp:p.hp});}else state.supplies.sand-=sand;}
-  if(data.cooldown)b.cooldowns[id]=branch==='solidWall'?data.cooldown+1:branch==='steady'?data.cooldown-1:data.cooldown;
+  if(id===talentOf(state).start)delete b.cooldowns[id];
+  // 2026-12-30: another path's basic attack taken as a skill waits a turn between uses.
+  else if(PATH_STARTS.has(id)&&!data.cooldown)b.cooldowns[id]=1;
+  if(data.cooldown&&id!==talentOf(state).start)b.cooldowns[id]=branch==='solidWall'?data.cooldown+1:branch==='steady'?data.cooldown-1:data.cooldown;
   events.push({type:'cast',spell:id});
   const healthCost=branch==='noCost'?0:branch==='deepPact'?6:data.healthCost||0;
   if(healthCost){p.hp=Math.max(1,p.hp-healthCost);events.push({type:'hit',target:'player',amount:healthCost,hp:p.hp,cost:true});}
@@ -322,14 +325,13 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   return {guard:Boolean(data.guard)||branch==='parry',skip:id==='gale'||skip,counter};
 }
 
-// Taking a line's opening skill or its ability enters that line: the first one entered becomes the
-// hero's title (state.build.path) and brings that line's health change (PATH_HP); later lines add skills only.
+// Taking a line's opening skill or its ability enters that line: its deeper skills start to appear.
+// 2026-12-30 (개편 1단계): entering a line no longer sets the path, its defence or its health. Only the basic attack
+// picked at the start does (choosePath in engine.js), so nothing changes them silently mid-run.
 function enterLine(state,id){
   const paths=PATHS[state.talent];if(!paths)return;
   for(const [k,p] of Object.entries(paths)){if((p.start!==id||TALENTS[state.talent]?.start===id)&&p.ability!==id)continue;
     state.flags??={};state.flags.lines??={};if(state.flags.lines[k])return;state.flags.lines[k]=true;
-    if(state.build.path)return;state.build.path=k;
-    const hp=PATH_HP[k]||0;if(hp){state.player.maxHp=Math.max(40,state.player.maxHp+hp);state.player.hp=Math.max(1,Math.min(state.player.maxHp,state.player.hp+hp));}
     return;}
 }
 export function learnSkill(state,id,replace) {
