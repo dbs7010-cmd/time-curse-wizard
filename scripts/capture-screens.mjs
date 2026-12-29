@@ -116,7 +116,7 @@ try{
   for(const id of ['spring','summer','autumn','winter']){for(const mode of ['cross','habit','right']){
     const {page:p3,context:c3}=await open(55);
     const ok=await p3.evaluate(async({id,mode})=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      const talent=mode==='right'&&id==='spring'?'guardian':'mage',S=await import('../src/skills.js');let s=E.newRun(77,talent,2,1);s.stage=C.ROUTE.indexOf(id);for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;if(s.scene!=='battle')return false;
+      const talent=mode==='right'&&id==='spring'?'guardian':'mage',S=await import('../src/skills.js');let s=E.newRun(77,talent,2,1,{basic:S.TALENTS[talent].start,guard:S.TALENT_GUARDS[talent].kind});s.stage=C.ROUTE.indexOf(id);for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;if(s.scene!=='battle')return false;
       s.node=E.chapter(s).nodes.findIndex(n=>n.enemy===id);s.battle.enemyId=id;s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.enemyShield=0;s.battle.telegraphed=true;
       if(mode==='cross'){s.battle.hp=Math.floor(s.battle.maxHp*.5)+3;s.battle.index=C.ENEMIES[id].pattern.findIndex(m=>!m.preparing&&!m.heavy);}else{s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.index=C.ENEMIES[id].phaseTwo.findIndex(m=>m.tag);}
       localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:id}));return S.TALENTS[talent].start;},{id,mode});
@@ -154,7 +154,7 @@ try{
   const audioBoss={};
   for(const mode of ['sound','muted','fall']){const {page:p4,context:c4}=await open(56);
     await p4.evaluate(async({mode})=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      let s=E.newRun(77,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      let s=E.newRun(77,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
       s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
       s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);if(mode==='fall')s.player.hp=2;
       localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));
@@ -169,7 +169,7 @@ try{
       // The next run meets the same guardian: its fatal move now carries the '지난번' mark.
       audioBoss.lastFall=await p4.evaluate(()=>localStorage.getItem('tcw.last-fall.v1'));
       await p4.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-        let s=E.newRun(91,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+        let s=E.newRun(91,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
         s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
         s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
       await p4.reload({waitUntil:'networkidle'});await ready(p4);await p4.locator('#resume-journey').click();await ready(p4);await shot(p4,'65-last-fall','next run: last fall marked');}
@@ -177,7 +177,7 @@ try{
   // 2026-12-29 (HQ 10:26): the last-fall memory in four cases — a burn, an unknown cause, a win that clears it.
   const fallCases={};
   const summerSave=async(page,tweak)=>page.evaluate(async(tweak)=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-    let s=E.newRun(93,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+    let s=E.newRun(93,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
     s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
     const all=C.ENEMIES.summer.phaseTwo;
     if(tweak==='burn'){s.battle.index=all.findIndex(m=>m.preparing);s.player.hp=3;s.battle.poison=6;s.battle.poisonKind='ember';}
@@ -204,7 +204,7 @@ try{
   // 2026-12-29 (HQ 16:14): a final fall to a burn after guarding the glare, on both screens.
   try{const {page:q,context:cq}=await open(60);
     await q.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      let s=E.newRun(95,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      let s=E.newRun(95,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
       s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
       s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.revives=9;s.supplies.guard=9;s.battle.poison=6;s.battle.poisonKind='ember';
       // the lowest HP that survives the guarded glare and then falls to the burn tick (HQ 16:14 case)
@@ -216,7 +216,7 @@ try{
   // 2026-12-29 (민건님 18:20): the danger word on the move tag — guard holds, the basic attack would not.
   try{const {page:q,context:cq}=await open(61);
     const found=await q.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      let s=E.newRun(95,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      let s=E.newRun(95,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
       s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
       s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.revives=9;s.supplies.guard=9;let ok=0;
       for(let hp=1;hp<300;hp++){const t=structuredClone(s);t.player.hp=hp;const g=E.step(structuredClone(t),{type:'battle',id:'guard'}),a=E.step(structuredClone(t),{type:'battle',id:E.primarySkill(t)});
@@ -227,7 +227,7 @@ try{
   // 2026-12-29 19:25 (user: 제안대로): the tower gate, the demon's rewind act, the ending choice and the tower ending.
   try{const {page:q,context:cq}=await open(62);
     const toGate=async(extra)=>q.evaluate(async(extra)=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      let s=E.newRun(2,'mage',2,2);for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
+      let s=E.newRun(2,'mage',2,2,{basic:'fireball',guard:'veil'});for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
       if(s.scene!=='threshold')return 'no gate '+s.scene;let opt={};
       if(extra!=='gate'){s=E.step(s,{type:'ascend'}).state;opt={enemyId:'final'};
         if(extra==='rewind'){const mask=C.ENEMIES.final.phaseTwo.findIndex(m=>m.bloom);s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=mask;s.battle.telegraphed=true;}
@@ -247,7 +247,7 @@ try{
   for(const [talent,seed,name] of [['spellblade',3,'76-rewind-two-blows'],['mage',2,'77-rewind-heavy-blow']]){
     try{const {page:q,context:cq}=await open(63);
       const info=await q.evaluate(async([talent,seed])=>{localStorage.setItem('tcw.coach.v1',JSON.stringify(['attack','tell','guard','sand','reward','fork','skill','next','enemy']));const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-        let s=E.newRun(seed,talent,2,2);for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
+        let s=E.newRun(seed,talent,2,2,{basic:(await import('../src/skills.js')).TALENTS[talent].start,guard:(await import('../src/skills.js')).TALENT_GUARDS[talent].kind});for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
         if(s.scene!=='threshold')return {err:'no gate '+s.scene};s=E.step(s,{type:'ascend'}).state;
         s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=C.ENEMIES.final.phaseTwo.findIndex(m=>m.bloom);s.battle.telegraphed=true;
         localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'final'}));return {need:Math.ceil(s.battle.maxHp*E.BOSS_ACTS.bloomBlow),skill:E.primarySkill(s),hp:s.battle.hp};},[talent,seed]);
@@ -261,7 +261,7 @@ try{
   try{const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true});await ctx.addInitScript('globalThis.process??={env:{}};');
     const q=await ctx.newPage();await q.goto(PLAY,{waitUntil:'networkidle'});await ready(q);
     await q.evaluate(async()=>{localStorage.setItem('tcw.coach.v1',JSON.stringify(['attack','tell','guard','sand','reward','fork']));const E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-      let s=E.newRun(96,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      let s=E.newRun(96,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
       s.battle.poison=4;s.battle.poisonKind='ember';s.battle.hex=3;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:s.battle.enemyId}));});
     await q.reload({waitUntil:'networkidle'});await ready(q);await q.locator('#resume-journey').click();await ready(q);await q.waitForTimeout(1600);
     await shot(q,'69-hero-burn','burn and curse on the hero');await ctx.close();}catch(e){report.errors.push('hero burn '+String(e));}
@@ -271,7 +271,7 @@ try{
       await ctx.addInitScript('globalThis.process??={env:{}};');
       const v=await ctx.newPage();await v.goto(PLAY,{waitUntil:'networkidle'});await ready(v);
       await v.evaluate(async()=>{localStorage.setItem('tcw.coach.v1',JSON.stringify(['attack', 'tell', 'guard', 'sand', 'reward', 'fork']));const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
-        let s=E.newRun(97,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+        let s=E.newRun(97,'mage',2,1,{basic:'fireball',guard:'veil'});s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
         s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.5)+4;s.battle.enemyShield=0;s.battle.telegraphed=true;
         s.battle.index=C.ENEMIES.summer.pattern.findIndex(m=>!m.preparing&&!m.heavy);s.player.hp=s.player.maxHp;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
       await v.reload({waitUntil:'networkidle'});await ready(v);await v.locator('#resume-journey').click();await ready(v);await v.waitForTimeout(600);

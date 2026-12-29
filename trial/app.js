@@ -417,6 +417,7 @@ function renderLog(lines){
   if(!feed.childElementCount&&!journeyMode)feed.append(h('p','','예고 보고 행동 선택'));
 }
 function skillTip(id){
+  if(String(id).startsWith('guardKind:'))return guardDef(id.slice(10))?.text||'';
   const data=SKILLS[id];if(!data)return '';
   if(data.type==='passive'){const level=state.build.passives[id]||1;return 'Lv'+level+' · '+passiveBrief(id,level);}
   if(id==='guard')return guardOf(state).text+(stanceOf(state)?'\n'+stanceOf(state).name+': '+stanceOf(state).text:'');
@@ -436,6 +437,7 @@ for(const end of ['pointerup','pointercancel','pointermove'])document.addEventLi
 document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
 function showSkill(id){
+  if(String(id).startsWith('guardKind:')){const g=guardDef(id.slice(10));if(!g)return;const content=dialog(g.name);content.append(h('p','skill-tip',g.text));return;}
   const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):id==='guard'?guardOf(state).name:SKILLS[id].name);
   // Long press: the name, then one short line (user 2026-12-10: no wall of text).
   content.append(h('p','skill-tip',skillTip(id)));
@@ -515,6 +517,8 @@ function renderActions(){
 }
 // 2026-12-30 (엉성이님 핵심 루프 v2): the derive pick offers three basic attacks, one per path, in the
 // same middle window as rewards. Each card shows what the pick fixes for the whole run: path, defence, health. Labels only.
+// One word for what a defence does (labels only; the full text is on a long press).
+const GUARD_ROLE={veil:'막기 · 충전',parry:'막기 · 되베기',hold:'막기 · 보호막',boneWall:'시체가 대신',smoke:'피하기',flameWard:'막기 · 화상',frostArmor:'보호막 · 냉기',runeWard:'막기 · 보호막',sidestep:'피하기 · 반격',smokeVeil:'피하기',thornArmor:'막기 · 가시',brace:'막기 · 기세',wispGuard:'막기 · 망령 반격',deviceWall:'막기 · 장치 보호막'};
 function renderOpening(panel){
   // 2026-12-30 (엉성이님 06:53): the run's start picks, drawn at random: basic attack, then defence; later the derive
   // (the attack in hand beside two others). A card sets only what it names. Labels only.
@@ -526,11 +530,11 @@ function renderOpening(panel){
   list.forEach((id,index)=>{
     const key=id.slice(id.indexOf(':')+1),own=pool.own.includes(key);
     const choice=button('','reward-option basic-option',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
-    choice.dataset.reward=id;choice.dataset.kind=kind;choice.dataset.tip=kind==='guardKind'?'guard':key;choice.disabled=busy;
+    choice.dataset.reward=id;choice.dataset.kind=kind;choice.dataset.tip=kind==='guardKind'?'guardKind:'+key:key;choice.disabled=busy;
     const copy=h('span'),facts=h('span','basic-facts');
-    if(kind==='guardKind'){const g=guardDef(key);copy.append(h('strong','',g.name));facts.append(h('small','basic-guard',g.text));
+    if(kind==='guardKind'){const g=guardDef(key);copy.append(h('strong','',g.name));facts.append(h('small','basic-guard',GUARD_ROLE[key]||'막기'));
       choice.append(h('small','reward-rarity basic-path',own?TALENTS[state.talent].name:'공통'),skillArt(guardArtId(state,key),icon(g.icon),'reward-art'),copy);}
-    else{const d=SKILLS[key];copy.append(h('strong','',d.name));facts.append(h('small','basic-guard',d.short||d.description||''));
+    else{const d=SKILLS[key];copy.append(h('strong','',d.name));facts.append(h('small','basic-guard',tagsOf(key).map(t=>TAGS[t].name).join(' · ')));
       if(kind==='derive')facts.append(h('small','basic-hp',key===now?'지금 공격 · 최대 Lv5':'바꾸기 · 최대 Lv5'));
       if(key==='boneCharge'&&state.talent==='necromancer'&&!(state.minions||[]).length)facts.append(h('small','basic-corpse','시체 1'));
       choice.append(h('small','reward-rarity basic-path',own?TALENTS[state.talent].name:'공통'),skillArt(key,icon(d.icon),'reward-art'),copy);}

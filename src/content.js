@@ -115,7 +115,7 @@ export const FREE_PACE={
   guardian:{shieldbash:[1.97,1.85],thornBash:[1.54,1.59],chargeStrike:[1.6,1.42],fireball:[0.75,0.66,0.85],iceLance:[0.72,0.65],venomDart:[0.6,0.55,0.99],darkBolt:[0.51,0.47]},
   spellblade:{arcslash:[1.94,1.84],spellEdge:[1.17,0.98],counterCut:[1.01,1.26,0.85],iceLance:[1,1.2,0.85],venomDart:[1.25,1.28,0.48],darkBolt:[1.29,1.58,0.72],chargeStrike:[0.84,0.72,0.78],shieldbash:[1.25,1.27,0.84]},
   necromancer:{boneCharge:[6.12,5.14],darkBolt:[1.51,1.26],wispCall:[2.39,3.28],iceLance:[0.56,0.63,0.72],chargeStrike:[0.66,0.49,0.61],shieldbash:[1,0.62,0.72]},
-  alchemist:{sparkcoil:[1.13,1.27,0.85],venomDart:[1.1,0.98],deviceCommand:[1.33,1.32,0.56],iceLance:[0.56,0.43,0.61],darkBolt:[0.46,0.38,0.72],chargeStrike:[0.66,0.41,0.72],shieldbash:[0.8,0.52,0.78]},
+  alchemist:{sparkcoil:[1.13,1.27,0.75],venomDart:[1.1,0.98,0.8],deviceCommand:[1.33,1.32,0.56],iceLance:[0.56,0.43,0.61],darkBolt:[0.46,0.38,0.72],chargeStrike:[0.66,0.41,0.72],shieldbash:[0.8,0.52,0.78]},
 };
 export const ENCOUNTER_SCALING={normal:{hp:14,hpCurve:3,attack:2,attackCurve:2},guardian:{hp:35,hpCurve:9,attack:2,attackCurve:2}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
