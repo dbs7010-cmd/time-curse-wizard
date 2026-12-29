@@ -25,6 +25,8 @@ for(const [w,h] of [[360,640],[412,800]])for(const mode of ['storage','nostorage
     await page.waitForTimeout(800);await page.screenshot({path:`${OUT}/artifact-${tag}-0-launcher.png`});
     await frame().getByText('처음부터',{exact:true}).click();await page.waitForTimeout(1500);
     await frame().waitForSelector('#new-journey',{timeout:60000});await page.screenshot({path:`${OUT}/artifact-${tag}-1-title.png`});
+    // The launcher's link worked; reopen the same page with ?debug=1 so the check can read the run (same files, same frame).
+    await frame().goto('http://127.0.0.1:47302/trial/play.html?debug=1',{waitUntil:'networkidle'});await frame().waitForSelector('#new-journey',{timeout:60000});
     const f=frame();await f.click('#new-journey');await f.click('.talent-card[data-talent="mage"]');await f.click('#talent-next');await f.click('#start-journey');
     for(let i=0;i<60;i++){if(await f.evaluate("Boolean(globalThis.trialInspection?.state()?.scene)").catch(()=>false))break;const b=f.locator('.prologue-skip:visible, #begin-journey:visible').first();if(await b.count())await b.click().catch(()=>{});await page.waitForTimeout(400);}
     let battle=false,won=false;
