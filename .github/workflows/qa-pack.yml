@@ -21,6 +21,7 @@ jobs:
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: python3 -m http.server 47301 --bind 127.0.0.1 --directory /tmp/pack >/dev/null 2>&1 &
       - run: sleep 2 && OUT=qa-report node scripts/qa-pack-check.mjs || true
+      - run: node scripts/artifact-copy.mjs /tmp/pack /tmp/art && OUT=qa-report timeout 900 node scripts/artifact-frame-check.mjs /tmp/art || true
       - if: always()
         run: |
           mkdir -p qa-report && cp /tmp/pack-summary.json qa-report/ && cp /tmp/pack/MANIFEST.sha256 qa-report/ || true
