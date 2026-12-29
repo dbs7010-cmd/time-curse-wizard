@@ -102,3 +102,13 @@ test('a new necromancer run starts with one corpse',()=>{
   const n=newRun(5,'necromancer');assert.equal(n.minions.length,1);assert.ok(n.minions[0].hp>0&&n.minions[0].attack>0);assert.ok(validRun(n));
   assert.equal((newRun(5,'mage').minions||[]).length,0);
 });
+
+// 2026-12-30 (엉성이님 00:41: 연금술사 방어형 첫 조각이 이어지게): once an alchemist picks a road, the item reward always
+// shows that road's ability item; 시약 거름망 can still appear beside it, it just no longer takes the lead slot unused.
+test('an alchemist on a road always sees that road ability among the item cards',()=>{
+  for(const [road,start,item] of [['machine','deviceCommand','gear:gearTrain'],['venom','venomDart','gear:venomGland']])for(let seed=1;seed<=25;seed++){
+    const s=newRun(seed,'alchemist',2,1);s.build.path=road;s.build.actives[start]=1;s.scene='reward';s.reward={offers:['gear:might'],kind:'item',boss:false,rerolls:1};
+    const r=step(s,{type:'reroll'}).state;assert.ok(r.reward.offers.includes(item),road+' seed '+seed+': '+r.reward.offers.join(','));
+  }
+  const m=newRun(3,'mage',2,1);assert.equal((m.minions||[]).length,0);
+});

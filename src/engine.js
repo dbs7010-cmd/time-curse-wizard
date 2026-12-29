@@ -443,7 +443,10 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // Three item cards (skills: two); when the items run out, skills fill the gap.
     // The first card raises one of the talent's own abilities when one is left (they are the stronger ones).
     // No path pick (2026-12-15): items for any ability the hero already grows come first, so a mixed build is fed.
-    const path=stats.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=path.length?path:stats.filter(id=>EQUIPMENT[id]?.talent===state.talent);
+    // 2026-12-30 (엉성이님 00:41: 연금술사 방어형 첫 조각이 이어지게): an alchemist's lead card is never 시약 거름망 while
+    // no blast skill can use it, and once a road is chosen its own ability's item leads. The other cards are unchanged.
+    const alch=state.talent==='alchemist',idleLead=id=>alch&&EQUIPMENT[id]?.passive==='reagentArt'&&!Object.keys(state.build.actives).some(k=>SPELLS[k]?.detonate),usable=stats.filter(id=>!idleLead(id)),road=alch?usable.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&EQUIPMENT[id]?.talent===state.talent):[];
+    const path=usable.filter(id=>state.build.passives[EQUIPMENT[id]?.passive]&&EQUIPMENT[id]?.talent===state.talent),mine=road.length?road:path.length?path:usable.filter(id=>EQUIPMENT[id]?.talent===state.talent);
     // 2026-12-16 (point check: 수호자 got '장비 반격' first five times): the item taken last time is not the lead
     // card again when another fits, and the three cards come in a shuffled order.
     const last=state.inventory?.at(-1),fresh=mine.filter(id=>id!==last),lead=fresh.length?fresh:mine;
