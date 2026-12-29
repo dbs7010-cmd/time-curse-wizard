@@ -686,7 +686,7 @@ function plainInfo(c){
   const grid=(title,tiles,fold=0)=>{if(!tiles.length)return null;const g=h('div','pi-grid');for(const t of tiles)g.append(t);c.append(section(title),g);if(fold)foldGrid(g,fold);return g;};
   const tile=(art,name,badge,tipText,tip,cls='',tone='')=>{const t=h('div','pi-tile '+cls);if(tone)t.style.setProperty('--tone',tone);const pic=h('span','pi-pic');pic.append(art);if(badge)pic.append(h('span','pi-badge',badge));t.append(pic,h('span','pi-name',name));if(tip)t.dataset.tip=tip;else{t.dataset.tip='note';t.dataset.tipText=tipText;}return t;};
   const primary=primarySkill(run),order=[primary,'guard',...Object.keys(run.build.actives).filter(id=>id!==primary)];
-  grid('기술',order.filter(id=>SKILLS[id]).slice(0,5).map(id=>{const gr=(()=>{try{return gradeOf(run,id);}catch{return 1;}})();const t=tile(skillArt(id==='guard'?guardArtId(run):id,icon(SKILLS[id].icon||'spark'),'pi-art'),id==='guard'?guardOf(run).name:SKILLS[id].name,'Lv'+gr,'',id,id===primary?'basic':'');t.dataset.grade=String(gr);return t;}));
+  grid('기술',order.filter(id=>SKILLS[id]).slice(0,5).map(id=>{const gr=(()=>{try{return gradeOf(run,id);}catch{return 1;}})();const t=tile(skillArt(id==='guard'?guardArtId(run):id,icon(SKILLS[id].icon||'spark'),'pi-art'),id==='guard'?guardOf(run).name:SKILLS[id].name,'Lv'+(run.basicPick===1?Math.max(1,skillLevel(run,id)):gr),'',id,id===primary?'basic':'');t.dataset.grade=String(gr);return t;}));
   const st=stanceOf(run);const medal=sym=>{const m=h('span','ability-medal pi-medal');m.append(icon(sym));return m;};
   const abilities=[
     ...(st?[tile(medal(st.icon||'shield'),st.name,'자세',st.name+'\n'+st.text,'','stance')]:[]),
