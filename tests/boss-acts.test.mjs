@@ -97,3 +97,16 @@ test('last fall · a final fall with no revives left still reports its cause in 
   let s=act2('summer','눈부신 정오');s.player.hp=2;s.revives=9;const r=step(s,{type:'battle',id:'fireball'});
   assert.equal(r.state.scene,'death');const f=r.events.find(e=>e.type==='felled');assert.equal(f?.move,'눈부신 정오');
 });
+
+// 2026-12-29 (HQ 16:14): a final fall to a tick after guarding the glare names the tick on both screens.
+test('final fall · a burn after guarding the glare: recap and memory both say 화상',()=>{
+  let s=act2('summer','눈부신 정오');s.player.hp=3;s.revives=9;s.battle.poison=6;s.battle.poisonKind='ember';
+  const r=step(s,{type:'battle',id:'guard'});assert.equal(r.state.scene,'death');
+  const fe=r.events.find(e=>e.type==='felled');assert.equal(fe?.kind,'ember');
+  const {type,...f}=fe;const recap=runRecap(s,[],{known:true,felled:f});assert.equal(recap.hint.move,'화상');
+  assert.deepEqual(fallMemory({battle:{enemyId:'summer',felled:f}}),{enemyId:'summer',status:'ember'});
+});
+test('final fall · a curse tick is named 저주, and no cause is said as no cause',()=>{
+  const s=act2('summer','눈부신 정오');assert.equal(runRecap(s,[],{known:true,felled:{kind:'hex'}}).hint.move,'저주');
+  assert.ok(runRecap(s,[],{known:true,felled:null}).hint.unknown);
+});

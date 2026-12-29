@@ -176,6 +176,29 @@ try{
       fallCases.afterWin=await q.evaluate(()=>({memory:localStorage.getItem('tcw.last-fall.v1'),scene:trialInspection.state()?.scene}));await cq.close();}
   }catch(e){report.errors.push('fall cases '+String(e));}
   audioBoss.fallCases=fallCases;
+  // 2026-12-29 (HQ 16:14): a final fall to a burn after guarding the glare, on both screens.
+  try{const {page:q,context:cq}=await open(60);
+    await q.evaluate(async()=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(95,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+      s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
+      s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.player.hp=3;s.revives=9;s.battle.poison=6;s.battle.poisonKind='ember';
+      localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
+    await resume(q);await perform(q,{type:'battle',id:'guard'});await ready(q).catch(()=>{});await q.waitForTimeout(1200);
+    fallCases.finalBurn={scene:await q.evaluate(()=>trialInspection.state()?.scene),memory:await q.evaluate(()=>localStorage.getItem('tcw.last-fall.v1')),recap:await q.evaluate(()=>document.querySelector('.recap-hint')?.textContent||'')};
+    await shot(q,'68-final-burn','final fall to a burn after guarding');await cq.close();}catch(e){report.errors.push('final burn '+String(e));}
+  // 2026-12-29 (HQ 16:14): a real-play clip for a 5-second promo: a guardian drops to its second act,
+  // the glare is guarded, then attacks. Motion on, tutorial off; video only (no sound in the recording).
+  if(VW===412){try{const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true,recordVideo:{dir:OUT+'/video',size:{width:VW*2,height:VH*2}}});
+      await ctx.addInitScript('globalThis.process??={env:{}};');
+      const v=await ctx.newPage();await v.goto(PLAY,{waitUntil:'networkidle'});await ready(v);
+      await v.evaluate(async()=>{localStorage.setItem('tcw.coach.v1',JSON.stringify(['attack', 'tell', 'guard', 'sand', 'reward', 'fork']));const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+        let s=E.newRun(97,'mage',2,1);s.stage=1;for(let i=0;i<60&&s.scene!=='battle';i++)s=E.step(s,choosePolicy(s,0,{revive:false})).state;
+        s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.5)+4;s.battle.enemyShield=0;s.battle.telegraphed=true;
+        s.battle.index=C.ENEMIES.summer.pattern.findIndex(m=>!m.preparing&&!m.heavy);s.player.hp=s.player.maxHp;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));});
+      await v.reload({waitUntil:'networkidle'});await ready(v);await v.locator('#resume-journey').click();await ready(v);await v.waitForTimeout(600);
+      for(const id of ['fireball','guard','fireball','guard','fireball']){await perform(v,{type:'battle',id});await ready(v).catch(()=>{});await v.waitForTimeout(500);}
+      const vid=v.video();await ctx.close();if(vid){const path=await vid.path();const fs=await import('node:fs');fs.copyFileSync(path,OUT+'/promo-raw.webm');}
+    }catch(e){report.errors.push('promo '+String(e));}}
   {const fs=await import('node:fs');fs.writeFileSync(OUT+'/audio-boss.json',JSON.stringify(audioBoss,null,1));}
 }catch(e){report.errors.push(String(e));console.log('ERROR',String(e));}
 await writeFile(OUT+'/report.json',JSON.stringify(report,null,1));await browser.close();

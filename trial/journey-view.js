@@ -210,7 +210,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       {const r=lastRecap();if(r){const box=h('div','run-recap');
         if(r.where)box.append(h('p','recap-line',r.where));
         if(r.killer)box.append(h('p','recap-line','적 · '+r.killer));
-        if(r.hint)box.append(h('p','recap-hint',r.hint.answer?(r.hint.act2?'2막 · ':'')+r.hint.move+' → '+r.hint.answer:'막기 · “'+r.hint.tell+'”'+(r.hint.pierce?' (일부 관통)':'')));
+        if(r.hint?.unknown)box.append(h('p','recap-hint unknown','원인 기록 없음'));else if(r.hint)box.append(h('p','recap-hint',r.hint.answer?(r.hint.act2?'2막 · ':'')+r.hint.move+' → '+r.hint.answer:'막기 · “'+r.hint.tell+'”'+(r.hint.pierce?' (일부 관통)':'')));
         if(r.newBest)box.append(h('p','recap-best new','최고 기록'));else if(r.best>0)box.append(h('p','recap-best','최고 기록 '+r.best.toLocaleString('ko-KR')));
         if(box.childElementCount)view.append(box);}}}
     else if(state.scene==='threshold'){

@@ -12,7 +12,9 @@ export function dangerMove(enemy){
   if(!moves.length)return null;
   return moves.reduce((a,b)=>{const w=m=>(m.heavy?100:0)+(m.multiplier||0)*(m.hits||1);return w(b)>w(a)?b:a;});
 }
-export function runRecap(previous,scoresBefore=[]){
+// cause (2026-12-29 HQ 16:14): the step's own 'felled' event, so the recap and the next-run memory name the
+// same thing. {known:true,felled:null} means the step reported no cause: the recap says so instead of guessing.
+export function runRecap(previous,scoresBefore=[],cause=null){
   if(!previous)return null;
   const ch=chapter(previous),season=ch?SEASONS[ch.season]:null;
   const node=(()=>{try{return currentNode(previous);}catch{return null;}})();
@@ -26,10 +28,12 @@ export function runRecap(previous,scoresBefore=[]){
       const b=previous.battle,landed=(()=>{try{return b.telegraphed?intent(previous):null;}catch{return null;}})();
       // A burn or poison that finishes the hero is the lesson, not the blow: it only sticks when the hit is not guarded.
       // A fallen hero's battle already shows the next move: what felled them is kept in battle.felled.
-      const act2=Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId)),felled=b.felled;
+      const act2=Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId)),felled=cause?.known?cause.felled:b.felled;
       if(felled?.kind==='blow'){const m=[...(enemy.pattern||[]),...(enemy.phaseTwo||[])].find(x=>x.name===felled.move);const tag=m?tellTag(m,0):null;hint={move:felled.move,tell:m?.tell||'',pierce:Boolean(m?.pierce),answer:tag?tag[0]+' · '+tag[1]:'',act2};}
-      else if(felled?.kind==='ember'||felled?.kind==='poison'){const w=felled.kind==='ember'?'화상':'독';hint={move:w,tell:'',answer:'막기 · 막은 공격은 '+w+'이 안 남음',act2};}
+      else if(['ember','poison','hex'].includes(felled?.kind)){const w={ember:'화상',poison:'독',hex:'저주'}[felled.kind];hint={move:w,tell:'',answer:'막기 · 막은 공격은 '+w+'이 안 남음',act2};}
+      else if(felled){hint={move:'',tell:'',answer:'',unknown:true,act2};}
       if(felled)return finish();
+      if(cause?.known){hint={move:'',tell:'',answer:'',unknown:true,act2};return finish();}
       // The blow comes first in the turn, so it is the cause whenever it alone is enough.
       const blowKills=Boolean(landed&&landed.multiplier>0&&(landed.damage||0)*(landed.hits||1)>=previous.player.hp);
       if(!blowKills&&b.poison>0&&b.poison>=previous.player.hp)hint={move:b.poisonKind==='ember'?'화상':'독',tell:'',answer:'막기 · 막은 공격은 '+(b.poisonKind==='ember'?'화상':'독')+'이 안 남음',act2:Boolean(enemy.boss&&b.hp<=b.maxHp*phaseAt(b.enemyId))};
