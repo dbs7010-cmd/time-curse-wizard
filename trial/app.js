@@ -400,7 +400,8 @@ function renderLog(lines){
       // 2026-12-29 (민건님 18:20: 적 예고·다음 피해의 우선순위가 한눈에): when the coming blow would fell the hero,
       // the tag says so in words (no numbers): '맞으면 쓰러짐' if the basic attack would leave the hero open to it,
       // '막아도 위험' if even a guard would not hold. Worked out by running the real step on a copy.
-      {const danger=dangerOf(state);if(danger){tell.dataset.danger=danger;badge.append(h('small','tell-danger',danger==='guard'?'막아도 위험':'맞으면 쓰러짐'));}}
+      // 2026-12-29 19:11 (user: 쉬움·보통만): the danger word shows on 쉬움 and 보통 only; 어려움 keeps the answer tag.
+      {const danger=(state.difficulty||2)<=2?dangerOf(state):'';if(danger){tell.dataset.danger=danger;badge.append(h('small','tell-danger',danger==='guard'?'막아도 위험':'맞으면 쓰러짐'));}}
       if(marksMove(lastFall,state.battle.enemyId,move)){tell.dataset.lastFall='true';badge.append(h('small','tell-last',lastFall.status?'지난번 '+statusName(lastFall.status):'지난번'));}
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
