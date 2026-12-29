@@ -221,7 +221,7 @@ try{
   // 2026-12-29 20:17 (user): the rewind broken by two light blows (spellblade) and by one heavy blow (mage), on screen.
   for(const [talent,seed,name] of [['spellblade',3,'76-rewind-two-blows'],['mage',2,'77-rewind-heavy-blow']]){
     try{const {page:q,context:cq}=await open(63);
-      const info=await q.evaluate(async([talent,seed])=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+      const info=await q.evaluate(async([talent,seed])=>{localStorage.setItem('tcw.coach.v1',JSON.stringify(['attack','tell','guard','sand','reward','fork','skill','next','enemy']));const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
         let s=E.newRun(seed,talent,2,2);for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
         if(s.scene!=='threshold')return {err:'no gate '+s.scene};s=E.step(s,{type:'ascend'}).state;
         s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=C.ENEMIES.final.phaseTwo.findIndex(m=>m.bloom);s.battle.telegraphed=true;
