@@ -59,7 +59,7 @@ test('a fall to a second-act habit names that move and its answer on the recap',
 
 test('a fall to a burn names the burn and how to avoid it',()=>{
   const s=act2('summer','날개를 접는다');s.player.hp=3;s.battle.poison=4;s.battle.poisonKind='ember';
-  const r=runRecap(s,[]);assert.equal(r.hint.move,'화상');assert.match(r.hint.answer,/막기/);
+  const r=runRecap(s,[]);assert.equal(r.hint.move,'화상');assert.equal(r.hint.fact,'화상 피해로 쓰러짐');assert.match(r.hint.answer,/약초로 해독/);
 });
 
 test('a blow that alone is enough is the cause, even with a burn on',()=>{
@@ -109,4 +109,12 @@ test('final fall · a burn after guarding the glare: recap and memory both say �
 test('final fall · a curse tick is named 저주, and no cause is said as no cause',()=>{
   const s=act2('summer','눈부신 정오');assert.equal(runRecap(s,[],{known:true,felled:{kind:'hex'}}).hint.move,'저주');
   assert.ok(runRecap(s,[],{known:true,felled:null}).hint.unknown);
+});
+
+test('a fall to a lingering status says the fact and the herb/guard counter, never a bare 막기',()=>{
+  const s=act2('summer','눈부신 정오');
+  for(const [kind,w] of [['ember','화상'],['poison','독'],['hex','저주']]){
+    const r=runRecap(s,[],{known:true,felled:{kind}});
+    assert.equal(r.hint.fact,w+' 피해로 쓰러짐');assert.match(r.hint.answer,/^약초로 해독/);assert.doesNotMatch(r.hint.answer,/이 안 남음/);
+  }
 });

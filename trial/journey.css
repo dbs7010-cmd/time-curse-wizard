@@ -1510,3 +1510,5 @@ body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell{flex:
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-tell .tell-hint{display:none!important}
 body[data-mode="journey"][data-scene="battle"] .skill-grid .skill-cell{height:66px!important;max-height:66px!important}
 body[data-mode="journey"] #turn-log .prose-tell .tell-tag .tell-last{font-size:9.5px;margin-top:2px}
+
+.recap-tip{margin:-2px 0 6px;padding:0 10px;font-size:12px;line-height:1.5;color:#cbbd9c}
