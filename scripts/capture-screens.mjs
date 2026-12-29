@@ -218,6 +218,20 @@ try{
     for(let i=0;i<10;i++){if(await q.locator('.ending-mark').count())break;const go=q.locator('#ending-next');if(!(await go.count()))break;await go.click();await q.waitForTimeout(700);await go.click().catch(()=>{});await q.waitForTimeout(500);}
     tower.record=await q.evaluate(()=>document.querySelector('.ending-record')?.textContent||'');tower.ending=await q.evaluate(()=>trialInspection.state()?.ending);
     await shot(q,'75-ending-stay','tower ending, last page');report.tower=tower;await cq.close();}catch(e){report.errors.push('tower '+String(e));}
+  // 2026-12-29 20:17 (user): the rewind broken by two light blows (spellblade) and by one heavy blow (mage), on screen.
+  for(const [talent,seed,name] of [['spellblade',3,'76-rewind-two-blows'],['mage',2,'77-rewind-heavy-blow']]){
+    try{const {page:q,context:cq}=await open(63);
+      const info=await q.evaluate(async([talent,seed])=>{const C=await import('../src/content.js'),E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
+        let s=E.newRun(seed,talent,2,2);for(let n=0;n<1500&&!['threshold','death'].includes(s.scene);n++)s=E.step(s,choosePolicy(s,2,{rerolls:'free',revive:false})).state;
+        if(s.scene!=='threshold')return {err:'no gate '+s.scene};s=E.step(s,{type:'ascend'}).state;
+        s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=C.ENEMIES.final.phaseTwo.findIndex(m=>m.bloom);s.battle.telegraphed=true;
+        localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'final'}));return {need:Math.ceil(s.battle.maxHp*E.BOSS_ACTS.bloomBlow),skill:E.primarySkill(s),hp:s.battle.hp};},[talent,seed]);
+      await resume(q);await q.waitForTimeout(400);
+      await perform(q,{type:'battle',id:info.skill});await ready(q).catch(()=>{});await q.waitForTimeout(1100);
+      info.log=await q.evaluate(()=>[...document.querySelectorAll('#turn-log .prose-line')].map(e=>e.textContent).join(' | '));
+      info.hpAfter=await q.evaluate(()=>trialInspection.state()?.battle?.hp);
+      (report.rewindBreak??={})[talent]=info;await shot(q,name,'rewind broken: '+talent);await cq.close();}catch(e){report.errors.push('rewind '+talent+' '+String(e));}
+  }
   // 2026-12-29 (HQ 16:49): a burn on the hero shows on the hero (motion on, so the motes draw).
   try{const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:2,isMobile:true,hasTouch:true});await ctx.addInitScript('globalThis.process??={env:{}};');
     const q=await ctx.newPage();await q.goto(PLAY,{waitUntil:'networkidle'});await ready(q);

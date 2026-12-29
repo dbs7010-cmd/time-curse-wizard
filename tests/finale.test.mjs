@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, validRun, enemyStats, intent } from '../src/engine.js';
+import { newRun, step, validRun, enemyStats, intent, primarySkill, BOSS_ACTS } from '../src/engine.js';
 import { ENEMIES } from '../src/content.js';
 import { choosePolicy } from './policy.mjs';
 import { encodeSpringSave, decodeSpringSave } from '../trial/journey.js';
@@ -99,4 +99,25 @@ test('the demon\'s second act rewinds time unless it is broken by two blows or o
   const left=step(structuredClone(base),{type:'battle',id:'guard'});
   assert.ok(left.events.some(e=>e.type==='enemyHeal'),'left alone, time rewinds');
   assert.ok(left.state.battle.hp<=Math.floor(left.state.battle.maxHp*.35),'but never back over the act line');
+});
+
+// 2026-12-29 20:17 (user): prove each way of breaking the rewind on the real engine, and that a shield-soaked blow does not count.
+function atMask(talent){const mask=ENEMIES.final.phaseTwo.findIndex(m=>m.bloom),s=step(atThreshold(talent),{type:'ascend'}).state;
+  s.battle.hp=Math.floor(s.battle.maxHp*.25);s.battle.enemyShield=0;s.battle.index=mask;s.battle.telegraphed=true;return s;}
+const enemyHits=r=>r.events.filter(e=>e.type==='hit'&&e.target==='enemy');
+const broke=r=>r.events.some(e=>e.type==='habit'&&e.ok)&&!r.events.some(e=>e.type==='enemyHeal');
+test('two light blows break the rewind (spellblade, each blow under the heavy line)',()=>{
+  const s=atMask('spellblade'),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+  assert.ok(hits.length>=2&&hits.every(h=>h.amount>0&&h.amount<need),JSON.stringify(hits.map(h=>h.amount)));
+  assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
+});
+test('one heavy blow breaks the rewind (mage, a single hit over the heavy line)',()=>{
+  const s=atMask('mage'),need=s.battle.maxHp*BOSS_ACTS.bloomBlow,r=step(structuredClone(s),{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+  assert.equal(hits.length,1);assert.ok(hits[0].amount>=need,hits[0].amount+' < '+need);
+  assert.ok(broke(r));assert.equal(r.state.battle.log.at(-1),'되감기가 끊겼다 · 회복 막음');
+});
+test('blows soaked by a shield are not hits: the rewind goes on',()=>{
+  for(const t of ['spellblade','mage']){const s=atMask(t);s.battle.enemyShield=9999;
+    const r=step(s,{type:'battle',id:primarySkill(s)}),hits=enemyHits(r);
+    assert.ok(hits.length&&hits.every(h=>h.amount===0&&h.absorbed>0));assert.ok(!broke(r));assert.ok(r.events.some(e=>e.type==='enemyHeal'),t);}
 });
