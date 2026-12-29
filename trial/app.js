@@ -398,7 +398,7 @@ function renderLog(lines){
     // what answers it (막기, 끊기, 뚫기 …). No numbers: the prose still says how it looks.
     if(shown){const move=intent(state),tag=tellTag(move,state.battle.enemyShield);
       const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
-      if(lastFall&&lastFall.enemyId===state.battle.enemyId&&lastFall.move===move.name){tell.dataset.lastFall='true';tell.append(h('span','tell-last','지난번'));}
+      if(lastFall&&lastFall.enemyId===state.battle.enemyId&&lastFall.move===move.name){tell.dataset.lastFall='true';badge.append(h('small','tell-last','지난번'));}
       // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
       if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
       else{tell.dataset.plain='true';tell.append(h('span','tell',shown));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown);}
