@@ -272,6 +272,7 @@ function applyShard(state,id,events){
 }
 // The journey opens with one shard picked from three. The three are fixed by the run's id (not its
 // random stream), so offering them changes nothing else about the run and a reload shows the same three.
+export const INERT_AT_START={alchemist:['reagentArt'],necromancer:['corpseLord']};
 export function startShardOffers(state){
   if(state.scene!=='story'||state.stage!==0||state.node!==0||state.shards)return [];
   let seed=7;for(const ch of String(state.id))seed=(seed*31+ch.charCodeAt(0))>>>0;
@@ -419,7 +420,10 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
   // teaches a passive, a pedlar sells gear for silver. All three feed the build.
   // 시간의 조각: two ability shards (the talent's own first) and one battle shard.
   if(kind==='shard'){
-    const {levels,battles}=shardPool(state),own=pathAbility(state),path=levels.filter(id=>shardAbility(id)===own),mine=path.length?path:levels.filter(id=>SPELLS[shardAbility(id)]?.talent===state.talent),out=[];
+    // 2026-12-29 (민건님 21:20: 합리적 선택 몇 번에 허무하게 지면 안 됨): the opening pick offers no ability that the
+    // starting kit cannot use yet (the alchemist's 시약 needs a blast skill first). It comes later like any other.
+    const opening=state.stage===0&&state.node===0&&!state.shards,inert=opening?(INERT_AT_START[state.talent]||[]):[];
+    const pool0=shardPool(state),levels=pool0.levels.filter(id=>!inert.includes(shardAbility(id))),battles=pool0.battles,own=pathAbility(state),path=levels.filter(id=>shardAbility(id)===own),mine=path.length?path:levels.filter(id=>SPELLS[shardAbility(id)]?.talent===state.talent),out=[];
     const draw=list=>{const left=list.filter(id=>!out.includes(id)&&rewardInfo(state,id));if(left.length)out.push(left[Math.floor(random(state)*left.length)]);};
     draw(mine.length?mine:levels);draw(levels);draw(battles.length?battles:levels);
     return out;

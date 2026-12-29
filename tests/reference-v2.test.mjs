@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {newRun,step,intent,actionAvailability,knownSpells,currentNode,validRun,normalizeRun,enemyStats,primarySkill} from '../src/engine.js';
 import {CHAPTERS} from '../src/content.js';
-import {learnSkill} from '../src/combat-skills.js';
+import {learnSkill,chargeLimit} from '../src/combat-skills.js';
 import {SKILLS,skillPool} from '../src/skills.js';
 import {encodeSpringSave,decodeSpringSave} from '../trial/journey.js';
 import {maxUses,guardCapacity,normalizeResources} from '../src/resources.js';
@@ -57,7 +57,7 @@ test('a seven-level capacitor can legally retain more than six charges after its
   for(let n=0;n<7;n++)learnSkill(s,'capacitor');
   for(let n=0;n<9;n++)s=step(s,{type:'battle',id:'guard'}).state;
   assert.equal(s.battle.charges,9);assert.ok(validRun(s));assert.deepEqual(normalizeRun(JSON.parse(JSON.stringify(s))),s);
-  const forged=structuredClone(s);forged.battle.charges=11;assert.equal(validRun(forged),false);
+  const forged=structuredClone(s);forged.battle.charges=chargeLimit(s)+1;assert.equal(validRun(forged),false);
 });
 
 test('late legacy battles retain their health proportion when enemy growth changes, exactly once',()=>{
