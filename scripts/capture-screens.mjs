@@ -195,7 +195,7 @@ try{
       s.node=E.chapter(s).nodes.findIndex(n=>n.enemy==='summer');s.battle.enemyId='summer';s.battle.elite=false;s.battle.maxHp=E.enemyStats(s).maxHp;s.battle.hp=Math.floor(s.battle.maxHp*.42);s.battle.enemyShield=0;s.battle.telegraphed=true;
       s.battle.index=C.ENEMIES.summer.phaseTwo.findIndex(m=>m.tag);s.revives=9;s.supplies.guard=9;let ok=0;
       for(let hp=1;hp<300;hp++){const t=structuredClone(s);t.player.hp=hp;const g=E.step(structuredClone(t),{type:'battle',id:'guard'}),a=E.step(structuredClone(t),{type:'battle',id:E.primarySkill(t)});
-        if(!g.state.battle?.fallen&&a.state.battle?.fallen){s.player.hp=hp;ok=hp;break;}}
+        const fell=r=>r.events.some(e=>e.type==='felled'&&e.kind==='blow');if(!fell(g)&&fell(a)){s.player.hp=hp;ok=hp;break;}}
       localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:'summer'}));return ok;});
     await resume(q);await q.waitForTimeout(500);report.danger={hp:found,tag:await q.evaluate(()=>document.querySelector('#turn-log .tell-danger')?.textContent||'')};
     await shot(q,'70-danger','danger word on the move tag');await cq.close();}catch(e){report.errors.push('danger '+String(e));}

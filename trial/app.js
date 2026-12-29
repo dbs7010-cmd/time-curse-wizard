@@ -864,7 +864,7 @@ function compactResult(events,id,move,striking=true){
 // Which statuses grew this turn, for the words that float over the target (talent-fx.js).
 function dangerOf(state){
   const b=state.battle;if(!b||b.fallen||state.scene!=='battle')return '';
-  const fell=act=>{try{if(actionAvailability(state,act.id))return null;const r=step(structuredClone(state),act);const f=r.events.find(e=>e.type==='felled');return Boolean(f&&f.kind==='blow'&&r.state.battle?.fallen);}catch{return null;}};
+  const fell=act=>{try{if(actionAvailability(state,act.id))return null;const r=step(structuredClone(state),act);const f=r.events.find(e=>e.type==='felled');return Boolean(f&&f.kind==='blow');}catch{return null;}};
   if(fell({type:'battle',id:'guard'}))return 'guard';
   return fell({type:'battle',id:primarySkill(state)})?'open':'';
 }
