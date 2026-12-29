@@ -1533,11 +1533,14 @@ body[data-mode="journey"][data-scene="finale"] #tabbar{display:none!important}
 body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="threshold"],[data-scene="finale"],[data-scene="chapter"]) .commands{background:radial-gradient(120% 60% at 50% 0%,#3d311f55,transparent 64%),linear-gradient(180deg,#1d1a14,#12100c)!important;border-top:1px solid #c9a65a73!important;box-shadow:0 -12px 26px #000a,inset 0 1px 0 #f3e2b812!important}
 body[data-mode="journey"] .tabbar{background:linear-gradient(#1b1813,#100e0b)!important;border-top:1px solid #c9a65a59!important}
 body[data-mode="journey"][data-overlay="true"] #action-panel{background:linear-gradient(180deg,#2a2419f2,#18150ff5)!important;border-color:#c9a65a73!important}
-body[data-mode="journey"] :is(.story-prose-box,.threshold-prose,.story-scene>.story-prose,.ending-view .prologue-body,.run-recap){background:linear-gradient(180deg,#2c271cf2,#1e1a13f2)!important;border:1px solid #c9a65a4d!important;border-radius:14px!important;box-shadow:inset 0 1px 0 #f3e2b81a,inset 0 0 22px #00000052,0 4px 14px #00000059!important;padding:12px 14px!important}
+body[data-mode="journey"] :is(.story-prose-box,.threshold-prose,.story-scene>.story-prose,.ending-view .prologue-body,.run-recap){background:linear-gradient(180deg,#2c271cf2,#1e1a13f2)!important;border:1px solid #c9a65a4d!important;border-radius:14px!important;box-shadow:inset 0 1px 0 #f3e2b81a,inset 0 0 22px #00000052,0 4px 14px #00000059!important;padding:9px 12px!important}
 body[data-mode="journey"] .story-prose-box{-webkit-mask-image:none!important;mask-image:none!important;margin-bottom:10px}
-body[data-mode="journey"] :is(.story-prose-box,.threshold-prose,.story-scene>.story-prose) :is(p,.story-prose),body[data-mode="journey"] .story-scene>.story-prose{color:#ebe1c8!important;line-height:1.68!important}
-body[data-mode="journey"] .threshold-prose p{margin:0 0 8px;font-size:14px}body[data-mode="journey"] .threshold-prose p:last-child{margin-bottom:0}
-body[data-mode="journey"] .threshold-prose{margin:0 0 14px}
+body[data-mode="journey"] :is(.story-prose-box,.threshold-prose,.story-scene>.story-prose) :is(p,.story-prose),body[data-mode="journey"] .story-scene>.story-prose{color:#ebe1c8!important;line-height:1.58!important;font-size:13.5px!important}
+body[data-mode="journey"] .story-prose-box .story-prose{margin:0 0 5px!important}body[data-mode="journey"] .story-prose-box .story-prose:last-child{margin-bottom:0!important}
+body[data-mode="journey"] .threshold-prose p{margin:0 0 5px}body[data-mode="journey"] .threshold-prose p:last-child{margin-bottom:0}
+body[data-mode="journey"] .threshold-prose{margin:0 0 10px}
+body[data-mode="journey"]:is([data-scene="story"],[data-scene="outcome"],[data-scene="threshold"]) .story-scene>h2{margin:2px 0 8px!important;font-size:19px!important}
+body[data-mode="journey"] .story-scene>h2::after{margin-top:5px!important}
 body[data-mode="journey"] .ending-view .prologue-text{color:#efe4c8!important;font-size:16.5px!important;line-height:1.75!important}
 body[data-mode="journey"] .run-recap{margin:6px auto 16px!important}
 body[data-mode="journey"] .story-scene>h2{color:#f2e4bf}
@@ -1545,4 +1548,5 @@ body[data-mode="journey"] .story-scene>h2::after{content:'';display:block;width:
 body[data-mode="journey"] :is(.story-scene,.ending-view)>.eyebrow{color:#d1b06a;letter-spacing:.06em}
 body[data-mode="journey"] .story-choice{background:linear-gradient(180deg,#2b251a,#1d1912)!important;border:1px solid #c9a65a5e!important;border-left:3px solid #c9a65a!important;border-radius:10px!important;box-shadow:0 2px 0 #0a0907,inset 0 1px 0 #f3e2b812!important;color:#efe4c8}
 body[data-mode="journey"] .story-choice:active{background:linear-gradient(180deg,#3a3122,#2a2418)!important}
-body[data-mode="journey"] dialog#details{inset:12px 0 calc(72px + env(safe-area-inset-bottom)) 0;margin:auto;max-height:calc(var(--app-h,100dvh) - 96px - env(safe-area-inset-bottom))}
+body[data-mode="journey"] dialog#details{inset:8px 0 calc(66px + env(safe-area-inset-bottom)) 0;margin:auto;max-height:calc(var(--app-h,100dvh) - 82px - env(safe-area-inset-bottom))}
+body[data-mode="journey"] #details .pi-links{position:sticky;bottom:-1px;z-index:2;margin-top:10px;padding:8px 0 2px;background:linear-gradient(#1f1a1300,#1f1a13 30%)}
