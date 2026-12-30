@@ -190,3 +190,7 @@ body[data-growth="true"] .ds-pr-plus,body[data-growth="true"] .ds-pr-eq{color:va
 body[data-growth="true"] .ds-pr-name{flex:1;min-width:0;font-size:13.5px;color:var(--ds-gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-growth="true"] .ds-pr-state{flex:none;font-size:12px;color:var(--ds-gold2);font-weight:700}
 body[data-growth="true"] .ds-pr:not(.on):not(.ready) .ds-pr-name{color:var(--ds-ink)}
+/* round 4 capture: enemy status names at 12px; every button of the lower panel 44px tall; the partner chip under the card text */
+body[data-mode="journey"][data-growth="true"] .enemy-status .status-item .st-name{font-size:12px!important}
+body[data-growth="true"] #action-panel button{min-height:44px}
+body[data-growth="true"] .reward-option.ds-card .ds-pair{margin-top:auto!important}

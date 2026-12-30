@@ -702,7 +702,7 @@ function renderConclusion(panel){
         if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next));}
         else{const lines=growthLines(state,id,data);if(lines.length){const box=h('span','card-lines');for(const l of lines)box.append(h('small','card-line',l));copy.append(box);}}}
       const art=state.growth===1?skillArt(rewardArtId(id,data),icon(data.icon),'reward-art ds-tile'):gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art');
-      choice.append(h('small','reward-rarity',top),art,copy);offers.append(choice);
+      choice.append(h('small','reward-rarity',top),art,copy);{const pr=choice.querySelector(':scope > .ds-pair');if(pr)choice.append(pr);}offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
     {const tags=[...offers.querySelectorAll('.reward-rarity')];if(state.growth!==1&&tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','특성','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
@@ -727,7 +727,7 @@ function renderConclusion(panel){
     const more=h('div','reward-more'),mode=refreshMode(state,profile),free=mode!=='gems';
     const extra=(symbol,title,sub,cls,onTap)=>{const b=button('','reward-extra '+cls,onTap);b.append(icon(symbol),h('strong','',title),h('small','',sub));b.disabled=busy;return b;};
     const freeLeft=Math.max(0,state.reward.rerolls??0);
-    const reroll=extra('clock','새로고침',mode==='pass'?'여행권 · 무료':free?'무료 '+freeLeft+'회':(state.growth===1?'무료 0회 · ':'')+'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
+    const reroll=extra('clock','새로고침',mode==='pass'?'여행권 · 무료':free?'무료 '+freeLeft+'회':'보석 '+GEM_COSTS.refresh,free?'reward-reroll':'reward-reroll gem-refresh',()=>requestReroll());reroll.id='reroll-reward';
     if(!free){reroll.title='보석 새로고침 · 가진 기술 강화 더 자주, 최소 하나';reroll.setAttribute('aria-label','보석 '+GEM_COSTS.refresh+'개로 새로고침, 보유 '+profile.gems+'개. 가진 기술 강화 더 자주, 최소 하나');}
     // No stat pick here: growth comes from levels, rewards are about rules.
     // Skipping the pick gives maximum health instead.
@@ -889,7 +889,7 @@ function growthCategory(run,id,data){
   return SKILLS[k].talent==='common'?'공통 기술':'직업 기술';
 }
 function growthLines(run,id,data){
-  if(data.type==='merge')return data.pair?[data.text]:[];
+  if(data.type==='merge')return data.pair?[data.short||data.text]:[];
   if(EQUIPMENT[id]){const out=Object.entries(itemStats(EQUIPMENT[id])).map(([k,n])=>statLine(k,n));out.push(SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next);return out;}
   if(data.type==='stat'||data.type==='shard'||data.type==='corpse')return [data.brief||data.text||''].filter(Boolean);
   if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||''),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}

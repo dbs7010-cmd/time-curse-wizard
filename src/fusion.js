@@ -161,7 +161,7 @@ export function mergeInfo(state,id){
   const rid=id.slice(6),r=RECIPES[rid];if(!r)return null;
   const rank=fusedRank(state,rid),fused=rank!==undefined;
   if(r.kind==='pair'){if(fused||!recipeReady(state,rid))return null;const a=SKILLS[r.trait],b=SKILLS[r.partner];
-    return {type:'merge',kind:'합성',pair:true,rarity:'레전더리',icon:a?.icon||'star',artSkill:r.trait,recipe:rid,rank:0,title:r.name,text:r.text,brief:a.name+' Lv7 + '+b.name+' Lv7',from:a.name,trait:b.name};}
+    return {type:'merge',kind:'합성',pair:true,rarity:'레전더리',icon:a?.icon||'star',artSkill:r.trait,recipe:rid,rank:0,title:r.name,text:r.text,short:COMBOS[r.combo]?.short||r.text,brief:a.name+' + '+b.name,from:a.name,trait:b.name};}
   if(fused?rank>=ENHANCE_MAX:!recipeReady(state,rid))return null;
   const from=r.kind==='guard'?'방어':(SKILLS[r.skill]?.name||''),trait=SKILLS[r.trait]?.name||'';
   const g=fused?Math.min(ENHANCE_MAX-rank,[1,2,3].includes(state.reward?.grades?.[id])?state.reward.grades[id]:1):0,to=(rank||0)+g;
