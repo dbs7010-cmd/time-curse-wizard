@@ -55,7 +55,7 @@ function obstacleNode(state){
   const barrier=hasBarrier(state),shield={routeWay:'shield',label:'방어로 물살을 막으며 다가간다',tip:barrier?'방어 '+ROUTE_COST.shieldGuard+'회 · 지금 '+guards:'막는 방어 없음',locked:!barrier?'막는 방어 없음':guards<ROUTE_COST.shieldGuard?'방어 부족':'',
     result:'장막을 앞으로 펼쳐 물살을 가른다. 수문지기의 손을 붙잡아 둑 위로 끌어올렸다.'};
   return {type:'story',route:'obstacle',location:'무너진 수문',title:'물살 속의 수문지기',background:'forest',scene:'scene-summer-event',routeScene:'sluice',
-    text:['물레 옆 수문이 무너져 물이 쏟아진다. 물레 축에 매달린 수문지기가 외친다. “젊은이! 물살이 세서 못 나가겠네!”'],
+    text:['무너진 수문으로 물이 쏟아진다. 물레 축에 매달린 수문지기가 소리친다. “물살이 세서 못 나가겠네!”'],
     choices:ordered(state,'sluice',[shield,
       {routeWay:'wade',label:'맨몸으로 뛰어든다',tip:'체력 '+Math.round(hp*ROUTE_COST.wadeHp),result:'차가운 물에 뛰어든다. 몇 번 떠밀린 끝에 수문지기의 팔을 붙잡았다.'},
       {routeWay:'cross',label:'부서진 들보를 건너간다',tip:'소모 없음',result:'들보를 밟고 수문을 건넌다. 뒤에서 외치는 소리가 물소리에 묻힌다.'}])};

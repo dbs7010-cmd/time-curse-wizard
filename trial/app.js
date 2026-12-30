@@ -584,7 +584,7 @@ const STAT_ICON={power:'sword',armor:'shield',crit:'spark',evade:'wind',maxHp:'h
 function statChip(k,n,cls='ds-chip'){const c=h('span',cls);c.append(icon(STAT_ICON[k]||'spark'),h('strong','','+'+n+(['crit','evade'].includes(k)?'%':'')));c.setAttribute('aria-label',statLine(k,n));c.title=statLine(k,n);return c;}
 function sideChip(sym,text,cls){const c=h('span','ds-chip '+cls);c.append(icon(sym),h('span','',text));return c;}
 function renderFateOpening(panel,list){
-  const view=h('section','conclusion opening-basic opening-fate ds-fate');view.append(h('h2','','시간의 흔적'),h('span','eyebrow','하나 고르기 · 길게 눌러 자세히'));
+  const view=h('section','conclusion opening-basic opening-fate ds-fate');view.append(h('h2','','시간의 흔적'),h('span','eyebrow','하나 고르기'));
   const offers=h('div','reward-options ds-cards');offers.dataset.count=list.length;
   list.forEach((id,index)=>{
     const key=id.slice(5),f=fateInfo(state,key);

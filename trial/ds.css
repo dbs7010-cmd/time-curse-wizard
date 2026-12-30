@@ -162,3 +162,6 @@ body[data-growth="true"] .trial-mark *{font-size:12px!important}
 body[data-growth="true"] .reward-options[data-count] .reward-option.ds-card .ds-tile,body[data-growth="true"] #action-panel .reward-option.ds-card .reward-art.ds-tile{width:var(--ds-tile)!important;height:var(--ds-tile)!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;flex:none!important;margin:0!important}
 body[data-mode="journey"][data-growth="true"] #player-status .slot-dock .slot-cell .slot{width:var(--ds-tile)!important;height:var(--ds-tile)!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;flex:none!important}
 body[data-mode="journey"][data-growth="true"] #player-status .slot-dock .slot-cell{height:auto!important;max-height:none!important}
+/* round 3: the 정보 sheet scrolls as one column; the links sit after the traits, never over them */
+body[data-growth="true"] .ds-info{overscroll-behavior:contain}
+body[data-growth="true"] #details .ds-info .ds-links,body[data-growth="true"] .ds-info .ds-links{position:static!important;inset:auto!important;transform:none!important;background:none!important;flex:none}
