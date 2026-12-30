@@ -24,7 +24,10 @@ jobs:
       # 2026-12-30 (성장 루프): a branch whose name holds "growth" captures a new run tapped through (흔적 · 보상 · 공명).
       - if: contains(github.ref_name, 'growth')
         run: for vp in 360x640 390x844; do VIEWPORT=$vp OUT=screens/growth-$vp node scripts/capture-growth.mjs || true; done
-      - if: ${{ !contains(github.ref_name, 'routes-only') && !contains(github.ref_name, 'growth-only') }}
+      # 2026-12-30 (ROOT 19:17 시안 통합): a branch whose name holds "dsplay" taps one run through in the shared design, with video.
+      - if: contains(github.ref_name, 'dsplay')
+        run: for vp in 360x640 390x844; do VIEWPORT=$vp OUT=screens/ds-$vp node scripts/capture-ds.mjs || true; done
+      - if: ${{ !contains(github.ref_name, 'routes-only') && !contains(github.ref_name, 'growth-only') && !contains(github.ref_name, 'dsplay-only') }}
         run: |
           for vp in ${VIEWPORTS:-390x844}; do VIEWPORT=$vp OUT=screens/$vp node scripts/capture-screens.mjs || true; done
           for look in $LOOKS; do VIEWPORT=390x844 LOOK=$look OUT=screens/look-$look node scripts/capture-screens.mjs || true; done

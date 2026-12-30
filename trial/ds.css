@@ -1,0 +1,141 @@
+/* 2026-12-30 ROOT 19:17 시안 통합 (design/ui-mock-20261230, 4b7cfc9): one design system for a growth run.
+   One square tile everywhere a skill, trait or item is shown (52px at 360 wide, 56px from 385);
+   labels and numbers only, key labels 12px or more, every control at least 44px tall; long text on a long press. */
+body[data-growth="true"]{--ds-tile:52px;--ds-panel:#1b1610;--ds-panel2:#241d14;--ds-line:#3b3020;--ds-ink:#efe5cc;--ds-muted:#b3a386;--ds-gold:#d8b35a;--ds-gold2:#f0d58c;--ds-good:#9fd18b;--ds-bad:#e79a86}
+@media (min-width:385px){body[data-growth="true"]{--ds-tile:56px}}
+
+/* the square */
+body[data-growth="true"] .ds-tile{display:block;position:relative;flex:none;width:var(--ds-tile)!important;height:var(--ds-tile)!important;border-radius:8px!important;border:2px solid #b9a77a;background:#0c0a07;overflow:visible;box-sizing:border-box;padding:0!important;margin:0!important}
+body[data-growth="true"] .ds-tile>img,body[data-growth="true"] img.ds-tile{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+body[data-growth="true"] img.ds-tile{object-fit:cover}
+body[data-growth="true"] .ds-tile>svg{width:60%;height:60%;margin:20%;color:var(--ds-gold2)}
+body[data-growth="true"] .ds-tile.empty{border:1.5px dashed #5a4b33;background:transparent}
+body[data-growth="true"] .ds-badge{position:absolute;left:-2px;top:-2px;z-index:3;font-size:11px;line-height:15px;padding:0 4px;border-radius:6px 0 6px 0;background:var(--ds-gold);color:#221a0c;font-weight:800;letter-spacing:-.2px;pointer-events:none}
+body[data-growth="true"] .ds-lv-n{position:absolute;right:-2px;bottom:-2px;z-index:3;font-size:11px;line-height:15px;padding:0 4px;border-radius:6px 0 6px 0;background:#000c;color:var(--ds-gold2);font-weight:700}
+
+/* chips: icon + number */
+body[data-growth="true"] .ds-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;font-size:12px;line-height:16px;min-height:22px;padding:2px 7px;border-radius:11px;background:#2a2217;color:var(--ds-ink);text-align:center;font-weight:600;box-sizing:border-box}
+body[data-growth="true"] .ds-chip svg{width:13px;height:13px;flex:none}
+body[data-growth="true"] .ds-chip strong{font-size:13px;font-variant-numeric:tabular-nums}
+body[data-growth="true"] .ds-chip.good{color:var(--ds-good);background:#1f2a1a}
+body[data-growth="true"] .ds-chip.bad{color:var(--ds-bad);background:#2d1d18}
+body[data-growth="true"] .ds-stats{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+
+/* the middle window (흔적, 보상): dark panel, cards of one size; the painting shows around it */
+body[data-growth="true"] .conclusion.ds-fate,body[data-growth="true"] .conclusion.ds-reward{background:#16120cf0!important;border:1px solid var(--ds-line)!important;border-radius:14px!important;box-shadow:0 10px 30px #0009!important;color:var(--ds-ink)!important;padding:12px 10px 10px!important;height:auto!important;max-height:none!important;margin-block:auto!important}
+body[data-growth="true"] .conclusion.ds-fate h2,body[data-growth="true"] .conclusion.ds-reward h2{font-size:17px!important;color:var(--ds-ink)!important;text-align:center;margin:0 0 4px!important}
+body[data-growth="true"] .conclusion.ds-fate .eyebrow{display:block;text-align:center;font-size:12px!important;color:var(--ds-muted)!important;margin:0 0 10px!important;letter-spacing:0}
+body[data-growth="true"] .ds-cards,body[data-growth="true"] .ds-reward .reward-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+body[data-growth="true"] .ds-reward .reward-options[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body[data-growth="true"] .reward-option.ds-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:10px 5px 9px!important;min-height:44px!important;height:auto!important;max-height:none!important;background:var(--ds-panel2)!important;border:1.5px solid var(--ds-line)!important;border-radius:12px!important;color:var(--ds-ink)!important;box-shadow:none!important;transform:none!important;text-align:center!important;overflow:visible!important}
+body[data-growth="true"] .reward-option.ds-card::before,body[data-growth="true"] .reward-option.ds-card::after{display:none!important}
+body[data-growth="true"] .reward-option.ds-card:not(:disabled):active{border-color:var(--ds-gold)!important;background:#2d2418!important}
+body[data-growth="true"] .reward-option.ds-card[aria-pressed="true"]{border-color:var(--ds-gold)!important}
+body[data-growth="true"] .ds-card .ds-name,body[data-growth="true"] .ds-card strong:not(.ds-chip strong){font-size:13.5px!important;line-height:17px;color:var(--ds-ink)!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body[data-growth="true"] .ds-card>span:not(.ds-tile){display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;min-width:0}
+body[data-growth="true"] .ds-card .reward-rarity{position:static!important;transform:none!important;display:block!important;font-size:12px!important;line-height:15px;color:var(--ds-muted)!important;font-weight:600;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+body[data-growth="true"] .ds-card .reward-rarity::before,body[data-growth="true"] .ds-card .reward-rarity::after{display:none!important}
+body[data-growth="true"] .ds-card[data-grade="2"] .ds-tile{border-color:#6fa6e4}
+body[data-growth="true"] .ds-card[data-grade="3"] .ds-tile,body[data-growth="true"] .ds-card[data-grade="5"] .ds-tile{border-color:#e3b852;box-shadow:0 0 10px #e3b85255}
+body[data-growth="true"] .ds-card .card-lines{display:flex!important;flex-direction:column;align-items:center;gap:3px;width:100%}
+body[data-growth="true"] .reward-option.ds-card .card-line{display:block;font-size:12px!important;line-height:15px;color:#d9cba8!important;opacity:1!important;font-weight:500!important;white-space:normal;text-align:center}
+body[data-growth="true"] .reward-option.ds-card .card-line:first-child{color:var(--ds-ink)!important;font-weight:700!important}
+body[data-growth="true"] .ds-card .ds-lv{font-size:12px;line-height:15px;color:var(--ds-gold2)}
+body[data-growth="true"] .ds-card .combo-mark{position:static!important;font-size:11.5px!important;line-height:15px;padding:1px 6px!important;border-radius:6px;background:#3b2f17!important;color:var(--ds-gold2)!important;border:0!important;transform:none!important}
+body[data-growth="true"] .ds-card .merge-from{font-size:12px!important;color:var(--ds-gold2)!important}
+body[data-growth="true"] .ds-fate .ds-card .ds-tile{border-color:var(--ds-gold)}
+body[data-growth="true"] .ds-fate .ds-card .fate-art img{object-fit:contain;padding:4px;box-sizing:border-box}
+body[data-growth="true"] .ds-fate .ds-card .fate-art{background:#120e09}
+/* refresh and skip: two 44px buttons, same look */
+body[data-growth="true"] .ds-fate .reward-more,body[data-growth="true"] .ds-reward .reward-more{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px!important;margin-top:10px!important}
+body[data-growth="true"] .ds-fate .reward-extra,body[data-growth="true"] .ds-reward .reward-extra{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:44px!important;height:44px!important;padding:0 8px!important;border-radius:10px!important;border:1px solid var(--ds-line)!important;background:var(--ds-panel2)!important;color:var(--ds-ink)!important;box-shadow:none!important}
+body[data-growth="true"] .ds-fate .reward-reroll,body[data-growth="true"] .ds-reward .reward-reroll{border-color:var(--ds-gold)!important;color:var(--ds-gold2)!important}
+body[data-growth="true"] .ds-fate .reward-extra strong,body[data-growth="true"] .ds-reward .reward-extra strong{font-size:13.5px!important;color:inherit!important}
+body[data-growth="true"] .ds-fate .reward-extra small,body[data-growth="true"] .ds-reward .reward-extra small{font-size:12px!important;color:var(--ds-muted)!important;white-space:nowrap}
+body[data-growth="true"] .ds-fate .reward-extra svg,body[data-growth="true"] .ds-reward .reward-extra svg{width:17px!important;height:17px!important;flex:none}
+body[data-growth="true"] .ds-fate .reward-extra:disabled,body[data-growth="true"] .ds-reward .reward-extra:disabled{opacity:.5}
+
+/* the dock under the window: the same five squares */
+body[data-growth="true"] .slot-dock .slot-skills{display:flex!important;justify-content:space-between!important;gap:0!important}
+body[data-growth="true"] .slot-dock .slot-cell{width:calc(var(--ds-tile) + 10px)!important;display:flex!important;flex-direction:column;align-items:center;gap:3px}
+body[data-growth="true"] .slot-dock .slot{position:relative;width:var(--ds-tile)!important;height:var(--ds-tile)!important;border-radius:8px!important;aspect-ratio:1/1;overflow:visible!important;box-sizing:border-box}
+body[data-growth="true"] .slot-dock .slot .slot-art{width:100%;height:100%;object-fit:cover;border-radius:6px}
+body[data-growth="true"] .slot-dock .slot.empty{border:1.5px dashed #5a4b33!important;background:transparent!important}
+body[data-growth="true"] .slot-dock .slot-name{font-size:12px!important;line-height:15px!important;color:var(--ds-ink)!important;max-width:100%;margin:0!important}
+body[data-growth="true"] .slot-dock .slot-caption{display:none!important}
+
+/* battle: five equal squares with the name under, empty squares bare */
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:0!important;grid-template-columns:none!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .skill-cell{width:calc(var(--ds-tile) + 10px)!important;height:auto!important;max-height:none!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;padding:0!important;margin:0!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .skill-cell .skill{position:relative;width:var(--ds-tile)!important;height:var(--ds-tile)!important;min-height:44px!important;max-height:none!important;aspect-ratio:1/1!important;flex:none!important;padding:0!important;border-radius:8px!important;overflow:visible!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .skill .skill-emblem{width:100%!important;height:100%!important;object-fit:cover;border-radius:6px!important;margin:0!important;inset:0}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .skill-name{display:block!important;width:100%!important;height:15px!important;line-height:15px!important;font-size:12px!important;margin:0!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ds-ink)!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .empty-slot{width:var(--ds-tile)!important;height:var(--ds-tile)!important;min-height:0!important;margin:0 5px 18px!important;padding:0!important;border:1.5px dashed #5a4b33!important;border-radius:8px!important;background:transparent!important;box-sizing:border-box}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .skill-badge{font-size:11px!important;line-height:15px!important;min-width:0!important;padding:0 4px!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .basic-tag,body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .slot-role{display:none!important}
+/* the hero's bar: one row (health, then sand and herbs) */
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .ds-hero-row{display:flex;align-items:center;gap:6px;width:100%}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .ds-hero-row .health-line{flex:1 1 auto;min-width:0;margin:0!important}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .ds-hero-row .status-list{flex:none;display:flex!important;flex-wrap:nowrap!important;gap:4px!important;margin:0!important}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .hp-value{font-size:13px!important;font-weight:700;white-space:nowrap}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .status-item,body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .sand-chip,body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .herb-chip{font-size:12.5px!important;min-height:32px}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .herb-word{display:none!important}
+/* the enemy's next move: one chip on the painting; the prose is a tap away */
+body[data-growth="true"] #battle-painting .ds-intent{position:absolute;right:10px;top:78px;z-index:6;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border-radius:12px;background:#000000c4;border:1.5px solid #c56b4f;color:var(--ds-ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px #0008}
+body[data-growth="true"] #battle-painting .ds-intent svg{width:16px;height:16px;color:#ffb39e}
+body[data-growth="true"] #battle-painting .ds-intent .ds-intent-n{font-size:17px;color:#ffb39e;font-variant-numeric:tabular-nums}
+body[data-growth="true"] #battle-painting .ds-intent[data-answer="open"]{border-color:#79b35d}
+body[data-growth="true"] #battle-painting .ds-intent[data-answer="open"] svg{color:#b8e39d}
+body[data-growth="true"] #battle-painting .ds-intent[data-answer="break"]{border-color:#d8b35a}
+body[data-growth="true"] #battle-painting .ds-intent small{font-size:12px;font-weight:600;color:#ffc9b8;border-left:1px solid #fff3;padding-left:6px}
+body[data-growth="true"] #battle-painting .ds-intent:disabled{opacity:1}
+@media (max-height:700px){body[data-growth="true"] #battle-painting .ds-intent{top:70px}}
+
+/* 정보 */
+body[data-growth="true"] .ds-info{display:flex!important;flex-direction:column;gap:10px;color:var(--ds-ink)}
+body[data-growth="true"] .ds-who{display:flex;gap:10px;align-items:center}
+body[data-growth="true"] .ds-face{width:48px;height:48px;flex:none;border-radius:8px;border:1.5px solid var(--ds-gold);object-fit:cover;object-position:50% 15%;background:#0c0a07}
+body[data-growth="true"] .ds-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+body[data-growth="true"] .ds-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+body[data-growth="true"] .ds-lvl{color:var(--ds-gold2);font-weight:700;font-size:14px}
+body[data-growth="true"] .ds-omen{font-size:12px}
+body[data-growth="true"] .ds-bars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body[data-growth="true"] .ds-bar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ds-muted)}
+body[data-growth="true"] .ds-bar-top strong{font-size:13px;color:var(--ds-ink);font-variant-numeric:tabular-nums}
+body[data-growth="true"] .ds-track{height:7px;border-radius:4px;background:#2c2418;overflow:hidden;margin-top:3px}
+body[data-growth="true"] .ds-track i{display:block;height:100%;background:#79b35d}
+body[data-growth="true"] .ds-bar.sand .ds-track i{background:var(--ds-gold)}
+body[data-growth="true"] .ds-info .ds-stat4{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:6px!important;margin:0!important}
+body[data-growth="true"] .ds-info .ds-stat4 .pi-stat{display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:6px 0!important;border-radius:8px!important;background:var(--ds-panel2)!important;border:0!important;min-height:0!important}
+body[data-growth="true"] .ds-info .ds-stat4 .pi-stat svg{width:15px!important;height:15px!important}
+body[data-growth="true"] .ds-info .ds-stat4 .pi-stat strong{font-size:15px!important;line-height:19px}
+body[data-growth="true"] .ds-info .ds-stat4 .pi-stat span{font-size:12px!important;color:var(--ds-muted)!important}
+body[data-growth="true"] .ds-sec{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ds-muted);font-weight:600;margin:2px 0 -4px}
+body[data-growth="true"] .ds-slots{display:flex;justify-content:space-between}
+body[data-growth="true"] .ds-slot{width:calc(var(--ds-tile) + 8px);display:flex;flex-direction:column;align-items:center;gap:3px}
+body[data-growth="true"] .ds-slot-name{font-size:12px;line-height:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-growth="true"] .ds-traits{display:flex;flex-direction:column;gap:6px}
+body[data-growth="true"] .ds-tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;min-height:44px;text-align:left;background:var(--ds-panel2);border:1px solid transparent;border-radius:10px;padding:6px 8px 6px 6px;color:var(--ds-ink);font:inherit;box-sizing:border-box}
+body[data-growth="true"] .ds-tr.open{border-color:var(--ds-gold)}
+body[data-growth="true"] .ds-tr .ds-trait-art{width:44px!important;height:44px!important}
+body[data-growth="true"] .ds-tr-body{display:flex;flex-direction:column;min-width:0}
+body[data-growth="true"] .ds-tr-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+body[data-growth="true"] .ds-tr-head strong{font-size:14px}
+body[data-growth="true"] .ds-eff{font-size:12.5px;color:#e2d4b0}
+body[data-growth="true"] .ds-pips{display:flex;gap:2px;margin:4px 0 3px}
+body[data-growth="true"] .ds-pips i{width:10px;height:4px;border-radius:2px;background:#3b3020}
+body[data-growth="true"] .ds-pips i.f{background:var(--ds-gold)}
+body[data-growth="true"] .ds-next{display:block;font-size:12px;line-height:15px;color:var(--ds-muted)}
+body[data-growth="true"] .ds-knot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;line-height:16px;color:#d9cba8;margin-top:2px}
+body[data-growth="true"] .ds-knot.on{color:var(--ds-gold2)}
+body[data-growth="true"] .ds-knot-tag{background:#3b2f17;color:var(--ds-gold2);border-radius:5px;padding:0 5px;font-size:11.5px;font-weight:700}
+body[data-growth="true"] .ds-lvn{font-size:13px;color:var(--ds-gold2);font-weight:700;padding-top:2px}
+body[data-growth="true"] .ds-lvtab{display:none}
+body[data-growth="true"] .ds-tr.open .ds-lvtab{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid var(--ds-line)}
+body[data-growth="true"] .ds-lvrow{display:flex;gap:8px;font-size:12px;line-height:16px;color:var(--ds-muted)}
+body[data-growth="true"] .ds-lvrow b{flex:none;width:30px;color:var(--ds-ink)}
+body[data-growth="true"] .ds-lvrow.now,body[data-growth="true"] .ds-lvrow.now b{color:var(--ds-gold2)}
+body[data-growth="true"] .ds-knot-rule{color:var(--ds-gold2)}
+body[data-growth="true"] .ds-links{display:flex!important;justify-content:center;gap:16px;margin-top:2px!important}
+body[data-growth="true"] .ds-links .pi-link{display:inline-flex!important;align-items:center;gap:5px;min-height:44px!important;padding:0 8px!important;background:none!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;color:var(--ds-muted)!important}
+body[data-growth="true"] .ds-links .pi-link svg{width:14px;height:14px}

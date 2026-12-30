@@ -54,8 +54,8 @@ function obstacleNode(state){
   }
   const barrier=hasBarrier(state),shield={routeWay:'shield',label:'방어로 물살을 막으며 다가간다',tip:barrier?'방어 '+ROUTE_COST.shieldGuard+'회 · 지금 '+guards:'막는 방어 없음',locked:!barrier?'막는 방어 없음':guards<ROUTE_COST.shieldGuard?'방어 부족':'',
     result:'장막을 앞으로 펼쳐 물살을 가른다. 수문지기의 손을 붙잡아 둑 위로 끌어올렸다.'};
-  return {type:'story',route:'obstacle',location:'무너진 수문',title:'물살 속의 수문지기',background:'forest',scene:'scene-spring-bridge',routeScene:'sluice',
-    text:['수문이 무너져 물이 쏟아진다. 부서진 들보에 매달린 수문지기가 외친다. “젊은이! 물살이 세서 못 나가겠네!”'],
+  return {type:'story',route:'obstacle',location:'무너진 수문',title:'물살 속의 수문지기',background:'forest',scene:'scene-summer-event',routeScene:'sluice',
+    text:['물레 옆 수문이 무너져 물이 쏟아진다. 물레 축에 매달린 수문지기가 외친다. “젊은이! 물살이 세서 못 나가겠네!”'],
     choices:ordered(state,'sluice',[shield,
       {routeWay:'wade',label:'맨몸으로 뛰어든다',tip:'체력 '+Math.round(hp*ROUTE_COST.wadeHp),result:'차가운 물에 뛰어든다. 몇 번 떠밀린 끝에 수문지기의 팔을 붙잡았다.'},
       {routeWay:'cross',label:'부서진 들보를 건너간다',tip:'소모 없음',result:'들보를 밟고 수문을 건넌다. 뒤에서 외치는 소리가 물소리에 묻힌다.'}])};
@@ -68,7 +68,7 @@ function middleNode(state){
   }
   if(r.way==='cross')return {type:'battle',route:'fight',enemy:'riverCrab',background:'forest',location:'수문 건너편',title:'수문 틈의 집게',intro:'물살에 젖은 발이 미끄럽다. 수문 틈에서 여울집게가 집게를 쳐든다.'};
   const ally=r.way==='shield';
-  return {type:'story',route:'companion',location:'수문 위',title:'수문지기',background:'forest',scene:'scene-spring-bridge',portrait:'road-warden',routeScene:ally?'ally':'keeper',
+  return {type:'story',route:'companion',location:'수문 위',title:'수문지기',background:'forest',scene:'scene-summer-event',portrait:'road-warden',routeScene:ally?'ally':'keeper',
     text:ally?['수문지기가 젖은 수염을 짠다. “그 장막 대단하더군. 정원 녀석이 반쯤 다치면 크게 들이받지. 그때는 내가 수문판으로 막아 주지.”','“아래에 두꺼비가 들어앉아 수문이 안 닫혀. 샛문으로 빠져도 되고.”']
       :['수문지기가 물을 토해 내며 숨을 고른다. “고맙네. 몸이 말을 안 들어 따라가지는 못하겠어.”','“아래에 두꺼비가 들어앉아 수문이 안 닫혀. 샛문으로 빠져도 되고.”'],
     choices:ordered(state,'keeper',[
