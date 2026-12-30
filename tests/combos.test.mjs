@@ -56,6 +56,6 @@ test('the copy-and-step danger check is deterministic: the same action on two co
 // 2026-12-30 (엉성이님 06:53): a run opens with three random basic-attack cards (no shard); nothing is granted before the pick.
 import { startShardOffers } from '../src/engine.js';
 test('a run opens with three random basic-attack cards and no shard; the hand holds only a placeholder attack until the pick',async()=>{
-  const {newRun:nr}=await import('../src/engine.js');const {TALENTS}=await import('../src/skills.js');
+  const {newRun:engineRun}=await import('../src/engine.js');const nr=(seed,talent)=>engineRun(seed,talent,undefined,undefined,{growth:false});const {TALENTS}=await import('../src/skills.js');
   for(const talent of Object.keys(TALENTS)){const s=nr(3,talent),cards=startShardOffers(s);assert.equal(cards.length,3);assert.ok(cards.every(id=>id.startsWith('basic:')));assert.equal(Object.keys(s.build.actives).length,1);assert.ok(!s.build.basicSet);}
 });

@@ -16,8 +16,8 @@ function maxAwaken(s){s.build.actives[talentOf(s).start]=5;s.build.passives[PATH
 function winNow(s){s=toBattle(s);s.battle.hp=1;let t=s;for(let n=0;n<6&&t.scene==='battle';n++)t=step(t,{type:'battle',id:talentOf(t).start}).state;return t;}
 
 test('78 recipes: 15 awakened basic attacks, 45 legendary skills, 15 awakened defences, 3 common fusions',()=>{
-  assert.deepEqual(recipeCount(),{awaken:15,legend:45,guard:15,common:3});assert.equal(Object.keys(RECIPES).length,78);
-  for(const [rid,r] of Object.entries(RECIPES)){assert.ok(r.name&&r.text&&r.fx.length,rid);if(r.kind!=='guard')assert.ok(SKILLS[r.skill],rid+' skill');assert.ok(SKILLS[r.trait],rid+' trait');}
+  assert.deepEqual(recipeCount(),{awaken:15,legend:45,guard:15,common:3});assert.equal(Object.keys(RECIPES).filter(k=>!k.startsWith('pair:')).length,78);
+  for(const [rid,r] of Object.entries(RECIPES)){if(r.kind==='pair')continue;assert.ok(r.name&&r.text&&r.fx.length,rid);if(r.kind!=='guard')assert.ok(SKILLS[r.skill],rid+' skill');assert.ok(SKILLS[r.trait],rid+' trait');}
 });
 
 test('an awakening needs the derived attack at Lv5 and its path trait at Lv5; then it takes the first reward slot',()=>{
@@ -72,7 +72,7 @@ test('a save from before v2 never sees a fusion card and cannot carry one',()=>{
 test('every fusion effect resolves on the real engine without breaking the run (all 60 skill recipes at +3)',()=>{
   let ran=0;
   for(const [rid,r] of Object.entries(RECIPES)){
-    if(r.kind==='guard'||r.talent==='common')continue;
+    if(r.kind==='guard'||r.kind==='pair'||r.talent==='common')continue;
     let s=toBattle(derived(r.talent,Object.keys(PATHS[r.talent]).indexOf(r.path),7));
     s.build.actives[r.skill]=s.build.actives[r.skill]||1;s.build.fused={[rid]:3};s.battle.cooldowns={};assert.ok(validRun(s),rid+' set up');
     const t=step(s,{type:'battle',id:r.skill}).state;assert.ok(validRun(t),rid);ran++;

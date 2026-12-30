@@ -28,6 +28,7 @@ export function progressEvents(prev,next,{bossOf=()=>false}={}){
   const s=season(prev),boss=prev.scene==='battle'&&bossOf(prev);
   // 2026-12-30: which basic attack (path) a run picked; local only, the send stays off.
   if(next.build?.path&&!prev.build?.path&&next.basicPick===1)add('milestone','basic_'+String(next.build.path).replace(/[^a-z]/g,''),true);
+  if(next.fate&&!prev.fate)add('milestone','fate_'+String(next.fate).replace(/[^a-zA-Z]/g,'').toLowerCase(),true);
   // 2026-12-30: a free run's start pick (the attack id, a fixed slug).
   if(next.build?.basicSet&&!prev.build?.basicSet)add('milestone','basic_'+String(next.build.basic||'').replace(/[^A-Za-z]/g,'').toLowerCase(),true);
   // 2026-12-30 (봄 두 경로): which place and which way a run took (fixed slugs, no free text).

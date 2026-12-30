@@ -4,7 +4,9 @@
 // names: no path is locked, health never changes, later cards never move the attack or the defence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, startShardOffers, validRun, normalizeRun, DERIVE_BY_NODE } from '../src/engine.js';
+import { newRun as engineRun, step, startShardOffers, validRun, normalizeRun, DERIVE_BY_NODE } from '../src/engine.js';
+// 2026-12-30 (민건님 17:52): new runs are growth runs; these tests cover the v2 start picks a v2 save still has.
+const newRun=(seed,talent,difficulty,part,opts={})=>engineRun(seed,talent,difficulty,part,{growth:false,...opts});
 import { TALENTS, PATHS, TALENT_GUARDS, talentOf, guardOf, levelCap, basicOffset, basicPool, guardPool, BASIC_FIRST_MAX, BASIC_DERIVED_MAX, isFree } from '../src/skills.js';
 import { learnSkill } from '../src/combat-skills.js';
 import { choosePolicy } from './policy.mjs';

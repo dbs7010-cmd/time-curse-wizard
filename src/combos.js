@@ -32,16 +32,24 @@ export const COMBOS={
   gearShield:{slot:'guard',talent:'alchemist',a:'gearTrain',b:'evasion',name:'톱니 방패',text:'장치가 있으면 턴마다 보호막 2'},
 };
 const level=(state,id)=>state?.build?.passives?.[id]||0;
-export const hasCombo=(state,id)=>{const c=COMBOS[id];return Boolean(c&&c.talent===state?.talent&&level(state,c.a)>=COMBO_LEVEL&&level(state,c.b)>=COMBO_LEVEL);};
+// 2026-12-30 (민건님 17:52 "특성이 7렙 연관된 거 두 개 찍히면 합성"): on a growth run a combo is a fusion. Both traits at
+// Lv7 put its card ('merge:pair:<id>', fusion.js) in the next battle reward; taking the card switches the effect on.
+export const PAIR_LEVEL=7;
+const growth=state=>state?.growth===1;
+export const pairReady=(state,id)=>{const c=COMBOS[id];return Boolean(c&&growth(state)&&c.talent===state.talent&&level(state,c.a)>=PAIR_LEVEL&&level(state,c.b)>=PAIR_LEVEL);};
+export const hasCombo=(state,id)=>{const c=COMBOS[id];if(growth(state))return Boolean(c&&c.talent===state.talent&&state.build?.fused?.['pair:'+id]!==undefined);return Boolean(c&&c.talent===state?.talent&&level(state,c.a)>=COMBO_LEVEL&&level(state,c.b)>=COMBO_LEVEL);};
+const need=state=>growth(state)?PAIR_LEVEL:COMBO_LEVEL;
 // The combo that taking one more level of this ability would switch on now (for the gold card border).
-export function comboOnTake(state,id){return Object.entries(COMBOS).find(([k,c])=>c.talent===state?.talent&&!hasCombo(state,k)&&(c.a===id||c.b===id)&&(level(state,c.a)+(c.a===id?1:0))>=COMBO_LEVEL&&(level(state,c.b)+(c.b===id?1:0))>=COMBO_LEVEL)?.[1]||null;}
+export function comboOnTake(state,id,gain=1){const n=need(state);return Object.entries(COMBOS).find(([k,c])=>c.talent===state?.talent&&!hasCombo(state,k)&&!pairReady(state,k)&&(c.a===id||c.b===id)&&(level(state,c.a)+(c.a===id?gain:0))>=n&&(level(state,c.b)+(c.b===id?gain:0))>=n)?.[1]||null;}
 // 2026-12-29 (민건님 18:20: 다음 빌드 목표 명확화): the combo a pick moves one step closer to, when its
 // partner is already owned but the pick alone does not switch it on. Reward cards say '조합 · 이름 1/2'.
-export function comboStep(state,id){
-  const hit=Object.entries(COMBOS).find(([k,c])=>c.talent===state?.talent&&!hasCombo(state,k)&&(c.a===id||c.b===id)&&level(state,c.a===id?c.b:c.a)>=1&&level(state,id)<COMBO_LEVEL);
-  if(!hit)return null;const [,c]=hit;const have=Math.min(COMBO_LEVEL,level(state,c.a)+(c.a===id?1:0))+Math.min(COMBO_LEVEL,level(state,c.b)+(c.b===id?1:0));
-  return have<COMBO_LEVEL*2?{...c,have,need:COMBO_LEVEL*2}:null;
+export function comboStep(state,id,gain=1){
+  const n=need(state);const hit=Object.entries(COMBOS).find(([k,c])=>c.talent===state?.talent&&!hasCombo(state,k)&&(c.a===id||c.b===id)&&level(state,c.a===id?c.b:c.a)>=1&&level(state,id)<n);
+  if(!hit)return null;const [,c]=hit;const have=Math.min(n,level(state,c.a)+(c.a===id?gain:0))+Math.min(n,level(state,c.b)+(c.b===id?gain:0));
+  return have<n*2?{...c,have,need:n*2}:null;
 }
+// The pairs a trait belongs to, with both levels (info window: '증기 폭발 · 잔불 5/7 + 서리 3/7').
+export const pairsOf=(state,ability)=>combosOf(state.talent).filter(c=>c.a===ability||c.b===ability).map(c=>({...c,partner:c.a===ability?c.b:c.a,on:hasCombo(state,c.id),ready:pairReady(state,c.id),levels:[level(state,c.a),level(state,c.b)]}));
 export const combosOf=talent=>Object.entries(COMBOS).filter(([,c])=>c.talent===talent).map(([id,c])=>({id,...c}));
 // The combo this ability brings closest: the one whose weaker half is highest, not yet on.
 export function comboHint(state,ability){

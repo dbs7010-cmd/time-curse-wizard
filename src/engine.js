@@ -18,6 +18,7 @@ export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { OMENS,OMEN_KEYS,OMEN_RULES,CAMP_HEAL } from './content.js';
+import { fateOffers,applyFate,addStats,itemStats,FATE_KEYS } from './fate.js';
 import { routeNode,chooseRoute,routeBattleStart,routeBossStart,validRoute,inRoute } from './routes.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
@@ -53,6 +54,9 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   if(opts.guard){const {own,shared}=guardPool(talent);if(!own.includes(opts.guard)&&!shared.includes(opts.guard))throw new Error('없는 방어');state.build.basicSet=true;state.build.guardKind=opts.guard;}
   // 2026-12-30 (LOYOON RE-DESIGN v1.2): a new first-story run walks the first spring's two places (src/routes.js).
   if(part!==2&&opts.routes!==false)state.routes=1;
+  // 2026-12-30 (민건님 17:52): a new run is a growth run: no start picks, the talent's own attack and defence in hand,
+  // a 시간의 흔적 card before the first square, skills and items from battle rewards only. opts.growth false keeps v2.
+  if(opts.growth!==false&&!opts.basic&&!opts.guard){state.growth=1;if(talent==='necromancer'&&!(state.minions||[]).length)startCorpse(state);}
   normalizeResources(state);return state; // 2026-12-30 (엉성이님: 시체 네크 아니면 시체 없다): a corpse comes only with 시체 돌격
 }
 
@@ -301,6 +305,7 @@ export const INERT_AT_START={alchemist:['reagentArt'],necromancer:['corpseLord']
 export const DERIVE_BY_NODE=8;
 export function startShardOffers(state){
   // Only runs begun under this rule (basicPick 1) are offered it; an older save keeps exactly what it had.
+  if(state.growth===1)return fateOffers(state);
   if(state.basicPick!==1||state.scene!=='story')return [];
   if(state.build?.path){return [];} // an older v2 save already derived
   // 2026-12-30 (엉성이님 06:53): three basic attacks, then three defences, drawn at random for this run; later the
@@ -336,6 +341,7 @@ function pickBasic(state,key,events){
 // 'derive:' keeps or swaps the attack and lets it climb to Lv5. Health and every other card stay as they were.
 function applyStartCard(state,id,events){
   const [kind,key]=id.split(':');const before=talentOf(state).start;
+  if(kind==='fate'){applyFate(state,key,events);return;}
   if(kind==='guardKind'){if(!guardDef(key))throw new Error('없는 방어');state.build.guardKind=key;events.push({type:'upgrade',guard:key});return;}
   if(!SPELLS[key])throw new Error('없는 기본 공격');
   const rest=Object.entries(state.build.actives).filter(([k])=>k!==before&&k!==key);
@@ -427,6 +433,13 @@ function storyUpgrade(state,kind){
   return {id,from,to:level(id)};
 }
 export const CORPSE_OFFER='corpse:raise';
+// The corpse card takes the last place; on a growth run it takes the place of a skill card, so the item card (stats and
+// a trait level, the road to 공명) stays.
+function withCorpse(state,list){
+  if(state.growth!==1)return [...list.slice(0,-1),CORPSE_OFFER];
+  let at=-1;for(let i=list.length-1;i>=0;i--)if(!EQUIPMENT[list[i]]&&!String(list[i]).startsWith('merge:')){at=i;break;}
+  if(at<0)at=list.length-1;const out=[...list];out[at]=CORPSE_OFFER;return out;
+}
 function weakestCorpse(state){const m=state.minions||[];if(m.length<corpseLimit(state))return undefined;return m.map((c,i)=>({i,v:c.hp*c.level})).sort((a,b)=>a.v-b.v)[0].i;}
 function choosePath(state,path){
   const before=talentOf(state).start,after=PATHS[state.talent]?.[path]?.start||before;state.build.path=path;state.build.basic=after;
@@ -599,7 +612,7 @@ function win(state, events) {
     // Corpses that survive a battle grow stronger and mend a little.
     for(const m of state.minions||[]){m.shield=0;m.next=0;if(m.level<TALENT_RULES.corpseLevelMax){m.level++;m.maxHp=Math.round(m.maxHp*(1+TALENT_RULES.corpseGrowth));m.attack=Math.round(m.attack*(1+TALENT_RULES.corpseGrowth));}m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*TALENT_RULES.corpseMend));}
     // The fallen enemy can rise: that is one of the two choices, in place of the second card.
-    if(!boss&&(!isFree(state)||hasLine(state,'corpse'))){state.reward.corpse=state.battle.enemyId;state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];pruneGrades(state.reward);}
+    if(!boss&&(!isFree(state)||hasLine(state,'corpse'))){state.reward.corpse=state.battle.enemyId;state.reward.offers=withCorpse(state,state.reward.offers);pruneGrades(state.reward);}
   }
   // The first win asks which way the talent goes (PATHS in skills.js): each path has its own basic attack.
   state.battle = null;
@@ -963,7 +976,7 @@ export function step(previous, action) {
     if(state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('길 선택 변경 불가');
     const corpse=state.reward.offers.includes(CORPSE_OFFER);
     state.reward.offers=offers(state,state.reward.offers,undefined,action.gems?{ownedBoost:GEM_REFRESH.ownedBoost}:{});
-    if(corpse){state.reward.offers=[...state.reward.offers.slice(0,-1),CORPSE_OFFER];pruneGrades(state.reward);}
+    if(corpse){state.reward.offers=withCorpse(state,state.reward.offers);pruneGrades(state.reward);}
     state.reward.refreshes=Math.min(10,(state.reward.refreshes||0)+1);rollGrades(state);
     events.push({type:'choice'});
   } else if (action.type === 'take' || action.type === 'restReward') {
@@ -993,7 +1006,7 @@ export function step(previous, action) {
       else{
       const reward=rewardInfo(state,id);if(!reward)throw new Error('없는 보상');
       const skill=rewardSkill(id);
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<levelCap(state,passive);n++)learnSkill(state,passive);state.inventory.push(id);}else if(skill){learnSkill(state,skill,action.replace);if(state.basicPick===1&&SPELLS[skill]?.type!=='basic'){const grade=rewardGrade(state,id);for(let n=1;n<grade&&(state.build.actives[skill]||state.build.passives[skill]||0)<levelCap(state,skill);n++)learnSkill(state,skill);}const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<levelCap(state,passive);n++)learnSkill(state,passive);state.inventory.push(id);if(state.growth===1)addStats(state,itemStats(EQUIPMENT[id]));}else if(skill){learnSkill(state,skill,action.replace);if(state.basicPick===1&&SPELLS[skill]?.type!=='basic'){const grade=rewardGrade(state,id);for(let n=1;n<grade&&(state.build.actives[skill]||state.build.passives[skill]||0)<levelCap(state,skill);n++)learnSkill(state,skill);}const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
       }
     }
@@ -1066,6 +1079,8 @@ export function validRun(s) {
     if(s.player?.level!==undefined&&(!Number.isInteger(s.player.level)||s.player.level<1||s.player.level>30||!Number.isInteger(s.player.xp)||s.player.xp<0||s.player.xp>1000))return false;
     if(s.build){
       if(s.basicPick!==undefined&&s.basicPick!==1)return false;
+      if(s.growth!==undefined&&(s.growth!==1||s.basicPick!==1||s.build.basic!==undefined||s.build.guardKind!==undefined||s.build.derived!==undefined))return false;
+      if(s.fate!==undefined&&(s.growth!==1||!FATE_KEYS.includes(s.fate)||s.omen!==s.fate))return false;
       // 2026-12-30: a picked basic attack belongs to the run's own path.
       if(s.build.basic!==undefined&&(s.build.path?PATHS[s.talent]?.[s.build.path]?.start!==s.build.basic:!(s.basicPick===1&&(basicPool(s.talent).own.includes(s.build.basic)||basicPool(s.talent).shared.includes(s.build.basic)))))return false;
       if(s.build.guardKind!==undefined&&(s.basicPick!==1||!(guardPool(s.talent).own.includes(s.build.guardKind)||guardPool(s.talent).shared.includes(s.build.guardKind))))return false;

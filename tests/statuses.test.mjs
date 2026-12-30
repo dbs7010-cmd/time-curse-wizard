@@ -51,7 +51,7 @@ test('회피 and 약화 are spent only on turns the enemy actually attacks',()=>
 // 2026-12-30 (엉성이님 06:53): the basic attack and the defence are two separate random picks; a later skill changes neither.
 test('a mage picks a basic attack, then a defence, each from three random cards; a later skill keeps both',async()=>{
   const {guardOf,talentOf}=await import('../src/skills.js');const {validRun,step,startShardOffers}=await import('../src/engine.js');const {learnSkill}=await import('../src/combat-skills.js');
-  const n=engineNewRun(5,'mage'),cards=startShardOffers(n);assert.equal(cards.length,3);assert.ok(cards.every(id=>id.startsWith('basic:')));
+  const n=engineNewRun(5,'mage',undefined,undefined,{growth:false}),cards=startShardOffers(n);assert.equal(cards.length,3);assert.ok(cards.every(id=>id.startsWith('basic:')));
   const hp=n.player.maxHp,picked=cards.map((id,i)=>step(n,{type:'startShard',index:i}).state);
   assert.deepEqual(picked.map(t=>talentOf(t).start),cards.map(id=>id.slice(6)));assert.ok(picked.every(t=>t.player.maxHp===hp),'a pick never changes health');
   const t=picked[0],guards=startShardOffers(t);assert.equal(guards.length,3);assert.ok(guards.every(id=>id.startsWith('guardKind:')));

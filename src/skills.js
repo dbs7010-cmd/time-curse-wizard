@@ -92,9 +92,14 @@ export const BASIC_FIRST_MAX=3,BASIC_DERIVED_MAX=5,DERIVED_OFFSET=2;
 // trait formula keeps its numbers; skills gain 20% a level. Runs saved before the derive rule keep their old caps.
 export const SKILL_MAX_V2=5,TRAIT_MAX_V2=5,TRAIT_SCALE=1.5,SKILL_STEP_V2=.2;
 export const isV2=state=>state?.basicPick===1;
+// 2026-12-30 (민건님 17:52): a growth run (state.growth 1) starts with the talent's own basic attack and defence, and its
+// traits climb Lv1~7 on their own numbers (no TRAIT_SCALE). Two related traits at Lv7 can fuse (fusion.js 'pair:').
+export const isGrowthRun=state=>state?.growth===1;
 export const isDerived=state=>state?.basicPick===1&&Boolean(state.build?.path||state.build?.derived);
 export function levelCap(state,id){
   const data=SKILLS[id];if(!data)return 0;
+  if(state?.growth===1&&data.type==='passive')return PASSIVE_MAX_LEVEL;
+  if(state?.growth===1&&data.type==='active'&&id===talentOf(state).start)return SKILL_MAX_V2;
   if(state?.basicPick===1&&data.type==='active'&&id===talentOf(state).start)return (state.build?.path||state.build?.derived)?BASIC_DERIVED_MAX:BASIC_FIRST_MAX;
   if(state?.basicPick===1&&data.type==='active'&&data.maxLevel>1)return SKILL_MAX_V2;
   if(state?.basicPick===1&&data.type==='passive')return TRAIT_MAX_V2;
@@ -381,9 +386,9 @@ export function skillRole(id){
   if(!data.base&&(data.shield||data.guard)&&!data.charge)return 'guard';
   return 'attack';
 }
-export function passiveLevel(state,id) { const raw=state?.build?.passives?.[id] || 0;return isV2(state)&&raw>1?Math.round(1+(raw-1)*TRAIT_SCALE):raw; }
+export function passiveLevel(state,id) { const raw=state?.build?.passives?.[id] || 0;return isV2(state)&&state.growth!==1&&raw>1?Math.round(1+(raw-1)*TRAIT_SCALE):raw; }
 // The level a trait's numbers use (old 1~7 scale): Lv5 on a v2 run reads as 7.
-export const traitPower=(state,level)=>isV2(state)&&level>1?Math.round(1+(level-1)*TRAIT_SCALE):level;
+export const traitPower=(state,level)=>isV2(state)&&state?.growth!==1&&level>1?Math.round(1+(level-1)*TRAIT_SCALE):level;
 export const CORE_ABILITY={mage:'resonance',spellblade:'linkArt',guardian:'counterCore',necromancer:'corpseLord',alchemist:'reagentArt'};
 // A talent's own ability counts as Lv1 even on a save from before it existed.
 export const coreLevel=state=>Math.max(1,passiveLevel(state,CORE_ABILITY[state?.talent]));

@@ -4,6 +4,7 @@
 // adds 10% and the third one doubles the effect. Effects are built from a few families so every one runs on the
 // real engine: more (an extra hit at a share of the blow), mult, burn, chill, curse, toxin, shield, stack, stun,
 // summons, charges, volley, corpseAll, curseHit, shieldHit, heal, ward, guardStep.
+import { COMBOS, pairReady } from './combos.js';
 import { SKILLS, PATHS, CORE_ABILITY, talentOf, skillLevel, levelCap, isV2, MERGE_HOOK, isFree, isDerived, guardOf, recipeGuardKind, SHARED_AWAKEN, SHARED_GUARD_TRAIT } from './skills.js';
 
 export const FUSE_POWER=1.3,ENHANCE_STEP=.1,ENHANCE_MAX=3;
@@ -89,6 +90,7 @@ export const RECIPES={};
 for(const [path,r] of Object.entries(AWAKEN)){const talent=Object.keys(PATHS).find(t=>PATHS[t][path]);RECIPES['awaken:'+path]={...r,id:'awaken:'+path,talent,skill:PATHS[talent][path].start,trait:ABILITY[path]};}
 for(const [skill,r] of Object.entries(LEGEND))RECIPES['legend:'+skill]={...r,id:'legend:'+skill,talent:SKILLS[skill].talent,skill,path:ROUTE_OF[skill],trait:ABILITY[ROUTE_OF[skill]]};
 for(const [talent,paths] of Object.entries(PATHS))for(const k of Object.keys(paths))RECIPES['guard:'+k]={kind:'guard',id:'guard:'+k,talent,path:k,skill:'guard',trait:CORE_ABILITY[talent],name:'각성 방어',text:'막는 비율 한 단계 더',fx:[{guardStep:1}]};
+for(const [id,c] of Object.entries(COMBOS))RECIPES['pair:'+id]={kind:'pair',id:'pair:'+id,combo:id,talent:c.talent,skill:null,trait:c.a,partner:c.b,name:c.name,text:c.text,fx:[]};
 for(const [skill,r] of Object.entries(COMMON))RECIPES['common:'+skill]={...r,id:'common:'+skill,talent:'common',skill,trait:r.partner};
 
 export const fusedRank=(state,rid)=>state?.build?.fused?.[rid];
@@ -104,6 +106,9 @@ const lv=(state,id)=>skillLevel(state,id);
 // Whether a recipe's conditions hold now (설계 2절).
 export function recipeReady(state,rid){
   const r=RECIPES[rid];if(!r||!isV2(state)||isFused(state,rid))return false;
+  // 2026-12-30 (민건님 17:52): a growth run fuses only two related traits at Lv7 (combos.js); a v2 run never fuses pairs.
+  if(state.growth===1)return r.kind==='pair'&&pairReady(state,r.combo);
+  if(r.kind==='pair')return false;
   // 2026-12-30 (엉성이님 06:53): a free run can hold another talent's shared basic attack or defence; it awakens with a
   // shared trait. Defences awaken by the kind in use, whatever line it came from.
   const free=isFree(state),own=r.talent===state.talent;
@@ -117,7 +122,7 @@ export function recipeReady(state,rid){
   return false;
 }
 export const readyRecipes=state=>Object.keys(RECIPES).filter(rid=>recipeReady(state,rid));
-export const enhanceable=state=>Object.entries(state?.build?.fused||{}).filter(([rid,rank])=>RECIPES[rid]&&rank<ENHANCE_MAX).map(([rid])=>rid);
+export const enhanceable=state=>Object.entries(state?.build?.fused||{}).filter(([rid,rank])=>RECIPES[rid]&&RECIPES[rid].kind!=='pair'&&rank<ENHANCE_MAX).map(([rid])=>rid);
 export function fuse(state,rid,grade=1){
   if(isFused(state,rid)){const rank=state.build.fused[rid];if(rank>=ENHANCE_MAX)throw new Error('이미 최대 강화');state.build.fused[rid]=Math.min(ENHANCE_MAX,rank+grade);return 'enhance';}
   if(!recipeReady(state,rid))throw new Error('합성 조건 안 맞음');
@@ -155,6 +160,8 @@ export const recipeCount=()=>({awaken:Object.keys(AWAKEN).length,legend:Object.k
 export function mergeInfo(state,id){
   const rid=id.slice(6),r=RECIPES[rid];if(!r)return null;
   const rank=fusedRank(state,rid),fused=rank!==undefined;
+  if(r.kind==='pair'){if(fused||!recipeReady(state,rid))return null;const a=SKILLS[r.trait],b=SKILLS[r.partner];
+    return {type:'merge',kind:'합성',pair:true,rarity:'레전더리',icon:a?.icon||'star',artSkill:r.trait,recipe:rid,rank:0,title:r.name,text:r.text,brief:a.name+' Lv7 + '+b.name+' Lv7',from:a.name,trait:b.name};}
   if(fused?rank>=ENHANCE_MAX:!recipeReady(state,rid))return null;
   const from=r.kind==='guard'?'방어':(SKILLS[r.skill]?.name||''),trait=SKILLS[r.trait]?.name||'';
   const g=fused?Math.min(ENHANCE_MAX-rank,[1,2,3].includes(state.reward?.grades?.[id])?state.reward.grades[id]:1):0,to=(rank||0)+g;
@@ -166,6 +173,7 @@ MERGE_HOOK.info=mergeInfo;
 // The card a v2 battle reward shows for fusion: a ready recipe first, else (sometimes) an enhancement.
 export function mergeCard(state,rng){
   if(!isV2(state))return null;const ready=readyRecipes(state);if(ready.length)return 'merge:'+ready[0];
+  if(state.growth===1)return null;
   const more=enhanceable(state);if(!more.length)return null;const roll=rng();if(roll<.45)return 'merge:'+more[Math.floor(roll/.45*more.length)];
   return null;
 }
