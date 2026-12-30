@@ -18,7 +18,7 @@ export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { OMENS,OMEN_KEYS,OMEN_RULES,CAMP_HEAL } from './content.js';
-import { fateOffers,applyFate,addStats,itemStats,FATE_KEYS } from './fate.js';
+import { fateOffers,applyFate,addStats,itemStats,FATE_KEYS,rerollFate,FATE_REFRESHES } from './fate.js';
 import { routeNode,chooseRoute,routeBattleStart,routeBossStart,validRoute,inRoute } from './routes.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
@@ -952,6 +952,8 @@ export function step(previous, action) {
   } else if(action.type === 'rerollShard') {
     throw new Error('기본 공격은 새로고침 없음');
     state.shardRoll=1;events.push({type:'choice'});
+  } else if(action.type === 'rerollFate') {
+    rerollFate(state,events);
   } else if(action.type === 'startShard') {
     const choices=startShardOffers(state),id=choices[action.index];if(!id)throw new Error('지금 기본 공격 선택 불가');
     if(id.startsWith('path:'))pickBasic(state,id.slice(5),events);else applyStartCard(state,id,events);
@@ -1081,6 +1083,7 @@ export function validRun(s) {
       if(s.basicPick!==undefined&&s.basicPick!==1)return false;
       if(s.growth!==undefined&&(s.growth!==1||s.basicPick!==1||s.build.basic!==undefined||s.build.guardKind!==undefined||s.build.derived!==undefined))return false;
       if(s.fate!==undefined&&(s.growth!==1||!FATE_KEYS.includes(s.fate)||s.omen!==s.fate))return false;
+      if(s.fateRoll!==undefined&&(s.growth!==1||!Number.isInteger(s.fateRoll)||s.fateRoll<1||s.fateRoll>FATE_REFRESHES))return false;
       // 2026-12-30: a picked basic attack belongs to the run's own path.
       if(s.build.basic!==undefined&&(s.build.path?PATHS[s.talent]?.[s.build.path]?.start!==s.build.basic:!(s.basicPick===1&&(basicPool(s.talent).own.includes(s.build.basic)||basicPool(s.talent).shared.includes(s.build.basic)))))return false;
       if(s.build.guardKind!==undefined&&(s.basicPick!==1||!(guardPool(s.talent).own.includes(s.build.guardKind)||guardPool(s.talent).shared.includes(s.build.guardKind))))return false;

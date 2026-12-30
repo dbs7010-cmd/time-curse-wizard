@@ -27,7 +27,7 @@ import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resol
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { routeArt } from './route-art.js';
-import { fateInfo, statLine, itemStats } from '../src/fate.js';
+import { fateInfo, statLine, itemStats, fateRefreshesLeft } from '../src/fate.js';
 import { pairsOf, PAIR_LEVEL } from '../src/combos.js';
 import { enemyKey } from './b-art.js';
 import { corpseNext, corpseTrait, corpseBlow } from '../src/combat-skills.js';
@@ -574,7 +574,11 @@ function renderFateOpening(panel,list){
     choice.setAttribute('aria-label',f.name+' · '+Object.entries(f.stats).map(([k,n])=>statLine(k,n)).join(' · ')+' · 좋은 점 '+f.good+' · 나쁜 점 '+f.bad);
     choice.append(art,copy);offers.append(choice);
   });
-  view.append(offers);panel.append(view);
+  view.append(offers);
+  // 2026-12-30 (민건님 18:56): one free redraw of the 흔적 cards (new numbers), the same button as a reward's refresh.
+  const left=fateRefreshesLeft(state),more=h('div','reward-more');more.dataset.count='1';
+  const re=button('','reward-extra reward-reroll fate-reroll',()=>{void sound.effect('tap');act({type:'rerollFate'});});re.id='reroll-fate';re.append(icon('clock'),h('strong','','새로고침'),h('small','','무료 '+left+'회'));re.disabled=busy||left<1;
+  more.append(re);view.append(more);panel.append(view);
 }
 function renderPathOpening(panel){
   // 2026-12-30 핵심 루프 v2: shown when the first basic attack reaches Lv3 (or by spring square 9).

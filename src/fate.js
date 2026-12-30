@@ -13,11 +13,16 @@ function roll(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.char
 export const isGrowth=state=>state?.growth===1;
 export function fateOffers(state){
   if(!isGrowth(state)||state.fate||state.scene!=='story'||state.node!==0||state.completed?.length)return [];
-  const order=[...FATE_KEYS].sort((a,b)=>roll(state.id+'|order|'+a)-roll(state.id+'|order|'+b));
+  const salt=state.fateRoll?'|r'+state.fateRoll:'',order=[...FATE_KEYS].sort((a,b)=>roll(state.id+salt+'|order|'+a)-roll(state.id+salt+'|order|'+b));
   return order.map(k=>'fate:'+k);
 }
+// 2026-12-30 (민건님 18:56): the 흔적 cards can be redrawn once, free (FATE_REFRESHES). A redraw rolls new stats; the
+// first draw's numbers stay as they were (no salt), so older saves show the same cards.
+export const FATE_REFRESHES=1;
+export const fateRefreshesLeft=state=>isGrowth(state)&&!state.fate?Math.max(0,FATE_REFRESHES-(state.fateRoll||0)):0;
+export function rerollFate(state,events=[]){if(!fateOffers(state).length)throw new Error('지금 흔적 새로고침 불가');if(fateRefreshesLeft(state)<1)throw new Error('흔적 새로고침 무료 1회 · 이미 사용');state.fateRoll=(state.fateRoll||0)+1;events.push({type:'choice'});}
 export function fateStats(state,key){
-  const keys=Object.keys(FATE_STATS),out={};
+  const keys=Object.keys(FATE_STATS),out={};key=state.fateRoll?key+'|r'+state.fateRoll:key;
   const first=keys[Math.floor(roll(state.id+'|fate|'+key+'|a')*keys.length)];
   const rest=keys.filter(k=>k!==first),second=rest[Math.floor(roll(state.id+'|fate|'+key+'|b')*rest.length)];
   for(const [k,salt] of [[first,'x'],[second,'y']]){const [lo,hi]=FATE_STATS[k];out[k]=lo+Math.floor(roll(state.id+'|fate|'+key+'|'+salt)*(hi-lo+1));}

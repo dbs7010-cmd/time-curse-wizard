@@ -82,3 +82,13 @@ test('two related traits at Lv7 put a 공명 card in the next battle reward; tak
 test('a v2 save (no growth flag) keeps its start picks',()=>{
   const s=newRun(5,'mage',undefined,undefined,{growth:false});assert.equal(s.growth,undefined);assert.ok(startShardOffers(s).every(id=>id.startsWith('basic:')));
 });
+
+test('the 흔적 cards can be redrawn once, free: new numbers, then no more; the pick and the save keep working',async()=>{
+  const {fateRefreshesLeft}=await import('../src/fate.js');
+  const s=newRun(5,'mage');assert.equal(fateRefreshesLeft(s),1);const before=startShardOffers(s).map(id=>JSON.stringify(fateStats(s,id.slice(5))));
+  const t=step(s,{type:'rerollFate'}).state;assert.equal(fateRefreshesLeft(t),0);assert.notDeepEqual(startShardOffers(t).map(id=>JSON.stringify(fateStats(t,id.slice(5)))),before);
+  assert.throws(()=>step(t,{type:'rerollFate'}),/새로고침/);assert.ok(validRun(t));assert.ok(validRun(normalizeRun(structuredClone(t))));
+  const u=fate(t,2),key=startShardOffers(t)[2].slice(5),st=fateStats(t,key);assert.equal(u.fate,key);for(const [k,n] of Object.entries(st))assert.equal(u.player[k],t.player[k]+n);
+  assert.throws(()=>step(u,{type:'rerollFate'}),/흔적/);assert.ok(validRun(u));
+  const old=newRun(5,'mage');assert.deepEqual(startShardOffers(old).map(id=>JSON.stringify(fateStats(old,id.slice(5)))),before,'the first draw is unchanged');
+});
