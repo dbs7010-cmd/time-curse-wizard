@@ -37,8 +37,8 @@ body.single .phone{width:100vw;height:100vh;border:0;border-radius:0}
 .top .boss{border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:3px 8px;font-size:12px}
 /* the painting */
 .paint{position:relative;flex:1;min-height:0;background:#000 center/cover no-repeat;overflow:hidden}
-.paint .hero{position:absolute;left:-6%;bottom:-4%;height:74%}
-.paint .foe{position:absolute;right:2%;bottom:16%;height:56%}
+.paint .hero{position:absolute;left:-2%;bottom:-2%;height:min(52%,300px);max-width:58%;object-fit:contain;object-position:left bottom}
+.paint .foe{position:absolute;right:2%;bottom:18%;height:min(46%,260px);max-width:52%;object-fit:contain;object-position:right bottom}
 .paint .shade{position:absolute;inset:0;background:linear-gradient(#0000 55%,#000a)}
 /* tile: the one square */
 .tile{width:var(--tile);height:var(--tile);border-radius:var(--r);border:2px solid var(--g1);background:#0c0a07 center/cover no-repeat;position:relative;flex:none}
@@ -96,7 +96,7 @@ body.single .phone{width:100vw;height:100vh;border:0;border-radius:0}
 .who .meta{flex:1;display:flex;flex-direction:column;gap:4px}
 .who .meta div{display:flex;gap:6px;align-items:center;font-size:13px}
 .bars{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.bars .hp{height:6px}.bars .sand i{background:#d8b35a}
+.bars .hp{display:block;height:6px;margin-top:2px}.bars .sand i{background:#d8b35a}
 .bars label{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between}
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .stat4 div{background:var(--panel2);border-radius:8px;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -128,7 +128,7 @@ body.single .phone{width:100vw;height:100vh;border:0;border-radius:0}
 .reward .row{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:10px}
 /* (5) 수문 story */
 .sluice .paint{background-image:url(assets/scene-water-clock.webp);background-position:center 62%}
-.sluice .keeper{position:absolute;right:-4%;bottom:0;height:62%;filter:drop-shadow(0 4px 8px #0008)}
+.sluice .keeper{position:absolute;right:0;bottom:0;height:min(44%,280px);max-width:48%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 4px 8px #0008)}
 .sluice .sheen{position:absolute;left:0;right:40%;bottom:12%;height:22%;background:linear-gradient(100deg,#0000 30%,#bfefff33 45%,#0000 60%);background-size:220% 100%;animation:sheen 3.2s linear infinite;mix-blend-mode:screen;-webkit-mask:linear-gradient(#0000,#000 30%,#000 70%,#0000)}
 @keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.sluice .sheen{animation:none}}
