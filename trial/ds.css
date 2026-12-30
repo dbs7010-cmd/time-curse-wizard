@@ -81,7 +81,7 @@ body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .hp-value{f
 body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .status-item,body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .sand-chip,body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .herb-chip{font-size:12.5px!important;min-height:32px}
 body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .herb-word{display:none!important}
 /* the enemy's next move: one chip on the painting; the prose is a tap away */
-body[data-growth="true"] #battle-painting .ds-intent{position:absolute;right:10px;top:78px;z-index:6;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border-radius:12px;background:#000000c4;border:1.5px solid #c56b4f;color:var(--ds-ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px #0008}
+body[data-growth="true"] #battle-painting .ds-intent{position:absolute;right:10px;top:94px;z-index:6;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border-radius:12px;background:#000000c4;border:1.5px solid #c56b4f;color:var(--ds-ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px #0008}
 body[data-growth="true"] #battle-painting .ds-intent svg{width:16px;height:16px;color:#ffb39e}
 body[data-growth="true"] #battle-painting .ds-intent .ds-intent-n{font-size:17px;color:#ffb39e;font-variant-numeric:tabular-nums}
 body[data-growth="true"] #battle-painting .ds-intent[data-answer="open"]{border-color:#79b35d}
@@ -89,7 +89,7 @@ body[data-growth="true"] #battle-painting .ds-intent[data-answer="open"] svg{col
 body[data-growth="true"] #battle-painting .ds-intent[data-answer="break"]{border-color:#d8b35a}
 body[data-growth="true"] #battle-painting .ds-intent small{font-size:12px;font-weight:600;color:#ffc9b8;border-left:1px solid #fff3;padding-left:6px}
 body[data-growth="true"] #battle-painting .ds-intent:disabled{opacity:1}
-@media (max-height:700px){body[data-growth="true"] #battle-painting .ds-intent{top:70px}}
+@media (max-height:700px){body[data-growth="true"] #battle-painting .ds-intent{top:90px}}
 
 /* 정보 */
 body[data-growth="true"] .ds-info{display:flex!important;flex-direction:column;gap:10px;color:var(--ds-ink)}
