@@ -194,3 +194,5 @@ body[data-growth="true"] .ds-pr:not(.on):not(.ready) .ds-pr-name{color:var(--ds-
 body[data-mode="journey"][data-growth="true"] .enemy-status .status-item .st-name{font-size:12px!important}
 body[data-growth="true"] #action-panel button{min-height:44px}
 body[data-growth="true"] .reward-option.ds-card .ds-pair{margin-top:auto!important}
+body[data-growth="true"] .reward-options[data-count] .reward-option.ds-card .ds-pair .ds-tile.ds-mini{width:22px!important;height:22px!important;min-height:0!important;border-width:1px!important;border-radius:5px!important;flex:none!important}
+body[data-growth="true"] .reward-option.ds-card .ds-pair{padding:2px 5px 2px 2px!important;gap:3px!important;max-width:100%!important}
