@@ -1585,3 +1585,43 @@ body[data-mode="journey"] .run-recap{padding:7px 11px!important;margin:4px auto 
 .pi-chip.fused-chip[data-grade="2"]{border-color:#7fb6e6}
 .pi-chip.fused-chip[data-grade="3"]{border-color:#b98be0;background:#f6edff}
 .skill[data-fused="true"]{box-shadow:0 0 0 2px #f0a23a,0 0 12px #f0a23a55}
+/* 2026-12-30 (봄 두 경로): the obstacle drawn over the scene; the chosen way acts on it (app.js sets body[data-route-fx]). */
+.route-art{position:absolute;inset:0;z-index:1;pointer-events:none}
+.route-art[hidden]{display:none}
+.route-art svg{width:100%;height:100%;display:block}
+.route-art .web-lines{opacity:.78;filter:drop-shadow(0 0 2px #0006)}
+.route-art .mantis{animation:route-peek 2.6s ease-in-out infinite}
+.route-art .slashes,.route-art .flames,.route-art .alert,.route-art .ward,.route-art .splash,.route-art .steps{opacity:0}
+.route-art .stream{animation:route-stream 1.6s linear infinite;animation-delay:var(--d)}
+@keyframes route-peek{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,3px)}}
+@keyframes route-stream{from{transform:translateX(-30px);opacity:0}30%{opacity:.85}to{transform:translateX(60px);opacity:0}}
+body[data-route-fx="burn"] .route-art .flames{opacity:1}
+body[data-route-fx="burn"] .route-art .flames ellipse{transform-box:fill-box;transform-origin:50% 100%;animation:route-flame .9s ease-out both;animation-delay:var(--d)}
+body[data-route-fx="burn"] .route-art .web{animation:route-burn .95s ease-in forwards}
+@keyframes route-flame{0%{transform:scale(.2);opacity:0}35%{opacity:1}100%{transform:scale(1.15) translateY(-18px);opacity:0}}
+@keyframes route-burn{0%{opacity:1}40%{opacity:1;filter:sepia(1) saturate(4) hue-rotate(-20deg)}100%{opacity:0;filter:sepia(1) saturate(4) hue-rotate(-30deg)}}
+body[data-route-fx="cut"] .route-art .slashes path{stroke-dasharray:240;stroke-dashoffset:240;animation:route-slash .35s ease-out forwards}
+body[data-route-fx="cut"] .route-art .slashes{opacity:1}
+body[data-route-fx="cut"] .route-art .slashes path:nth-child(2){animation-delay:.22s}
+body[data-route-fx="cut"] .route-art .slashes path:nth-child(3){animation-delay:.44s}
+body[data-route-fx="cut"] .route-art .web{animation:route-fade .9s .3s ease-in forwards}
+@keyframes route-slash{to{stroke-dashoffset:0;opacity:0}}
+@keyframes route-fade{to{opacity:.12}}
+body[data-route-fx="creep"] .route-art .web{animation:route-twang .5s ease-in-out 2}
+body[data-route-fx="creep"] .route-art .alert{animation:route-pop .5s .4s ease-out forwards}
+@keyframes route-twang{0%,100%{transform:translate(0,0)}25%{transform:translate(0,-4px)}75%{transform:translate(0,4px)}}
+@keyframes route-pop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.route-art .alert{transform-box:fill-box;transform-origin:center}
+body[data-route-fx="shield"] .route-art .ward{transform-box:fill-box;transform-origin:50% 100%;animation:route-ward .95s ease-out forwards}
+body[data-route-fx="shield"] .route-art .stream{animation-play-state:paused;opacity:.2}
+@keyframes route-ward{0%{opacity:0;transform:scale(.2,.1)}45%{opacity:1;transform:scale(1.05,1)}100%{opacity:.85;transform:scale(1)}}
+body[data-route-fx="wade"] .route-art .splash{transform-box:fill-box;transform-origin:center;animation:route-splash .45s ease-out 2}
+@keyframes route-splash{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+body[data-route-fx="cross"] .route-art .steps{opacity:1}
+body[data-route-fx="cross"] .route-art .steps ellipse{opacity:0;animation:route-step .3s ease-out forwards;animation-delay:var(--d)}
+body[data-route-fx="cross"] .route-art .beam{animation:route-creak .25s ease-in-out 3}
+@keyframes route-step{to{opacity:.9}}
+@keyframes route-creak{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.story-choice[data-locked="true"]{opacity:.5;border-left-color:#6b6f5e}
+.story-choice[data-locked="true"] .choice-tip svg,.story-choice[data-locked="true"] .choice-tip .icon{width:11px;height:11px;margin-right:3px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){.route-art *{animation:none!important}}

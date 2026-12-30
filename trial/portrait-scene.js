@@ -337,6 +337,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       else if(event.type==='minionLost'){await corpseHurt(event.name,true);}
       // 2026-12-29: a guardian's second-act habit answered (or not), said over the field in one word.
       else if(event.type==='habit'){number(event.ok?'enemy':'player',event.ok?'대응':'실패');await wait(260);}
+      // 봄 두 경로 (routes.js): the gatekeeper's board takes the blow; a scorched bloom cannot close.
+      else if(event.type==='ally'){await enemyAttack({heavy:true,hits:1});void burst('ward',anchor('player').x,anchor('player').y,{size:520,tint:0xd6b47a});number('player','수문지기');shake(.006,120);await wait(220);}
+      else if(event.type==='scorch'){void burst('fire-impact',anchor('enemy').x,anchor('enemy').y,{size:320});number('enemy','그을림');await wait(220);}
       else if(event.type==='dodge'){number('player','회피');if(motion())await tween(hero,{alpha:.5,x:hero.x-30,duration:80,yoyo:true});}
       else if(event.type==='stun'){number('enemy','저지');}
       else if(event.type==='death'&&motion())await tween(hero,{alpha:.25,duration:260});

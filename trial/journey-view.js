@@ -195,8 +195,12 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       const choices=h('div','story-choices');
       node.choices.forEach((data,index)=>{if(data.legacy)return;
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
-        choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins;
-        choice.append(h('span','choice-label',data.label));if(node.camp&&data.tip)choice.append(h('span','choice-tip',data.tip));
+        choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins||Boolean(data.locked);
+        // 2026-12-30 (봄 두 경로): a route choice shows what it costs (or the danger of a place) before the pick, and a
+        // way the build cannot take stays on the screen, closed, with what it needs.
+        choice.append(h('span','choice-label',data.label));if((node.camp||node.route)&&data.tip)choice.append(h('span','choice-tip',data.tip));
+        if(data.locked){choice.dataset.locked='true';choice.setAttribute('aria-label',data.label+' · '+data.locked);choice.querySelector('.choice-tip')?.prepend(icon('lock'));}
+        if(data.routeWay)choice.dataset.way=data.routeWay;if(data.routePlace)choice.dataset.place=data.routePlace;
         choices.append(choice);
       });view.append(choices);
     }

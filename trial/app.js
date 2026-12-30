@@ -26,6 +26,7 @@ import { enemyStatuses, heroStatuses } from '../src/statuses.js';
 import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
+import { routeArt } from './route-art.js';
 import { enemyKey } from './b-art.js';
 import { corpseNext, corpseTrait, corpseBlow } from '../src/combat-skills.js';
 import { ACHIEVEMENTS } from '../src/achievements.js';
@@ -251,6 +252,10 @@ function syncPainting(){
   image.alt=combat?TALENTS[state.talent].name+'와 '+enemyStats(state,id).name+'가 마주한다.':(menu?'봄':SEASONS[chapter(state).season].name)+'의 풍경';
   const bust=stage.querySelector('.npc-portrait'),face=node?.portrait?portraitUrl(node.portrait):null;
   bust.hidden=!face;if(face&&bust.dataset.id!==node.portrait){bust.src=face;bust.dataset.id=node.portrait;}
+  // 2026-12-30 (봄 두 경로): the web on the dike and the broken sluice are drawn over the scene, so the obstacle is a
+  // thing on the road and the chosen way acts on it (routeArt in route-art.js).
+  {let art=stage.querySelector('.route-art');if(!art){art=document.createElement('div');art.className='route-art';art.setAttribute('aria-hidden','true');stage.append(art);}
+    const scene=node?.routeScene||'';if(art.dataset.scene!==scene){art.dataset.scene=scene;art.innerHTML=routeArt(scene);}art.hidden=!scene;}
   // Picks (rewards, gear, stone abilities, the pedlar) rise as a window in the middle of the
   // screen over the dimmed scene, not as cards under a big painting (user, 2026-12-09).
   const overlay=!menu&&(['reward','chapter'].includes(state?.scene)||Boolean(state&&startShardOffers(state).length));
@@ -317,6 +322,7 @@ function renderStatus(){
   // Every status from the shared dictionary (src/statuses.js): same names on both sides.
   for(const st of enemyStatuses(state)){const c=status(st.icon,st.n,st.label);c.dataset.st=st.id;c.append(h('span','st-name',st.name));enemyStates.append(c);}
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','2막','2막 · 공격 패턴이 바뀌고 더 세짐'));
+  if(state.battle?.scorch>0)enemyStates.append(status('fire','그을림','그을린 꽃잎 · 준비해도 보호막이 생기지 않는다 · '+state.battle.scorch+'번'));
   // The enemy's own units.
   {const b=state.battle;if(b){
     if(b.eMinions)enemyStates.append(status('skull',b.eMinions,'망령 '+b.eMinions+' · 적과 함께 덤벼든다. 연타로 하나씩 부순다.'));
@@ -350,6 +356,7 @@ function renderStatus(){
   if(b?.runeBonus)states.append(status('sword','↑','룬 · 다음 검술 피해 +25%'));
   if(b&&state.talent==='alchemist')states.append(status('gear',b.devices,'장치 '+b.devices+' · 충전이 있으면 턴마다 쏜다'));
   if(b?.summons)states.append(status('skull',b.summons,'망령 '+b.summons));
+  if(b?.ally)states.append(status('shield','수문지기','수문지기 · 2막의 첫 강공을 한 번 막는다'));
   {const sand=state.supplies?.sand??sandMax(state),chip=h('span','sand-chip'+(sand<=2?' low':''));chip.dataset.tip='sand';const word=rotates(state.talent)?'궁극':'기술';chip.dataset.tipText=rotates(state.talent)?'궁극 모래\n궁극기 1번 · 모래 '+ROTATION.ultSand+'\n계절·쉼터에서 다시 참':'기술 모래\n기술 · ⧗ 숫자만큼 모래 사용 · 기본 공격·방어는 무료\n모래 없으면 체력 사용 · 계절·쉼터에서 다시 참';chip.setAttribute('aria-label',word+' 모래 '+sand+' / '+sandMax(state));const glass=h('img','sand-glyph');glass.src=SAND_ART;glass.alt='';chip.append(glass,h('span','sand-word',word),h('span','',sand+'/'+sandMax(state)));states.append(chip);}
   if(state.scene==='battle'){
     // Herbs are an item, not a skill slot: a small button beside the hero's status.
@@ -1005,7 +1012,7 @@ async function act(action){
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
       // 2026-12-29 (민건님 지시): a blocked blow thuds, a counter rings, a won fight has its own figure.
-      const cue=event=>event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='ally'?'guard-block':event.type==='scorch'?'habit-ok':event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
@@ -1039,7 +1046,10 @@ async function act(action){
           void sound.effect('boss-phase');if(!settings.reducedMotion)document.body.dataset.act='2';const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'tower':chapter(result.state).season,1400,habit?{name:habit.name,text:habit.tag?habit.tag[1]:'큰 공격'}:null,'band');await c.held;c();setTimeout(()=>{delete document.body.dataset.act;},900);}}}
     }else{
       for(const event of result.events)if(effectNames[event.type])void sound.effect(effectNames[event.type]);
-      if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
+      // 봄 두 경로: the web burns, the ward parts the water, the blade cuts … then the next scene shows.
+      const way=result.events.find(e=>e.type==='routeWay')?.way;
+      if(journeyMode&&way){document.body.dataset.routeFx=way;void sound.effect({burn:'sfx-fire',shield:'guard',cut:'blade-hit',wade:'player-hit',creep:'habit-fail',cross:'choice'}[way]||'choice');await sleep(settings.reducedMotion?160:980);delete document.body.dataset.routeFx;}
+      else if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
     }
     if(previous.battle)lastEnemyId=previous.battle.enemyId;
     state=result.state;
