@@ -3,6 +3,7 @@
 const note=document.querySelector('.loading-note');
 const controlled=Boolean(navigator.serviceWorker?.controller);
 let changed=false;
+const RETRY_KEY='tcw.boot-retry';
 const onChange=()=>{if(controlled&&!changed){changed=true;location.reload();}};
 
 function compatibleController(){
@@ -35,7 +36,12 @@ try{
   }
   await import('./app.js');
   navigator.serviceWorker?.removeEventListener('controllerchange',onChange);
+  try{sessionStorage.removeItem(RETRY_KEY);}catch{}
 }catch{
+  // A cached file can be cut off mid-read while the page opens. A second open works, so do it once before asking.
+  let again=false;try{again=!sessionStorage.getItem(RETRY_KEY);if(again)sessionStorage.setItem(RETRY_KEY,'1');}catch{}
+  if(again){location.reload();await new Promise(()=>{});}
+  try{sessionStorage.removeItem(RETRY_KEY);}catch{}
   if(note)note.textContent='새 여정 불러오기 실패 · 연결 확인 후 다시';
   const retry=document.createElement('button');retry.className='primary';retry.textContent='다시 불러오기';retry.onclick=()=>location.reload();note?.after(retry);
   document.body.dataset.phase='error';
