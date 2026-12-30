@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>시간과 저주와 마법사 · 화면 시안 2026-12-30</title>
+<style>
+/* One design system for every screen (시안 2026-12-30).
+   Tile: one square size everywhere a skill, trait or item is shown (52px at 360 wide, 56px from 390).
+   Type: title 17 · name 13 · label 11 · number 14 bold. Lines: labels and numbers; long text only in a sheet. */
+:root{
+  --tile:52px;--r:8px;--gap:8px;--pad:12px;
+  --bg:#110e0a;--panel:#1b1610;--panel2:#241d14;--line:#3b3020;--ink:#efe5cc;--muted:#a3937a;--gold:#d8b35a;--gold2:#f0d58c;
+  --good:#9fd18b;--bad:#e79a86;--g1:#b9a77a;--g2:#6fa6e4;--g3:#e3b852;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--ink);
+}
+@media (min-width:385px){:root{--tile:56px}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0806}
+.n{font-variant-numeric:tabular-nums;font-weight:700}
+svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
+/* gallery mode (no hash): every screen side by side, for comparison */
+.gallery{display:flex;flex-wrap:wrap;gap:28px;padding:24px;justify-content:center}
+.gallery .cap{width:360px;color:#cbb98f;font-size:13px;margin:0 0 6px}
+.gallery .phone{width:360px;height:640px;border:1px solid #3b3020;border-radius:18px;overflow:hidden;position:relative}
+body.single .gallery{display:block;padding:0}
+body.single .cap{display:none}
+body.single .card-wrap{display:none}
+body.single .card-wrap.on{display:block}
+body.single .phone{width:100vw;height:100vh;border:0;border-radius:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+/* top bar: place, progress, boss */
+.top{height:44px;display:flex;align-items:center;gap:10px;padding:0 var(--pad);background:#0d0b08;border-bottom:1px solid var(--line);flex:none}
+.top b{font-size:16px}
+.top .prog{flex:1;display:flex;align-items:center;gap:6px;justify-content:flex-end;color:var(--muted);font-size:12px}
+.top .bar{width:64px;height:4px;border-radius:2px;background:#2c2418;overflow:hidden}.top .bar i{display:block;height:100%;background:var(--gold)}
+.top .boss{border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:3px 8px;font-size:12px}
+/* the painting */
+.paint{position:relative;flex:1;min-height:0;background:#000 center/cover no-repeat;overflow:hidden}
+.paint .hero{position:absolute;left:-6%;bottom:-4%;height:74%}
+.paint .foe{position:absolute;right:2%;bottom:16%;height:56%}
+.paint .shade{position:absolute;inset:0;background:linear-gradient(#0000 55%,#000a)}
+/* tile: the one square */
+.tile{width:var(--tile);height:var(--tile);border-radius:var(--r);border:2px solid var(--g1);background:#0c0a07 center/cover no-repeat;position:relative;flex:none}
+.tile[data-g="2"]{border-color:var(--g2)}.tile[data-g="3"]{border-color:var(--g3);box-shadow:0 0 10px #e3b85255}
+.tile.empty{border:1.5px dashed #5a4b33;background:#0c0a0766}
+.tile .badge{position:absolute;left:-2px;top:-2px;font-size:9.5px;line-height:14px;padding:0 4px;border-radius:6px 0 6px 0;background:var(--gold);color:#221a0c;font-weight:800}
+.tile .lv{position:absolute;right:-2px;bottom:-2px;font-size:10px;line-height:14px;padding:0 4px;border-radius:6px 0 6px 0;background:#000c;color:var(--gold2);font-weight:700}
+.tile .uses{position:absolute;right:-2px;top:-2px;font-size:10px;line-height:14px;padding:0 4px;border-radius:0 6px 0 6px;background:#000c;color:#dfe9f0;font-weight:700}
+.slots{display:flex;justify-content:space-between;padding:6px var(--pad) 4px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px;width:calc(var(--tile) + 8px)}
+.slot small{font-size:10.5px;line-height:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;height:13px}
+/* chips: icon + number */
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:20px;padding:0 7px;border-radius:10px;background:#2a2217;color:var(--ink);white-space:nowrap}
+.chip.good{color:var(--good);background:#1f2a1a}.chip.bad{color:var(--bad);background:#2d1d18}
+.tabbar{height:52px;display:flex;border-top:1px solid var(--line);background:#0d0b08;flex:none}
+.tabbar span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted)}
+.tabbar svg.i{width:18px;height:18px}
+.hpline{display:flex;align-items:center;gap:6px;padding:6px var(--pad) 0}
+.hp{flex:1;height:8px;border-radius:4px;background:#2c2418;overflow:hidden}.hp i{display:block;height:100%;background:#79b35d}
+.hpline .n{font-size:12px}
+/* sheet (modal) */
+.dim{position:absolute;inset:0;background:#000a}
+.sheet{position:absolute;left:8px;right:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sheet h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.sheet .x{margin-left:auto;color:var(--muted);font-size:18px;font-weight:400}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13px;color:var(--ink)}
+.btn.gold{border-color:var(--gold);color:var(--gold2)}
+.btn small{color:var(--muted);font-size:11px}
+.btn[disabled]{opacity:.45}
+/* (1) 시간의 흔적 */
+.fate .paint{flex:none;height:96px;background-image:url(assets/scene-water-clock.webp);background-position:center 70%}
+.fate .head{padding:10px var(--pad) 6px;display:flex;align-items:baseline;gap:8px}
+.fate .head h2{font-size:17px}.fate .head span{font-size:11px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);padding:0 var(--pad)}
+.fc{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.fc.on{border-color:var(--gold);background:var(--panel2)}
+.fc b{font-size:13px}
+.fc .stats{display:flex;flex-direction:column;gap:4px;align-items:center}
+.fc .more{font-size:10.5px;color:var(--muted)}
+.fate .row{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);padding:10px var(--pad) 0}
+/* (2) battle */
+.battle .paint{background-image:url(assets/bg-spring.webp);background-position:40% 40%}
+.foebar{position:absolute;left:var(--pad);right:var(--pad);top:8px;display:flex;align-items:center;gap:8px}
+.foebar b{font-size:13px;text-shadow:0 1px 2px #000}
+.foebar .hp{height:6px;max-width:120px}.foebar .hp i{background:#c56b4f}
+.foebar .n{font-size:12px;text-shadow:0 1px 2px #000}
+.intent{position:absolute;right:var(--pad);top:30px;display:flex;align-items:center;gap:6px;background:#000b;border:1px solid #c56b4f;border-radius:10px;padding:4px 8px;font-size:12px}
+.intent .n{font-size:15px;color:#ffb39e}
+.log{position:absolute;left:var(--pad);right:var(--pad);bottom:8px;font-size:12px;color:#efe5ccdd;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res{display:flex;gap:6px;align-items:center}
+/* (3) info */
+.info .sheet{top:8px;bottom:8px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.who{display:flex;gap:10px;align-items:center}
+.who img{width:44px;height:44px;border-radius:8px;border:1.5px solid var(--gold);object-fit:cover;object-position:50% 15%;background:#0c0a07}
+.who .meta{flex:1;display:flex;flex-direction:column;gap:4px}
+.who .meta div{display:flex;gap:6px;align-items:center;font-size:13px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bars .hp{height:6px}.bars .sand i{background:#d8b35a}
+.bars label{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat4 div{background:var(--panel2);border-radius:8px;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.stat4 .n{font-size:14px}.stat4 small{font-size:10.5px;color:var(--muted)}
+.sec{font-size:11px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.traits{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.tr{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;background:var(--panel2);border-radius:10px;padding:5px 8px 5px 5px}
+.tr .tile{--tile:40px}
+.tr b{font-size:13px}.tr .eff{font-size:11.5px;color:#d9cba8}
+.pips{display:flex;gap:2px;margin-top:3px}.pips i{width:9px;height:4px;border-radius:2px;background:#3b3020}.pips i.f{background:var(--gold)}
+.tr .lvn{font-size:12px;color:var(--gold2)}
+.tr.open{grid-template-columns:40px 1fr auto;border:1px solid var(--gold)}
+.lvtab{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+.lvtab span{text-align:center;font-size:10.5px;background:#1a150e;border-radius:5px;padding:3px 0;color:var(--muted)}
+.lvtab span b{display:block;font-size:11.5px;color:var(--ink)}
+.lvtab span.now{outline:1.5px solid var(--gold);color:var(--gold2)}
+.knot{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11.5px;color:#d9cba8;margin-top:2px}
+.knot .tile{--tile:22px;border-width:1.5px;border-radius:5px}
+.locked{display:flex;gap:8px}.locked .tile{--tile:34px;filter:grayscale(1) brightness(.45)}
+.links{margin-top:auto;display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted)}
+/* (4) reward */
+.reward .paint{background-image:url(assets/bg-spring.webp);filter:brightness(.45)}
+.reward .panel{position:absolute;left:8px;right:8px;top:52px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px}
+.reward h2{font-size:17px;text-align:center;margin-bottom:10px}
+.rc{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:8px 6px;display:grid;grid-template-rows:14px var(--tile) 18px 20px 16px;justify-items:center;align-items:center;gap:5px}
+.rc .cat{font-size:10.5px;color:var(--muted);font-weight:600}
+.rc b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rc .lvc{font-size:11px;color:var(--gold2)}
+.reward .row{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:10px}
+/* (5) 수문 story */
+.sluice .paint{background-image:url(assets/scene-water-clock.webp);background-position:center 62%}
+.sluice .keeper{position:absolute;right:-4%;bottom:0;height:62%;filter:drop-shadow(0 4px 8px #0008)}
+.sluice .sheen{position:absolute;left:0;right:40%;bottom:12%;height:22%;background:linear-gradient(100deg,#0000 30%,#bfefff33 45%,#0000 60%);background-size:220% 100%;animation:sheen 3.2s linear infinite;mix-blend-mode:screen;-webkit-mask:linear-gradient(#0000,#000 30%,#000 70%,#0000)}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.sluice .sheen{animation:none}}
+.story{padding:10px var(--pad) 0;font-size:14px;line-height:1.5}
+.choices{display:flex;flex-direction:column;gap:8px;padding:10px var(--pad)}
+.ch{display:flex;align-items:center;gap:10px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;font-size:14px}
+.ch .tile{--tile:32px;border-width:1.5px;border-radius:6px}
+.ch .cost{margin-left:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></symbol>
+  <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  <symbol id="sand" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 15h6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+  <symbol id="claw" viewBox="0 0 24 24"><path d="M5 20 15 4M9 21 19 6M13 21l7-11"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="flask" viewBox="0 0 24 24"><path d="M9 2h6M10 2v6l-6 11a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-11V2"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M6 7h12l1 14H5zM9 7a3 3 0 0 1 6 0"/></symbol>
+ </defs>
+</svg>
+<div class="gallery">
+
+<!-- (1) 시간의 흔적 -->
+<div class="card-wrap" id="w-fate"><p class="cap">1 · 시간의 흔적 · 새로고침 1회 무료</p><div class="phone"><section class="screen fate">
+ <div class="top"><b>약초사의 뜰</b><div class="prog"><span class="bar"><i style="width:4%"></i></span>1/10</div><span class="boss">보스</span></div>
+ <div class="paint"><div class="shade"></div></div>
+ <div class="head"><h2>시간의 흔적</h2><span>하나 고르기 · 눌러서 자세히</span></div>
+ <div class="cards">
+  <div class="fc on"><div class="tile" style="background-image:url(assets/coin.webp);background-size:80%"></div><b>금빛 바람</b>
+   <div class="stats"><span class="chip"><svg class="i"><use href="#heart"/></svg><span class="n">+13</span></span><span class="chip"><svg class="i"><use href="#shield"/></svg><span class="n">+3</span></span>
+   <span class="chip good"><svg class="i"><use href="#coin"/></svg>은화 <span class="n">×2</span></span><span class="chip bad"><svg class="i"><use href="#heart"/></svg>적 <span class="n">+12%</span></span></div></div>
+  <div class="fc"><div class="tile" style="background-image:url(assets/hourglass.webp);background-size:78%"></div><b>마른 모래</b>
+   <div class="stats"><span class="chip"><svg class="i"><use href="#spark"/></svg><span class="n">+3%</span></span><span class="chip"><svg class="i"><use href="#sword"/></svg><span class="n">+3</span></span>
+   <span class="chip good"><svg class="i"><use href="#spark"/></svg>기술 <span class="n">+20%</span></span><span class="chip bad"><svg class="i"><use href="#sand"/></svg>모래 <span class="n">12</span></span></div></div>
+  <div class="fc"><div class="tile" style="background-image:url(assets/rewind.webp);background-size:130%"></div><b>되감긴 물시계</b>
+   <div class="stats"><span class="chip"><svg class="i"><use href="#spark"/></svg><span class="n">+8%</span></span><span class="chip"><svg class="i"><use href="#wind"/></svg><span class="n">+5%</span></span>
+   <span class="chip good"><svg class="i"><use href="#heart"/></svg>시작 <span class="n">+8%</span></span><span class="chip bad"><svg class="i"><use href="#heart"/></svg>쉼 <span class="n">½</span></span></div></div>
+ </div>
+ <div class="row"><div class="btn gold"><svg class="i"><use href="#refresh"/></svg>새로고침 <small>무료 1</small></div><div class="btn gold" style="background:#3a2c12">이 흔적으로</div></div>
+ <div style="flex:1"></div>
+ <div class="slots">
+  <div class="slot"><div class="tile" style="background-image:url(assets/fireball.webp)"><span class="badge">공격</span></div><small>파이어볼</small></div>
+  <div class="slot"><div class="tile" style="background-image:url(assets/guard-veil.webp)"><span class="badge">방어</span></div><small>마력 장막</small></div>
+  <div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div>
+ </div>
+ <div class="tabbar"><span><svg class="i"><use href="#bag"/></svg>상점</span><span><svg class="i"><use href="#book"/></svg>정보</span><span><svg class="i"><use href="#gear"/></svg>설정</span></div>
+</section></div></div>
+
+<!-- (1b) 흔적 상세 (탭) -->
+<div class="card-wrap" id="w-fate-detail"><p class="cap">1-b · 흔적을 누르면: 조건 전체</p><div class="phone"><section class="screen fate">
+ <div class="top"><b>약초사의 뜰</b><div class="prog"><span class="bar"><i style="width:4%"></i></span>1/10</div><span class="boss">보스</span></div>
+ <div class="paint"></div><div class="head"><h2>시간의 흔적</h2></div><div style="flex:1"></div>
+ <div class="dim"></div>
+ <div class="sheet" style="bottom:12px">
+  <h3><span class="tile" style="--tile:36px;background-image:url(assets/rewind.webp);background-size:130%"></span>되감긴 물시계<span class="x">×</span></h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 10px">
+   <span class="chip"><svg class="i"><use href="#spark"/></svg>치명 <span class="n">+8%</span></span><span class="chip"><svg class="i"><use href="#wind"/></svg>회피 <span class="n">+5%</span></span>
+  </div>
+  <p style="font-size:13px;line-height:1.6"><span style="color:var(--good)">▲ 전투를 시작할 때 체력 8% 회복</span><br><span style="color:var(--bad)">▼ 쉼터에서 쉬어도 절반만 회복</span></p>
+  <p style="font-size:11px;color:var(--muted);margin-top:8px">숫자는 이번 여정에서 정해짐 · 다음 여정은 다름</p>
+  <div class="btn gold" style="margin-top:12px;background:#3a2c12">이 흔적으로</div>
+ </div>
+</section></div></div>
+
+<!-- (1c) 새로고침 뒤 -->
+<div class="card-wrap" id="w-fate-refreshed"><p class="cap">1-c · 새로고침 뒤: 숫자 다시, 무료 0</p><div class="phone"><section class="screen fate">
+ <div class="top"><b>약초사의 뜰</b><div class="prog"><span class="bar"><i style="width:4%"></i></span>1/10</div><span class="boss">보스</span></div>
+ <div class="paint"><div class="shade"></div></div>
+ <div class="head"><h2>시간의 흔적</h2><span>하나 고르기 · 눌러서 자세히</span></div>
+ <div class="cards">
+  <div class="fc"><div class="tile" style="background-image:url(assets/hourglass.webp);background-size:78%"></div><b>마른 모래</b>
+   <div class="stats"><span class="chip"><svg class="i"><use href="#heart"/></svg><span class="n">+15</span></span><span class="chip"><svg class="i"><use href="#wind"/></svg><span class="n">+4%</span></span>
+   <span class="chip good"><svg class="i"><use href="#spark"/></svg>기술 <span class="n">+20%</span></span><span class="chip bad"><svg class="i"><use href="#sand"/></svg>모래 <span class="n">12</span></span></div></div>
+  <div class="fc on"><div class="tile" style="background-image:url(assets/rewind.webp);background-size:130%"></div><b>되감긴 물시계</b>
+   <div class="stats"><span class="chip"><svg class="i"><use href="#sword"/></svg><span class="n">+2</span></span><span class="chip"><svg class="i"><use href="#shield"/></svg><span class="n">+2</span></span>
+   <span class="chip good"><svg class="i"><use href="#heart"/></svg>시작 <span class="n">+8%</span></span><span class="chip bad"><svg class="i"><use href="#heart"/></svg>쉼 <span class="n">½</span></span></div></div>
+  <div class="fc"><div class="tile" style="background-image:url(assets/coin.webp);background-size:80%"></div><b>금빛 바람</b>
+   <div class="stats"><span class="chip"><svg class="i"><use href="#spark"/></svg><span class="n">+6%</span></span><span class="chip"><svg class="i"><use href="#sword"/></svg><span class="n">+1</span></span>
+   <span class="chip good"><svg class="i"><use href="#coin"/></svg>은화 <span class="n">×2</span></span><span class="chip bad"><svg class="i"><use href="#heart"/></svg>적 <span class="n">+12%</span></span></div></div>
+ </div>
+ <div class="row"><div class="btn" disabled><svg class="i"><use href="#refresh"/></svg>새로고침 <small>무료 0</small></div><div class="btn gold" style="background:#3a2c12">이 흔적으로</div></div>
+ <div style="flex:1"></div>
+ <div class="slots">
+  <div class="slot"><div class="tile" style="background-image:url(assets/fireball.webp)"><span class="badge">공격</span></div><small>파이어볼</small></div>
+  <div class="slot"><div class="tile" style="background-image:url(assets/guard-veil.webp)"><span class="badge">방어</span></div><small>마력 장막</small></div>
+  <div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div>
+ </div>
+ <div class="tabbar"><span><svg class="i"><use href="#bag"/></svg>상점</span><span><svg class="i"><use href="#book"/></svg>정보</span><span><svg class="i"><use href="#gear"/></svg>설정</span></div>
+</section></div></div>
+
+<!-- (2) battle -->
+<div class="card-wrap" id="w-battle"><p class="cap">2 · 전투: 같은 정사각 5칸, 그림 넓게</p><div class="phone"><section class="screen battle">
+ <div class="top"><b>숲의 입구</b><div class="prog"><span class="bar"><i style="width:20%"></i></span>2/10</div><span class="boss">보스</span></div>
+ <div class="paint">
+  <img class="foe" src="assets/spring-vineMantis.webp" alt="">
+  <img class="hero" src="assets/hero-mage.webp" alt="">
+  <div class="shade"></div>
+  <div class="foebar"><b>덩굴사마귀</b><span class="hp"><i style="width:86%"></i></span><span class="n">93/109</span></div>
+  <div class="intent"><svg class="i" style="color:#ffb39e"><use href="#claw"/></svg><span class="n">14</span><span>강공</span></div>
+  <div class="log">파이어볼 · 적 피해 16 · 화상 2</div>
+ </div>
+ <div class="hpline"><svg class="i" style="color:#79b35d"><use href="#heart"/></svg><span class="hp"><i style="width:93%"></i></span><span class="n">140/151</span>
+  <span class="res"><span class="chip"><svg class="i"><use href="#sand"/></svg><span class="n">12/16</span></span><span class="chip"><svg class="i"><use href="#flask"/></svg><span class="n">3</span></span></span></div>
+ <div class="slots">
+  <div class="slot"><div class="tile" data-g="2" style="background-image:url(assets/fireball.webp)"><span class="badge">공격</span></div><small>파이어볼</small></div>
+  <div class="slot"><div class="tile" style="background-image:url(assets/guard-veil.webp)"><span class="badge">방어</span><span class="uses">11</span></div><small>마력 장막</small></div>
+  <div class="slot"><div class="tile" style="background-image:url(assets/mend.webp)"><span class="uses">1</span></div><small>풀잎의 봉합</small></div>
+  <div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div>
+ </div>
+ <div class="tabbar"><span><svg class="i"><use href="#bag"/></svg>상점</span><span><svg class="i"><use href="#book"/></svg>정보</span><span><svg class="i"><use href="#gear"/></svg>설정</span></div>
+</section></div></div>
+
+<!-- (2b) intent tap -->
+<div class="card-wrap" id="w-battle-intent"><p class="cap">2-b · 예고를 누르면: 자세히</p><div class="phone"><section class="screen battle">
+ <div class="top"><b>숲의 입구</b><div class="prog"><span class="bar"><i style="width:20%"></i></span>2/10</div><span class="boss">보스</span></div>
+ <div class="paint"><img class="foe" src="assets/spring-vineMantis.webp" alt=""><img class="hero" src="assets/hero-mage.webp" alt=""><div class="shade"></div>
+  <div class="foebar"><b>덩굴사마귀</b><span class="hp"><i style="width:86%"></i></span><span class="n">93/109</span></div>
+  <div class="intent"><svg class="i" style="color:#ffb39e"><use href="#claw"/></svg><span class="n">14</span><span>강공</span></div></div>
+ <div class="dim"></div>
+ <div class="sheet" style="top:96px">
+  <h3><svg class="i" style="width:18px;height:18px;color:#ffb39e"><use href="#claw"/></svg>갈고리 앞발 · 강공<span class="x">×</span></h3>
+  <div style="display:flex;gap:6px;margin:10px 0"><span class="chip bad"><svg class="i"><use href="#claw"/></svg>피해 <span class="n">14</span></span><span class="chip"><svg class="i"><use href="#shield"/></svg>막으면 <span class="n">4</span></span></div>
+  <p style="font-size:13px;line-height:1.6;color:#d9cba8">앞발 두 개를 엇갈려 든다. 다음 행동에 크게 내려친다.</p>
+ </div>
+ <div style="flex:1"></div>
+ <div class="tabbar" style="position:absolute;bottom:0;left:0;right:0"><span><svg class="i"><use href="#bag"/></svg>상점</span><span><svg class="i"><use href="#book"/></svg>정보</span><span><svg class="i"><use href="#gear"/></svg>설정</span></div>
+</section></div></div>
+
+<!-- (3) info -->
+<div class="card-wrap" id="w-info"><p class="cap">3 · 캐릭터 정보: 한 줄 능력치, 특성 목록</p><div class="phone"><section class="screen info">
+ <div class="paint" style="background-image:url(assets/bg-spring.webp);filter:brightness(.35)"></div>
+ <div class="sheet">
+  <h3>캐릭터 정보<span class="x">×</span></h3>
+  <div class="who"><img src="assets/hero-mage.webp" alt=""><div class="meta"><div><b>마법사</b><span class="n" style="color:var(--gold2)">Lv.3</span><span class="chip">흔적 · 금빛 바람</span></div>
+   <div class="bars"><div><label><span>체력</span><span class="n">134/151</span></label><span class="hp"><i style="width:89%"></i></span></div><div><label><span>모래</span><span class="n">12/16</span></label><span class="hp sand"><i style="width:75%"></i></span></div></div></div></div>
+  <div class="stat4"><div><svg class="i" style="color:#f08a5d"><use href="#sword"/></svg><span class="n">17</span><small>공격</small></div><div><svg class="i" style="color:#e9c34f"><use href="#shield"/></svg><span class="n">9</span><small>방어</small></div><div><svg class="i" style="color:#e8645a"><use href="#spark"/></svg><span class="n">10%</span><small>치명</small></div><div><svg class="i" style="color:#79c98a"><use href="#wind"/></svg><span class="n">11%</span><small>회피</small></div></div>
+  <div class="sec"><span>기술</span><span>2/5</span></div>
+  <div class="slots" style="padding:0">
+   <div class="slot"><div class="tile" data-g="2" style="background-image:url(assets/fireball.webp)"><span class="badge">공격</span><span class="lv">2</span></div><small>파이어볼</small></div>
+   <div class="slot"><div class="tile" style="background-image:url(assets/guard-veil.webp)"><span class="badge">방어</span><span class="lv">1</span></div><small>마력 장막</small></div>
+   <div class="slot"><div class="tile" style="background-image:url(assets/mend.webp)"><span class="lv">1</span></div><small>풀잎의 봉합</small></div>
+   <div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div>
+  </div>
+  <div class="sec"><span>특성</span><span>3/6</span></div>
+  <div class="traits">
+   <div class="tr"><div class="tile" data-g="3" style="background-image:url(assets/resonance.webp)"></div><div><b>공명</b> <span class="eff">세 번째 마법 +180%</span><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div></div><span class="lvn n">3/7</span></div>
+   <div class="tr"><div class="tile" style="background-image:url(assets/embers.webp)"></div><div><b>화상</b> <span class="eff">화상 +2</span><div class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="lvn n">2/7</span></div>
+   <div class="tr"><div class="tile" style="background-image:url(assets/evasion.webp)"></div><div><b>회피</b> <span class="eff">회피 +4%</span><div class="pips"><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="lvn n">1/7</span></div>
+  </div>
+  <div class="sec"><span>아직 없는 특성 · 물품으로 얻음</span></div>
+  <div class="locked"><div class="tile" style="background-image:url(assets/frostHeart.webp)"></div><div class="tile" style="background-image:url(assets/echoRune.webp)"></div><div class="tile" style="background-image:url(assets/focusLens.webp)"></div></div>
+  <div class="links"><span>전투 기록</span><span>·</span><span>랭킹 · 업적</span></div>
+ </div>
+</section></div></div>
+
+<!-- (3b) trait open -->
+<div class="card-wrap" id="w-info-trait"><p class="cap">3-b · 특성을 누르면: Lv1~7, 매듭 조건</p><div class="phone"><section class="screen info">
+ <div class="paint" style="background-image:url(assets/bg-spring.webp);filter:brightness(.35)"></div>
+ <div class="sheet">
+  <h3>캐릭터 정보<span class="x">×</span></h3>
+  <div class="stat4"><div><svg class="i" style="color:#f08a5d"><use href="#sword"/></svg><span class="n">17</span><small>공격</small></div><div><svg class="i" style="color:#e9c34f"><use href="#shield"/></svg><span class="n">9</span><small>방어</small></div><div><svg class="i" style="color:#e8645a"><use href="#spark"/></svg><span class="n">10%</span><small>치명</small></div><div><svg class="i" style="color:#79c98a"><use href="#wind"/></svg><span class="n">11%</span><small>회피</small></div></div>
+  <div class="sec"><span>특성</span><span>3/6</span></div>
+  <div class="traits">
+   <div class="tr open"><div class="tile" data-g="3" style="background-image:url(assets/resonance.webp)"></div><div><b>공명</b> <span class="eff">세 번째 마법 +180%</span><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div></div><span class="lvn n">3/7</span>
+    <div class="lvtab"><span>1<b>140</b></span><span>2<b>160</b></span><span class="now">3<b>180</b></span><span>4<b>200</b></span><span>5<b>220</b></span><span>6<b>240</b></span><span>7<b>260</b></span></div>
+    <div class="knot" style="color:var(--muted)">세 번째 마법 피해 % · 다음 Lv4 <span class="n" style="color:var(--gold2)">+200%</span></div>
+    <div class="knot"><span class="tile" style="background-image:url(assets/embers.webp)"></span>매듭 · 메아리 <span class="chip">화상 <span class="n">2/7</span></span></div>
+    <div class="knot"><span class="tile" style="background-image:url(assets/frostHeart.webp)"></span>매듭 · 서리 껍질 <span class="chip">빙결 <span class="n">0/7</span></span></div>
+    <div class="knot" style="color:var(--muted);font-size:11px">둘 다 Lv7 → 다음 승리 보상에 매듭 카드</div>
+   </div>
+   <div class="tr"><div class="tile" style="background-image:url(assets/embers.webp)"></div><div><b>화상</b> <span class="eff">화상 +2</span><div class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="lvn n">2/7</span></div>
+   <div class="tr"><div class="tile" style="background-image:url(assets/evasion.webp)"></div><div><b>회피</b> <span class="eff">회피 +4%</span><div class="pips"><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="lvn n">1/7</span></div>
+  </div>
+  <div class="links"><span>전투 기록</span><span>·</span><span>랭킹 · 업적</span></div>
+ </div>
+</section></div></div>
+
+<!-- (4) reward -->
+<div class="card-wrap" id="w-reward"><p class="cap">4 · 승리 보상: 같은 틀, 같은 자리에 같은 정보</p><div class="phone"><section class="screen reward">
+ <div class="top"><b>숲의 입구</b><div class="prog"><span class="bar"><i style="width:50%"></i></span>5/10</div><span class="boss">보스</span></div>
+ <div class="paint"></div>
+ <div class="panel">
+  <h2>승리 보상</h2>
+  <div class="cards" style="padding:0">
+   <div class="rc"><span class="cat">직업 기술</span><div class="tile" data-g="2" style="background-image:url(assets/blizzard.webp)"><span class="lv">+2</span></div><b>눈보라</b>
+    <span class="chip"><svg class="i"><use href="#sword"/></svg><span class="n">7×3</span> <svg class="i"><use href="#sand"/></svg><span class="n">1</span></span><span class="lvc">새 기술 · Lv2</span></div>
+   <div class="rc"><span class="cat">물품</span><div class="tile" style="background-image:url(assets/frostHeart.webp)"><span class="lv">+1</span></div><b>서리 낀 브로치</b>
+    <span class="chip"><svg class="i"><use href="#heart"/></svg><span class="n">+8</span></span><span class="lvc">빙결 Lv0→1</span></div>
+   <div class="rc"><span class="cat">물품</span><div class="tile" data-g="2" style="background-image:url(assets/gear-echoRune.webp)"><span class="lv">+2</span></div><b>울림 고리</b>
+    <span class="chip"><svg class="i"><use href="#spark"/></svg><span class="n">+3%</span></span><span class="lvc">충전 Lv1→3</span></div>
+  </div>
+  <div class="row"><div class="btn gold"><svg class="i"><use href="#refresh"/></svg>새로고침 <small>무료 1</small></div><div class="btn"><svg class="i"><use href="#heart"/></svg>건너뛰기 <small>최대 체력 +20</small></div></div>
+ </div>
+ <div style="flex:1"></div>
+ <div class="slots" style="position:relative;background:var(--bg);padding-top:8px">
+  <div class="slot"><div class="tile" data-g="2" style="background-image:url(assets/fireball.webp)"><span class="badge">공격</span></div><small>파이어볼</small></div>
+  <div class="slot"><div class="tile" style="background-image:url(assets/guard-veil.webp)"><span class="badge">방어</span></div><small>마력 장막</small></div>
+  <div class="slot"><div class="tile" style="background-image:url(assets/mend.webp)"></div><small>풀잎의 봉합</small></div>
+  <div class="slot"><div class="tile empty"></div><small></small></div><div class="slot"><div class="tile empty"></div><small></small></div>
+ </div>
+ <div class="tabbar" style="position:relative"><span><svg class="i"><use href="#bag"/></svg>상점</span><span><svg class="i"><use href="#book"/></svg>정보</span><span><svg class="i"><use href="#gear"/></svg>설정</span></div>
+</section></div></div>
+
+<!-- (5) 수문 -->
+<div class="card-wrap" id="w-sluice"><p class="cap">5 · 무너진 수문: 원화만, 짧은 글, 아이콘 선택</p><div class="phone"><section class="screen sluice">
+ <div class="top"><b>무너진 수문</b><div class="prog"><span class="bar"><i style="width:40%"></i></span>4/10</div><span class="boss">보스</span></div>
+ <div class="paint"><div class="sheen"></div><img class="keeper" src="assets/road-warden.webp" alt=""><div class="shade"></div></div>
+ <p class="story">물살이 수문지기의 발목까지 차올랐다.</p>
+ <div class="choices">
+  <div class="ch"><span class="tile" style="background-image:url(assets/guard-veil.webp)"></span>장막으로 물살을 막는다<span class="cost chip"><svg class="i"><use href="#shield"/></svg>방어 <span class="n">−3</span></span></div>
+  <div class="ch"><span class="tile" style="background-image:url(assets/gale.webp)"></span>물살을 헤치고 건넌다<span class="cost chip bad"><svg class="i"><use href="#heart"/></svg><span class="n">−12%</span></span></div>
+ </div>
+ <div class="tabbar"><span><svg class="i"><use href="#bag"/></svg>상점</span><span><svg class="i"><use href="#book"/></svg>정보</span><span><svg class="i"><use href="#gear"/></svg>설정</span></div>
+</section></div></div>
+
+</div>
+<script>
+// #fate, #battle, #info … shows one screen at the full viewport (for 360/390 captures); no hash shows them all.
+function show(){const id=location.hash.slice(1);document.body.classList.toggle('single',Boolean(id));for(const w of document.querySelectorAll('.card-wrap'))w.classList.toggle('on',w.id==='w-'+id);}
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>

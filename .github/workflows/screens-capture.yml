@@ -24,7 +24,13 @@ jobs:
       # 2026-12-30 (성장 루프): a branch whose name holds "growth" captures a new run tapped through (흔적 · 보상 · 공명).
       - if: contains(github.ref_name, 'growth')
         run: for vp in 360x640 390x844; do VIEWPORT=$vp OUT=screens/growth-$vp node scripts/capture-growth.mjs || true; done
-      - if: ${{ !contains(github.ref_name, 'routes-only') && !contains(github.ref_name, 'growth-only') }}
+      # 2026-12-30 (민건님 18:56): a branch whose name holds "mock" captures the standalone design mock.
+      - if: contains(github.ref_name, 'mock')
+        run: |
+          python3 -m http.server 3002 --directory . >/dev/null 2>&1 &
+          sleep 1
+          for vp in 360x640 390x844; do VIEWPORT=$vp OUT=screens/mock-$vp node scripts/capture-mock.mjs || true; done
+      - if: ${{ !contains(github.ref_name, 'routes-only') && !contains(github.ref_name, 'growth-only') && !contains(github.ref_name, 'mock-only') }}
         run: |
           for vp in ${VIEWPORTS:-390x844}; do VIEWPORT=$vp OUT=screens/$vp node scripts/capture-screens.mjs || true; done
           for look in $LOOKS; do VIEWPORT=390x844 LOOK=$look OUT=screens/look-$look node scripts/capture-screens.mjs || true; done
