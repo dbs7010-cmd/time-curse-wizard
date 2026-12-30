@@ -55,8 +55,11 @@ export function enemyKey(id, stage = 0, boss = false, unmasked = false) {
 export function enemyIsBoss(id) { return ['spring', 'summer', 'autumn', 'winter', 'final'].includes(id); }
 
 // The battle field for an enemy: the tower's guardian fights inside the one Tower of Time.
-export function battleBackgroundKey(id, stage = 0) {
+export function battleBackgroundKey(id, stage = 0, node = 0) {
   if (id === 'final' && INDEX.backgrounds['final-arena']) return 'b:bg:final-arena';
+  // 2026-12-31: the road moves on. A land's middle fight stands on its trail, not on the first field again.
+  const trail='scene-'+(ROUTE[stage]||'spring')+'-trail';
+  if(!enemyIsBoss(id)&&node>=3&&node<=5&&INDEX.backgrounds[trail])return 'b:bg:'+trail;
   return backgroundKey(stage, enemyIsBoss(id) ? 'boss' : 'combat');
 }
 

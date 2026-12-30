@@ -196,3 +196,24 @@ body[data-growth="true"] #action-panel button{min-height:44px}
 body[data-growth="true"] .reward-option.ds-card .ds-pair{margin-top:auto!important}
 body[data-growth="true"] .reward-options[data-count] .reward-option.ds-card .ds-pair .ds-tile.ds-mini{width:22px!important;height:22px!important;min-height:0!important;border-width:1px!important;border-radius:5px!important;flex:none!important}
 body[data-growth="true"] .reward-option.ds-card .ds-pair{padding:2px 5px 2px 2px!important;gap:3px!important;max-width:100%!important}
+
+/* 2026-12-31 (민건님 01:51) ------------------------------------------------ */
+/* the enemy's cues: one 24px icon each, the same on every difficulty */
+body[data-growth="true"] #battle-painting .ds-intent{gap:8px;border-color:#a99a78}
+.ds-cue{display:inline-flex;align-items:center;gap:2px}
+.ds-cue svg{width:22px!important;height:22px!important;color:#f0e2bd;stroke:currentColor;flex:none}
+.ds-cue[data-cue="heavy"] svg,.ds-cue[data-cue="danger"] svg{color:#ff9478}
+.ds-cue[data-cue="gather"] svg{color:#ffd98a}
+.ds-cue+.ds-cue{border-left:1px solid #ffffff2e;padding-left:8px}
+body[data-growth="true"] #battle-painting .ds-intent[data-kind="heavy"]{border-color:#e0674a}
+body[data-growth="true"] #battle-painting .ds-intent[data-kind="gather"]{border-color:#e0b64f}
+body[data-growth="true"] #battle-painting .ds-intent[data-danger]{border-color:#ff5f45;box-shadow:0 0 0 2px #ff5f4555,0 2px 8px #0008}
+.cue-line{display:flex;align-items:center;gap:8px;margin:8px 0!important}
+.cue-line strong{flex:none}
+/* 360px: the two buttons under the cards keep their words inside, title over note */
+body[data-growth="true"] :is(.ds-fate,.ds-reward) .reward-more .reward-extra{display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px!important;row-gap:0!important;justify-content:center!important;align-content:center!important;text-align:left}
+body[data-growth="true"] :is(.ds-fate,.ds-reward) .reward-more .reward-extra svg{grid-row:1/3;align-self:center}
+body[data-growth="true"] :is(.ds-fate,.ds-reward) .reward-more .reward-extra :is(strong,small){line-height:16px!important;margin:0!important}
+/* small controls get a full-size touch area without growing */
+body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close){position:relative}
+body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close)::after{content:'';position:absolute;inset:-7px}

@@ -213,7 +213,7 @@ export function createTalentFx(k){
     const h=k.actor('player');if(!motion()||!h?.visible)return;const x=h.x,y=h.y;
     // A long step (a dash) leaves a fading afterimage where the hero stood.
     if(distance>=150){const ghost=keep(S().add.image(x,y,h.texture.key).setOrigin(.5,1).setScale(h.scaleX,h.scaleY).setAlpha(.35).setDepth(5).setTint(0xcfe0ff));fade(ghost,260);}
-    if(back)await tween(h,{x:x-26,duration:110,ease:'Quad.easeOut'});
+    if(back)await tween(h,{x:x-26,duration:80,ease:'Quad.easeOut'});
     await tween(h,{x:x+distance,y:y-distance*.25,duration:back?80:90,ease:'Quad.easeIn'});
     S().tweens.add({targets:h,x,y,duration:duration(170),ease:'Quad.easeOut'});
   }
@@ -233,7 +233,7 @@ export function createTalentFx(k){
       // 마법기사 runs in to cut, 수호자 charges shoulder first: both cross the field, not a nudge.
       if(style.startsWith('charge'))await heroStep(big?260:210,!later);
       else if(!later)await heroStep(style.startsWith('slash')||style==='counter'?230:style.startsWith('bash')?90:70);
-      else await wait(40);
+      else await wait(20);
     }else if(!later)await heroCast(color);
     switch(style){
             case 'meteor':await fly('orb',color,{from:{x:to.x+180,y:-60},size:30,ms:260,arc:0});shake(.012,160);void ring(to.x,to.y+60,color,{to:220,squash:.35});break;
@@ -243,7 +243,8 @@ export function createTalentFx(k){
       case 'blizzard':for(let i=0;i<5;i++){void fly('shard',color,{from:{x:to.x-160+i*60,y:-40},to:{x:to.x-60+i*30,y:to.y+40},ms:170,arc:0});await wait(28);}await wait(120);break;
       case 'iceCage':await fly('shard',color,{ms:160,arc:4});await rise(color,{count:6,tall:200,spread:260});break;
       case 'shatter':await fly('shard',color,{ms:150,arc:0});for(let i=0;i<10;i++){const a=i/10*Math.PI*2,sh=keep(S().add.triangle(to.x,to.y,0,0,28,4,0,8,COLOR.shatter,1).setDepth(24).setRotation(a));tween(sh,{x:to.x+Math.cos(a)*180,y:to.y+Math.sin(a)*180,alpha:0,duration:320}).then(()=>discard(sh));}tint(0xcff0ff,110);shake(.012,150);break;
-      case 'slash':await crescent(to.x,to.y,color,{angle:later?.9:-.5,flip:Boolean(later&&event.hit%2),ms:180});break;
+      // The blow lands as the arc sweeps through, not after it has faded.
+      case 'slash':void crescent(to.x,to.y,color,{angle:later?.9:-.5,flip:Boolean(later&&event.hit%2),ms:180});await wait(90);break;
       case 'slashBig':void crescent(to.x,to.y,color,{angle:-.5,size:230,thick:30,ms:220});await crescent(to.x,to.y,color,{angle:.7,size:230,thick:30,ms:220,flip:true});tint(color,90);shake(.012,150);break;
       case 'counter':tint(0xffffff,70);await crescent(to.x,to.y,color,{angle:.2,size:200,thick:16,ms:150});break;
       case 'rune':void runeCircle(to.x,to.y,color,{size:110,ms:380});await wait(120);await crescent(to.x,to.y,color,{angle:-.4,ms:180});break;

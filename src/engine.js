@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,FREE_PACE,GROWTH_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,FREE_PACE,GROWTH_PACE,GROWTH_PACE_V7,GROWTH_SPRING,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
 import { hasLine,linesOf,PATH_STARTS,BASIC_FIRST_MAX,levelCap,isDerived,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,rotates,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility,isFree,basicPool,guardPool,guardDef,lineOfAttack,BASIC_DERIVED_MAX,TALENT_GUARDS } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
@@ -44,7 +44,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   if(!TALENTS[talent])throw new Error('없는 재능');
   const base=TALENTS[talent];
   const state = {
-    version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:7, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
+    version: VERSION, rulesVersion:2, contentVersion:4, balanceVersion:8, skillBar:2, id: 'journey-' + seed.toString(16), rng: seed, revision: 0,talent,difficulty,trial:false,
     omen: OMEN_KEYS[Math.floor(seed/7)%OMEN_KEYS.length], scene: 'story', stage: 0, node: 0, completed: [], flags: {}, inventory: [], perks: [], lastResult: '',
     player: { hp: base.hp, maxHp: base.hp, mana: base.mana, maxMana: base.mana, fireball: 1, power: 0, armor: base.armor, crit: base.crit??BASE_CRIT, evade: base.evade??BASE_EVADE, regen: 0, burn: 0, potions: 2, coins: 0, books: [],level:1,xp:0 },
     build:{actives:{[base.start]:1},passives:{[CORE_ABILITY[talent]]:1}},events:{},relations:{},
@@ -178,9 +178,15 @@ export function normalizeRun(input){
     const b=s.battle,previous=enemyStats(s,b.enemyId,{paced:false,foe:false,road:false}).maxHp,current=enemyStats(s).maxHp;
     if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
   }
+  // Balance v8 (2026-12-31): spring's first fights and the levels of a growth run changed; a battle saved under v7 keeps
+  // its health proportion.
+  if(s.battle&&s.balanceVersion===7&&s.growth===1&&ENEMIES[s.battle.enemyId]){
+    const b=s.battle,size=n=>b.elite?Math.round(n*ELITE.hp):n,previous=size(enemyStats(s,b.enemyId,{tuned:false}).maxHp),current=size(enemyStats(s,b.enemyId).maxHp);
+    if(b.maxHp===previous&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=previous){b.hp=Math.max(1,Math.ceil(b.hp*current/previous));b.maxHp=current;}
+  }
   // Before the bestiary every ambush fork hid the spring needleRoot; later seasons now hide their own.
   if(s.stage>0&&s.outcome?.encounter==='needleRoot'){const e=currentNode(s)?.choices?.[s.outcome.index]?.encounter;if(e)s.outcome.encounter=e;}
-  s.rulesVersion??=2;s.balanceVersion=7;s.skillBar=2;
+  s.rulesVersion??=2;s.balanceVersion=8;s.skillBar=2;
   if(s.battle)normalizeCombat(s.battle,s.talent);
   return s;
 }
@@ -203,7 +209,7 @@ export const phaseAt=id=>id==='final'?.35:.5;
 // health knocks the bloom off; a burning, poisoned or cursed guardian heals half from a bloom or a drain.
 export const BOSS_ACTS={bloomBlow:.09};
 const foeAfflicted=b=>(b.burnTurns||0)>0||(b.toxin||0)>0||(b.curse||0)>0||(b.chill||0)>0||(b.reagentA||0)>0||(b.reagentB||0)>0;
-export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=true,road=true}={}) {
+export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=true,road=true,tuned=true}={}) {
   const base = ENEMIES[id];
   if (!base) throw new Error('없는 적');
   const season=ROUTE[state.stage];
@@ -214,19 +220,23 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=tr
   const returned=state.stage>=4&&!base.boss;
   // Guardians are the land's mid-boss (2026-12-15): sturdier and heavier than the road's foes.
   const midBoss=base.boss&&id!=='final'?GUARDIAN_BOOST:{hp:1,attack:1};
-  const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY],level=partOf(state)===2&&picked.two?{...picked,...picked.two}:picked;
+  const level=levelOf(state,tuned),spring=tuned&&springRoad(state,base.boss)||[1,1];
   const climbHp=1+(level.climbHp||0)*tier,climb=1+(level.climb||0)*tier; // harder levels keep rising season after season
   const seasonFoe=foe&&partOf(state)!==2&&SEASON_RULES[state.stage]?.foe||{hp:1,attack:1};
   const roadFoe=road&&!base.boss?ROAD_FOE:{hp:1,attack:1};
-  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)*seasonFoe.hp*roadFoe.hp*v2Pace(state,base.boss)), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)*seasonFoe.attack*roadFoe.attack/Math.sqrt(v2Pace(state,base.boss))*v2PaceAttack(state)) };
+  return { ...base, name:(state.battle?.elite&&state.battle.enemyId===id?'사나운 ':returned?'세월 묵은 ':'')+(names[id]?.[season]||base.name), maxHp: Math.round((base.hp+tier*growth.hp+late*late*growth.hpCurve)*level.hp*climbHp*midBoss.hp*(state.omen==='goldWind'?OMEN_RULES.goldHp:1)*(paced?(tier?FIGHT_PACE.hp:FIGHT_PACE.firstHp):1)*seasonFoe.hp*roadFoe.hp*v2Pace(state,base.boss,tuned)*spring[0]), attack:Math.round((base.attack+tier*growth.attack+late*growth.attackCurve)*level.attack*midBoss.attack*climb*(paced?(tier?FIGHT_PACE.attack:FIGHT_PACE.firstAttack):1)*seasonFoe.attack*roadFoe.attack/Math.sqrt(v2Pace(state,base.boss,tuned))*v2PaceAttack(state,tuned)*spring[1]) };
 }
 // 2026-12-30 (6단계): on a v2 run the guardian's seasonal fade stops at this maximum health, so a low-health path (가시 반격)
 // is not left with 14 health by winter.
 const GUARDIAN_FADE_FLOOR=90;
 // 2026-12-30 (엉성이님 06:53): a free run is paced by its basic attack (FREE_PACE, by talent and attack), not by a path.
-function paceRow(state){if(state.basicPick!==1)return null;if(state.growth===1)return GROWTH_PACE[state.talent]||null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
-function v2PaceAttack(state){return paceRow(state)?.[2]??1;}
-function v2Pace(state,boss){const p=paceRow(state);return p?p[boss?1:0]:1;}
+// A growth run's own row of its difficulty (content.js `growth`), and spring's first squares (GROWTH_SPRING). `tuned:false`
+// gives the numbers of balance v7, for battles saved then.
+function levelOf(state,tuned=true){const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];return {...picked,...(partOf(state)===2?picked.two:null),...(tuned&&state.growth===1&&partOf(state)!==2?picked.growth:null)};}
+function springRoad(state,boss){return state.growth===1&&state.stage===0&&!boss?GROWTH_SPRING[state.talent]?.[state.node]:null;}
+function paceRow(state,tuned=true){if(state.basicPick!==1)return null;if(state.growth===1)return (tuned?GROWTH_PACE:GROWTH_PACE_V7)[state.talent]||null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
+function v2PaceAttack(state,tuned=true){return paceRow(state,tuned)?.[2]??1;}
+function v2Pace(state,boss,tuned=true){const p=paceRow(state,tuned);return p?p[boss?1:0]:1;}
 export function intent(state) {
   if (!state.battle) return null;
   const enemy = enemyStats(state), b = state.battle;
@@ -249,10 +259,10 @@ export function intent(state) {
   if(b.elite)boost*=ELITE.attack;
   // 2026-12-29 (user: 너무 쉽다 겜이): from 보통 on a blow you were warned of costs more if you
   // take it on the chin; guarding still cuts it the usual way. Ignoring the tell is what hurts.
-  if((move.heavy||charged)&&!move.preparing)boost*=(DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY]).heavy||1;
+  if((move.heavy||charged)&&!move.preparing)boost*=levelOf(state).heavy||1;
   if(state.omen==='redMoon')boost*=OMEN_RULES.redMoonAttack;
   // 2026-12-29 (민건님: 진행이 분명한 시즌 보스): a difficulty may make the second act hit harder than the default 1.15.
-  const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? ((DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY]).enraged||1.15) : 1))+(move.hits?pressure:0);
+  const damage = Math.round(enemy.attack * move.multiplier * boost * (enraged ? (levelOf(state).enraged||1.15) : 1))+(move.hits?pressure:0);
   const minion=!move.preparing&&b.eMinions?Math.max(1,Math.round(enemy.attack*R.minionHit)):0;
   const tier=move.preparing?'준비':move.heavy||burst||charged?'강공':move.multiplier<1?'약공':'중공';
   return { ...move, heavy:Boolean(move.heavy||charged), tell:charged?'모아 둔 힘을 한꺼번에 싣는다.':(move.tell||'')+cue, damage, hits: move.hits || 0, enraged,pressure,tier,burst,linked,minion,minions:move.preparing?0:b.eMinions||0,school:enemy.school };
@@ -437,7 +447,17 @@ function storyUpgrade(state,kind){
 export const GROWTH_TRAIT_ODDS=[1,2,3];
 export function growthTraitWeight(state,trait){const lv=id=>state.build.passives[id]||0,own=lv(trait)>0;
   const partner=combosOf(state.talent).some(c=>!hasCombo(state,c.id)&&(c.a===trait&&lv(c.b)>0||c.b===trait&&lv(c.a)>0));
-  return partner?GROWTH_TRAIT_ODDS[2]:own?GROWTH_TRAIT_ODDS[1]:GROWTH_TRAIT_ODDS[0];}
+  return (partner?GROWTH_TRAIT_ODDS[2]:own?GROWTH_TRAIT_ODDS[1]:GROWTH_TRAIT_ODDS[0])*passedOdds(state,trait);}
+// 2026-12-31 (민건님 01:51: 자유 빌드): the same card kept coming back after it was passed over. A growth run remembers what
+// was left on the table, and each time makes that card rarer (never gone); taking it clears the count.
+export const PASSED_ODDS=.45;
+function passedOdds(state,skill){return state.growth===1?PASSED_ODDS**(state.passed?.[skill]||0):1;}
+const cardSkill=id=>EQUIPMENT[id]?.passive||rewardSkill(id);
+function rememberPassed(state,offers,taken){
+  if(state.growth!==1)return;const seen=state.passed||={};
+  for(const id of offers){const k=cardSkill(id);if(k&&id!==taken)seen[k]=Math.min(3,(seen[k]||0)+1);}
+  const k=taken&&cardSkill(taken);if(k)delete seen[k];
+}
 export const CORPSE_OFFER='corpse:raise';
 // The corpse card takes the last place; on a growth run it takes the place of a skill card, so the item card (stats and
 // a trait level, the road to 공명) stays.
@@ -503,7 +523,7 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // 2026-12-10 (user): each grade is harder to reach than the last, the basic attack most of all.
     if(data?.skill&&data.type==='active'){const lv=state.build.actives[data.skill]||0;if(data.skill===talentOf(state).start)weight*=UPGRADE_ODDS.basic;if(lv)weight*=(state.basicPick===1?UPGRADE_ODDS.ownedV2:UPGRADE_ODDS.owned)[lv-1]??0;else if(data.book)weight*=2;else if(Object.keys(state.build.actives).length>=ACTIVE_LIMIT)weight*=.6;}if(data?.path&&Object.entries({...state.build.actives,...state.build.passives}).some(([key,level])=>level>0&&SPELLS[key].path===data.path))weight*=1.5;
     // A gem refresh leans toward upgrades of skills the hero already owns.
-    if(ownedBoost!==1&&data?.skill&&(state.build.actives[data.skill]||state.build.passives[data.skill]||state.build.basics?.[data.skill]))weight*=ownedBoost;return weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
+    if(ownedBoost!==1&&data?.skill&&(state.build.actives[data.skill]||state.build.passives[data.skill]||state.build.basics?.[data.skill]))weight*=ownedBoost;const k=cardSkill(id);return k?weight*passedOdds(state,k):weight;});let value=random(state)*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){value-=weights[i];if(value<=0)return list[i];}return list.at(-1);};
   // Basic-skill upgrades (guard/focus/herb) join the pool after the first spring.
   // From the second season the pool widens: guard upgrades and other talents' skills join it.
   const own=id=>['common',state.talent||'mage'].includes(SPELLS[id].talent)||(isFree(state)&&id===talentOf(state).start);
@@ -986,6 +1006,7 @@ export function step(previous, action) {
     }
     if(state.reward.offers.some(id=>id.startsWith('path:')))throw new Error('길 선택 변경 불가');
     const corpse=state.reward.offers.includes(CORPSE_OFFER);
+    rememberPassed(state,state.reward.offers,'');
     state.reward.offers=offers(state,state.reward.offers,undefined,action.gems?{ownedBoost:GEM_REFRESH.ownedBoost}:{});
     if(corpse){state.reward.offers=withCorpse(state,state.reward.offers);pruneGrades(state.reward);}
     state.reward.refreshes=Math.min(10,(state.reward.refreshes||0)+1);rollGrades(state);
@@ -1022,6 +1043,7 @@ export function step(previous, action) {
       }
     }
     events.push({type:'reward'});
+    if(!STORY_REWARDS.includes(state.reward.kind))rememberPassed(state,state.reward.offers,action.type==='take'?state.reward.offers[action.index]:'');
     const skipAfter=state.reward.skip||0;state.reward = null;
     if (boss) {
       const season = chapter(state).season;
@@ -1080,7 +1102,8 @@ export function validRun(s) {
     if(s.build?.path!==undefined&&!PATHS[s.talent]?.[s.build.path])return false;
     if(s.reward?.corpse!=null&&(!ENEMIES[s.reward.corpse]||ENEMIES[s.reward.corpse].boss))return false;
     if(s.reward?.offers?.includes('corpse:raise')&&!s.reward.corpse)return false;
-    if(s.balanceVersion!==undefined&&s.balanceVersion!==7)return false;
+    if(s.balanceVersion!==undefined&&s.balanceVersion!==8)return false;
+    if(s.passed!==undefined&&(!s.passed||typeof s.passed!=='object'||Object.entries(s.passed).some(([k,n])=>!SPELLS[k]||!Number.isInteger(n)||n<0||n>3)))return false;
     if(s.part!==undefined&&s.part!==2)return false;
     if (!Number.isInteger(s.stage) || s.stage < firstStage(s) || s.stage > lastStage(s) || !Number.isInteger(s.node) || !CHAPTERS[s.stage].nodes[s.node]) return false;
     if(s.tomes!==undefined&&(s.scene!=='chapter'||!s.tomes||!Array.isArray(s.tomes.offers)||s.tomes.offers.length>3||typeof s.tomes.taken!=='boolean'||s.tomes.offers.some(id=>typeof id!=='string'||(!s.tomes.taken&&!tomeInfo(s,id)))))return false;

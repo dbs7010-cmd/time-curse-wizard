@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ENEMIES, MOVE_TELLS } from '../src/content.js';
 import { step, intent, enemyStats, chapter } from '../src/engine.js';
+import { foeCues, moveKind } from '../src/tells.js';
 import { newRun, engineNewRun } from './start.mjs';
 
 const allMoves=()=>Object.entries(ENEMIES).flatMap(([id,e])=>[...e.pattern,...(e.phaseTwo||[])].map(move=>({id,move})));
@@ -70,4 +71,12 @@ test('battle screens never print the tier label or pre-action damage of the comi
     assert.doesNotMatch(source,/move\.tier/,file+' shows the tier label');
     assert.doesNotMatch(source,/move\.damage/,file+' shows pre-action damage');
   }
+});
+
+test('the cues of the coming move say what the enemy does, never which button answers it, and do not depend on the difficulty',()=>{
+  for(const {id,move} of allMoves()){
+    const cues=foeCues(move);assert.ok(cues.length>=1&&cues.length<=2,id+' · '+move.name);assert.equal(cues[0].key,moveKind(move));
+    for(const c of cues){assert.ok(c.icon&&c.name&&c.name.length<=8,c.key);assert.doesNotMatch(c.name+c.note,/막기|방어|끊|누르|약초|\d+ ?피해/,c.key+' names an answer');}
+  }
+  const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');assert.doesNotMatch(app,/tellTag/);
 });

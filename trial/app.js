@@ -4,7 +4,7 @@ import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost, guardDef, basicPool, guardPool } from '../src/skills.js';
 import { SEASONS, CHAPTERS, ROUTE, SEASON_ROSTERS, REWARDS, LAND_CARDS, SEASON_RULES, OMENS, ENDING_ONE, ENDING_STAY, DIFFICULTIES, BOSS_RULES, ENEMIES, gradeOdds } from '../src/content.js';
-import { tellTag } from '../src/tells.js';
+import { foeCues, moveKind } from '../src/tells.js';
 import { TAGS, TAG_STEPS, tagsOf, tagCounts, tagChips } from '../src/tags.js';
 import { RECIPES, fusedOf } from '../src/fusion.js';
 import { FALL_KEY, fallMemory, marksMove, clearsMemory, statusName } from '../src/lastfall.js';
@@ -23,7 +23,7 @@ import { isNative, platform, account, cloud, nativeServices } from '../src/nativ
 import { recordScore, localScores } from './scores.js';
 import { runRecap } from '../src/recap.js';
 import { enemyStatuses, heroStatuses } from '../src/statuses.js';
-import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
+import { stackName, attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { fateInfo, statLine, itemStats, fateRefreshesLeft } from '../src/fate.js';
@@ -246,7 +246,7 @@ function syncPainting(){
   // Story steps with a vignette (camp, cache, study, workshop) show that close-up instead of the
   // courtyard; title and death have their own paintings. Battles always keep the field.
   const node=!menu&&state&&!combat&&(['story','outcome'].includes(state.scene)||storyReward)?currentNode(state):null;
-  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex):state.scene==='chapter'?backgroundKey(stageIndex,'boss'):state.scene==='finale'?illustrationKey('ending-bridge')||illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):(node?.camp||node?.vignette==='rest'?'b:bg:scene-water-clock':null)||(node?.scene&&B_MANIFEST['b:bg:'+node.scene]?'b:bg:'+node.scene:null)||illustrationKey(node?.illustration)||vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
+  const key=menu||!state?illustrationKey('title-backdrop')||backgroundKey(0,'event'):combat?battleBackgroundKey(id,stageIndex,state.node):state.scene==='chapter'?backgroundKey(stageIndex,'boss'):state.scene==='finale'?illustrationKey('ending-bridge')||illustrationKey('reunion')||battleBackgroundKey('final',stageIndex):state.scene==='threshold'?illustrationKey('title-backdrop')||backgroundKey(stageIndex,'event'):state.scene==='death'?illustrationKey('death-backdrop')||backgroundKey(0,'event'):(node?.camp||node?.vignette==='rest'?'b:bg:scene-water-clock':null)||(node?.scene&&B_MANIFEST['b:bg:'+node.scene]?'b:bg:'+node.scene:null)||illustrationKey(node?.illustration)||vignetteKey(node?.vignette)||(node?.background==='forest'?backgroundKey(stageIndex,'combat'):backgroundKey(stageIndex,'event'));
   const stage=$('#battle-painting');stage.classList.toggle('story-painting',!combat);stage.classList.toggle('portrait-battle',combat);stage.dataset.art=key;
   const image=stage.querySelector('.painting');
   if(image.dataset.art!==key){image.src=B_MANIFEST[key];image.dataset.art=key;}
@@ -279,7 +279,8 @@ function syncPainting(){
   }
   if(state&&state.scene!=='finale'){glimpsed=false;glimpsing=false;}
   if(paintingReady&&state?.scene==='finale'){if(finaleKey)renderer.show(finaleKey,{story:true,season:'spring'});}
-  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,unmasked:Boolean(state.battle&&enemyStats(state,id).boss&&state.battle.hp<=state.battle.maxHp*(state.battle.finale?.35:.5)),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
+  else if(paintingReady)renderer.show(key,{story:!combat,fill:overlay,season:menu?'spring':chapter(state).season,reverse:!menu&&Boolean(chapter(state).reverse),encounter:combat?{talent:state.talent,enemy:id,stage:stageIndex,node:state.node,node:state.node,unmasked:Boolean(state.battle&&enemyStats(state,id).boss&&state.battle.hp<=state.battle.maxHp*(state.battle.finale?.35:.5)),defeated:state.scene==='reward',minions:(state.minions||[]).filter(m=>m.hp>0).map(m=>({id:m.id,name:m.name})),wisps:state.battle?.summons||0}:null});
+  if(paintingReady)renderer.stance?.(combat&&state.scene==='battle'&&state.battle.telegraphed?moveKind(intent(state)):'');
   $('#scene-label').textContent=menu?'물레방앗간 마을':state.scene==='death'?(partOf(state)===2?'되짚는 겨울':'첫 번째 봄'):state.scene==='threshold'?'시간의 탑 앞':state.scene==='finale'?(partOf(state)!==2?ENDING_ONE.labels[journeyViews.endingPage()]||'마을로 가는 길':state.ending==='stay'?ENDING_STAY.labels[journeyViews.endingPage()]||'시간의 탑 꼭대기':['시간의 탑 꼭대기','지나온 계절','돌다리','다시 만난 돌다리','다시 만난 돌다리'][journeyViews.endingPage()]||'다시 만난 돌다리'):state.battle?.finale?'시간의 탑 꼭대기':currentNode(state).location;
 }
 
@@ -395,6 +396,8 @@ function renderCorpses(){
     host.append(card);
   });
 }
+// 쉬움·보통: the two levels that explain as they go.
+const easy=s=>(s.difficulty||2)<=2;
 function renderLog(lines){
   const feed=$('#turn-log');feed.replaceChildren();document.querySelector('#battle-painting .ds-intent')?.remove();
   // A text RPG reads its fight: the last few lines of what actually happened, newest at the bottom.
@@ -413,28 +416,18 @@ function renderLog(lines){
     // 2026-12-30 (ROOT 19:17 시안 통합): a growth run shows the enemy's next move as one short chip on the painting:
     // an icon for its kind and its tag up to 어려움, the prose behind a tap. The log keeps one line. No number before
     // it acts (CLAUDE.md P0 and tests/tells.test.mjs: no pre-action damage on screen or in aria).
-    if(shown&&state.growth===1){const move=intent(state),tag=tellTag(move,state.battle.enemyShield),diff=state.difficulty||2;
-      const chip=button('','ds-intent',()=>{const c=dialog('적의 다음 움직임');c.append(h('p','tell-full',shown));if(diff<=3)c.append(h('p','skill-link',tag[0]+' · '+tag[1]));});
-      chip.dataset.answer=tag[2];chip.disabled=busy;
-      const hits=(move.hits||1)>1?'×'+move.hits:'';
-      chip.append(icon(move.preparing?'clock':move.heavy?'skull':'sword'));if(diff<=3&&hits)chip.append(h('strong','ds-intent-n',hits));
-      if(diff<=3)chip.append(h('span','ds-intent-tag',tag[0]));
-      {const danger=diff<=2?dangerOf(state):'';if(danger){chip.dataset.danger=danger;chip.append(h('small','ds-intent-danger',danger==='guard'?'막아도 위험':'맞으면 쓰러짐'));}}
-      if(marksMove(lastFall,state.battle.enemyId,move)){chip.dataset.lastFall='true';chip.append(h('small','ds-intent-last','지난번'));}
-      chip.setAttribute('aria-label','적의 다음 움직임 · '+shown+(diff<=3?' · '+tag[0]:''));
-      $('#battle-painting').append(chip);return;}
-    if(shown){const move=intent(state),tag=tellTag(move,state.battle.enemyShield);
-      const tell=h('p','prose-tell');tell.dataset.answer=tag[2];const badge=h('span','tell-tag',tag[0]);badge.title=tag[1];
-      // 2026-12-29 (민건님 18:20: 적 예고·다음 피해의 우선순위가 한눈에): when the coming blow would fell the hero,
-      // the tag says so in words (no numbers): '맞으면 쓰러짐' if the basic attack would leave the hero open to it,
-      // '막아도 위험' if even a guard would not hold. Worked out by running the real step on a copy.
-      // 2026-12-29 19:11 (user: 쉬움·보통만): the danger word shows on 쉬움 and 보통 only; 어려움 keeps the answer tag.
-      {const danger=(state.difficulty||2)<=2?dangerOf(state):'';if(danger){tell.dataset.danger=danger;badge.append(h('small','tell-danger',danger==='guard'?'막아도 위험':'맞으면 쓰러짐'));}}
-      if(marksMove(lastFall,state.battle.enemyId,move)){tell.dataset.lastFall='true';badge.append(h('small','tell-last',lastFall.status?'지난번 '+statusName(lastFall.status):'지난번'));}
-      // 2026-12-15 (user): up to 어려움 the tag and how to answer show; above it, only the prose.
-      if((state.difficulty||2)<=3){tell.append(badge,h('span','tell',shown),h('small','tell-hint',tag[1]));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown+' · '+tag[0]+': '+tag[1]);}
-      else{tell.dataset.plain='true';tell.append(h('span','tell',shown));tell.setAttribute('aria-label','적의 다음 움직임 · '+shown);}
-      feed.append(tell);}
+    // 2026-12-31 (민건님 01:51): every difficulty shows the same cues: the shape of the move and what it brings, as icons
+    // (tells.js foeCues), and a broken heart when the coming blow could fell the hero. No button is named. A tap opens the
+    // prose; up to 보통 it also says what each icon means, above it only their names.
+    if(shown){const move=intent(state),cues=foeCues(move,state.battle.enemyShield),explain=easy(state),danger=dangerOf(state),last=marksMove(lastFall,state.battle.enemyId,move);
+      const names=cues.map(c=>c.name+(c.n?' '+c.n:'')),risk=danger==='guard'?'막아도 위험한 공격':danger?'쓰러질 수 있는 공격':'';
+      const cueIcon=c=>{const box=h('span','ds-cue');box.dataset.cue=c.key;box.append(icon(c.icon));if(c.n)box.append(h('strong','ds-intent-n',c.n));return box;};
+      const open=()=>{const c=dialog('적의 다음 움직임');c.append(h('p','tell-full',shown));for(const cue of cues){const line=h('p','cue-line');line.append(cueIcon({...cue,n:''}),h('strong','',cue.name+(cue.n?' '+cue.n:'')));if(explain)line.append(h('span','',cue.note));c.append(line);}
+        if(danger){const line=h('p','cue-line cue-danger');line.append(cueIcon({key:'danger',icon:'heartbreak'}),h('strong','',risk));c.append(line);}};
+      const label='적의 다음 움직임 · '+shown+' · '+names.join(', ')+(risk?' · '+risk:'');
+      const fill=el=>{el.dataset.kind=cues[0].key;for(const c of cues)el.append(cueIcon(c));if(danger){el.dataset.danger=danger;el.append(cueIcon({key:'danger',icon:'heartbreak'}));}if(last)el.append(h('small','ds-intent-last',lastFall.status?'지난번 '+statusName(lastFall.status):'지난번'));};
+      if(state.growth===1){const chip=button('','ds-intent',open);chip.disabled=busy;fill(chip);chip.setAttribute('aria-label',label);$('#battle-painting').append(chip);}
+      else{const tell=h('p','prose-tell'),badge=h('span','tell-tag');fill(badge);tell.append(badge,h('span','tell',shown));tell.setAttribute('aria-label',label);if(danger)tell.dataset.danger=danger;feed.append(tell);}}
     return;
   }
   delete feed.dataset.prose;
@@ -467,7 +460,7 @@ function showSkill(id){
   if(String(id).startsWith('guardKind:')){const g=guardDef(id.slice(10));if(!g)return;const content=dialog(g.name);content.append(h('p','skill-tip',g.text));return;}
   const legend=legendOf(state,id),content=dialog(legend?legendName(id,legend):id==='guard'?guardOf(state).name:SKILLS[id].name);
   // Long press: the name, then one short line (user 2026-12-10: no wall of text).
-  content.append(h('p','skill-tip',skillTip(id)));
+  content.append(h('p','skill-tip',stackCopy(skillTip(id))));
   // Linked picks: what this opens, and what opened it.
   const opens=opensFrom(state,id).map(k=>SKILLS[k].name);if(opens.length)content.append(h('p','skill-link','고르면 열림 · '+opens.join(', ')));
   const from=(UNLOCKS[id]||[]).filter(k=>k!=='raised'&&SKILLS[k]).map(k=>SKILLS[k].name);if(UNLOCKS[id])content.append(h('p','skill-link from',(UNLOCKS[id].includes('raised')?'시체를 일으키면':from.join('·')+'에서')+' 이어지는 기술'));
@@ -700,7 +693,7 @@ function renderConclusion(panel){
       // picture, the name, the numbers as icon chips (an item's stats), then the level it moves.
       if(state.growth===1){choice.classList.add('ds-card');const cat=growthCategory(state,id,data);if(cat){top=cat;choice.dataset.cat=cat;}
         if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next));}
-        else{const lines=growthLines(state,id,data);if(lines.length){const box=h('span','card-lines');for(const l of lines)box.append(h('small','card-line',l));copy.append(box);}}}
+        else{const lines=growthLines(state,id,data);if(lines.length){const box=h('span','card-lines');for(const l of lines)for(const part of l.split(' · '))box.append(h('small','card-line',part));copy.append(box);}}}
       const art=state.growth===1?skillArt(rewardArtId(id,data),icon(data.icon),'reward-art ds-tile'):gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art');
       choice.append(h('small','reward-rarity',top),art,copy);{const pr=choice.querySelector(':scope > .ds-pair');if(pr)choice.append(pr);}offers.append(choice);
     });
@@ -767,6 +760,8 @@ function cardLine(data){
   if(data.type==='active')return [hit?'피해 '+hit[1].replace(' × ','×'):heal?'회복 '+heal[1]:terseCopy(data.brief??data.text).split(' · ')[0],cd].filter(Boolean).join(' · ');
   return terseCopy(data.brief??data.text);
 }
+// 검기·룬·기세 are one counter: a skill's text calls it what this run's hero calls it.
+function stackCopy(text){const n=state?.talent==='spellblade'&&stackName(state);return n?String(text).replace(/(검기|룬|기세)(?= 하나당|[를을] 모두)/g,n).replace('검기을','검기를').replace('룬를','룬을').replace('기세을','기세를'):String(text);}
 function terseCopy(text){
   if(!text)return '';
   const parts=String(text).split(' · ').filter(part=>/[0-9%]/.test(part)&&!/계절당|대기|횟수|무제한|Lv\./.test(part));
@@ -784,6 +779,7 @@ function plainInfoGrowth(c){
   const run=state,p=run.player;c.classList.add('pi','ds-info');
   const who=h('div','ds-who');const face=h('img','ds-face');face.src=B_MANIFEST[heroKey(run.talent)]||'';face.alt='';face.decoding='async';
   const meta=h('div','ds-meta'),line=h('div','ds-line');line.append(h('strong','',TALENTS[run.talent].name),h('span','ds-lvl','Lv.'+p.level));
+  if(!OMENS[run.omen]&&run.fate){const f=fateInfo(run,run.fate),tag=h('span','ds-chip ds-omen','흔적 · '+f.name);tag.dataset.tip='note';tag.dataset.tipText=f.name+'\n'+f.good;line.append(tag);}
   const o=OMENS[run.omen];if(o){const tag=h('span','ds-chip ds-omen','흔적 · '+o.name);tag.dataset.tip='note';tag.dataset.tipText=o.name+'\n좋은 점 · '+o.good+'\n나쁜 점 · '+o.bad;line.append(tag);}
   const sand=run.supplies?.sand??sandMax(run),bars=h('div','ds-bars');
   const bar=(cls,label,v,max)=>{const b=h('div','ds-bar '+cls);b.setAttribute('role','meter');b.setAttribute('aria-label',label+' '+v+' / '+max);const top=h('div','ds-bar-top');top.append(h('span','',label),h('strong','',v+' / '+max));const track=h('div','ds-track'),fill=h('i');fill.style.width=Math.round(100*v/Math.max(1,max))+'%';track.append(fill);b.append(top,track);return b;};
@@ -888,11 +884,21 @@ function growthCategory(run,id,data){
   if(SKILLS[k].type==='passive')return '특성';
   return SKILLS[k].talent==='common'?'공통 기술':'직업 기술';
 }
+// 2026-12-31 (민건님 01:51: 짧게+상세보기): what makes a skill different from the next one, in one word and at most one
+// number, so a build can be planned from the cards. The full sentence is a long press away.
+function skillBit(id){
+  const d=SKILLS[id]||{},hits=d.perHit?d.hits||1:1,stack=state?.talent==='spellblade'?stackName(state)||'기세':'기세',bits=[
+    d.burn&&'화상 +'+d.burn,d.spread&&'화상 이어 붙임',d.ignite&&'화상 터뜨림',d.arcaneSpend&&'충전 모두 소모',d.arcane&&'충전 +'+d.arcane*hits,d.arcaneShield&&'충전만큼 보호막',
+    d.shatter&&'냉기 모두 소모',d.chillFeed&&'냉기만큼 강해짐',d.chillGain&&'냉기 +'+d.chillGain*hits,d.stackSpend&&stack+' 모두 소모',d.stackDamage&&stack+'만큼 강해짐',d.stackShield&&stack+'만큼 보호막',
+    d.counter&&'반격 '+d.counter,d.curse&&'저주 +'+d.curse,d.curseFeed&&'저주만큼 강해짐',d.toxinBurst&&'독 터뜨림',d.toxin&&'독 +'+d.toxin,d.summonSpend&&'망령 모두 소모',d.summonDamage&&'망령만큼 공격',d.summon&&'망령 +'+d.summon,
+    d.commandDevices&&'장치 공격',d.device&&'장치 +'+d.device,d.charge&&'충전 +'+d.charge,d.chargeDamage&&'충전만큼 강해짐',d.thornDamage&&'가시 모두 소모',d.thornGain&&'가시 +'+d.thornGain,d.shieldSpend&&'보호막 모두 소모',d.shield&&'보호막 '+d.shield,d.stack&&stack+' +'+d.stack];
+  return bits.find(b=>b&&!String(b).startsWith('보호막 '))||'';
+}
 function growthLines(run,id,data){
   if(data.type==='merge')return data.pair?[data.short||data.text]:[];
   if(EQUIPMENT[id]){const out=Object.entries(itemStats(EQUIPMENT[id])).map(([k,n])=>statLine(k,n));out.push(SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next);return out;}
   if(data.type==='stat'||data.type==='shard'||data.type==='corpse')return [data.brief||data.text||''].filter(Boolean);
-  if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||''),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}
+  if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||'').replace('기본 피해','피해'),skillBit(data.skill),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}
   return [];
 }
 function slotBar(run,docked=false){
@@ -934,6 +940,8 @@ function fitFrame(){
   // box past the bottom and its first line slid under the painting. The painting keeps its height;
   // the box drops the answer line, then the move to one line; if it still spills, the painting gives way.
   const box=document.querySelector('.commands');delete document.body.dataset.tight;
+  // 2026-12-31: a short phone with three choices left one line of story. The painting gives way until five lines show.
+  {const prose=box?.querySelector('.story-prose-box');if(prose){const lack=Math.min(prose.scrollHeight,118)-prose.clientHeight;if(lack>1){const f=$('#battle-painting').getBoundingClientRect().height;document.body.style.setProperty('--frame',Math.max(130,Math.floor(f-lack))+'px','important');}}}
   if(!box||document.body.dataset.scene!=='battle')return;
   // The box pins the hero row to its bottom, so a too-tall box spills upward under the painting, where
   // scrollHeight does not see it: compare the top of the first child with the top of the box too.
@@ -947,10 +955,11 @@ function fitFrame(){
 // lights the real button with a dim around it and a one-line bubble. 'tap' steps end when that
 // button is pressed (the press still does its job); the others end on any tap. Once per device.
 const GUIDE_KEY='tcw.coach.v1';
+// 2026-12-31 (민건님): the battle's small tutorial is for 쉬움·보통 only; from 어려움 on the same cues speak for themselves.
 const GUIDE=[
-  {id:'attack',when:s=>s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'눌러서 공격',tap:true},
-  {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적이 다음에 할 행동'},
-  {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격 · 방어',tap:true},
+  {id:'attack',when:s=>easy(s)&&s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'눌러서 공격',tap:true},
+  {id:'tell',when:s=>easy(s)&&s.scene==='battle',target:()=>'.ds-intent, .prose-tell',text:'적의 다음 행동 · 누르면 설명'},
+  {id:'guard',when:s=>easy(s)&&s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격은 막을 수 있다',tap:true},
   {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술 · 모래 사용 · 없으면 체력'},
   {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'꾹 누르면 설명',tap:true},
   {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길 고르기',tap:true},
@@ -966,7 +975,9 @@ function placeCoach(){
   // 2026-12-26 (점검): above the target when there is room, so the bubble never covers the row under it.
   const below=r.top-pad-12-bubble.offsetHeight<72;bubble.dataset.side=below?'below':'above';
   bubble.style.left=Math.max(12,Math.min(window.innerWidth-12-bubble.offsetWidth,r.left+r.width/2-bubble.offsetWidth/2))+'px';
-  bubble.style.top=(below?r.bottom+pad+12:r.top-pad-12-bubble.offsetHeight)+'px';
+  // At a fork the story text is right above the choices: the bubble waits on the painting instead of covering it.
+  const art=coach.id==='fork'&&$('#battle-painting').getBoundingClientRect();
+  bubble.style.top=(art?art.bottom-bubble.offsetHeight-14:below?r.bottom+pad+12:r.top-pad-12-bubble.offsetHeight)+'px';
 }
 function maybeGuide(){
   // 2026-12-29: never over the fallen window (a bubble there covered its buttons).
@@ -1181,7 +1192,8 @@ async function act(action){
         if(effect&&!atImpact)void sound.effect(effect);
         // A second-act habit answered or missed: a short gold or red wash over the field (none with 움직임 줄이기).
         if(event.type==='habit'&&!settings.reducedMotion){document.body.dataset.habit=event.ok?'ok':'fail';setTimeout(()=>{delete document.body.dataset.habit;},700);}
-        await renderer.event(event,()=>{
+        const next=result.events[index+1],chain=event.type==='hit'&&next?.type==='hit'&&next.target===event.target&&next.spell===event.spell&&!event.label&&!next.label&&(next.hit||0)>0;
+        await renderer.event(chain?{...event,chain}:event.type==='enemyTell'?{...event,kind:moveKind(intent(result.state)),hits:intent(result.state)?.hits||1}:event,()=>{
           if(atImpact){
             if(effect)void sound.effect(effect);
             updateHealth(event.target||(event.type==='heal'?'player':'enemy'),event.hp);
@@ -1198,7 +1210,7 @@ async function act(action){
       // second-act card names its new big blow, so the change of habit is seen, not only read in the log.
       if(journeyMode&&result.state.scene==='battle'&&previous.battle&&result.state.battle){const pb=previous.battle,nb=result.state.battle,foe=enemyStats(result.state);
         if(foe.boss&&nb.enemyId===pb.enemyId){const line=phaseAt(nb.enemyId);if(pb.hp>pb.maxHp*line&&nb.hp>0&&nb.hp<=nb.maxHp*line){const habit=(foe.phaseTwo||[]).find(m=>m.tag)||(foe.phaseTwo||[]).find(m=>m.heavy);
-          void sound.effect('boss-phase');if(!settings.reducedMotion)document.body.dataset.act='2';const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'tower':chapter(result.state).season,1400,habit?{name:habit.name,text:habit.tag?habit.tag[1]:'큰 공격'}:null,'band');await c.held;c();setTimeout(()=>{delete document.body.dataset.act;},900);}}}
+          void sound.effect('boss-phase');if(!settings.reducedMotion)document.body.dataset.act='2';const c=raiseCurtain('2막',foe.name,'',nb.enemyId==='final'?'tower':chapter(result.state).season,1400,habit?{name:habit.name,text:foeCues(habit).map(c=>c.name).join(' · ')}:null,'band');await c.held;c();setTimeout(()=>{delete document.body.dataset.act;},900);}}}
     }else{
       for(const event of result.events)if(effectNames[event.type])void sound.effect(effectNames[event.type]);
       // 봄 두 경로: the web burns, the ward parts the water, the blade cuts … then the next scene shows.

@@ -78,11 +78,13 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
 
   function shake(strength=.006,ms=110){if(motion())scene.cameras.main.shake(duration(ms),strength);}
 
-  async function recoil(target,{heal=false,heavy=false}={}){
+  async function recoil(target,{heal=false,heavy=false,chain=false}={}){
     const sprite=actor(target);if(!sprite?.visible)return;
     const base=sprite.getData('baseKey'),x=sprite.x;
     if(!motion()){return;}
     sprite.setTexture(variant(base,heal?'heal':'flash'));flash=target+':'+(heal?'heal':'hurt');
+    // 2026-12-31: between the blows of one flurry the target only flashes; it is thrown back by the last one.
+    if(chain){setTimeout(()=>{if(scene&&sprite.active&&sprite.getData('baseKey')===base&&flash===target+':hurt'){sprite.setTexture(base);flash='';}},duration(70));return;}
     await wait(40);
     if(!heal)sprite.setTexture(variant(base,'hurt'));
     const push=heal?0:(target==='enemy'?1:-1)*(heavy?26:14);
@@ -142,7 +144,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     void burst(family,to.x,to.y,{size:event.heavy?460:340,flip:true});
   }
 
-  function clear(){stopAllyIdle?.();for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}particles=0;flash='';scene?.cameras.main.resetFX();}
+  function clear(){dropStance();stopAllyIdle?.();for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}particles=0;flash='';scene?.cameras.main.resetFX();}
   function releaseVariants(){for(const key of variants)scene.textures.remove(key);variants.clear();}
   function prune(){for(const key of scene.textures.getTextureKeys())if(B_MANIFEST[key]&&!retained.has(key)&&key!==backdrop?.texture.key&&key!==hero?.getData('baseKey')&&key!==enemy?.getData('baseKey'))scene.textures.remove(key);}
   function fitBackground(key,height){
@@ -241,10 +243,40 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     await Promise.all(wisps.map(({core},i)=>wait(i*60).then(()=>fx.flyFrom({x:core.x,y:core.y},0xd6f4ff,{size:10,arc:70,wave:20}))));
   }
 
+  // 2026-12-31 (민건님 01:51: 적 행동은 실제 전투 모션으로 읽게): the enemy keeps the stance of its coming move until it acts:
+  // a big blow swells and glows red underfoot, a wind-up crouches while light gathers into it, a flurry twitches.
+  let stance='',stanceTweens=[],stanceGlow=null;
+  function dropStance(){for(const t of stanceTweens)t.remove();stanceTweens=[];if(stanceGlow){discard(stanceGlow);stanceGlow=null;}if(enemy)enemy.angle=0;}
+  function mote(color){if(!enemy?.visible)return;const p=anchor('enemy'),a=Math.random()*Math.PI*2,d=150+Math.random()*70,c=keep(scene.add.circle(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,4+Math.random()*4,color,.95).setDepth(7).setBlendMode(Phaser.BlendModes.ADD));
+    scene.tweens.add({targets:c,x:p.x,y:p.y,alpha:.15,duration:duration(420),ease:'Quad.easeIn',onComplete:()=>discard(c)});}
+  function setStance(kind=''){if(kind===stance)return;stance=kind;if(scene&&!story)startIdle();}
+  // Returns true when the stance itself moves the body, so the plain breathing stays off.
+  function holdStance(){
+    if(!motion()||story||!enemy.visible||!stance||stance==='strike')return false;const s=enemy.getData('scale'),heavy=stance==='heavy';
+    if(heavy||stance==='gather'){
+      stanceGlow=keep(scene.add.ellipse(enemy.x,enemy.y-6,enemy.displayWidth*1.05,Math.max(34,enemy.displayWidth*.2),heavy?0xff3b1f:0xffc861,.3).setDepth(4.5).setBlendMode(Phaser.BlendModes.ADD));
+      stanceTweens.push(scene.tweens.add({targets:stanceGlow,alpha:.75,scaleX:1.12,duration:heavy?430:700,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+      idle.push(scene.tweens.add({targets:enemy,scaleX:s*(heavy?1.045:1.03),scaleY:s*(heavy?1.045:.955),duration:heavy?520:760,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));
+      if(!heavy)stanceTweens.push(scene.time.addEvent({delay:190,loop:true,callback:()=>mote(0xffd98a)}));
+      return true;
+    }
+    stanceTweens.push(scene.tweens.add({targets:enemy,angle:{from:-1.6,to:1.6},duration:90,yoyo:true,repeat:-1,repeatDelay:360,ease:'Sine.easeInOut'}));return false;
+  }
+  // The moment the move is announced: one short pose of its own (about a third of a second).
+  async function tellPose(kind,hits=1){
+    if(!motion()||!enemy?.visible)return;const s=enemy.getData('scale'),y=enemy.y;
+    if(kind==='heavy'){shake(.004,180);await tween(enemy,{scaleX:s*1.1,scaleY:s*1.1,y:y-14,duration:170,yoyo:true,ease:'Back.easeOut'});}
+    else if(kind==='gather'){for(let i=0;i<8;i++)mote(0xffd98a);await tween(enemy,{scaleX:s*1.05,scaleY:s*.91,duration:170,yoyo:true,ease:'Quad.easeOut'});}
+    else if(kind==='multi'){for(let i=0;i<Math.min(3,Math.max(2,hits));i++)await tween(enemy,{angle:i%2?3.5:-3.5,duration:55,yoyo:true});}
+    else await tween(enemy,{scaleX:s*1.03,scaleY:s*1.03,duration:110,yoyo:true});
+    enemy.angle=0;enemy.y=y;
+  }
   function startIdle(){
-    for(const t of idle)t.remove();idle=[];
+    for(const t of idle)t.remove();idle=[];dropStance();
+    if(enemy?.visible&&enemy.getData('scale'))enemy.setScale(enemy.getData('scale'));
+    const held=holdStance();
     if(!motion()||story)return;
-    for(const [sprite,delay] of [[hero,0],[enemy,600]]){if(!sprite.visible)continue;const s=sprite.getData('scale');idle.push(scene.tweens.add({targets:sprite,scaleY:s*1.012,scaleX:s*.996,duration:1700,delay,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));}
+    for(const [sprite,delay] of [[hero,0],[enemy,600]]){if(!sprite.visible||(sprite===enemy&&held))continue;const s=sprite.getData('scale');idle.push(scene.tweens.add({targets:sprite,scaleY:s*1.012,scaleX:s*.996,duration:1700,delay,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}));}
   }
 
   const fx=createTalentFx({scene:()=>scene,keep,discard,wait,tween,duration,motion,burst,shake,anchor,actor,width:W,height:()=>stageH});
@@ -292,7 +324,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       if(story){if(!scene.textures.exists(key))throw new Error('장면 불러오기 실패');fitBackground(key,height);}
       else{
         const stage=encounter?.stage||0,boss=enemyIsBoss(encounter?.enemy);
-        const background=battleBackgroundKey(encounter?.enemy,stage),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss,Boolean(encounter?.unmasked));
+        const background=battleBackgroundKey(encounter?.enemy,stage,encounter?.node),heroArt=heroKey(encounter?.talent),enemyArt=enemyKey(encounter?.enemy,stage,boss,Boolean(encounter?.unmasked));
         if(![background,heroArt,enemyArt].every(k=>k&&scene.textures.exists(k)))throw new Error('전투 원화 불러오기 실패');
         fitBackground(background,height);
         // Depth, not a line-up: the hero is near the viewer in the lower left (a half-length
@@ -324,12 +356,12 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
         onImpact();number(event.target,event.amount,event.guarded&&event.target==='player'&&!event.label?{...event,label:'방어'}:event); // 2026-12-29: a blocked blow says so
         if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy){scene.cameras.main.flash(duration(90),120,20,10);fx.zoom(1.06,220);}}
-        await recoil(event.target,{heavy});
+        await recoil(event.target,{heavy,chain:event.chain});
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
       }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});fx.heal(target);onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
       else if(event.type==='guard'){await fx.guard(encounter?.talent,event.spellShield?lastCast:null);}
       // The enemy shows its next move: a short beat so the player reads it before answering.
-      else if(event.type==='enemyTell'){await wait(320);if(motion()){const sx=enemy.scaleX,sy=enemy.scaleY;await tween(enemy,{scaleX:sx*1.035,scaleY:sy*1.035,duration:170,yoyo:true});}await wait(180);}
+      else if(event.type==='enemyTell'){await wait(110);await tellPose(event.kind,event.hits);await wait(70);}
       else if(event.type==='enemyPrepare'){await burst('ward',anchor('enemy').x,anchor('enemy').y,{size:440,tint:0xffd9a0});}
       else if(event.type==='enemyAttack'){pendingHeavy=Boolean(event.heavy);pendingHits=event.hits||1;}
       // A blow taken by a corpse: the enemy lunges, the corpse card shakes (app.js).
@@ -345,7 +377,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       else if(event.type==='death'&&motion())await tween(hero,{alpha:.25,duration:260});
       else if(event.type==='victory'&&motion()){for(const t of idle)t.remove();idle=[];await tween(enemy,{alpha:0,y:enemy.y+40,duration:380});}
     },
-    clear,
+    clear,stance:setStance,
     // Status words over the target when one lands, and lingering marks while it stays.
     statusPop(list){if(scene&&!story&&list.length)fx.pop(list);},
     statusAura(ids){if(scene&&!story)fx.aura(ids);else fx.reset();},

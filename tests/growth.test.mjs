@@ -68,7 +68,7 @@ test('the first victory brings three reward cards: skills and an item that adds 
     const item=s.reward.offers.find(id=>EQUIPMENT[id]),skill=s.reward.offers.find(id=>rewardInfo(s,id)?.type==='active');assert.ok(item&&skill,talent+' '+s.reward.offers);
     const it=EQUIPMENT[item],lv=s.build.passives[it.passive]||0,stats=itemStats(it),before={...s.player};
     const t=step(s,{type:'take',index:s.reward.offers.indexOf(item)}).state;assert.ok(t.build.passives[it.passive]>lv);
-    for(const [k,n] of Object.entries(stats))if(k!=='maxHp')assert.equal(t.player[k],Math.min(k==='crit'?60:k==='evade'?40:k==='armor'?20:300,before[k]+n),talent+' '+k);else assert.equal(t.player.maxHp,before.maxHp+n);
+    for(const [k,n] of Object.entries(stats))if(k!=='maxHp')assert.equal(t.player[k],Math.min(k==='crit'?60:k==='evade'?40:k==='armor'?20:300,before[k]+n),talent+' '+k);else assert.equal(t.player.maxHp,before.maxHp+n+(it.passive==='vitality'?15*(t.build.passives.vitality-lv):0),talent+' '+it.passive);
     const u=step(s,{type:'take',index:s.reward.offers.indexOf(skill)}).state;assert.ok(Object.keys(u.build.actives).length===2,'a skill learned from the reward');assert.ok(validRun(u));
   }
 });
@@ -110,4 +110,12 @@ test('the 흔적 cards can be redrawn once, free: three other traces, then no mo
   const u=fate(t,2),key=after[2].slice(5),st=fateStats(t,key);assert.equal(u.fate,key);for(const [k,n2] of Object.entries(st))assert.equal(u.player[k],t.player[k]+n2);
   assert.throws(()=>step(u,{type:'rerollFate'}),/흔적/);assert.ok(validRun(u));
   assert.deepEqual(startShardOffers(newRun(5,'mage')),before,'the first draw is unchanged');
+});
+
+test('a card passed over comes back less and less, a taken one is cleared, and the memory is part of a valid save',()=>{
+  let s=toReward(fate(newRun(77,'mage')));const offers=[...s.reward.offers],key=id=>EQUIPMENT[id]?.passive||id.split(':')[1];
+  const t=step(s,{type:'take',index:0}).state;
+  for(const id of offers.slice(1))assert.equal(t.passed[key(id)],1,id);assert.equal(t.passed[key(offers[0])],undefined);assert.ok(validRun(t));
+  assert.ok(!validRun({...structuredClone(t),passed:{nope:1}}));
+  const base=structuredClone(t);base.passed={};const worn=structuredClone(t);worn.passed={embers:2};assert.ok(growthTraitWeight(worn,'embers')<growthTraitWeight(base,'embers'));assert.ok(growthTraitWeight(worn,'embers')>0);
 });
