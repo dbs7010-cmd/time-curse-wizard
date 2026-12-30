@@ -593,7 +593,7 @@ function renderFateOpening(panel,list){
     const lines=Object.entries(f.stats).map(([k,n])=>statLine(k,n));
     choice.dataset.tip='note';choice.dataset.tipText=f.name+'\n'+lines.join(' · ')+'\n좋은 점 · '+f.good+'\n나쁜 점 · '+f.bad;
     const art=h('span','ds-tile fate-art');const pic=document.createElement('img');pic.src=new URL('../art-runtime/ui/'+(FATE_ART[key]||'hourglass.webp'),import.meta.url).href;pic.alt='';pic.decoding='async';art.append(pic);
-    const stats=h('span','ds-stats');for(const [k,n] of Object.entries(f.stats))stats.append(statChip(k,n));
+    const stats=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(f.stats))stats.append(statChip(k,n));
     const sides=h('span','ds-stats');const [good,bad]=FATE_SIDE[key]||[['spark',f.good],['clock',f.bad]];sides.append(sideChip(good[0],good[1],'good'),sideChip(bad[0],bad[1],'bad'));
     choice.setAttribute('aria-label',f.name+' · '+lines.join(' · ')+' · 좋은 점 '+f.good+' · 나쁜 점 '+f.bad);
     choice.append(art,h('strong','ds-name',f.name),stats,sides);offers.append(choice);
@@ -695,7 +695,7 @@ function renderConclusion(panel){
       // 2026-12-30 (ROOT 19:17 시안 통합): every growth card has the same parts in the same places: what it is, one square
       // picture, the name, the numbers as icon chips (an item's stats), then the level it moves.
       if(state.growth===1){choice.classList.add('ds-card');const cat=growthCategory(state,id,data);if(cat){top=cat;choice.dataset.cat=cat;}
-        if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next));}
+        if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next));}
         else{const lines=growthLines(state,id,data);if(lines.length){const box=h('span','card-lines');for(const l of lines)box.append(h('small','card-line',l));copy.append(box);}}}
       const art=state.growth===1?skillArt(rewardArtId(id,data),icon(data.icon),'reward-art ds-tile'):gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art');
       choice.append(h('small','reward-rarity',top),art,copy);offers.append(choice);

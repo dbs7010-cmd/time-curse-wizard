@@ -139,3 +139,26 @@ body[data-growth="true"] .ds-knot-rule{color:var(--ds-gold2)}
 body[data-growth="true"] .ds-links{display:flex!important;justify-content:center;gap:16px;margin-top:2px!important}
 body[data-growth="true"] .ds-links .pi-link{display:inline-flex!important;align-items:center;gap:5px;min-height:44px!important;padding:0 8px!important;background:none!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;color:var(--ds-muted)!important}
 body[data-growth="true"] .ds-links .pi-link svg{width:14px;height:14px}
+
+/* round 2 (first capture): card text keeps its own colours over the parchment look's dark ink; short cards; 12px floor */
+body[data-growth="true"] .reward-options .reward-option.ds-card span,body[data-growth="true"] .reward-options .reward-option.ds-card strong,body[data-growth="true"] .reward-options .reward-option.ds-card small{opacity:1!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-name,body[data-growth="true"] .reward-options .reward-option.ds-card > span > strong{color:var(--ds-ink)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip,body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip span,body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip strong{color:var(--ds-ink)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip.good,body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip.good span{color:var(--ds-good)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip.bad,body[data-growth="true"] .reward-options .reward-option.ds-card .ds-chip.bad span{color:var(--ds-bad)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-lv{color:var(--ds-gold2)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .reward-rarity{color:var(--ds-muted)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .card-line:first-child{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-growth="true"] .reward-options .reward-option.ds-card .card-line{color:#d9cba8!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .card-line:first-child{color:var(--ds-ink)!important}
+body[data-growth="true"] .ds-badge,body[data-growth="true"] .ds-lv-n{font-size:12px!important;line-height:16px!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .commands .skill-grid .skill-badge{font-size:12px!important;line-height:16px!important}
+body[data-growth="true"] .trial-mark,body[data-growth="true"] .scene-label{font-size:12px!important}
+body[data-growth="true"] .story-choice{min-height:44px!important}
+body[data-growth="true"] .story-choice .choice-tip{font-size:12px!important}
+body[data-growth="true"] .ds-knot-tag,body[data-growth="true"] .ds-card .combo-mark{font-size:12px!important}
+body[data-growth="true"] .ds-stats.ds-row{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:4px}
+body[data-growth="true"] .trial-mark *{font-size:12px!important}
+body[data-growth="true"] .reward-options[data-count] .reward-option.ds-card .ds-tile,body[data-growth="true"] #action-panel .reward-option.ds-card .reward-art.ds-tile{width:var(--ds-tile)!important;height:var(--ds-tile)!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;flex:none!important;margin:0!important}
+body[data-mode="journey"][data-growth="true"] #player-status .slot-dock .slot-cell .slot{width:var(--ds-tile)!important;height:var(--ds-tile)!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;flex:none!important}
+body[data-mode="journey"][data-growth="true"] #player-status .slot-dock .slot-cell{height:auto!important;max-height:none!important}

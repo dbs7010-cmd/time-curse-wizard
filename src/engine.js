@@ -341,7 +341,8 @@ function pickBasic(state,key,events){
 // 'derive:' keeps or swaps the attack and lets it climb to Lv5. Health and every other card stay as they were.
 function applyStartCard(state,id,events){
   const [kind,key]=id.split(':');const before=talentOf(state).start;
-  if(kind==='fate'){applyFate(state,key,events);return;}
+  // 2026-12-30: a 흔적 that lowers the sand cap (마른 모래 12칸) also lowers the sand in hand, so 정보 never reads 16 / 12.
+  if(kind==='fate'){applyFate(state,key,events);if(state.supplies&&state.supplies.sand>sandMax(state))state.supplies.sand=sandMax(state);return;}
   if(kind==='guardKind'){if(!guardDef(key))throw new Error('없는 방어');state.build.guardKind=key;events.push({type:'upgrade',guard:key});return;}
   if(!SPELLS[key])throw new Error('없는 기본 공격');
   const rest=Object.entries(state.build.actives).filter(([k])=>k!==before&&k!==key);
