@@ -677,7 +677,7 @@ function renderConclusion(panel){
         // partner's small picture and both levels after taking it ('합성 · 메아리 7/7 + 3/7'), so the pair is seen when picking.
         if(G&&EQUIPMENT[id]){const t=EQUIPMENT[id].passive,pr=pairsOf(state,t).filter(p=>!p.on&&(state.build.passives[p.partner]||0)>0).sort((x,y)=>(state.build.passives[y.partner]||0)-(state.build.passives[x.partner]||0))[0];
           if(pr){const after=Math.min(PAIR_LEVEL,data.next||1),mine=state.build.passives[pr.partner]||0,m=h('span','ds-pair'+(after>=PAIR_LEVEL&&mine>=PAIR_LEVEL?' ready':''));m.append(dsTile(skillIconUrl(ABILITY_ITEM_ART[pr.partner]||'gear:'+pr.partner)||skillIconUrl(pr.partner),SKILLS[pr.partner]?.icon,'ds-mini'),h('span','',pr.name));choice.append(m);choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n합성 · '+pr.name+' ('+SKILLS[t].name+' '+after+'/'+PAIR_LEVEL+' + '+(SKILLS[pr.partner]?.name||'')+' '+mine+'/'+PAIR_LEVEL+')\n'+pr.text;}}
-        const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');if(!G||!choice.querySelector('.ds-pair'))choice.append(h('span','combo-mark',G?'합성 준비 · '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
+        const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');if(!G||!choice.querySelector('.ds-pair'))choice.append(h('span','combo-mark'+(G?' ds-ready':''),G?'합성 '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
         else if(!G){const st=data.skill&&comboStep(state,data.skill,gainN);if(st){choice.append(h('span','combo-mark combo-step',word+' · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+st.name+': '+st.text;}}}
       if(state.growth!==1&&data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
@@ -911,6 +911,8 @@ function growthLines(run,id,data){
   if(EQUIPMENT[id]){const out=Object.entries(itemStats(EQUIPMENT[id])).map(([k,n])=>statLine(k,n));out.push(SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next);return out;}
   if(data.type==='stat'||data.type==='shard'||data.type==='corpse')return [data.brief||data.text||''].filter(Boolean);
   if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||'').replace('기본 피해','피해').split(' · ').filter(part=>part.length<=12).join(' · '),skillBit(data.skill),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}
+  // A trait or the basic guard says its short effect and the level it moves too, never its name alone.
+  if(data.skill&&Number.isInteger(data.next)){const brief=terseCopy(data.brief||'');return [brief.length<=12?brief:'','Lv'+(data.level||0)+'→'+data.next].filter(Boolean);}
   return [];
 }
 function slotBar(run,docked=false){

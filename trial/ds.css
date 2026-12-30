@@ -289,3 +289,7 @@ body[data-growth="true"] .ds-reward .reward-options[data-count="4"] .reward-opti
 }
 /* 공격/방어 slots keep one corner label; the fused name under them already says what they became */
 :is(.skill,.skill-cell):has(.ds-badge) .combo-ribbon{display:none!important}
+/* a trait that completes a fusion says so at the card's foot, in readable gold */
+body[data-growth="true"] .reward-options .reward-option.ds-card .combo-mark.ds-ready{order:9;margin-top:auto!important;max-width:100%;box-sizing:border-box;white-space:normal;word-break:keep-all;color:var(--ds-gold2)!important;box-shadow:0 0 0 1.5px var(--ds-gold2)}
+/* a two-line battle line grows upward, so its last words stay above the frame's edge */
+body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{top:auto!important;bottom:calc(100dvh - 50px - var(--frame))!important;height:auto!important;min-height:30px;padding-bottom:4px!important}
