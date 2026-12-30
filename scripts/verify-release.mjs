@@ -88,7 +88,8 @@ try{
     if(offers&&s.scene!=='battle'){
       const ids=await page.locator('#action-panel .reward-option').evaluateAll(n=>n.map(e=>e.dataset.reward));rewardsSeen.push(...ids);
       const imgs=await imagesLoaded(page,'#action-panel .reward-options');
-      if(!firstReward){firstReward=true;await page.screenshot({path:OUT+'/a-first-reward.png'});
+      // 2026-12-30 (성장 루프): the 시간의 흔적 cards come first and carry icons; the first battle reward is the one checked.
+      if(!firstReward&&!ids.every(id=>String(id).startsWith('fate:'))){firstReward=true;await page.screenshot({path:OUT+'/a-first-reward.png'});
         check('A4 first reward cards show their pictures',imgs.length>0&&imgs.every(i=>i.ok),imgs);
         const before=await state(page);await reloadResume(page);check('A5 reload on a reward screen keeps the same offers',same(await state(page),before));}
       const gear=ids.findIndex(id=>id?.startsWith('gear:'));
