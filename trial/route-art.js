@@ -16,11 +16,14 @@ const sluice=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice
   <g class="gate"><path d="M40 120h26v120H40zM122 120h26v120h-26z" fill="#8a6a45" stroke="#4d3a25" stroke-width="2"/><path d="M60 138l70 -6M58 168l74 8" stroke="#6f5235" stroke-width="7" stroke-linecap="round"/><path d="M70 150l22 30M100 128l10 40" stroke="#4d3a25" stroke-width="2"/></g>
   <g class="water"><path d="M0 222c40-10 80 10 120 0s80-10 120 0 80 10 160 0v90H0z" fill="url(#rw)"/>${[0,1,2,3].map(i=>`<path class="stream" style="--d:${i*180}ms" d="M${10+i*30} ${232+i*12}q40 -8 80 0t80 0" fill="none" stroke="#e9f8ff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`).join('')}</g>
   <path class="beam" d="M60 205L250 186" stroke="#7a5a3a" stroke-width="9" stroke-linecap="round"/>
+  <g class="keeper"><circle cx="196" cy="170" r="8" fill="#e7c7a2" stroke="#4d3a25" stroke-width="1.5"/><path d="M188 166c2-8 14-8 16 0z" fill="#5a6b3c"/><path d="M190 178l-6 16M202 178l8 14" stroke="#3f4f6a" stroke-width="5" stroke-linecap="round"/><path d="M188 176l-8-6M204 176l8-8" stroke="#3f4f6a" stroke-width="4" stroke-linecap="round"/></g>
   <path class="ward" d="M40 260A120 120 0 0 1 280 260Z" fill="url(#rd)" stroke="#cfeeff" stroke-width="2"/>
   <g class="splash" fill="none" stroke="#f1fbff" stroke-width="3"><ellipse cx="200" cy="236" rx="20" ry="6"/><ellipse cx="200" cy="236" rx="44" ry="12"/></g>
   <g class="steps" fill="#f6efe1">${[0,1,2,3].map(i=>`<ellipse cx="${80+i*45}" cy="${200-i*4.5}" rx="6" ry="3" style="--d:${i*160}ms"/>`).join('')}</g></svg>`;
-const fork=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><g class="sign"><path d="M78 300V176" stroke="#6b4f33" stroke-width="7" stroke-linecap="round"/>
+const fork=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><g class="sign" transform="translate(-14 58) scale(.92)"><path d="M78 300V176" stroke="#6b4f33" stroke-width="7" stroke-linecap="round"/>
   <path d="M30 176h70l12 12-12 12H30z" fill="#a98458" stroke="#5c4329" stroke-width="2"/><text x="60" y="193" text-anchor="middle" font-size="13" fill="#2f2114">둑길</text>
   <path d="M126 206H56l-12 12 12 12h70z" fill="#a98458" stroke="#5c4329" stroke-width="2"/><text x="94" y="223" text-anchor="middle" font-size="13" fill="#2f2114">수문</text></g></svg>`;
-const ART={web,sluice,fork};
+const ash=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><g class="reeds" stroke="#2a221b" stroke-width="3" stroke-linecap="round">${[...Array(14).keys()].map(i=>{const x=12+i*28,h=40+((i*37)%30);return `<path d="M${x} 300V${300-h}l${i%2?6:-6} -10"/>`;}).join('')}</g>
+  <g class="ash" fill="#d9d3c8">${[...Array(18).keys()].map(i=>`<circle cx="${(i*53)%400}" cy="${(i*97)%240}" r="${1.4+(i%3)*.6}" style="--d:${i*130}ms"/>`).join('')}</g></svg>`;
+const ART={web,sluice,fork,ash};
 export function routeArt(scene){return ART[scene]?.()||'';}

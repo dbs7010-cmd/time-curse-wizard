@@ -1593,6 +1593,10 @@ body[data-mode="journey"] .run-recap{padding:7px 11px!important;margin:4px auto 
 .route-art .mantis{animation:route-peek 2.6s ease-in-out infinite}
 .route-art .slashes,.route-art .flames,.route-art .alert,.route-art .ward,.route-art .splash,.route-art .steps{opacity:0}
 .route-art .stream{animation:route-stream 1.6s linear infinite;animation-delay:var(--d)}
+.route-art .ash circle{animation:route-ash 4s linear infinite;animation-delay:var(--d);opacity:.7}
+.route-art .keeper{animation:route-peek 1.8s ease-in-out infinite}
+body[data-route-fx="cross"] .route-art .keeper{opacity:.35}
+@keyframes route-ash{from{transform:translateY(-10px)}to{transform:translateY(60px);opacity:0}}
 @keyframes route-peek{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,3px)}}
 @keyframes route-stream{from{transform:translateX(-30px);opacity:0}30%{opacity:.85}to{transform:translateX(60px);opacity:0}}
 body[data-route-fx="burn"] .route-art .flames{opacity:1}

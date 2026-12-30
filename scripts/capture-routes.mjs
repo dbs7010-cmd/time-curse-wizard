@@ -101,7 +101,7 @@ try{
   {const {page,context}=await open(67);
     await resumeAt(page,{seed:80,talent:'mage',opts:FIRE,plan:{place:'dike',way:'creep'},until:"s.node===4&&s.scene==='battle'"});
     await shot(page,'creep-ambush','기어가다 들킴: 먼저 맞음');
-    await page.evaluate(async()=>{const J=await import('./journey.js');const s=trialInspection.state();s.player.hp=1;s.revives=2;s.battle.hp=s.battle.maxHp=999;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:s.battle.enemyId}));});
+    await page.evaluate(async()=>{const J=await import('./journey.js');const s=trialInspection.state();s.player.hp=1;s.revives=2;s.battle.hp=s.battle.maxHp;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:s.battle.enemyId}));});
     await page.reload({waitUntil:'networkidle'});await ready(page);await page.locator('#resume-journey').click();await ready(page);
     for(let i=0;i<20;i++){const s=await state(page);if(s.scene!=='battle')break;await page.locator('#action-panel [data-skill="fireball"]').first().click();await ready(page);}
     await shot(page,'fall','쓰러짐');const dead=await state(page);report.checks.fall={scene:dead.scene,routes:dead.routes,route:dead.route??null,node:dead.node};
