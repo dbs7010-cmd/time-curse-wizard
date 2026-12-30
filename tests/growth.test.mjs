@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { newRun, step, startShardOffers, validRun, normalizeRun, comboActions } from '../src/engine.js';
 import { TALENTS, TALENT_GUARDS, talentOf, guardOf, levelCap, passiveLevel, rewardInfo, SKILLS } from '../src/skills.js';
 import { EQUIPMENT } from '../src/builds.js';
-import { FATE_KEYS, fateStats, itemStats } from '../src/fate.js';
+import { FATE_KEYS, TRACE_KEYS, STAT_TRACES, fateStats, fateInfo, itemStats } from '../src/fate.js';
+import { equipmentPool } from '../src/builds.js';
+import { growthTraitWeight, GROWTH_TRAIT_ODDS } from '../src/engine.js';
 import { hasCombo, pairReady, COMBOS } from '../src/combos.js';
 import { readyRecipes } from '../src/fusion.js';
 
@@ -19,21 +21,38 @@ test('a new run holds the talent\'s own basic attack and defence and asks only f
     assert.deepEqual(Object.keys(s.build.actives),[TALENTS[talent].start],'only the basic attack');
     assert.equal(guardOf(s).kind,TALENT_GUARDS[talent].kind,'the talent\'s own defence');
     const cards=startShardOffers(s);assert.equal(cards.length,3);assert.ok(cards.every(id=>id.startsWith('fate:')),cards.join());
-    assert.deepEqual(cards.map(id=>id.slice(5)).sort(),[...FATE_KEYS].sort());
+    assert.ok(cards.every(id=>TRACE_KEYS.includes(id.slice(5))),cards.join());assert.equal(new Set(cards).size,3);
     assert.deepEqual(startShardOffers(newRun(5,talent)),cards,'the same run shows the same cards');
-    const t=fate(s,1),key=cards[1].slice(5);assert.equal(t.fate,key);assert.equal(t.omen,key);assert.deepEqual(startShardOffers(t),[]);assert.ok(validRun(t));
+    const t=fate(s,1),key=cards[1].slice(5);assert.equal(t.fate,key);assert.equal(t.omen,STAT_TRACES[key]?undefined:key);assert.deepEqual(startShardOffers(t),[]);assert.ok(validRun(t));
     assert.deepEqual(Object.keys(t.build.actives),[TALENTS[talent].start],'no skill is handed out at the start');
     assert.equal(t.minions?.length||0,talent==='necromancer'?1:0,'only the corpse attack starts with a corpse');
     assert.ok(validRun(normalizeRun(structuredClone(t))),'save and load');
   }
 });
 
-test('two runs roll different stats on the same 흔적; the card shows exactly what is added',()=>{
-  const a=newRun(11,'mage'),b=newRun(12,'mage');
-  assert.notDeepEqual(FATE_KEYS.map(k=>fateStats(a,k)),FATE_KEYS.map(k=>fateStats(b,k)));
-  const at=startShardOffers(a).indexOf('fate:drySand'),stats=fateStats(a,'drySand'),before={...a.player},t=fate(a,at);
-  for(const [k,n] of Object.entries(stats))assert.equal(t.player[k],before[k]+n,k);
-  assert.equal(Object.keys(stats).length,2);
+test('a 흔적 card says one or two short things: a stat trace adds its rolled stat, an omen trace sets its omen',()=>{
+  let stat=null,omen=null;for(let seed=1;seed<60&&!(stat&&omen);seed++){const s=newRun(seed,'mage');for(const [i,id] of startShardOffers(s).entries()){const k=id.slice(5);if(STAT_TRACES[k]&&!stat)stat={s,i,k};if(!STAT_TRACES[k]&&!omen)omen={s,i,k};}}
+  {const {s,i,k}=stat,info=fateInfo(s,k),add=fateStats(s,k);assert.equal(Object.keys(add).length,1);assert.equal(info.bad,null);
+    const [st,[lo,hi]]=[STAT_TRACES[k].stat,STAT_TRACES[k].range];assert.ok(add[st]>=lo&&add[st]<=hi);
+    const t=fate(s,i);assert.equal(t.omen,undefined,'a stat trace leaves no omen');if(st!=='maxHp')assert.equal(t.player[st],s.player[st]+add[st]);else assert.equal(t.player.maxHp,s.player.maxHp+add[st]);assert.ok(validRun(t));assert.ok(validRun(normalizeRun(structuredClone(t))));}
+  {const {s,i,k}=omen,info=fateInfo(s,k);assert.ok(info.good&&info.bad);assert.deepEqual(fateStats(s,k),{});const t=fate(s,i);assert.equal(t.omen,k);assert.deepEqual({power:t.player.power,maxHp:t.player.maxHp},{power:s.player.power,maxHp:s.player.maxHp});assert.ok(validRun(t));}
+  const a=newRun(11,'mage'),b=newRun(12,'mage');assert.notDeepEqual(startShardOffers(a).map(id=>JSON.stringify(fateInfo(a,id.slice(5)))),startShardOffers(b).map(id=>JSON.stringify(fateInfo(b,id.slice(5)))),'runs differ');
+});
+
+test('a save made before the trace pool keeps its three old cards and their two numbers',()=>{
+  const s=newRun(11,'mage');delete s.fateSet;assert.ok(validRun(s));const cards=startShardOffers(s);
+  assert.deepEqual(cards.map(id=>id.slice(5)).sort(),[...FATE_KEYS].sort());
+  const at=cards.indexOf('fate:drySand'),stats=fateStats(s,'drySand'),t=fate(s,at);assert.equal(Object.keys(stats).length,2);
+  for(const [k,n] of Object.entries(stats))assert.equal(t.player[k],s.player[k]+n,k);assert.equal(t.omen,'drySand');assert.ok(validRun(t));
+});
+
+test('trait cards climb to Lv7 on a growth run, and the partner of an owned trait comes more often',()=>{
+  const s=fate(newRun(5,'mage'));const item=Object.values(EQUIPMENT).find(i=>i.passive==='embers'&&i.talent==='mage');
+  s.build.passives.embers=6;assert.ok(equipmentPool(s).includes(item.id),'Lv6 still offered');s.build.passives.embers=7;assert.ok(!equipmentPool(s).includes(item.id));
+  const t=fate(newRun(5,'mage'));t.build.passives={embers:2};
+  assert.equal(growthTraitWeight(t,'embers'),GROWTH_TRAIT_ODDS[1]);assert.equal(growthTraitWeight(t,'frostHeart'),GROWTH_TRAIT_ODDS[2],'frostHeart pairs with embers');
+  const lone=Object.keys(t.build.passives).length&&['resonance','frostHeart','echoRune'].find(k=>!COMBOS.steam||![COMBOS.steam.a,COMBOS.steam.b].includes(k)&&!Object.values(COMBOS).some(c=>c.talent==='mage'&&(c.a===k&&c.b==='embers'||c.b===k&&c.a==='embers')));
+  if(lone)assert.equal(growthTraitWeight(t,lone),GROWTH_TRAIT_ODDS[0]);
 });
 
 test('an old script that skips the cards takes the first 흔적 and walks on',()=>{
@@ -83,12 +102,12 @@ test('a v2 save (no growth flag) keeps its start picks',()=>{
   const s=newRun(5,'mage',undefined,undefined,{growth:false});assert.equal(s.growth,undefined);assert.ok(startShardOffers(s).every(id=>id.startsWith('basic:')));
 });
 
-test('the 흔적 cards can be redrawn once, free: new numbers, then no more; the pick and the save keep working',async()=>{
+test('the 흔적 cards can be redrawn once, free: three other traces, then no more; the pick and the save keep working',async()=>{
   const {fateRefreshesLeft}=await import('../src/fate.js');
-  const s=newRun(5,'mage');assert.equal(fateRefreshesLeft(s),1);const before=startShardOffers(s).map(id=>JSON.stringify(fateStats(s,id.slice(5))));
-  const t=step(s,{type:'rerollFate'}).state;assert.equal(fateRefreshesLeft(t),0);assert.notDeepEqual(startShardOffers(t).map(id=>JSON.stringify(fateStats(t,id.slice(5)))),before);
-  assert.throws(()=>step(t,{type:'rerollFate'}),/새로고침/);assert.ok(validRun(t));assert.ok(validRun(normalizeRun(structuredClone(t))));
-  const u=fate(t,2),key=startShardOffers(t)[2].slice(5),st=fateStats(t,key);assert.equal(u.fate,key);for(const [k,n] of Object.entries(st))assert.equal(u.player[k],t.player[k]+n);
+  const s=newRun(5,'mage');assert.equal(fateRefreshesLeft(s),1);const before=startShardOffers(s);
+  const t=step(s,{type:'rerollFate'}).state;assert.equal(fateRefreshesLeft(t),0);const after=startShardOffers(t);assert.equal(after.length,3);assert.ok(after.every(id=>!before.includes(id)),before+' / '+after);
+  assert.throws(()=>step(t,{type:'rerollFate'}),/새로고침/);assert.ok(validRun(t));const n=normalizeRun(structuredClone(t));assert.ok(validRun(n));assert.deepEqual(startShardOffers(n),after,'a reload shows the same new cards');
+  const u=fate(t,2),key=after[2].slice(5),st=fateStats(t,key);assert.equal(u.fate,key);for(const [k,n2] of Object.entries(st))assert.equal(u.player[k],t.player[k]+n2);
   assert.throws(()=>step(u,{type:'rerollFate'}),/흔적/);assert.ok(validRun(u));
-  const old=newRun(5,'mage');assert.deepEqual(startShardOffers(old).map(id=>JSON.stringify(fateStats(old,id.slice(5)))),before,'the first draw is unchanged');
+  assert.deepEqual(startShardOffers(newRun(5,'mage')),before,'the first draw is unchanged');
 });

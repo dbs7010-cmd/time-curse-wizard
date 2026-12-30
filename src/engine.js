@@ -1,4 +1,4 @@
-import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,FREE_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
+import { CHAPTERS, ENEMIES, REWARDS, ROUTE, SEASONS,RANDOM_EVENTS,NORMAL_ENEMIES,ENCOUNTER_SCALING,DIFFICULTIES,DEFAULT_DIFFICULTY,SEASON_ROSTERS,FIGHT_PACE,V2_PACE,FREE_PACE,GROWTH_PACE,GEM_REFRESH,ABILITY_GRADES,gradeOdds,ENDING,BOSS_INTROS,FORK_OPTIONS,FORK_PAIRS,LEGACY_LAYOUT, SEASON_RULES, ELITE,ELITE_V5,ROAD_FOE } from './content.js';
 import { hasLine,linesOf,PATH_STARTS,BASIC_FIRST_MAX,levelCap,isDerived,guardChoices,GUARD_STANCES,SKILLS as SPELLS,ROTATION,rotates,TALENTS,talentOf,passiveLevel,coreLevel,CORE_ABILITY,PATH_HP,skillLevel,rewardInfo,rewardSkill,rewardBranch,skillOffers,skillPool,skillOfferId,parseTome,tomeInfo,guardFactor,focusBoost,potionHeal,guardOf,BASIC_SKILLS,ACTIVE_LIMIT,isTalentStart,josa,legendOf,legendOptions,fusable,fuseOfferId,EPIC,LEGEND_FROM_STAGE,LEGEND_CHANCE,corpseLimit,PATHS,pathAbility,isFree,basicPool,guardPool,guardDef,lineOfAttack,BASIC_DERIVED_MAX,TALENT_GUARDS } from './skills.js';
 import { SCHOOL_RULES } from './schools.js';
 // Enemy tells (2026-12-11): each kind of tell has its own right answer.
@@ -7,7 +7,7 @@ import { SCHOOL_RULES } from './schools.js';
 export const TELL_RULES={charged:2,shellBasic:.5,flurry:true};
 import { BRANCHES,branchOf } from './branches.js';
 import { normalizeCombat,gainShield,chargeLimit,resolveSkill,learnSkill,TALENT_RULES,deviceVolley,corpseBlow,addBurn,addChill,BURN_CAP,addStack,burnLeft,atkScale,defScale,attackOf,defenseOf } from './combat-skills.js';
-import { hasCombo,COMBOS } from './combos.js';
+import { hasCombo,COMBOS,combosOf } from './combos.js';
 import { applyTagStart,tagHeal,tagEvade } from './tags.js';
 import { RECIPES,ENHANCE_MAX,mergeCard,fuse,recipeReady } from './fusion.js';
 // 2026-12-10 (user): no hidden growth between seasons. Only a rest (heal) when a season ends.
@@ -18,7 +18,7 @@ export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { OMENS,OMEN_KEYS,OMEN_RULES,CAMP_HEAL } from './content.js';
-import { fateOffers,applyFate,addStats,itemStats,FATE_KEYS,rerollFate,FATE_REFRESHES } from './fate.js';
+import { fateOffers,applyFate,addStats,itemStats,FATE_KEYS,rerollFate,FATE_REFRESHES,FATE_SET,STAT_TRACES,TRACE_KEYS } from './fate.js';
 import { routeNode,chooseRoute,routeBattleStart,routeBossStart,validRoute,inRoute } from './routes.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
@@ -56,7 +56,7 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   if(part!==2&&opts.routes!==false)state.routes=1;
   // 2026-12-30 (민건님 17:52): a new run is a growth run: no start picks, the talent's own attack and defence in hand,
   // a 시간의 흔적 card before the first square, skills and items from battle rewards only. opts.growth false keeps v2.
-  if(opts.growth!==false&&!opts.basic&&!opts.guard){state.growth=1;if(talent==='necromancer'&&!(state.minions||[]).length)startCorpse(state);}
+  if(opts.growth!==false&&!opts.basic&&!opts.guard){state.growth=1;state.fateSet=FATE_SET;if(talent==='necromancer'&&!(state.minions||[]).length)startCorpse(state);}
   normalizeResources(state);return state; // 2026-12-30 (엉성이님: 시체 네크 아니면 시체 없다): a corpse comes only with 시체 돌격
 }
 
@@ -224,7 +224,7 @@ export function enemyStats(state, id = state.battle?.enemyId, {paced=true,foe=tr
 // is not left with 14 health by winter.
 const GUARDIAN_FADE_FLOOR=90;
 // 2026-12-30 (엉성이님 06:53): a free run is paced by its basic attack (FREE_PACE, by talent and attack), not by a path.
-function paceRow(state){if(state.basicPick!==1)return null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
+function paceRow(state){if(state.basicPick!==1)return null;if(state.growth===1)return GROWTH_PACE[state.talent]||null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
 function v2PaceAttack(state){return paceRow(state)?.[2]??1;}
 function v2Pace(state,boss){const p=paceRow(state);return p?p[boss?1:0]:1;}
 export function intent(state) {
@@ -433,6 +433,11 @@ function storyUpgrade(state,kind){
   const id=pool[Math.floor(random(state)*pool.length)],from=level(id);learnSkill(state,id);
   return {id,from,to:level(id)};
 }
+// A growth run's trait card odds: [new trait, owned trait, partner of an owned trait (its fusion pair)].
+export const GROWTH_TRAIT_ODDS=[1,2,3];
+export function growthTraitWeight(state,trait){const lv=id=>state.build.passives[id]||0,own=lv(trait)>0;
+  const partner=combosOf(state.talent).some(c=>!hasCombo(state,c.id)&&(c.a===trait&&lv(c.b)>0||c.b===trait&&lv(c.a)>0));
+  return partner?GROWTH_TRAIT_ODDS[2]:own?GROWTH_TRAIT_ODDS[1]:GROWTH_TRAIT_ODDS[0];}
 export const CORPSE_OFFER='corpse:raise';
 // The corpse card takes the last place; on a growth run it takes the place of a skill card, so the item card (stats and
 // a trait level, the road to 공명) stays.
@@ -523,6 +528,9 @@ function rawOffers(state,exclude=[],kind=state.reward?.kind||'legacy',{ownedBoos
     // (A v2 run has no defence-swap card: its defence grows by level and awakening, 설계 2-3.)
     if(state.basicPick!==1&&guards.length&&state.stage>0&&random(state)<GUARD_OFFER_ODDS)return [first,second,guards[Math.floor(random(state)*guards.length)]];
     // v2: the third card is a trait (its path's trait first when one can still grow), so skills and traits share one screen.
+    // 2026-12-30 (엉성이님 23:35 "합성 되는 것도 잘 찾아봐야 해"): on a growth run the trait card leans toward what can fuse:
+    // a trait the hero already grows comes back more often, and the partner of an owned trait more often still (GROWTH_TRAIT_ODDS).
+    if(state.growth===1){const items=stats.filter(id=>EQUIPMENT[id]&&rewardInfo(state,id));if(items.length){const w=items.map(id=>growthTraitWeight(state,EQUIPMENT[id].passive));let v=random(state)*w.reduce((a,b)=>a+b,0),third=items.at(-1);for(let i=0;i<items.length;i++){v-=w[i];if(v<=0){third=items[i];break;}}return [first,second,third];}}
     if(state.basicPick===1){const road=stats.filter(id=>EQUIPMENT[id]?.passive===pathAbility(state)&&rewardInfo(state,id)),rest=stats.filter(id=>rewardInfo(state,id)),third=pick(road.length&&random(state)<.5?road:rest.length?rest:other.filter(id=>id!==second));return [first,second,third];}
     return [first,second];
   }
@@ -1083,7 +1091,8 @@ export function validRun(s) {
     if(s.build){
       if(s.basicPick!==undefined&&s.basicPick!==1)return false;
       if(s.growth!==undefined&&(s.growth!==1||s.basicPick!==1||s.build.basic!==undefined||s.build.guardKind!==undefined||s.build.derived!==undefined))return false;
-      if(s.fate!==undefined&&(s.growth!==1||!FATE_KEYS.includes(s.fate)||s.omen!==s.fate))return false;
+      if(s.fateSet!==undefined&&(s.growth!==1||s.fateSet!==FATE_SET))return false;
+      if(s.fate!==undefined&&(s.growth!==1||!(s.fateSet===FATE_SET?TRACE_KEYS:FATE_KEYS).includes(s.fate)||(STAT_TRACES[s.fate]?s.omen!==undefined:s.omen!==s.fate)))return false;
       if(s.fateRoll!==undefined&&(s.growth!==1||!Number.isInteger(s.fateRoll)||s.fateRoll<1||s.fateRoll>FATE_REFRESHES))return false;
       // 2026-12-30: a picked basic attack belongs to the run's own path.
       if(s.build.basic!==undefined&&(s.build.path?PATHS[s.talent]?.[s.build.path]?.start!==s.build.basic:!(s.basicPick===1&&(basicPool(s.talent).own.includes(s.build.basic)||basicPool(s.talent).shared.includes(s.build.basic)))))return false;

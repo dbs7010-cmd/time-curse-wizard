@@ -108,7 +108,7 @@ try{
     report.checks.info={stats:await text(page,'#details .pi-stat'),slots:await text(page,'#details .ds-slot-name'),traits:await text(page,'#details .ds-tr .ds-tr-head')};
     await shot(page,'info','정보: 체력·모래 · 4스탯 · 기술 5칸 · 특성 줄');
     const row=page.locator('#details .ds-tr[data-trait]').first();
-    if(await row.count()){await row.tap();await page.waitForTimeout(300);report.checks.traitOpen={expanded:await row.getAttribute('aria-expanded'),rows:await text(page,'#details .ds-tr.open .ds-lvrow'),next:await text(page,'#details .ds-tr.open .ds-next'),knot:await text(page,'#details .ds-tr.open .ds-knot')};await shot(page,'info-trait','특성 펼침: 현재 효과 · 다음 수치 · 매듭 짝 · Lv1~7');}
+    if(await row.count()){await row.tap();await page.waitForTimeout(300);report.checks.traitOpen={expanded:await row.getAttribute('aria-expanded'),rows:await text(page,'#details .ds-tr.open .ds-lvrow'),pairs:await text(page,'#details .ds-pr')};await shot(page,'info-trait','특성 펼침: Lv1~7 · 아래 합성 목록');}
     await closeInfo(page);await context.close();}
   // B. 마법기사, another run: other 흔적 numbers, its own basic slots.
   {const {page,context}=await open(82);
@@ -127,6 +127,26 @@ try{
       for(let i=0;i<200&&s.scene!=='reward';i++){if(s.battle)foe=s.battle.enemyId;s=E.step(s,choosePolicy(s,0,{revive:true})).state;}
       const rRaw=J.encodeSpringSave(structuredClone(s),{enemyId:foe}),rDec=J.decodeSpringSave(rRaw),rRun=rDec.state||rDec;
       return {fateSame:JSON.stringify(first)===JSON.stringify(again),noRoll:!run.fateRoll,first,rewardSame:JSON.stringify(s.reward?.offers)===JSON.stringify(rRun.reward?.offers),rerolls:[s.reward?.rerolls,rRun.reward?.rerolls],valid:E.validRun(run)&&E.validRun(rRun),storageTouched:false};});
+    await context.close();}
+  // D. 합성, on a test copy (a save written into this browser context only): 잔불 Lv7 and 서리 심장 Lv6, the reward holds
+  // a 서리 심장 card wearing its partner; 정보 lists the pair; taking it puts the 합성 card in the next reward.
+  {const {page,context}=await open(83);
+    await start(page,'mage');await act(page,{type:'startShard',index:0});
+    const ok=await page.evaluate(async()=>{const E=await import('../src/engine.js'),J=await import('./journey.js');const {choosePolicy}=await import('../tests/policy.mjs');
+      let s=E.newRun(4242,'mage',2,1);s=E.step(s,{type:'startShard',index:0}).state;let foe=null;
+      for(let i=0;i<400&&!(s.scene==='reward'&&s.stage>=1&&s.reward.kind==='skill');i++){if(s.battle)foe=s.battle.enemyId;s=E.step(s,choosePolicy(s,0,{revive:true})).state;if(s.scene==='death')return 'fell';}
+      s.build.passives={...s.build.passives,embers:7,frostHeart:6};const last=s.reward.offers.length-1;if(s.reward.grades)delete s.reward.grades[s.reward.offers[last]];s.reward.offers[last]='gear:frostHeart';s.reward.grades={...(s.reward.grades||{}),'gear:frostHeart':1};
+      if(!E.validRun(s))return 'invalid';localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:foe}));return 'ok';});
+    report.checks.fusionFixture=ok;
+    if(ok==='ok'){await page.reload({waitUntil:'networkidle'});await ready(page);if(await page.locator('#resume-journey').count())await page.locator('#resume-journey').tap();await ready(page);
+      report.checks.fusionReward={pair:await text(page,'#action-panel .ds-pair'),cats:await text(page,'#action-panel .reward-option .reward-rarity')};
+      await shot(page,'fusion-reward','보상 카드에 합성 짝: 서리 심장 카드에 잔불 그림');
+      await openInfo(page);report.checks.fusionInfo=await text(page,'#details .ds-pr');await page.evaluate(()=>document.querySelector('#details .ds-pairs')?.scrollIntoView({block:'center'}));
+      await shot(page,'fusion-info','정보 · 합성: 두 그림 · 두 레벨 · 결과');await closeInfo(page);
+      const at=await page.evaluate(()=>[...document.querySelectorAll('#action-panel .reward-option')].findIndex(b=>b.dataset.reward==='gear:frostHeart'));
+      await act(page,{type:'take',index:at});const lv=(await state(page)).build.passives.frostHeart;report.checks.fusionTaken={frostHeart:lv};
+      if(lv>=7){await tapUntil(page,"s.scene==='reward'",60);report.checks.fusionCard={offers:(await state(page)).reward?.offers,cats:await text(page,'#action-panel .reward-option .reward-rarity')};
+        await shot(page,'fusion-card','둘 다 Lv7 → 다음 보상에 합성 카드');}}
     await context.close();}
 }catch(e){report.errors.push('script: '+(e.stack||e));console.error(e);}
 await writeFile(OUT+'/report.json',JSON.stringify(report,null,1));await browser.close();

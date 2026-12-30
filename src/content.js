@@ -117,6 +117,10 @@ export const FREE_PACE={
   necromancer:{boneCharge:[6.12,5.14],darkBolt:[1.51,1.26],wispCall:[2.39,3.28],iceLance:[0.56,0.63,0.72],chargeStrike:[0.66,0.49,0.61],shieldbash:[1,0.62,0.72]},
   alchemist:{sparkcoil:[1.13,1.27,0.75],venomDart:[1.1,0.98,0.8],deviceCommand:[1.33,1.32,0.56],iceLance:[0.56,0.43,0.61],darkBolt:[0.46,0.38,0.72],chargeStrike:[0.66,0.41,0.72],shieldbash:[0.8,0.52,0.78]},
 };
+// 2026-12-30 23:35 (엉성이님 "벨런스 잡고", target '2': 일반 4~5턴 · 보스 10~12턴): a growth run's foes, by talent:
+// [normal, guardian] health multipliers and an optional trim of their attack. Measured with scripts/qa/growth-sim.mjs
+// (보통, reading policy, 40 runs a talent to the end of part 1).
+export const GROWTH_PACE={mage:[1.8,1.55,.9],spellblade:[1.6,1.8,.85],guardian:[1.45,1.25],necromancer:[2.1,2.8,.72],alchemist:[1,1.25,.8]};
 export const ENCOUNTER_SCALING={normal:{hp:14,hpCurve:3,attack:2,attackCurve:2},guardian:{hp:35,hpCurve:9,attack:2,attackCurve:2}};
 // Every ordinary creature of every season (bestiary.js adds one per drawn monster).
 export const NORMAL_ENEMIES=['thorn','mushroom','needleRoot','huskRoot','leechSpore','dartSpore',...Object.keys(BESTIARY)];

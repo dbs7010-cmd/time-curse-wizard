@@ -165,3 +165,28 @@ body[data-mode="journey"][data-growth="true"] #player-status .slot-dock .slot-ce
 /* round 3: the 정보 sheet scrolls as one column; the links sit after the traits, never over them */
 body[data-growth="true"] .ds-info{overscroll-behavior:contain}
 body[data-growth="true"] #details .ds-info .ds-links,body[data-growth="true"] .ds-info .ds-links{position:static!important;inset:auto!important;transform:none!important;background:none!important;flex:none}
+/* 2026-12-30 23:35 (엉성이님: 글 줄이기 · 합성 찾기 쉽게): 흔적 cards hold two short lines at most; a trait card shows its fusion
+   partner; 정보 lists the pairs that can fuse with both pictures and both levels. */
+body[data-growth="true"] .ds-fate-lines{display:flex!important;flex-direction:column;align-items:center;gap:3px;width:100%}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-fl{display:block;font-size:12.5px!important;line-height:16px;font-weight:700;text-align:center;white-space:normal;word-break:keep-all;color:var(--ds-ink)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-fl.good{color:var(--ds-good)!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-fl.bad{color:var(--ds-bad)!important}
+body[data-growth="true"] .ds-fate .ds-cards{align-items:start!important}
+body[data-growth="true"] .ds-fate h2{margin-bottom:10px!important}
+body[data-growth="true"] .ds-tile.ds-mini{width:22px!important;height:22px!important;border-width:1px;border-radius:5px!important}
+body[data-growth="true"] .ds-tile.ds-mini>img{border-radius:4px}
+body[data-growth="true"] .reward-option.ds-card .ds-pair{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;max-width:100%;min-height:26px;padding:1px 6px 1px 2px;border-radius:8px;background:#3b2f17;color:var(--ds-gold2)!important;font-size:12px;line-height:15px;font-weight:700;box-sizing:border-box}
+body[data-growth="true"] .reward-option.ds-card .ds-pair span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ds-gold2)!important}
+body[data-growth="true"] .reward-option.ds-card .ds-pair b{flex:none;font-variant-numeric:tabular-nums;color:var(--ds-ink)!important}
+body[data-growth="true"] .reward-option.ds-card .ds-pair.ready{box-shadow:0 0 0 1.5px var(--ds-gold2)}
+body[data-growth="true"] .ds-pairs{display:flex;flex-direction:column;gap:6px}
+body[data-growth="true"] .ds-pr{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px;border-radius:10px;background:var(--ds-panel2);border:1px solid transparent;box-sizing:border-box}
+body[data-growth="true"] .ds-pr.ready{border-color:var(--ds-gold2);box-shadow:0 0 10px #f0d58c44}
+body[data-growth="true"] .ds-pr.on{border-color:var(--ds-gold)}
+body[data-growth="true"] .ds-pr-side{display:inline-flex;align-items:center;gap:3px;flex:none}
+body[data-growth="true"] .ds-pr-side .ds-mini{width:28px!important;height:28px!important}
+body[data-growth="true"] .ds-pr-side b{font-size:12px;color:var(--ds-ink);font-variant-numeric:tabular-nums;min-width:22px}
+body[data-growth="true"] .ds-pr-plus,body[data-growth="true"] .ds-pr-eq{color:var(--ds-muted);font-size:13px;flex:none}
+body[data-growth="true"] .ds-pr-name{flex:1;min-width:0;font-size:13.5px;color:var(--ds-gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-growth="true"] .ds-pr-state{flex:none;font-size:12px;color:var(--ds-gold2);font-weight:700}
+body[data-growth="true"] .ds-pr:not(.on):not(.ready) .ds-pr-name{color:var(--ds-ink)}

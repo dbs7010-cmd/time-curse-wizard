@@ -27,7 +27,7 @@ import { attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resol
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { fateInfo, statLine, itemStats, fateRefreshesLeft } from '../src/fate.js';
-import { pairsOf, PAIR_LEVEL } from '../src/combos.js';
+import { pairsOf, PAIR_LEVEL, combosOf } from '../src/combos.js';
 import { enemyKey } from './b-art.js';
 import { corpseNext, corpseTrait, corpseBlow } from '../src/combat-skills.js';
 import { ACHIEVEMENTS } from '../src/achievements.js';
@@ -458,8 +458,8 @@ function skillTip(id){
 // disabled buttons included (they let the press through to their cell).
 let tipHold=0,tipHeld=false;
 document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;tipMode=true;try{const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(!el.dataset.tipText&&BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}else if(el.dataset.tipText){const [name,...rest]=el.dataset.tipText.split('\n');const box=dialog(name);
-  // 2026-12-30 (성장 루프): a trait's detail is one line per level and per 매듭, so each line keeps its own row.
-  if(el.dataset.tipRows==='true')for(const line of rest)box.append(h('p','skill-tip tip-row'+(/^(▶ )?Lv\d/.test(line)?' tip-level':'')+(line.startsWith('▶')?' tip-now':'')+(line.startsWith('매듭')?' tip-knot':''),line));else box.append(h('p','skill-tip',rest.join(' ')));}}finally{tipMode=false;}},450);});
+  // 2026-12-30 (성장 루프): a trait's detail is one line per level and per fusion, so each line keeps its own row.
+  if(el.dataset.tipRows==='true')for(const line of rest)box.append(h('p','skill-tip tip-row'+(/^(▶ )?Lv\d/.test(line)?' tip-level':'')+(line.startsWith('▶')?' tip-now':'')+(line.startsWith('합성')?' tip-knot':''),line));else box.append(h('p','skill-tip',rest.join(' ')));}}finally{tipMode=false;}},450);});
 for(const end of ['pointerup','pointercancel','pointermove'])document.addEventListener(end,event=>{if(end!=='pointermove'||Math.abs(event.movementX)+Math.abs(event.movementY)>6)clearTimeout(tipHold);});
 document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
@@ -578,28 +578,28 @@ function renderOpening(panel){
 // under it). Numbers on the card, no sentence.
 // 2026-12-30 (ROOT 19:17 시안 통합): a 흔적 card is a picture, its name, its two numbers and its good and bad side as
 // icon + number chips. The full wording is a long press away; the refresh sits under the cards.
-const FATE_ART={goldWind:'coin.webp',drySand:'hourglass.webp',backflow:'fate-backflow.webp'};
-const FATE_SIDE={goldWind:[['coin','은화 ×2'],['heart','적 체력 +12%']],drySand:[['spark','기술 피해 +20%'],['clock','모래 12칸']],backflow:[['heart','시작 회복 +8%'],['heart','휴식 회복 ½']]};
+// 2026-12-30 23:35 (엉성이님 "흔적도 내용이 복잡해 … 간결"): a 흔적 card is its picture, its name and at most two short
+// lines: a stat trace one line (its stat), an omen its good side (green) and its bad side (red). The full wording is a long press away.
+const FATE_SHORT={goldWind:['은화 2배','적 체력 +12%'],drySand:['기술 피해 +20%','모래 최대 12'],backflow:['전투마다 체력 +8%','휴식 회복 절반']};
 const STAT_ICON={power:'sword',armor:'shield',crit:'spark',evade:'wind',maxHp:'heart'};
 function statChip(k,n,cls='ds-chip'){const c=h('span',cls);c.append(icon(STAT_ICON[k]||'spark'),h('strong','','+'+n+(['crit','evade'].includes(k)?'%':'')));c.setAttribute('aria-label',statLine(k,n));c.title=statLine(k,n);return c;}
-function sideChip(sym,text,cls){const c=h('span','ds-chip '+cls);c.append(icon(sym),h('span','',text));return c;}
 function renderFateOpening(panel,list){
-  const view=h('section','conclusion opening-basic opening-fate ds-fate');view.append(h('h2','','시간의 흔적'),h('span','eyebrow','하나 고르기'));
+  const view=h('section','conclusion opening-basic opening-fate ds-fate');view.append(h('h2','','시간의 흔적'));
   const offers=h('div','reward-options ds-cards');offers.dataset.count=list.length;
   list.forEach((id,index)=>{
     const key=id.slice(5),f=fateInfo(state,key);
     const choice=button('','reward-option basic-option fate-option ds-card',()=>{void sound.effect('upgrade');act({type:'startShard',index});});
     choice.dataset.reward=id;choice.dataset.kind='fate';choice.dataset.fate=key;choice.disabled=busy;
-    const lines=Object.entries(f.stats).map(([k,n])=>statLine(k,n));
-    choice.dataset.tip='note';choice.dataset.tipText=f.name+'\n'+lines.join(' · ')+'\n좋은 점 · '+f.good+'\n나쁜 점 · '+f.bad;
-    const art=h('span','ds-tile fate-art');const pic=document.createElement('img');pic.src=new URL('../art-runtime/ui/'+(FATE_ART[key]||'hourglass.webp'),import.meta.url).href;pic.alt='';pic.decoding='async';art.append(pic);
-    const stats=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(f.stats))stats.append(statChip(k,n));
-    const sides=h('span','ds-stats');const [good,bad]=FATE_SIDE[key]||[['spark',f.good],['clock',f.bad]];sides.append(sideChip(good[0],good[1],'good'),sideChip(bad[0],bad[1],'bad'));
-    choice.setAttribute('aria-label',f.name+' · '+lines.join(' · ')+' · 좋은 점 '+f.good+' · 나쁜 점 '+f.bad);
-    choice.append(art,h('strong','ds-name',f.name),stats,sides);offers.append(choice);
+    const stat=Object.entries(f.stats).map(([k,n])=>statLine(k,n)),omen=!stat.length||state.fateSet!==2;
+    const lines=state.fateSet===2?(f.bad?(FATE_SHORT[key]||[f.good,f.bad]).map((t,i)=>[t,i?'bad':'good']):[[f.good,'stat']]):[[stat.join(' · '),'stat'],...(FATE_SHORT[key]||[f.good,f.bad]).map((t,i)=>[t,i?'bad':'good'])];
+    choice.dataset.tip='note';choice.dataset.tipText=f.name+'\n'+(f.bad?(stat.length&&state.fateSet!==2?stat.join(' · ')+'\n':'')+'좋은 점 · '+f.good+'\n나쁜 점 · '+f.bad:f.good);
+    const art=h('span','ds-tile fate-art');const pic=document.createElement('img');pic.src=new URL('../art-runtime/'+(f.art||'ui/hourglass')+'.webp',import.meta.url).href;pic.alt='';pic.decoding='async';art.append(pic);
+    const box=h('span','ds-fate-lines');for(const [t,cls] of lines)box.append(h('small','ds-fl '+cls,t));
+    choice.setAttribute('aria-label',f.name+' · '+lines.map(l=>l[0]).join(' · '));void omen;
+    choice.append(art,h('strong','ds-name',f.name),box);offers.append(choice);
   });
   view.append(offers);
-  // 2026-12-30 (민건님 18:56): one free redraw of the 흔적 cards (new numbers), the same button as a reward's refresh.
+  // 2026-12-30 (민건님 18:56): one free redraw of the 흔적 cards, the same button as a reward's refresh.
   const left=fateRefreshesLeft(state),more=h('div','reward-more ds-more');more.dataset.count='1';
   const re=button('','reward-extra reward-reroll fate-reroll',()=>{void sound.effect('tap');act({type:'rerollFate'});});re.id='reroll-fate';re.append(icon('clock'),h('strong','','새로고침'),h('small','','무료 '+left+'회'));re.disabled=busy||left<1;
   re.setAttribute('aria-label','새로고침 · 무료 '+left+'회 남음');
@@ -670,8 +670,12 @@ function renderConclusion(panel){
       choice.dataset.tip=data.skill||id;if(!data.skill)choice.dataset.tipText=data.title+'\n'+(data.brief||data.text||'');
       // A card that opens a follow-up, or one that a past pick opened, wears a small link mark.
       {const g=data.skill&&guardAfter(state,data.skill);if(g){choice.append(h('span','combo-mark guard-swap','방어 → '+g.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n방어가 '+g.name+'(으)로 바뀜 · '+g.text;}}
-      {const G=state.growth===1,gainN=G&&Number.isInteger(data.next)?Math.max(1,data.next-(data.level||0)):1,word=G?'매듭':'조합';
-        const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',G?'매듭 준비 · '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
+      {const G=state.growth===1,gainN=G&&Number.isInteger(data.next)?Math.max(1,data.next-(data.level||0)):1,word='합성';
+        // 2026-12-30 23:35 (엉성이님 "합성 되는 것도 잘 찾아봐야 해"): a trait card whose fusion partner is already owned wears the
+        // partner's small picture and both levels after taking it ('합성 · 메아리 7/7 + 3/7'), so the pair is seen when picking.
+        if(G&&EQUIPMENT[id]){const t=EQUIPMENT[id].passive,pr=pairsOf(state,t).filter(p=>!p.on&&(state.build.passives[p.partner]||0)>0).sort((x,y)=>(state.build.passives[y.partner]||0)-(state.build.passives[x.partner]||0))[0];
+          if(pr){const after=Math.min(PAIR_LEVEL,data.next||1),mine=state.build.passives[pr.partner]||0,m=h('span','ds-pair'+(after>=PAIR_LEVEL&&mine>=PAIR_LEVEL?' ready':''));m.append(dsTile(skillIconUrl(ABILITY_ITEM_ART[pr.partner]||'gear:'+pr.partner)||skillIconUrl(pr.partner),SKILLS[pr.partner]?.icon,'ds-mini'),h('span','',pr.name));choice.append(m);choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n합성 · '+pr.name+' ('+SKILLS[t].name+' '+after+'/'+PAIR_LEVEL+' + '+(SKILLS[pr.partner]?.name||'')+' '+mine+'/'+PAIR_LEVEL+')\n'+pr.text;}}
+        const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');if(!G||!choice.querySelector('.ds-pair'))choice.append(h('span','combo-mark',G?'합성 준비 · '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
         else if(!G){const st=data.skill&&comboStep(state,data.skill,gainN);if(st){choice.append(h('span','combo-mark combo-step',word+' · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+st.name+': '+st.text;}}}
       if(state.growth!==1&&data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
@@ -774,7 +778,7 @@ function terseCopy(text){
 // folds into a '+N' tile that opens the rest. One type scale: section 12 · name 11.5 · body 14 · value 16.
 // 2026-12-30 (ROOT 19:17 시안 통합): a growth run's 정보 in the shared design: a compact header with two readable bars,
 // the four numbers in one row, the five skill squares as in battle, then each trait as a row with its effect now, the
-// next level and its 매듭 partner; tapping a row opens Lv1~7. Records and ranking are small links at the end.
+// next level and its fusion partner; tapping a row opens Lv1~7. Records and ranking are small links at the end.
 function dsTile(src,fallback,cls=''){const t=h('span','ds-tile '+cls);if(src){const img=document.createElement('img');img.src=src;img.alt='';img.decoding='async';t.append(img);}else t.append(icon(fallback||'spark'));return t;}
 function plainInfoGrowth(c){
   const run=state,p=run.player;c.classList.add('pi','ds-info');
@@ -795,23 +799,31 @@ function plainInfoGrowth(c){
     else{cell.append(h('span','ds-tile empty'));cell.setAttribute('aria-label','빈 칸');}
     slots.append(cell);}
   c.append(sec('기술',order.length+'/5'),slots);
+  // 2026-12-30 23:35 (엉성이님 "쓸데없는 텍스트 … 합성 되는 것도 잘 찾아봐야 해"): a trait row is its picture, name, effect now
+  // and Lv/7; the next levels open on a tap. The pairs that can fuse sit together under 합성: both pictures, both levels and
+  // what they make, so nothing has to be looked up.
   const traits=Object.entries(run.build.passives).sort((x,y)=>y[1]-x[1]);
+  const traitArt=(id,cls)=>dsTile(skillIconUrl(ABILITY_ITEM_ART[id]||'gear:'+id)||skillIconUrl(id),SKILLS[id]?.icon,cls);
   const list=h('div','ds-traits');
   for(const [id,lv] of traits){
     const row=button('','ds-tr',()=>{const open=row.classList.toggle('open');row.setAttribute('aria-expanded',String(open));});row.dataset.trait=id;row.setAttribute('aria-expanded','false');
-    const art=dsTile(skillIconUrl(ABILITY_ITEM_ART[id]||'gear:'+id)||skillIconUrl(id),SKILLS[id].icon,'ds-trait-art');
     const body=h('span','ds-tr-body'),head=h('span','ds-tr-head');head.append(h('strong','',SKILLS[id].name),h('span','ds-eff',passiveBrief(id,lv)));
     const pips=h('span','ds-pips');for(let n=1;n<=PAIR_LEVEL;n++)pips.append(h('i',n<=lv?'f':''));
     body.append(head,pips);
-    if(lv<PAIR_LEVEL)body.append(h('small','ds-next','다음 Lv'+(lv+1)+' · '+passiveBrief(id,lv+1)));
-    const pair=pairsOf(run,id)[0];if(pair){const ol=run.build.passives[pair.partner]||0,k=h('small','ds-knot'+(pair.on?' on':''));k.append(h('span','ds-knot-tag','매듭'),h('span','',pair.on?pair.name+' · 켜짐':(SKILLS[pair.partner]?.name||pair.partner)+' '+ol+'/'+PAIR_LEVEL+' · '+pair.name));body.append(k);}
     const table=h('span','ds-lvtab');for(let n=1;n<=PAIR_LEVEL;n++){const r=h('span','ds-lvrow'+(n===lv?' now':''));r.append(h('b','','Lv'+n),h('span','',passiveBrief(id,n)));table.append(r);}
-    if(pair)table.append(h('span','ds-lvrow ds-knot-rule','두 특성 모두 Lv'+PAIR_LEVEL+' → 다음 보상에 매듭 카드'));
     body.append(table);
     row.setAttribute('aria-label',SKILLS[id].name+' Lv'+lv+'/'+PAIR_LEVEL+' · '+passiveBrief(id,lv));
-    row.append(art,body,h('span','ds-lvn',lv+'/'+PAIR_LEVEL));list.append(row);}
-  for(const cb of combosOfRun(run)){const row=h('div','ds-tr ds-knot-row');row.append(dsTile(null,'spark','ds-trait-art'));const body=h('span','ds-tr-body'),head=h('span','ds-tr-head');head.append(h('strong','',cb.name),h('span','ds-eff',cb.text));body.append(head);row.append(body,h('span','ds-lvn','매듭'));row.dataset.tip='note';row.dataset.tipText=cb.name+'\n'+cb.text;list.append(row);}
-  if(traits.length||combosOfRun(run).length)c.append(sec('특성',traits.length?String(traits.length):''),list);
+    row.append(traitArt(id,'ds-trait-art'),body,h('span','ds-lvn',lv+'/'+PAIR_LEVEL));list.append(row);}
+  if(traits.length)c.append(sec('특성',String(traits.length)),list);
+  const pairs=combosOf(run.talent).map(cb=>({...cb,on:comboOn(run,cb.id),la:run.build.passives[cb.a]||0,lb:run.build.passives[cb.b]||0})).filter(p=>p.on||p.la||p.lb)
+    .sort((x,y)=>Number(y.on)-Number(x.on)||(Math.min(y.la,y.lb)+Math.max(y.la,y.lb)/10)-(Math.min(x.la,x.lb)+Math.max(x.la,x.lb)/10));
+  if(pairs.length){const box=h('div','ds-pairs');
+    for(const p of pairs){const ready=!p.on&&p.la>=PAIR_LEVEL&&p.lb>=PAIR_LEVEL,row=h('div','ds-pr'+(p.on?' on':ready?' ready':''));
+      const side=(id,l)=>{const w=h('span','ds-pr-side');const t=traitArt(id,'ds-mini');w.append(t,h('b','',p.on?'':l+'/'+PAIR_LEVEL));w.setAttribute('aria-label',(SKILLS[id]?.name||id)+' Lv'+l);return w;};
+      row.append(side(p.a,p.la),h('span','ds-pr-plus','+'),side(p.b,p.lb),h('span','ds-pr-eq','→'),h('strong','ds-pr-name',p.name),h('small','ds-pr-state',p.on?'켜짐':ready?'다음 보상':''));
+      row.dataset.tip='note';row.dataset.tipText=p.name+'\n'+p.text+'\n'+(SKILLS[p.a]?.name||'')+' + '+(SKILLS[p.b]?.name||'')+(p.on?'':' · 둘 다 Lv'+PAIR_LEVEL);
+      row.setAttribute('aria-label',p.name+' · '+(p.on?'켜짐':(SKILLS[p.a]?.name||'')+' '+p.la+'/'+PAIR_LEVEL+' + '+(SKILLS[p.b]?.name||'')+' '+p.lb+'/'+PAIR_LEVEL));box.append(row);}
+    c.append(sec('합성','둘 다 Lv'+PAIR_LEVEL),box);}
   const links=h('div','pi-links ds-links');const log=button('','pi-link',()=>showHistory());log.id='info-log';log.append(icon('book'),h('span','','전투 기록'));const rank=button('','pi-link',()=>showRanking());rank.id='info-rank';rank.append(icon('check'),h('span','','랭킹 · 업적'));links.append(log,rank);c.append(links);
 }
 function plainInfo(c){
@@ -836,7 +848,7 @@ function plainInfo(c){
   const abilities=[
     ...(st?[tile(medal(st.icon||'shield'),st.name,'자세',st.name+'\n'+st.text,'','stance')]:[]),
     ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>G?(()=>{const t=tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level+'/'+PAIR_LEVEL,traitDetail(run,id),'',SKILLS[id].core?'core':'',ABILITY_TONE[id]||'');t.dataset.tipRows='true';return t;})():tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'',ABILITY_TONE[id]||'')),
-    ...combosOfRun(run).map(cb=>tile(medal('spark'),cb.name,G?'매듭':'조합',cb.name+'\n'+cb.text,'','combo'))];
+    ...combosOfRun(run).map(cb=>tile(medal('spark'),cb.name,G?'합성':'조합',cb.name+'\n'+cb.text,'','combo'))];
   grid('특성',abilities,10);
   // 2026-12-30 (핵심 루프 v2 2단계): synergy tags as chips ('화상 2/4'); a bonus that is on is marked, long-press shows it.
   const tagList=tagChips(run);if(tagList.length){const row=h('div','pi-shards pi-tags');row.append(...tagList.map(t=>{const c=h('span','pi-chip tag-chip',t.label);if(t.tier)c.dataset.on=String(t.tier);c.dataset.tip='note';c.dataset.tipText=TAGS[t.tag].name+'\n2개 · '+TAGS[t.tag].one+'\n4개 · '+TAGS[t.tag].two;return c;}));c.append(section('시너지'),row);}
@@ -851,8 +863,8 @@ function traitDetail(run,id){
   const lv=run.build.passives[id]||0,rows=[SKILLS[id].name+' Lv'+lv+'/'+PAIR_LEVEL];
   for(let n=1;n<=PAIR_LEVEL;n++)rows.push((n===lv?'▶ ':'')+'Lv'+n+' '+passiveBrief(id,n));
   const pairs=pairsOf(run,id);
-  for(const p of pairs){const other=SKILLS[p.partner]?.name||p.partner,ol=run.build.passives[p.partner]||0;rows.push('매듭 · '+p.name+(p.on?' · 켜짐':' · '+other+' '+ol+'/'+PAIR_LEVEL),p.text);}
-  if(pairs.some(p=>!p.on))rows.push('두 특성 모두 Lv'+PAIR_LEVEL+' → 다음 보상에 매듭 카드');
+  for(const p of pairs){const other=SKILLS[p.partner]?.name||p.partner,ol=run.build.passives[p.partner]||0;rows.push('합성 · '+p.name+(p.on?' · 켜짐':' · '+other+' '+ol+'/'+PAIR_LEVEL),p.text);}
+  if(pairs.some(p=>!p.on))rows.push('둘 다 Lv'+PAIR_LEVEL+' → 다음 보상에 합성 카드');
   return rows.join('\n');
 }
 if(new URL(location.href).searchParams.has('debug'))window.__tcwFold=(...a)=>foldGrid(...a);
@@ -866,7 +878,7 @@ const combosOfRun=run=>Object.entries(COMBOS).filter(([id,cb])=>cb.talent===run.
 // 2026-12-30 (민건님 17:52: 기본 공격·방어라고 명시, 서브 스킬은 공통·직업 전용 구분).
 function slotRole(run,id){if(id===talentOf(run).start)return '기본 공격';if(id==='guard')return '기본 방어';const t=SKILLS[id]?.talent;return t==='common'?'공통':'직업';}
 function growthCategory(run,id,data){
-  if(data.type==='merge')return data.pair?'매듭':'합성';
+  if(data.type==='merge')return '합성';
   if(EQUIPMENT[id])return '물품';
   if(data.type==='shard')return '특성';
   if(data.type==='stat')return '성장';
@@ -880,7 +892,7 @@ function growthLines(run,id,data){
   if(data.type==='merge')return data.pair?[data.text]:[];
   if(EQUIPMENT[id]){const out=Object.entries(itemStats(EQUIPMENT[id])).map(([k,n])=>statLine(k,n));out.push(SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next);return out;}
   if(data.type==='stat'||data.type==='shard'||data.type==='corpse')return [data.brief||data.text||''].filter(Boolean);
-  if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||''),lv?'Lv'+lv+'→'+data.next:'새 기술 · Lv'+(data.next||1)].filter(Boolean);}
+  if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||''),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}
   return [];
 }
 function slotBar(run,docked=false){
@@ -940,7 +952,7 @@ const GUIDE=[
   {id:'tell',when:s=>s.scene==='battle',target:()=>'.prose-tell',text:'적이 다음에 할 행동'},
   {id:'guard',when:s=>s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격 · 방어',tap:true},
   {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술 · 모래 사용 · 없으면 체력'},
-  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'하나 고르기 · 꾹 눌러 설명',tap:true},
+  {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'꾹 누르면 설명',tap:true},
   {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길 고르기',tap:true},
 ];
 const guideSeen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(GUIDE_KEY)||'[]'));}catch{return new Set();}})();
@@ -981,7 +993,7 @@ function comboTile(cell,action,slot,baseName){
   const list=slotCombos(state,slot);if(!list.length)return baseName;
   action.classList.add('combo-on');
   // When the combo has its own picture (art-runtime/skill/combo-<id>), the button wears it.
-  {const src=skillIconUrl('combo-'+list.at(-1).id),img=action.querySelector('img.skill-art');if(src&&img)img.src=src;}const word=state.growth===1?'매듭':'조합';action.append(h('span','combo-ribbon',list.length>1?word+' '+list.length:word));
+  {const src=skillIconUrl('combo-'+list.at(-1).id),img=action.querySelector('img.skill-art');if(src&&img)img.src=src;}const word=state.growth===1?'합성':'조합';action.append(h('span','combo-ribbon',list.length>1?word+' '+list.length:word));
   cell.dataset.tip='combo:'+slot;cell.dataset.tipText=baseName+' → '+list.map(c=>c.name).join(' · ')+'\n'+list.map(c=>c.name+': '+c.text).join('\n');
   return list.at(-1).name;
 }
