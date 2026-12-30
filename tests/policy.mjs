@@ -3,6 +3,7 @@ import { shopPrice,startShardOffers } from '../src/engine.js';
 import { EQUIPMENT,equipmentPool } from '../src/builds.js';
 import { sandShort } from '../src/resources.js';
 import { sandCost } from '../src/skills.js';
+import { hasFire,hasBarrier } from '../src/routes.js';
 import { SKILLS,TALENTS,PATHS,pathAbility,rewardInfo,skillLevel,ACTIVE_LIMIT,tomeInfo,TALENT_GUARDS,talentOf,isFree,hasLine,attackLine } from '../src/skills.js';
 const pathOf=s=>s.build?.path||attackLine(s);
 // Own path first: its route skills and its state ability; other paths' state abilities last.
@@ -70,6 +71,14 @@ export function choosePolicy(s,pathIndex=0,{rerolls=false,ban='',revive=false,ba
     if(kind==='path'){const home=opening.findIndex(id=>PATHS[t]?.[id.slice(5)]?.start===TALENTS[t].start);return {type:'startShard',index:basic===null?Math.max(0,home):((basic%opening.length)+opening.length)%opening.length};}
     const want=kind==='basic'?'basic:'+TALENTS[t].start:kind==='derive'?'derive:'+talentOf(s).start:'guardKind:'+TALENT_GUARDS[t].kind;
     const at=opening.indexOf(want);return {type:'startShard',index:basic===null||kind==='guardKind'?Math.max(0,at):((basic%opening.length)+opening.length)%opening.length};}
+  // 2026-12-30 (봄 두 경로, src/routes.js): fire goes to the dike and burns the web, a barrier to the sluice; otherwise
+  // the bot pays health while it has plenty, and takes the gatekeeper's fight unless it is hurt.
+  if(s.scene==='story'&&currentNode(s).route){const n=currentNode(s),c=n.choices,open=i=>i>=0&&!c[i].locked;
+    if(n.route==='fork'){const want=hasFire(s)?'dike':hasBarrier(s)?'sluice':'dike';return {type:'choose',index:c.findIndex(x=>x.routePlace===want)};}
+    if(n.route==='obstacle'){const spend=c.findIndex(x=>['burn','shield'].includes(x.routeWay)),hurt=c.findIndex(x=>['cut','wade'].includes(x.routeWay)),free=c.findIndex(x=>['creep','cross'].includes(x.routeWay));
+      return {type:'choose',index:open(spend)?spend:s.player.hp>=s.player.maxHp*.6&&open(hurt)?hurt:free};}
+    if(n.route==='companion'){const help=c.findIndex(x=>x.routeHelp),side=c.findIndex(x=>x.routeSide);return {type:'choose',index:s.player.hp>=s.player.maxHp*.5?help:side};}
+  }
   if(s.scene==='story'){const choices=currentNode(s).choices;const rc=choices.findIndex(c=>c.fork==='recharge');if(rc>=0){const spent=(s.supplies?.sand??12)<8;return {type:'choose',index:s.player.hp>=s.player.maxHp*.5&&spent?rc:1-rc};}const research=choices.findIndex(c=>!c.legacy&&c.effect?.power===3&&c.requires?.coins===20);const shop=choices.findIndex(c=>c.reward==='shop');if(shop>=0&&s.player.coins>=32&&(choices[shop].effect?.heal||0)>=(choices[0].effect?.heal||0)-30)return {type:'choose',index:shop};return {type:'choose',index:research>=0&&s.player.coins>=20&&s.player.hp>=s.player.maxHp*.78?research:s.stage===0&&s.node===1?1:0};}
   if(s.scene==='outcome')return {type:'continue'};
   if(s.scene==='chapter'){

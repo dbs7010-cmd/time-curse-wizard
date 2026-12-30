@@ -18,6 +18,7 @@ export const ROADSIDE_CHANCE=.3;
 export const SEASON_GROWTH={power:0,maxHp:0,heal:15};
 import { EQUIPMENT,equipmentPool,hasSynergy,BATTLE_SHARDS,shardAbility,shardPool,SHARD_LEVELS,PASSIVE_LIMIT } from './builds.js';
 import { OMENS,OMEN_KEYS,OMEN_RULES,CAMP_HEAL } from './content.js';
+import { routeNode,chooseRoute,routeBattleStart,routeBossStart,validRoute,inRoute } from './routes.js';
 import { normalizeResources,remainingUses,maxUses,guardCapacity,restock,sandShort,sandHp,SAND_MAX,sandMax } from './resources.js';
 
 export const VERSION = 1;
@@ -50,6 +51,8 @@ export function newRun(seed = Date.now() >>> 0, talent = 'mage', difficulty = DE
   };state.basicPick=1;if(part===2){state.part=2;state.stage=PART_ONE_LAST+1;applyPartTwoStart(state);}if(talent==='necromancer')state.minions=[];
   if(opts.basic){const {own,shared}=basicPool(talent);if(!own.includes(opts.basic)&&!shared.includes(opts.basic))throw new Error('없는 기본 공격');applyStartCard(state,'basic:'+opts.basic,[]);}
   if(opts.guard){const {own,shared}=guardPool(talent);if(!own.includes(opts.guard)&&!shared.includes(opts.guard))throw new Error('없는 방어');state.build.basicSet=true;state.build.guardKind=opts.guard;}
+  // 2026-12-30 (LOYOON RE-DESIGN v1.2): a new first-story run walks the first spring's two places (src/routes.js).
+  if(part!==2&&opts.routes!==false)state.routes=1;
   normalizeResources(state);return state; // 2026-12-30 (엉성이님: 시체 네크 아니면 시체 없다): a corpse comes only with 시체 돌격
 }
 
@@ -73,7 +76,7 @@ function random(state) {
   return state.rng / 4294967296;
 }
 export function chapter(state) { return CHAPTERS[state.stage]; }
-export function currentNode(state) { const node=chapter(state)?.nodes[state.node];const event=state.events?.[state.stage+':'+state.node];
+export function currentNode(state) { const routed=routeNode(state);if(routed){if(!routed.fork)return routed;const pair=FORK_PAIRS[state.events?.[state.stage+':'+state.node]??0]||FORK_PAIRS[0];return {...routed,choices:pair.map(key=>forkChoice(state,key))};}const node=chapter(state)?.nodes[state.node];const event=state.events?.[state.stage+':'+state.node];
   // Some forks become a small roadside event instead (picked once per run, see beginNode).
   const roadside=node?.maybeEvent?state.events?.[state.stage+':'+state.node+'e']:undefined;
   if(roadside!==undefined){const picked=RANDOM_EVENTS[roadside];return {...node,fork:false,random:true,...picked,...(picked?.seasons?.[ROUTE[state.stage]]||{})};}
@@ -362,10 +365,13 @@ function startBattle(state,id,events,fromEvent=false){
   // A fiercer foe (ELITE_NODES): more health and a harder hit, more silver when it falls.
   if(!fromEvent&&!enemy.boss&&currentNode(state)?.elite){const b=state.battle;b.elite=true;b.maxHp=b.hp=Math.round(b.maxHp*ELITE.hp);b.log.push('유난히 사나운 놈이다.');}
   if(SEASON_RULES[state.stage]?.frostOpen&&!enemy.boss)state.battle.weaken=Math.max(state.battle.weaken||0,1);
+  routeBattleStart(state,state.battle,enemy.attack,addBurn);
+  if(enemy.boss)routeBossStart(state,state.battle,addBurn);
   if(enemy.boss)events.push({type:'boss',text:enemy.name});
 }
 
 function beginNode(state, events) {
+  if(inRoute(state)){const raw=routeNode(state),key=state.stage+':'+state.node;if(raw?.fork&&state.events[key]===undefined)state.events[key]=pickForkPair(state,raw);const node=currentNode(state);if(!node)throw new Error('다음 장면 없음');if(node.type==='battle')startBattle(state,node.enemy,events);else state.scene='story';return;}
   const raw=chapter(state)?.nodes[state.node],key=state.stage+':'+state.node;
   if(raw?.random&&state.events[key]===undefined)state.events[key]=Math.floor(random(state)*RANDOM_EVENTS.length);
   if(raw?.maybeEvent&&state.events[key]===undefined&&state.events[key+'e']===undefined&&random(state)<ROADSIDE_CHANCE)state.events[key+'e']=Math.floor(random(state)*RANDOM_EVENTS.length);
@@ -767,8 +773,10 @@ function battleAction(state, id, events) {
   }
   else if (move.preparing) {
     const R=SCHOOL_RULES,attack=enemyStats(state).attack;
-    b.enemyShield += move.shield || 0;b.charged=true;
-    events.push({ type: 'enemyPrepare' }); lines.push(foe+josa(foe,'이','가')+' 숨을 죽이고 힘을 모은다.');
+    // 그을린 둑길 (routes.js): a scorched bloom raises no shield and gathers nothing for its next blow.
+    const scorched=b.scorch>0&&!move.bloom;if(scorched)b.scorch--;
+    if(!scorched){b.enemyShield += move.shield || 0;b.charged=true;}
+    events.push({ type: 'enemyPrepare' }); lines.push(scorched?'그을린 꽃잎은 막이 되지 못한다.':foe+josa(foe,'이','가')+' 숨을 죽이고 힘을 모은다.');if(scorched)events.push({type:'scorch'});
     if(move.arcane)b.eCharge=Math.min(2,(b.eCharge||0)+1);
     if(move.thorns&&b.enemyShield>0){b.eThorns=Math.max(1,Math.round(attack*R.thorns));lines.push('단단해진 껍질에 가시가 돋았다.');}
     if(move.raise&&b.eMinions<R.minionCap){b.eMinions++;lines.push('쓰러진 것들의 그림자가 일어나 곁에 선다.');}
@@ -783,7 +791,9 @@ function battleAction(state, id, events) {
       if(hasCombo(state,'afterimage')&&b.hp>0){const damage=hurtEnemy(Math.round(attackOf(state)*.8+2*(b.stack||0)),'counter');addStack(state,1,null);lines.push('잔상이 되벤다. '+damage+' 피해.');}
       if(hasCombo(state,'venomDance')){b.toxin=Math.min(30,(b.toxin||0)+3);if(b.toxin>=20){b.skipNext=true;b.toxin=Math.floor(b.toxin/2);lines.push('독 안개에 '+foe+josa(foe,'이','가')+' 휘청인다.');}}
     };
-    for (let i = 0; i < move.hits; i++) {
+    // 무너진 수문 (routes.js): the gatekeeper takes the guardian's first heavy blow of its second act.
+    const allyBlock=Boolean(b.ally&&move.heavy&&move.enraged);if(allyBlock){b.ally=0;events.push({type:'ally'});lines.push('수문지기가 수문판으로 받아 냈다.');}
+    for (let i = 0; i < (allyBlock?0:move.hits); i++) {
       const dodge=(p.evade||0)/100+passiveLevel(state,'evasion')*.04+tagEvade(state)+(b.evade>0?(hasLine(state,'blade')?TALENT_RULES.sidestepChance:TALENT_RULES.evadeChance):0);
       if(dodge&&random(state)<dodge){events.push({type:'dodge',target:'player'});lines.push('몸을 비틀어 공격을 흘려냈다.');dodgeCombos();if(b.hp<=0)break;continue;}
       landed++;
@@ -904,8 +914,10 @@ export function step(previous, action) {
     while(startShardOffers(state).length){const list=startShardOffers(state),keep=['basic:'+TALENTS[state.talent].start,'derive:'+talentOf(state).start,'guardKind:'+(TALENT_GUARDS[state.talent]?.kind)].find(id=>list.includes(id));applyStartCard(state,keep||list[0],events);}
     const choice = currentNode(state)?.choices[action.index];
     if (!choice||choice.legacy) throw new Error('없는 선택');
+    if (choice.locked) throw new Error(choice.locked);
     if (choice.requires?.coins > state.player.coins) throw new Error('은화 부족');
     const before = {...state.player};
+    if(inRoute(state))chooseRoute(state,choice,events);
     effect(state, choice.effect);
     if(state.player.hp>before.hp)events.push({type:'heal',amount:state.player.hp-before.hp,hp:state.player.hp});
     if (choice.flag) { state.flags[choice.flag] = true; state.inventory.push(choice.flag);state.relations[choice.flag]=(state.relations[choice.flag]||0)+1; }
@@ -1038,6 +1050,7 @@ export function validRun(s) {
   try {
     if (!s || s.version !== VERSION || typeof s.id !== 'string' || !/^journey-[0-9a-f]+$/.test(s.id)) return false;
     if(s.contentVersion!==undefined&&s.contentVersion!==4)return false;
+    if(!validRoute(s))return false;
     if(s.difficulty!==undefined&&!(Number.isInteger(s.difficulty)&&DIFFICULTIES[s.difficulty]))return false;
     if(s.minions!==undefined&&(s.talent!=='necromancer'||!Array.isArray(s.minions)||s.minions.length>corpseLimit(s)||s.minions.some(m=>!m||!ENEMIES[m.id]||ENEMIES[m.id].boss||typeof m.name!=='string'||![m.level,m.hp,m.maxHp,m.attack].every(Number.isInteger)||m.level<1||m.level>TALENT_RULES.corpseLevelMax||m.maxHp<1||m.maxHp>999||m.hp<1||m.hp>m.maxHp||m.attack<1||m.attack>300)))return false;
     if(s.build?.path!==undefined&&!PATHS[s.talent]?.[s.build.path])return false;
