@@ -1,0 +1,26 @@
+name: Play products
+# Push to claude/play-products-check-* (read only) or claude/play-products-create-* (create missing
+# products as drafts; nothing is activated). Free on this public repository.
+on:
+  push:
+    branches: ['claude/play-products-check-*','claude/play-products-create-*','claude/play-products-price-*','claude/play-products-probe-*']
+permissions:
+  contents: read
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Server reachable (GET answers 405 when the api function is deployed)
+        run: |
+          echo "SERVER api $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://asia-northeast3-time-curse-wizard.cloudfunctions.net/api/health)"
+          echo "SERVER admobSsv $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://asia-northeast3-time-curse-wizard.cloudfunctions.net/admobSsv)"
+      - name: Play products
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-create-*) MODE=create;; *-price-*) MODE=price;; *-probe-*) MODE=probe;; *) MODE=check;; esac
+          node scripts/play-products.mjs "$MODE"
