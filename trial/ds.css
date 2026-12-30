@@ -232,3 +232,60 @@ body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close)
 .odds-row{display:grid;grid-template-columns:1fr auto 60px;gap:8px;align-items:center;min-height:32px;border-top:1px solid #ffffff17;font-size:14px}
 .odds-row small{font-size:12px;color:#cbbf9f}.odds-row strong{text-align:right;font-variant-numeric:tabular-nums}
 body[data-growth="true"] #enemy-status .status-item[data-st="opening"]{color:#ffe08a!important;border-color:#ffe08a!important}
+
+/* 2026-12-31 (민건님 05:22): full-route check on 360x640 and 390x844 */
+/* the opening cards are one size, whatever each one says */
+body[data-growth="true"] .ds-fate .ds-cards{align-items:stretch!important}
+/* the merchant: price on the card's own top line; a leftover fourth item is one low row, so all of it fits under the header */
+body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card .shop-price{position:static!important;order:-2;display:block!important;width:auto!important;margin:0!important;padding:1px 9px!important;border-radius:9px;font-size:12px!important;line-height:17px!important;color:#1b2a24!important;background:#e6c98a}
+body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card .shop-price.short{color:#e5dcc2!important;background:#6d6b5c}
+body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card[data-sold="true"] .shop-price{color:#cfc3a0!important;background:#3c4a40}
+body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card .reward-rarity{display:none!important}
+body[data-growth="true"] .ds-reward .reward-options .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child){grid-column:1/-1;flex-direction:row!important;gap:12px!important;padding:6px 12px!important}
+body[data-growth="true"] .ds-reward .reward-options .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child)>span:not(.ds-tile):not(.shop-price){flex:1;align-items:flex-start;gap:2px}
+body[data-growth="true"] .ds-reward .reward-options .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child) :is(.card-lines){align-items:flex-start}
+body[data-growth="true"] .ds-reward .reward-options .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child) .shop-price{order:2;flex:none}
+body[data-growth="true"] .boss-tag{font-size:11.5px}
+/* the last epilogue page: every phone reaches its button (it sat below a panel that could not scroll) */
+body[data-mode="journey"][data-scene="finale"] .commands:has(#to-title){overflow-y:auto!important;touch-action:pan-y;padding-top:8px!important;padding-bottom:0!important}
+.ending-view:has(#to-title) .prologue-body{padding:8px 12px!important;margin:4px 0 6px!important}
+.ending-view:has(#to-title) .ending-line{min-height:0!important}
+.ending-view:has(#to-title) .ending-mark{margin:4px 0 2px!important}
+.ending-view:has(#to-title) .ending-record{margin:0 0 2px!important}
+.ending-view:has(#to-title) .run-score-box{margin:0!important}
+.ending-view .ending-achievements{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:4px 0 0!important}
+.ending-view .ending-achievement{margin:1px 0!important}
+.ending-view .ending-gems{flex-basis:100%;margin:2px 0 0!important}
+.ending-view #to-title{position:sticky;bottom:8px;z-index:2;margin:8px 0!important}
+/* the season-end window lies over the land's own picture again, not over a flat dark sheet */
+body[data-mode="journey"][data-overlay="true"][data-scene="chapter"] .commands{background:transparent!important;border-top:0!important;box-shadow:none!important}
+.skill .combo-ribbon{font-size:11px!important}
+/* a fusion's title is read on its own dark band, not through the words behind it */
+.combo-burst::before{content:'';position:absolute;left:0;right:0;top:50%;height:190px;transform:translateY(-50%);z-index:-1;background:linear-gradient(180deg,#0000,#0c0906e6 28%,#0c0906e6 72%,#0000)}
+@media (max-height:700px){
+body[data-overlay="true"][data-growth="true"][data-scene="reward"] #action-panel{padding-block:4px!important}
+body[data-growth="true"] .ds-reward .reward-options{margin-block:6px!important}
+body[data-growth="true"] .ds-reward h2{margin-bottom:0!important}
+body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card{padding-block:6px 7px!important}
+body[data-growth="true"] .ds-reward .shop-leave{margin-top:4px!important}
+body[data-growth="true"] .ds-reward .ds-card .ds-lv{margin-top:1px!important}
+body[data-growth="true"] .ds-reward .reward-options .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child){padding-block:3px!important}
+.ending-view:has(#to-title) .ending-mark{display:none}
+.ending-view:has(#to-title) .run-score{margin:0!important}
+}
+/* a fusion offered beside three cards: one gold row under them; its kind sits at the right like a price */
+body[data-growth="true"] .ds-reward .reward-options:not(.shop-options) .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child) .reward-rarity{order:2;flex:none}
+body[data-growth="true"] .ds-reward .reward-options .reward-option.ds-card:last-child:nth-child(3n+1):not(:first-child) :is(.card-line,.merge-from){text-align:left!important}
+/* the later lands' long names take two small lines instead of being cut */
+.chapter-heading h1[data-long="true"]{font-size:14px!important;line-height:1.2!important;white-space:normal!important;word-break:keep-all;overflow:visible!important}
+@media (max-height:700px){
+body[data-growth="true"][data-scene="reward"]:has(.reward-options[data-count="4"]:not(.shop-options)) #player-status :is(.identity,.health-line){display:none!important}
+body[data-growth="true"] .ds-reward .reward-options[data-count="4"] .reward-option.ds-card{padding-block:6px 7px!important}
+#action-panel:has(.notice) .refresh-odds{display:none!important}
+.journey-menu:has(.part-pick)>.eyebrow{display:none}
+.journey-menu:has(.part-pick) h2{margin-block:0 8px!important}
+.journey-menu:has(.part-pick) .part-pick{margin-block:8px!important}
+.journey-menu:has(.part-pick) .primary{margin-top:0!important}
+}
+/* 공격/방어 slots keep one corner label; the fused name under them already says what they became */
+:is(.skill,.skill-cell):has(.ds-badge) .combo-ribbon{display:none!important}

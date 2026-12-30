@@ -701,7 +701,7 @@ function renderConclusion(panel){
       // 2026-12-30 (ROOT 19:17 시안 통합): every growth card has the same parts in the same places: what it is, one square
       // picture, the name, the numbers as icon chips (an item's stats), then the level it moves.
       if(state.growth===1){choice.classList.add('ds-card');const cat=growthCategory(state,id,data);if(cat){top=cat;choice.dataset.cat=cat;}
-        if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next));}
+        if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(sold?data.level||state.build.passives[EQUIPMENT[id].passive]||1:(data.level||0)+'→'+data.next)));}
         else{const lines=growthLines(state,id,data);if(lines.length){const box=h('span','card-lines');for(const l of lines)for(const part of l.split(' · '))box.append(h('small','card-line',part));copy.append(box);}}}
       const art=state.growth===1?skillArt(rewardArtId(id,data),icon(data.icon),'reward-art ds-tile'):gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art');
       choice.append(h('small','reward-rarity',top),art,copy);{const pr=choice.querySelector(':scope > .ds-pair');if(pr)choice.append(pr);}offers.append(choice);
@@ -1029,7 +1029,7 @@ function comboCheck(){
   combosSeen={run:state.seed,ids:on};
 }
 function comboBurst(c){
-  const el=h('div','combo-burst');const from=slotName(c.slot);el.append(h('div','combo-ring'),h('div','combo-eyebrow',c.slot==='action'?'조합 · 새 버튼':'조합 · '+from+' →'),h('div','combo-name',c.name),h('div','combo-text',c.text));
+  const el=h('div','combo-burst');const from=slotName(c.slot);el.append(h('div','combo-ring'),h('div','combo-eyebrow',(state?.growth===1?'합성':'조합')+' · '+(c.slot==='action'?'새 버튼':from+' →')),h('div','combo-name',c.name),h('div','combo-text',c.text));
   document.body.append(el);void sound.effect('sfx-combo');setTimeout(()=>el.remove(),settings.reducedMotion?1200:1900);
 }
 // 2026-12-15 (user: 검 소리·시체 공격 소리 등 감각에 맞게): each skill family has its own hit sound.
@@ -1076,7 +1076,7 @@ function render(){
   if(journeyMode){const tower=!menu&&(state.scene==='finale'||Boolean(state.battle?.finale));{const mark=$('.trial-mark'),total=menu?0:chapter(state).nodes.length,at=menu?0:Math.min(state.node+1,total),label=menu?'':tower?'마지막':state.scene==='threshold'?'탑 앞':at+' / '+total;
     // v23 (user: 상단 진행 막대·보스 정보): a bar of the land's steps plus the text.
     mark.replaceChildren();if(label){const bar=h('span','mark-bar'),fill=h('span','mark-fill');fill.style.width=(tower||state.scene==='threshold'?100:Math.round(100*at/Math.max(1,total)))+'%';bar.append(fill);mark.append(bar,h('span','mark-text',label));}
-    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}{const gn=document.querySelector('.chapter-heading .game-name');if(gn)gn.hidden=!menu;}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':placeName(state);document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
+    const bossBtn=$('#boss-open');if(bossBtn)bossBtn.hidden=menu||state.scene==='finale';}{const gn=document.querySelector('.chapter-heading .game-name');if(gn)gn.hidden=!menu;}$('h1').textContent=menu?'새로운 여정':state.scene==='finale'?'에필로그':state.scene==='threshold'||tower?'시간의 탑':placeName(state);{const t=$('h1');t.dataset.long=String(!menu&&t.textContent.length>11);}document.body.dataset.season=menu?'spring':chapter(state).season;document.body.dataset.reverse=String(!menu&&Boolean(chapter(state).reverse));}
   // In battle the enemy's name and health sit over the top of the stage, not in a row below it.
   if(journeyMode){const enemyBox=$('#enemy-status'),stage=$('#battle-painting'),inStage=!menu&&state?.scene==='battle';if(inStage&&enemyBox.parentElement!==stage)stage.append(enemyBox);else if(!inStage&&enemyBox.parentElement===stage)stage.before(enemyBox);}
   renderStatus();renderCorpses();renderLog(state?.battle?.turnLog||history.at(-1)?.lines||[]);renderActions();syncPainting();fitFrame();

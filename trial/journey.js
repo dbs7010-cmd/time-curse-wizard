@@ -56,4 +56,12 @@ export function decodeSpringSave(raw) {
 // Story copy lives in content.js (STORY_BEATS and the flow-v3 chapter layout).
 export function springStory(state) {return currentNode(state);}
 
+// 2026-12-31 (민건님 05:22 '길 뻔함'): the restful road always stood first, so tapping the top line every time was the
+// best plan. The roads now stand in an order that changes from place to place and run to run, and stays put on a reload.
+// Only the order on the screen moves; each road keeps its own index and effect. A closed road stays last.
+export function roadOrder(state,choices){
+  const at=choices.map((c,index)=>({c,index})),mix=i=>{let h=2166136261;for(const ch of `${state.id}:${state.stage}:${state.node}:${i}`)h=Math.imul(h^ch.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return (h^h>>>13)>>>0;};
+  return at.sort((a,b)=>Number(Boolean(a.c.locked))-Number(Boolean(b.c.locked))||mix(a.index)-mix(b.index)).map(x=>x.index);
+}
+
 export function freshSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]||712423;}

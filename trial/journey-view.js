@@ -3,7 +3,7 @@ import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, gradeWord, ROLE_NAM
 import { chapter, currentNode, primarySkill, TALENT_FADE, partOf, lastStage } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART_TWO_LEVELS, ENDING, ENDING_ONE, ENDING_STAY, ENDING_CHOICES, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
 import { sandMax } from '../src/resources.js';
-import { springStory } from './journey.js';
+import { springStory, roadOrder } from './journey.js';
 import { buildOverview, EQUIPMENT, BATTLE_SHARDS } from '../src/builds.js';
 import { combosOf, hasCombo, COMBO_LEVEL } from '../src/combos.js';
 import { typewriter } from './typewriter.js';
@@ -193,7 +193,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
     }else{
       const prose=h('div','story-prose-box');for(const text of node.text)prose.append(h('p','story-prose',text));view.append(prose);
       const choices=h('div','story-choices');
-      node.choices.forEach((data,index)=>{if(data.legacy)return;
+      for(const index of roadOrder(state,node.choices)){const data=node.choices[index];if(data.legacy)continue;
         const choice=button('','story-choice',()=>dispatch({type:'choose',index}));choice.dataset.choice=index;
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins||Boolean(data.locked);
         // 2026-12-30 (봄 두 경로): a route choice shows what it costs (or the danger of a place) before the pick, and a
@@ -202,7 +202,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
         if(data.locked){choice.dataset.locked='true';choice.setAttribute('aria-label',data.label+' · '+data.locked);choice.querySelector('.choice-tip')?.prepend(icon('lock'));}
         if(data.routeWay)choice.dataset.way=data.routeWay;if(data.routePlace)choice.dataset.place=data.routePlace;
         choices.append(choice);
-      });view.append(choices);
+      }view.append(choices);
     }
     panel.append(view);
   }
