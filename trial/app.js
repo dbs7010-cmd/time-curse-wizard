@@ -44,7 +44,7 @@ import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 const plainUI=(()=>{try{return new URLSearchParams(location.search).get('plain')!=='0'&&localStorage.getItem('tcw.plain')!=='0';}catch{return true;}})();document.body.dataset.plain=String(plainUI);
 {const setAppH=()=>document.documentElement.style.setProperty('--app-h',document.documentElement.clientHeight+'px');setAppH();addEventListener('resize',setAppH);visualViewport?.addEventListener('resize',setAppH);}
 
-const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
+const portraitEpisode=(talent,stage=0)=>episodeKeys(talent,stage,[...(stage===0?['thorn','mushroom','needleRoot','vineMantis','riverCrab','brookToad']:SEASON_ROSTERS[ROUTE[stage]]||[]),...(state?.minions||[]).map(m=>m.id)]);
 const $=selector=>document.querySelector(selector);
 const journeyMode=document.body.dataset.mode==='journey';
 // 3-minute boss demo (demo.html): the journey screens on a fixed spring-guardian fight. It never reads or
