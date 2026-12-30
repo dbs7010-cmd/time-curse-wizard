@@ -20,7 +20,7 @@ const sluice=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice
   <path class="ward" d="M40 260A120 120 0 0 1 280 260Z" fill="url(#rd)" stroke="#cfeeff" stroke-width="2"/>
   <g class="splash" fill="none" stroke="#f1fbff" stroke-width="3"><ellipse cx="200" cy="236" rx="20" ry="6"/><ellipse cx="200" cy="236" rx="44" ry="12"/></g>
   <g class="steps" fill="#f6efe1">${[0,1,2,3].map(i=>`<ellipse cx="${80+i*45}" cy="${200-i*4.5}" rx="6" ry="3" style="--d:${i*160}ms"/>`).join('')}</g></svg>`;
-const fork=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><g class="sign" transform="translate(-14 58) scale(.92)"><path d="M78 300V176" stroke="#6b4f33" stroke-width="7" stroke-linecap="round"/>
+const fork=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><g class="sign" transform="translate(6 58) scale(.92)"><path d="M78 300V176" stroke="#6b4f33" stroke-width="7" stroke-linecap="round"/>
   <path d="M30 176h70l12 12-12 12H30z" fill="#a98458" stroke="#5c4329" stroke-width="2"/><text x="60" y="193" text-anchor="middle" font-size="13" fill="#2f2114">둑길</text>
   <path d="M126 206H56l-12 12 12 12h70z" fill="#a98458" stroke="#5c4329" stroke-width="2"/><text x="94" y="223" text-anchor="middle" font-size="13" fill="#2f2114">수문</text></g></svg>`;
 const ash=()=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><g class="reeds" stroke="#2a221b" stroke-width="3" stroke-linecap="round">${[...Array(14).keys()].map(i=>{const x=12+i*28,h=40+((i*37)%30);return `<path d="M${x} 300V${300-h}l${i%2?6:-6} -10"/>`;}).join('')}</g>
