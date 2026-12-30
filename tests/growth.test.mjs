@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newRun, step, startShardOffers, validRun, normalizeRun, comboActions } from '../src/engine.js';
-import { TALENTS, TALENT_GUARDS, talentOf, guardOf, levelCap, passiveLevel, rewardInfo, SKILLS } from '../src/skills.js';
+import { TALENTS, TALENT_GUARDS, talentOf, guardOf, levelCap, passiveLevel, rewardInfo, SKILLS, gradeWord } from '../src/skills.js';
 import { EQUIPMENT } from '../src/builds.js';
 import { FATE_KEYS, TRACE_KEYS, STAT_TRACES, fateStats, fateInfo, itemStats } from '../src/fate.js';
 import { equipmentPool } from '../src/builds.js';
@@ -118,4 +118,9 @@ test('a card passed over comes back less and less, a taken one is cleared, and t
   for(const id of offers.slice(1))assert.equal(t.passed[key(id)],1,id);assert.equal(t.passed[key(offers[0])],undefined);assert.ok(validRun(t));
   assert.ok(!validRun({...structuredClone(t),passed:{nope:1}}));
   const base=structuredClone(t);base.passed={};const worn=structuredClone(t);worn.passed={embers:2};assert.ok(growthTraitWeight(worn,'embers')<growthTraitWeight(base,'embers'));assert.ok(growthTraitWeight(worn,'embers')>0);
+});
+
+test('a season spellbook, at the end of a land, always names a real level, past Lv4 too',()=>{
+  const s=fate(newRun(5,'spellblade'));for(let n=1;n<=9;n++)assert.equal(gradeWord(s,n),'Lv'+n);
+  assert.equal(gradeWord({talent:'mage'},4),'레전더리');assert.equal(gradeWord({talent:'mage'},5),'Lv5');
 });

@@ -356,6 +356,9 @@ export const legendOf=(state,id)=>state.build?.legend?.[id]||'';
 export function gradeOf(state,id){return legendOf(state,id)?4:Math.min(MAX_SKILL_LEVEL,Math.max(1,skillLevel(state,id)));}
 // 2026-12-30 (핵심 루프 v2): a v2 run names levels up to Lv5.
 export const gradeName=(state,id)=>legendOf(state,id)?'레전더리':isV2(state)?'Lv'+Math.max(1,skillLevel(state,id)):GRADES[gradeOf(state,id)-1];
+// 2026-12-31: a v2 or growth run's skills climb past Lv4, so its levels are always said as numbers (a season's spellbook
+// used to read 'undefined 마법서' at Lv5).
+export const gradeWord=(state,n)=>isV2(state)||state?.growth===1||!GRADES[n-1]?'Lv'+Math.max(1,n):GRADES[n-1];
 const LEGENDS={
   attack:[{key:'surge',name:'격류',text:'피해 +120%'},{key:'echo',name:'메아리',text:'명중 뒤 같은 위력으로 한 번 더'}],
   guard:[{key:'bulwark',name:'불굴',text:'보호 효과 +120%'},{key:'thorn',name:'가시',text:'쓸 때마다 반격 = 공격의 100%'}],

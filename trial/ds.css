@@ -217,3 +217,5 @@ body[data-growth="true"] :is(.ds-fate,.ds-reward) .reward-more .reward-extra :is
 /* small controls get a full-size touch area without growing */
 body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close){position:relative}
 body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close)::after{content:'';position:absolute;inset:-7px}
+/* the last lands may offer a single spellbook: keep it in the middle */
+.tome-options:has(>:only-child){grid-template-columns:minmax(0,33%)!important;justify-content:center!important}

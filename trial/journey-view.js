@@ -1,5 +1,5 @@
 import { attackOf, defenseOf } from '../src/combat-skills.js';
-import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, GRADES, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
+import { SKILLS, TALENTS, skillSummary, gradeName, tomeInfo, gradeWord, ROLE_NAMES, legendName, ACTIVE_LIMIT, guardOf, stanceOf, talentOf, passiveBrief } from '../src/skills.js';
 import { chapter, currentNode, primarySkill, TALENT_FADE, partOf, lastStage } from '../src/engine.js';
 import { CHAPTERS, SEASONS, DIFFICULTIES, DEFAULT_DIFFICULTY, PART_ONE_TOP, PART_TWO_LEVELS, ENDING, ENDING_ONE, ENDING_STAY, ENDING_CHOICES, REWARDS, SEASON_ENDS, SEASON_RULES, OMENS } from '../src/content.js';
 import { sandMax } from '../src/resources.js';
@@ -59,7 +59,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       const card=button('','tome-option',()=>{if(!needsMore){dispatch({type:'tome',index});return;}if(pick!==index){replace='';legend='';}pick=index;rerender();});
       card.dataset.grade=String(info.type==='fusion'?5:info.next);card.setAttribute('aria-pressed',String(pick===index));card.disabled=isBusy();
       const art=skillArt(info.skill)||icon(info.icon||'star');
-      card.append(h('small','tome-grade',info.type==='fusion'?'레전더리 마법서':GRADES[info.next-1]+' 마법서'),art,h('strong','',info.title.replace(/ 합성$/,'')),h('small','tome-note',info.type==='fusion'?'합성':info.level?GRADES[info.level-1]+' → '+GRADES[info.next-1]:ROLE_NAMES[info.role]+(info.foreign?' · '+info.foreign:'')));
+      card.append(h('small','tome-grade',info.type==='fusion'?'레전더리 마법서':gradeWord(state,info.next)+' 마법서'),art,h('strong','',info.skill==='guard'?guardOf(state).name:info.title.replace(/ 합성$/,'')),h('small','tome-note',info.type==='fusion'?'합성':info.level?gradeWord(state,info.level)+' → '+gradeWord(state,info.next):ROLE_NAMES[info.role]+(info.foreign?' · '+info.foreign:'')));
       grid.append(card);
     });
     view.append(grid);
@@ -187,7 +187,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
         if(!labels[key])continue;const [symbol,label]=labels[key],item=h('span','outcome-delta');item.append(icon(symbol),h('span','',label+' '+(value>0?'+':'')+value));deltas.append(item);
       }
       if(choice.effect?.refill)deltas.append(h('span','outcome-delta','기술·방어 횟수 보충'));
-      const up=state.outcome.upgrade;if(up&&SKILLS[up.id]){const item=h('span','outcome-delta');item.append(icon('spark'),h('span','',(up.id==='guard'?guardOf(state).name:SKILLS[up.id].name)+' '+GRADES[up.from-1]+' → '+GRADES[up.to-1]));deltas.append(item);}
+      const up=state.outcome.upgrade;if(up&&SKILLS[up.id]){const item=h('span','outcome-delta');item.append(icon('spark'),h('span','',(up.id==='guard'?guardOf(state).name:SKILLS[up.id].name)+' '+gradeWord(state,up.from)+' → '+gradeWord(state,up.to)));deltas.append(item);}
       view.append(deltas);
       const next=button('계속 걷기','primary',()=>dispatch({type:'continue'}));next.dataset.continue='true';next.disabled=isBusy();view.append(next);
     }else{

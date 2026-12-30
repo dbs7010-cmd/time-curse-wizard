@@ -234,7 +234,7 @@ const GUARDIAN_FADE_FLOOR=90;
 // gives the numbers of balance v7, for battles saved then.
 function levelOf(state,tuned=true){const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY];return {...picked,...(partOf(state)===2?picked.two:null),...(tuned&&state.growth===1&&partOf(state)!==2?picked.growth:null)};}
 function springRoad(state,boss){return state.growth===1&&state.stage===0&&!boss?GROWTH_SPRING[state.talent]?.[state.node]:null;}
-function paceRow(state,tuned=true){if(state.basicPick!==1)return null;if(state.growth===1)return (tuned?GROWTH_PACE:GROWTH_PACE_V7)[state.talent]||null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
+function paceRow(state,tuned=true){if(state.basicPick!==1)return null;if(state.growth===1)return (tuned&&partOf(state)!==2?GROWTH_PACE:GROWTH_PACE_V7)[state.talent]||null;if(isFree(state)&&!state.build?.derived){const r=FREE_PACE[state.talent]?.[talentOf(state).start];return r?[1,1,r[2]??1]:null;}if(state.build?.path)return V2_PACE[state.talent]?.[state.build.path]||null;const id=talentOf(state).start;return FREE_PACE[state.talent]?.[id]||(()=>{const l=lineOfAttack(id);return l?V2_PACE[l.talent]?.[l.key]:null;})()||null;}
 function v2PaceAttack(state,tuned=true){return paceRow(state,tuned)?.[2]??1;}
 function v2Pace(state,boss,tuned=true){const p=paceRow(state,tuned);return p?p[boss?1:0]:1;}
 export function intent(state) {
