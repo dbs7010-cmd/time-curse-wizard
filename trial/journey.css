@@ -1648,3 +1648,15 @@ body[data-growth="true"] .skill-grid .empty-slot .slot-role{opacity:.55}
 .reward-option .card-line:first-child{color:#f6e7b0;opacity:1}
 .reward-option[data-cat="매듭"]{box-shadow:0 0 0 1.5px #f3d98a,0 0 14px #f3d98a66}
 .pi-role{display:block;font-size:9.5px;line-height:1.2;color:#9a8656;margin-bottom:2px;white-space:nowrap}
+/* 2026-12-30 (성장 루프, 화면 확인 뒤): role labels above the battle buttons, readable card lines on parchment. */
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .skill-grid .skill-cell{height:94px!important;max-height:94px!important}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .skill-grid .skill-cell .slot-role{flex:none;align-self:stretch}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .skill-grid .empty-slot{position:relative;margin-top:14px;overflow:visible}
+body[data-mode="journey"][data-scene="battle"][data-growth="true"] .skill-grid .empty-slot .slot-role{position:absolute;top:-15px;left:-6px;right:-6px;opacity:.6}
+body[data-growth="true"] .reward-option .card-line{color:#5b4323;opacity:1}
+body[data-growth="true"] .reward-option .card-line:first-child{color:#2f2110;font-weight:700}
+body[data-growth="true"] .opening-fate .fate-stat{color:#2f2110}
+.skill-tip.tip-row{margin:0;line-height:1.45}
+.skill-tip.tip-level{font-size:13px;opacity:.78}
+.skill-tip.tip-now{opacity:1;font-weight:700;color:#f3d98a}
+.skill-tip.tip-knot{margin-top:10px;font-weight:700;color:#f3d98a}

@@ -104,8 +104,8 @@ try{
   {const {page,context}=await open(73,'no-preference');
     const ok=await page.evaluate(async()=>{const E=await import('../src/engine.js'),J=await import('./journey.js'),{choosePolicy}=await import('../tests/policy.mjs');
       let s=E.newRun(73,'mage',2,1);s=E.step(s,{type:'startShard',index:0}).state;s.build.passives.resonance=7;s.build.passives.frostHeart=7;
-      for(let i=0;i<300&&!(s.scene==='reward'&&s.reward.offers.includes('merge:pair:frostShell'));i++)s=E.step(s,s.scene==='reward'?{type:'restReward'}:choosePolicy(s,0,{revive:true})).state;
-      if(!(s.scene==='reward'&&s.reward.offers.includes('merge:pair:frostShell')))return false;localStorage.setItem(J.SPRING_SAVE_KEY,J.encodeSpringSave(s,{enemyId:null}));return true;});
+      let foe=null;for(let i=0;i<300&&!(s.scene==='reward'&&s.reward.offers.includes('merge:pair:frostShell'));i++){if(s.battle)foe=s.battle.enemyId;s=E.step(s,s.scene==='reward'?{type:'restReward'}:choosePolicy(s,0,{revive:true})).state;}
+      if(!(s.scene==='reward'&&s.reward.offers.includes('merge:pair:frostShell')))return false;const raw=J.encodeSpringSave(s,{enemyId:foe});if(!J.decodeSpringSave(raw))return false;localStorage.setItem(J.SPRING_SAVE_KEY,raw);return true;});
     report.checks.fixture={used:true,note:'빙결·공명 특성 Lv7은 엔진으로 넣은 테스트 상태. 이후는 화면 탭',reached:ok};
     if(ok){await page.reload({waitUntil:'networkidle'});await ready(page);await page.locator('#resume-journey').click();await ready(page);
       const at=(await state(page)).reward.offers.indexOf('merge:pair:frostShell');

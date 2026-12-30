@@ -441,7 +441,9 @@ function skillTip(id){
 // Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
 // disabled buttons included (they let the press through to their cell).
 let tipHold=0,tipHeld=false;
-document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;tipMode=true;try{const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(!el.dataset.tipText&&BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}else if(el.dataset.tipText){const [name,...rest]=el.dataset.tipText.split('\n');dialog(name).append(h('p','skill-tip',rest.join(' ')));}}finally{tipMode=false;}},450);});
+document.addEventListener('pointerdown',event=>{const el=event.target.closest?.('[data-tip]');clearTimeout(tipHold);tipHeld=false;if(!el)return;tipHold=setTimeout(()=>{tipHeld=true;tipMode=true;try{const id=el.dataset.tip;if(SKILLS[id])showSkill(id);else if(!el.dataset.tipText&&BATTLE_SHARDS[id.slice(6)]){const s=BATTLE_SHARDS[id.slice(6)];dialog(s.title).append(h('p','skill-tip',s.text));}else if(el.dataset.tipText){const [name,...rest]=el.dataset.tipText.split('\n');const box=dialog(name);
+  // 2026-12-30 (성장 루프): a trait's detail is one line per level and per 매듭, so each line keeps its own row.
+  if(el.dataset.tipRows==='true')for(const line of rest)box.append(h('p','skill-tip tip-row'+(/^(▶ )?Lv\d/.test(line)?' tip-level':'')+(line.startsWith('▶')?' tip-now':'')+(line.startsWith('매듭')?' tip-knot':''),line));else box.append(h('p','skill-tip',rest.join(' ')));}}finally{tipMode=false;}},450);});
 for(const end of ['pointerup','pointercancel','pointermove'])document.addEventListener(end,event=>{if(end!=='pointermove'||Math.abs(event.movementX)+Math.abs(event.movementY)>6)clearTimeout(tipHold);});
 document.addEventListener('click',event=>{if(tipHeld){event.stopImmediatePropagation();event.preventDefault();tipHeld=false;}},true);
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('[data-tip]'))event.preventDefault();});
@@ -570,7 +572,7 @@ function renderFateOpening(panel,list){
     for(const [k,n] of Object.entries(f.stats))facts.append(h('small','fate-stat',statLine(k,n)));
     facts.append(h('small','fate-good','+ '+f.good),h('small','fate-bad','− '+f.bad));copy.append(facts);
     choice.setAttribute('aria-label',f.name+' · '+Object.entries(f.stats).map(([k,n])=>statLine(k,n)).join(' · ')+' · 좋은 점 '+f.good+' · 나쁜 점 '+f.bad);
-    choice.append(h('small','reward-rarity basic-path','흔적'),art,copy);offers.append(choice);
+    choice.append(art,copy);offers.append(choice);
   });
   view.append(offers);panel.append(view);
 }
@@ -642,7 +644,7 @@ function renderConclusion(panel){
       {const G=state.growth===1,gainN=G&&Number.isInteger(data.next)?Math.max(1,data.next-(data.level||0)):1,word=G?'매듭':'조합';
         const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',G?'매듭 준비 · '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
         else{const st=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboStep(state,data.skill,gainN);if(st){choice.append(h('span','combo-mark combo-step',word+' · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+st.name+': '+st.text;}}}
-      if(data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
+      if(state.growth!==1&&data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
       // Grades: an owned skill shows its step (고급 → 희귀); a new one its family and, if borrowed, its talent.
@@ -655,7 +657,7 @@ function renderConclusion(panel){
       // 2026-12-28 (사용자 "위에 일반~레어~레전더리"): an ability card names its grade above the item.
       const gain=data.skill&&(isAbility(data.skill)||data.grade>1)?Math.min(3,Number.isInteger(data.next)?data.next-(data.level||0):1):0;if(gain)choice.dataset.grade=String(gain);
       // 2026-12-30 (핵심 루프 v2 2단계): the card's synergy tags with what taking it makes of them ('화상 1→2').
-      const tagRow=data.skill?cardTags(state,data.skill):null;if(tagRow)copy.append(tagRow);
+      const tagRow=data.skill&&state.growth!==1?cardTags(state,data.skill):null;if(tagRow)copy.append(tagRow);
       // 2026-12-30 (핵심 루프 v2 4·5단계): a fusion card is gold and names what it is made of; an enhancement wears its grade.
       if(data.type==='merge'){choice.dataset.grade=data.kind==='합성'?'5':String(mergeGrade);choice.dataset.merge=data.kind==='합성'?'fuse':'enhance';copy.append(h('small','merge-from',data.brief));choice.dataset.tipText=data.title+'\n'+data.text;}
       // 2026-12-30 (민건님 17:52): a growth run's card says what it is (기본 공격 · 공통 기술 · 직업 기술 · 물품 · 공명) and
@@ -756,7 +758,7 @@ function plainInfo(c){
   const st=stanceOf(run);const medal=sym=>{const m=h('span','ability-medal pi-medal');m.append(icon(sym));return m;};
   const abilities=[
     ...(st?[tile(medal(st.icon||'shield'),st.name,'자세',st.name+'\n'+st.text,'','stance')]:[]),
-    ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>G?tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level+'/'+PAIR_LEVEL,traitDetail(run,id),'',SKILLS[id].core?'core':'',ABILITY_TONE[id]||''):tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'',ABILITY_TONE[id]||'')),
+    ...Object.entries(run.build.passives).sort((x,y)=>(SKILLS[y[0]].core?1:0)-(SKILLS[x[0]].core?1:0)||y[1]-x[1]).map(([id,level])=>G?(()=>{const t=tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level+'/'+PAIR_LEVEL,traitDetail(run,id),'',SKILLS[id].core?'core':'',ABILITY_TONE[id]||'');t.dataset.tipRows='true';return t;})():tile(abilityEmblem(id,'pi-item'),SKILLS[id].name,'Lv'+level,'',id,SKILLS[id].core?'core':'',ABILITY_TONE[id]||'')),
     ...combosOfRun(run).map(cb=>tile(medal('spark'),cb.name,G?'매듭':'조합',cb.name+'\n'+cb.text,'','combo'))];
   grid('특성',abilities,10);
   // 2026-12-30 (핵심 루프 v2 2단계): synergy tags as chips ('화상 2/4'); a bonus that is on is marked, long-press shows it.
@@ -770,8 +772,8 @@ function plainInfo(c){
 // 2026-12-30 (민건님 17:52: 특성 터치 시 효과·1~7Lv·연계 특성 둘 다 Lv.7이면 융합). Long text for a trait tile.
 function traitDetail(run,id){
   const lv=run.build.passives[id]||0,rows=[SKILLS[id].name+' Lv'+lv+'/'+PAIR_LEVEL];
-  const steps=[];for(let n=1;n<=PAIR_LEVEL;n++)steps.push((n===lv?'▶ ':'')+'Lv'+n+' '+passiveBrief(id,n));rows.push(steps.join('\n'));
-  for(const p of pairsOf(run,id)){const other=SKILLS[p.partner]?.name||p.partner,ol=run.build.passives[p.partner]||0;rows.push('매듭 · '+p.name+(p.on?' (켜짐)':'')+'\n'+SKILLS[id].name+' '+lv+'/'+PAIR_LEVEL+' + '+other+' '+ol+'/'+PAIR_LEVEL+(p.on?'':' · 둘 다 Lv'+PAIR_LEVEL+'이면 보상에 등장')+'\n'+p.text);}
+  for(let n=1;n<=PAIR_LEVEL;n++)rows.push((n===lv?'▶ ':'')+'Lv'+n+' '+passiveBrief(id,n));
+  for(const p of pairsOf(run,id)){const other=SKILLS[p.partner]?.name||p.partner,ol=run.build.passives[p.partner]||0;rows.push('매듭 · '+p.name+(p.on?' · 켜짐':''),SKILLS[id].name+' '+lv+'/'+PAIR_LEVEL+' + '+other+' '+ol+'/'+PAIR_LEVEL+(p.on?'':' → 둘 다 Lv'+PAIR_LEVEL+'이면 보상에 등장'),p.text);}
   return rows.join('\n');
 }
 if(new URL(location.href).searchParams.has('debug'))window.__tcwFold=(...a)=>foldGrid(...a);
