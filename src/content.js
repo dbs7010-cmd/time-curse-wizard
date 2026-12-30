@@ -82,9 +82,9 @@ export const DIFFICULTIES=[null,
   // 2026-12-31 (민건님 04:17: 어려움 30~40%, 체력 증가나 힌트 제거 없이): the same day's v8 row let the bot clear 50~58%. No health
   // was added. What grew is what the enemy warns of: it reaches for a warned move more often (`bold`), a warned blow taken
   // unguarded costs ×2.5 and its blows weigh more, while guarding it or breaking the wind-up opens the enemy (TELL_RULES.opening).
-  // `charged` 1.5 (was 2) keeps a wind-up from felling a healthy hero in one blow. 200 bot runs, 어려움/악몽/종말: mage 32/21/7,
-  // spellblade 34/21/6; never guarding clears 1%.
-  {name:'어려움',hp:1.25,attack:1.63,climb:.16,growth:{hp:1.12,attack:1.62,climb:.11,heavy:2.5,charged:1.5,bold:.3,by:{spellblade:1.06,guardian:1.27}}},
+  // `charged` 1.5 (was 2) keeps a wind-up from felling a healthy hero in one blow. Bot runs (400 for 어려움, 200 above), 어려움/악몽/종말: mage 31/19/6,
+  // spellblade 37/21/6; never guarding clears 0~3%.
+  {name:'어려움',hp:1.25,attack:1.63,climb:.16,growth:{hp:1.12,attack:1.62,climb:.11,heavy:2.5,charged:1.5,bold:.3,by:{mage:1.02,spellblade:1.06,guardian:1.27}}},
   {name:'악몽',hp:1.28,attack:1.7,climb:.17,growth:{hp:1.18,attack:1.72,climb:.13,heavy:2.5,charged:1.5,bold:.35,by:{guardian:1.3}}},
   // The second story's lands are harsher on their own, so its two levels use their own scale.
   {name:'종말',hp:1.36,attack:1.86,climb:.18,growth:{hp:1.26,attack:1.85,climb:.145,heavy:2.5,charged:1.5,bold:.45,by:{guardian:1.2}},two:{hp:1.26,attack:1.6,climb:.15,growthAttack:1.1}},
