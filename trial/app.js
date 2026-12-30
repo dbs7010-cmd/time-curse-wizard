@@ -607,7 +607,7 @@ function renderConclusion(panel){
   if(state.scene==='reward'){
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
     const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 특성을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
-    view.append(h('h2','',state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'특성':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
+    view.append(h('h2','',state.growth===1&&['skill','item','legacy'].includes(kind)?(state.reward.boss?'수호자 격파':'승리 보상'):state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'특성':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
@@ -643,7 +643,7 @@ function renderConclusion(panel){
       {const g=data.skill&&guardAfter(state,data.skill);if(g){choice.append(h('span','combo-mark guard-swap','방어 → '+g.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n방어가 '+g.name+'(으)로 바뀜 · '+g.text;}}
       {const G=state.growth===1,gainN=G&&Number.isInteger(data.next)?Math.max(1,data.next-(data.level||0)):1,word=G?'매듭':'조합';
         const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');choice.append(h('span','combo-mark',G?'매듭 준비 · '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
-        else{const st=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboStep(state,data.skill,gainN);if(st){choice.append(h('span','combo-mark combo-step',word+' · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+st.name+': '+st.text;}}}
+        else if(!G){const st=data.skill&&comboStep(state,data.skill,gainN);if(st){choice.append(h('span','combo-mark combo-step',word+' · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+st.name+': '+st.text;}}}
       if(state.growth!==1&&data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
       const readiness=data.skill?skillReadiness(state,data.skill):null;
       // Say plainly whether this upgrades something already owned or adds something new.
@@ -773,7 +773,9 @@ function plainInfo(c){
 function traitDetail(run,id){
   const lv=run.build.passives[id]||0,rows=[SKILLS[id].name+' Lv'+lv+'/'+PAIR_LEVEL];
   for(let n=1;n<=PAIR_LEVEL;n++)rows.push((n===lv?'▶ ':'')+'Lv'+n+' '+passiveBrief(id,n));
-  for(const p of pairsOf(run,id)){const other=SKILLS[p.partner]?.name||p.partner,ol=run.build.passives[p.partner]||0;rows.push('매듭 · '+p.name+(p.on?' · 켜짐':''),SKILLS[id].name+' '+lv+'/'+PAIR_LEVEL+' + '+other+' '+ol+'/'+PAIR_LEVEL+(p.on?'':' → 둘 다 Lv'+PAIR_LEVEL+'이면 보상에 등장'),p.text);}
+  const pairs=pairsOf(run,id);
+  for(const p of pairs){const other=SKILLS[p.partner]?.name||p.partner,ol=run.build.passives[p.partner]||0;rows.push('매듭 · '+p.name+(p.on?' · 켜짐':' · '+other+' '+ol+'/'+PAIR_LEVEL),p.text);}
+  if(pairs.some(p=>!p.on))rows.push('두 특성 모두 Lv'+PAIR_LEVEL+' → 다음 보상에 매듭 카드');
   return rows.join('\n');
 }
 if(new URL(location.href).searchParams.has('debug'))window.__tcwFold=(...a)=>foldGrid(...a);
@@ -798,7 +800,7 @@ function growthCategory(run,id,data){
   return SKILLS[k].talent==='common'?'공통 기술':'직업 기술';
 }
 function growthLines(run,id,data){
-  if(data.type==='merge')return data.pair?[data.brief,data.text]:[data.brief];
+  if(data.type==='merge')return data.pair?[data.text]:[];
   if(EQUIPMENT[id]){const out=Object.entries(itemStats(EQUIPMENT[id])).map(([k,n])=>statLine(k,n));out.push(SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next);return out;}
   if(data.type==='stat'||data.type==='shard'||data.type==='corpse')return [data.brief||data.text||''].filter(Boolean);
   if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||''),lv?'Lv'+lv+'→'+data.next:'새 기술 · Lv'+(data.next||1)].filter(Boolean);}
@@ -899,7 +901,7 @@ function comboTile(cell,action,slot,baseName){
   const list=slotCombos(state,slot);if(!list.length)return baseName;
   action.classList.add('combo-on');
   // When the combo has its own picture (art-runtime/skill/combo-<id>), the button wears it.
-  {const src=skillIconUrl('combo-'+list.at(-1).id),img=action.querySelector('img.skill-art');if(src&&img)img.src=src;}action.append(h('span','combo-ribbon',list.length>1?'조합 '+list.length:'조합'));
+  {const src=skillIconUrl('combo-'+list.at(-1).id),img=action.querySelector('img.skill-art');if(src&&img)img.src=src;}const word=state.growth===1?'매듭':'조합';action.append(h('span','combo-ribbon',list.length>1?word+' '+list.length:word));
   cell.dataset.tip='combo:'+slot;cell.dataset.tipText=baseName+' → '+list.map(c=>c.name).join(' · ')+'\n'+list.map(c=>c.name+': '+c.text).join('\n');
   return list.at(-1).name;
 }

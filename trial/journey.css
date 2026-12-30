@@ -1660,3 +1660,4 @@ body[data-growth="true"] .opening-fate .fate-stat{color:#2f2110}
 .skill-tip.tip-level{font-size:13px;opacity:.78}
 .skill-tip.tip-now{opacity:1;font-weight:700;color:#f3d98a}
 .skill-tip.tip-knot{margin-top:10px;font-weight:700;color:#f3d98a}
+.skill-tip.tip-row:last-child{margin-top:8px;opacity:.8;font-size:12.5px}
