@@ -1,5 +1,5 @@
 import { COMBOS, hasCombo as comboOn, comboOnTake, comboStep, slotCombos } from '../src/combos.js';
-import { comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
+import { refreshOdds,TELL_RULES,comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost, guardDef, basicPool, guardPool } from '../src/skills.js';
@@ -216,11 +216,19 @@ function gradeOddsTable(){
   for(const [key,name,plus,g] of [['common','일반','+1',1],['rare','레어','+2',2],['legend','레전더리','+3',3]])row([name+' '+plus,...[0,1,2,3].map(n=>pct(gradeOdds(n)[key]))],'g'+g);
   return table;
 }
+const GRADE_KEYS=[['common','일반'],['rare','레어'],['legend','레전더리']];
+function showRefreshOdds(gems){
+  const odds=refreshOdds(state,{gems});if(!odds)return;const c=dialog('새로고침 확률'),pct=v=>v<.01?'1% 미만':Math.round(v*100)+'%';
+  const top=h('div','odds-grades');for(const [key,name] of GRADE_KEYS){const box=h('div','odds-box');box.dataset.g=key;box.append(h('small','',name),h('strong','',pct(odds.grades[key])));top.append(box);}
+  c.append(h('p','odds-note','카드마다 등급'),top,h('p','odds-note','세 장 안에 나올 확률 · 약'));
+  const list=h('div','odds-list');for(const {id,chance} of odds.cards){const data=id==='corpse:raise'?{title:'시체 일으키기'}:rewardInfo(state,id);if(!data)continue;const row=h('div','odds-row'),cat=growthCategory(state,id,data)||'';row.append(h('span','odds-name',EQUIPMENT[id]?.title||data.family||data.title),h('small','',cat),h('strong','',pct(chance)));list.append(row);}
+  c.append(list);if(gems)c.append(h('p','odds-note','보석 새로고침 · 가진 기술이 최소 한 장'));
+}
 function showHelp(){
   const c=dialog('안내');
   const part=(title,lines)=>{const box=h('section','help-part');box.append(h('h3','',title));for(const l of lines)box.append(h('p','',l));c.append(box);};
   // 2026-12-26 (사용자: 사용법이 크게 필요할까 · 단순하게): one short label per line, no sentences.
-  part('전투',['큰 공격 · 막기','빠른 연타 · 피하기','힘 모으기 · 두 번 때려 끊기','기술 · 모래 ⧗ 사용 · 기본 공격은 무료','금색 버튼 · 조합']);
+  part('전투',['큰 공격 · 막기','빠른 연타 · 피하기','힘 모으기 · 두 번 때려 끊기','막거나 끊으면 · 빈틈 · 다음 공격 +'+Math.round((TELL_RULES.opening-1)*100)+'%','기술 · 모래 ⧗ 사용 · 기본 공격은 무료','금색 버튼 · 조합']);
   part('보상',['새로고침 · 첫 계절 무료','포기 · 최대 체력 +']);
   part('쓰러지면',['첫 봄부터 다시']);
   {const box=h('section','help-part');box.append(h('h3','','특성 등급 확률'),gradeOddsTable(),h('p','grade-odds-note','특성 카드마다 · 무료·보석 새로고침 같음 · 사나운 적 보상은 새로고침 1번만큼 · 시간의 조각은 +3'));c.append(box);}
@@ -325,6 +333,7 @@ function renderStatus(){
   // Every status from the shared dictionary (src/statuses.js): same names on both sides.
   for(const st of enemyStatuses(state)){const c=status(st.icon,st.n,st.label);c.dataset.st=st.id;c.append(h('span','st-name',st.name));enemyStates.append(c);}
   if(state.battle&&intent(state).enraged)enemyStates.append(status('fire','2막','2막 · 공격 패턴이 바뀌고 더 세짐'));
+  if(state.battle?.opening>0){const c=status('sword','빈틈','빈틈 · 이번 내 공격 피해 +'+Math.round((TELL_RULES.opening-1)*100)+'%');c.dataset.st='opening';enemyStates.append(c);}
   if(state.battle?.scorch>0)enemyStates.append(status('fire','그을림','그을린 꽃잎 · 준비해도 보호막이 생기지 않는다 · '+state.battle.scorch+'번'));
   // The enemy's own units.
   {const b=state.battle;if(b){
@@ -444,7 +453,7 @@ function skillTip(id){
   const level=skillLevel(state,id)||1,start=id===talentOf(state).start,hits=data.hits||1;
   let hit=data.base>0?Math.round(data.base*atkScale(state)*(1+(level-1)*(start?BASIC_STEP:LEVEL_STEP))*basicLink(state,id)):0,whole=false;
   // In a fight, run the skill on a copy (no crit) so the tip matches what it will do right now.
-  if(state.battle&&data.base>0){try{const copy=structuredClone(state);let total=0;resolveSkill(copy,id,{random:()=>.5,hurtEnemy:a=>{total+=a;return a;},heal:()=>0,events:[],lines:[]});if(total>0){hit=Math.round(total);whole=true;}}catch{}}
+  if(state.battle&&data.base>0){try{const copy=structuredClone(state);let total=0;resolveSkill(copy,id,{random:()=>.5,hurtEnemy:a=>{total+=a;return a;},heal:()=>0,events:[],lines:[]});if(total>0){hit=Math.round(total*(state.battle.opening>0?TELL_RULES.opening:1));whole=true;}}catch{}}
   return [gradeName(state,id),hit?'피해 '+hit+(hits>1&&!whole?'×'+hits:''):'',...parts.filter(x=>/^회복|^보호막|^대기/.test(x)),data.description].filter(Boolean).join(' · ');
 }
 // Long press on anything that carries data-tip (battle skills, the docked slots, ability tiles),
@@ -727,7 +736,10 @@ function renderConclusion(panel){
     const pass=extra('heart',state.growth===1?'건너뛰기':'포기','최대 체력 +20','reward-pass',()=>act({type:'restReward'}));pass.id='pass-reward';
     more.append(reroll,pass);more.dataset.count='2';
     if(shop){const leave=button('행상과 헤어진다','primary shop-leave',()=>{void sound.effect('tap');act({type:'leave'});});leave.id='leave-shop';leave.disabled=busy;view.append(leave);}
-    else if(!storyReward&&!state.reward.offers.some(id=>id.startsWith('path:')))view.append(more);
+    else if(!storyReward&&!state.reward.offers.some(id=>id.startsWith('path:'))){view.append(more);
+      // 2026-12-31 (민건님 04:17): the odds of the next refresh sit right under its button; a tap lists every card.
+      if(state.growth===1){const g=gradeOdds(Math.min(10,(state.reward.refreshes||0)+1)+(state.reward.elite?1:0)),pct=v=>Math.round(v*100)+'%',b=button('','refresh-odds',()=>showRefreshOdds(!free));b.id='refresh-odds';b.disabled=busy;
+        b.append(h('span','','새로고침 확률'));for(const [key,name] of GRADE_KEYS){const s=h('span','odds-grade',name+' '+pct(g[key]));s.dataset.g=key;b.append(s);}b.append(icon('eye'));view.append(b);}}
   }else if(state.scene==='death'){
     view.append(h('span','eyebrow','성장 초기화'),h('h2','','다시, 첫 번째 봄'),h('p','','마법과 능력, 선택의 흔적이 사라졌다.'));
     const retry=button('수호자 전투 재시험','primary',restart);retry.id='retry';view.append(retry);
@@ -960,6 +972,7 @@ const GUIDE=[
   {id:'attack',when:s=>easy(s)&&s.scene==='battle',target:s=>`.skill[data-skill="${primarySkill(s)}"]`,text:'눌러서 공격',tap:true},
   {id:'tell',when:s=>easy(s)&&s.scene==='battle',target:()=>'.ds-intent, .prose-tell',text:'적의 다음 행동 · 누르면 설명'},
   {id:'guard',when:s=>easy(s)&&s.scene==='battle'&&Boolean(intent(s)?.heavy),target:()=>'.skill[data-skill="guard"]',text:'큰 공격은 막을 수 있다',tap:true},
+  {id:'opening',when:s=>easy(s)&&s.scene==='battle'&&s.battle?.opening>0,target:()=>'#enemy-status [data-st="opening"]',text:'빈틈 · 이번 공격이 더 세다'},
   {id:'sand',when:s=>s.scene==='battle'&&Boolean(document.querySelector('.sand-badge')),target:()=>'.sand-chip',text:'기술 · 모래 사용 · 없으면 체력'},
   {id:'reward',when:s=>s.scene==='reward'||startShardOffers(s).length>0,target:()=>'.reward-option',text:'꾹 누르면 설명',tap:true},
   {id:'fork',when:s=>s.scene==='story'&&Boolean(currentNode(s)?.choices?.length),target:()=>'.story-choice',text:'갈 길 고르기',tap:true},
@@ -1178,7 +1191,7 @@ async function act(action){
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
       // 2026-12-29 (민건님 지시): a blocked blow thuds, a counter rings, a won fight has its own figure.
-      const cue=event=>event.type==='ally'?'guard-block':event.type==='scorch'?'habit-ok':event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='ally'?'guard-block':event.type==='scorch'?'habit-ok':event.type==='opening'?'habit-ok':event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
       if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));

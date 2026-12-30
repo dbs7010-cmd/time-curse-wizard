@@ -3,8 +3,8 @@
 // central collection, the privacy policy and the store data form agree. No account or device id, no
 // text the player typed or drew, no location and no receipt goes into an event. Revenue is never read
 // from these events: it comes only from Play Earnings, AdMob and Apple Sales & Trends / Finance reports.
-// qaExport: a 기록 복사 row in settings for the closed test; turn it off before the store release.
-export const TELEMETRY={schemaVersion:1,gameId:'time-wizard',send:false,qaExport:true};
+// qaExport: a 기록 복사 row in settings, for a closed test only. Off since 2026-12-31 (출시 후보).
+export const TELEMETRY={schemaVersion:1,gameId:'time-wizard',send:false,qaExport:false};
 export const TELEMETRY_EVENTS=['session_start','core_start','milestone','failure','completion','retry','session_end','heartbeat'];
 export const TELEMETRY_SOURCES=['qa','production'];
 const SLUG=/^[a-z][a-z0-9_]{0,47}$/,ID=/^[a-z0-9-]{8,64}$/;

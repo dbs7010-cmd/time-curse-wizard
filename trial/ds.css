@@ -219,3 +219,16 @@ body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close)
 body[data-growth="true"] :is(#player-status .herb-chip,#dialog-close,#tip-close)::after{content:'';position:absolute;inset:-7px}
 /* the last lands may offer a single spellbook: keep it in the middle */
 .tome-options:has(>:only-child){grid-template-columns:minmax(0,33%)!important;justify-content:center!important}
+/* 2026-12-31: the next refresh's odds, right under its button; the full list behind a tap */
+.refresh-odds{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;width:100%;min-height:40px;margin-top:4px;padding:0 6px;border:0;background:none;color:var(--ds-muted,#cbbf9f);font-size:12px;white-space:nowrap}
+.refresh-odds{position:relative}.refresh-odds::after{content:'';position:absolute;inset:-4px 0}
+@media (max-height:700px){body[data-growth="true"] .ds-reward .refresh-odds{height:26px!important;min-height:26px!important;margin-top:4px}.refresh-odds::after{inset:-4px 0 -12px}body[data-growth="true"] .ds-reward .reward-more{margin-top:6px!important}body[data-growth="true"] .conclusion.ds-reward{padding:8px 10px 6px!important}}
+.refresh-odds svg{width:15px;height:15px;flex:none}
+:is(.odds-grade,.odds-box)[data-g="rare"]{color:#9fd3e8}:is(.odds-grade,.odds-box)[data-g="legend"]{color:#ffd98a}
+.odds-note{margin:10px 0 6px;font-size:12.5px;color:#cbbf9f}
+.odds-grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.odds-box{display:grid;justify-items:center;padding:8px 4px;border:1px solid #ffffff24;border-radius:10px}
+.odds-box strong{font-size:18px}.odds-box small{font-size:12px}
+.odds-row{display:grid;grid-template-columns:1fr auto 60px;gap:8px;align-items:center;min-height:32px;border-top:1px solid #ffffff17;font-size:14px}
+.odds-row small{font-size:12px;color:#cbbf9f}.odds-row strong{text-align:right;font-variant-numeric:tabular-nums}
+body[data-growth="true"] #enemy-status .status-item[data-st="opening"]{color:#ffe08a!important;border-color:#ffe08a!important}

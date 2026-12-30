@@ -72,19 +72,24 @@ export const DIFFICULTIES=[null,
   {name:'쉬움',hp:.85,attack:.85,climb:0},
   // 2026-12-29 (user: 너무 쉽다 겜이): a warned heavy blow taken unguarded hits ×2. Bot over 1장, 90 runs:
   // reading the tells 92% (was 96%), pressing any attack 39% (was 88%).
-  {name:'보통',hp:1,attack:1,climb:.08,heavy:2},
+  {name:'보통',hp:1,attack:1,climb:.08,heavy:2,growth:{attack:1.1}},
   // 2026-12-15 (user: 너무 쉬워, 어려움부터 확 올라가야 함): a steep step from 어려움 on.
   // 2026-12-15 one story = four lands, so the step is steeper per land; ten nodes a land and mid-boss guardians (bot: ~16% / ~10% / ~4%).
   // 2026-12-31 (민건님 01:51: 보통→어려움 급락의 원인부터, balance v8): `growth` is a growth run's own row. Measured one factor at
   // a time (100 bot runs, mage): 보통's attack alone 21→83%, its health alone 21→49%, its climb alone 21→41%. The flat ×1.63 hurt on
   // every blow, guarded or not, while 어려움 had lost 보통's rule that an unguarded heavy blow hits double. So the flat
   // attack comes down and the doubled heavy blow comes back: the level is harder on a missed cue, not on every turn.
-  {name:'어려움',hp:1.25,attack:1.63,climb:.16,growth:{hp:1.12,attack:1.33,climb:.11,heavy:2}},
-  {name:'악몽',hp:1.28,attack:1.7,climb:.17,growth:{hp:1.18,attack:1.46,climb:.13,heavy:2}},
+  // 2026-12-31 (민건님 04:17: 어려움 30~40%, 체력 증가나 힌트 제거 없이): the same day's v8 row let the bot clear 50~58%. No health
+  // was added. What grew is what the enemy warns of: it reaches for a warned move more often (`bold`), a warned blow taken
+  // unguarded costs ×2.5 and its blows weigh more, while guarding it or breaking the wind-up opens the enemy (TELL_RULES.opening).
+  // `charged` 1.5 (was 2) keeps a wind-up from felling a healthy hero in one blow. 200 bot runs, 어려움/악몽/종말: mage 32/21/7,
+  // spellblade 34/21/6; never guarding clears 1%.
+  {name:'어려움',hp:1.25,attack:1.63,climb:.16,growth:{hp:1.12,attack:1.62,climb:.11,heavy:2.5,charged:1.5,bold:.3,by:{spellblade:1.06,guardian:1.27}}},
+  {name:'악몽',hp:1.28,attack:1.7,climb:.17,growth:{hp:1.18,attack:1.72,climb:.13,heavy:2.5,charged:1.5,bold:.35,by:{guardian:1.3}}},
   // The second story's lands are harsher on their own, so its two levels use their own scale.
-  {name:'종말',hp:1.36,attack:1.86,climb:.18,growth:{hp:1.26,attack:1.6,climb:.145,heavy:2},two:{hp:1.26,attack:1.6,climb:.15}},
+  {name:'종말',hp:1.36,attack:1.86,climb:.18,growth:{hp:1.26,attack:1.85,climb:.145,heavy:2.5,charged:1.5,bold:.45,by:{guardian:1.2}},two:{hp:1.26,attack:1.6,climb:.15,growthAttack:1.1}},
   // 2026-12-15 (user): the second story offers only 종말 and 극악; 극악 opens after its 종말.
-  {name:'극악',hp:1.45,attack:2.0,climb:.2,partTwo:true,two:{hp:1.34,attack:1.76,climb:.17}}];
+  {name:'극악',hp:1.45,attack:2.0,climb:.2,partTwo:true,two:{hp:1.34,attack:1.76,climb:.17,growthAttack:1.16}}];
 // Highest difficulty of the first story, and the two of the second.
 export const PART_ONE_TOP=5,PART_TWO_LEVELS=[5,6];
 export const DEFAULT_DIFFICULTY=2;
@@ -124,11 +129,11 @@ export const FREE_PACE={
 // 2026-12-30 23:35 (엉성이님 "벨런스 잡고", target '2': 일반 4~5턴 · 보스 10~12턴): a growth run's foes, by talent:
 // [normal, guardian] health multipliers and an optional trim of their attack. Measured with scripts/qa/growth-sim.mjs
 // (보통, reading policy, 40 runs a talent to the end of part 1).
-export const GROWTH_PACE={mage:[1.8,1.5,.88],spellblade:[1.6,1.75,.87],guardian:[1.45,1.25],necromancer:[2.1,2.8,.72],alchemist:[1,1.25,.8]};
+export const GROWTH_PACE={mage:[1.8,1.5,.88],spellblade:[1.6,1.75,.9],guardian:[1.45,1.25],necromancer:[2.1,2.8,.72],alchemist:[1,1.25,.8]};
 // 2026-12-31 (민건님 01:51, balance v8: 첫 전투 4~5턴, 어려움 급락의 원인부터): spring's road by square for a growth run.
 // The first fights had 60% too much health for a hero with one attack and hit for 3% of its health, so they were long and
 // safe at once: less health, harder blows. [health, attack] on squares 1 and 4.
-export const GROWTH_SPRING={mage:{1:[.68,1.8],4:[1,1.35]},spellblade:{1:[.6,1.8],4:[.72,1.35]},guardian:{1:[.7,1.7],4:[.9,1.3]},necromancer:{1:[.45,1.6],4:[.62,1.25]},alchemist:{1:[.7,1.6],4:[.9,1.25]}};
+export const GROWTH_SPRING={mage:{1:[.8,1.65],4:[1,1.35]},spellblade:{1:[.64,1.7],4:[.72,1.35]},guardian:{1:[.7,1.7],4:[.9,1.3]},necromancer:{1:[.45,1.6],4:[.62,1.25]},alchemist:{1:[.7,1.6],4:[.9,1.25]}};
 // The pace before v8, kept only to read battles saved under v7.
 export const GROWTH_PACE_V7={mage:[1.8,1.55,.9],spellblade:[1.6,1.8,.85],guardian:[1.45,1.25],necromancer:[2.1,2.8,.72],alchemist:[1,1.25,.8]};
 export const ENCOUNTER_SCALING={normal:{hp:14,hpCurve:3,attack:2,attackCurve:2},guardian:{hp:35,hpCurve:9,attack:2,attackCurve:2}};

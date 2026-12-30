@@ -30,7 +30,7 @@ test('a battle saved under balance v3 keeps its enemy health proportion after th
   const s=at(3,'winter');
   s.balanceVersion=3;s.battle.maxHp=175+3*50+2*2*12;s.battle.hp=Math.round(s.battle.maxHp*.5);
   const migrated=normalizeRun(s);
-  assert.equal(migrated.balanceVersion,8);
+  assert.equal(migrated.balanceVersion,9);
   assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);
   assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
   assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
@@ -40,7 +40,7 @@ test('a battle saved under balance v4 keeps its enemy health proportion after fi
   const s=at(3,'winter');
   s.balanceVersion=4;s.battle.maxHp=enemyStats(s,'winter',{paced:false,foe:false}).maxHp;s.battle.hp=Math.round(s.battle.maxHp*.5);
   const migrated=normalizeRun(s);
-  assert.equal(migrated.balanceVersion,8);
+  assert.equal(migrated.balanceVersion,9);
   assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.ok(migrated.battle.maxHp>s.battle.maxHp*2);
   assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
   assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
@@ -50,7 +50,7 @@ test('a battle saved under balance v5 keeps its enemy health proportion after th
   const s=at(3,'winter');
   s.balanceVersion=5;s.battle.maxHp=enemyStats(s,'winter',{foe:false}).maxHp;s.battle.hp=Math.round(s.battle.maxHp*.5);
   const migrated=normalizeRun(s);
-  assert.equal(migrated.balanceVersion,8);
+  assert.equal(migrated.balanceVersion,9);
   assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.ok(migrated.battle.maxHp>s.battle.maxHp);
   assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.01);
   assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
@@ -79,7 +79,7 @@ test('a battle saved under balance v6 keeps its enemy health proportion after ro
   let s=newRun(41,'mage');while(s.scene!=='battle')s=step(s,s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;
   s.balanceVersion=6;s.battle.maxHp=enemyStats(s,s.battle.enemyId,{road:false}).maxHp;s.battle.hp=Math.round(s.battle.maxHp*.5);
   const migrated=normalizeRun(s);
-  assert.equal(migrated.balanceVersion,8);
+  assert.equal(migrated.balanceVersion,9);
   assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.ok(migrated.battle.maxHp>s.battle.maxHp);
   assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.02);
   assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
@@ -90,7 +90,7 @@ test('a growth battle saved under balance v7 keeps its enemy health proportion a
     let s=newRun(41,talent,3,1,{});while(s.scene!=='battle')s=step(s,s.growth===1&&!s.fate?{type:'startShard',index:0}:s.scene==='story'?{type:'choose',index:0}:{type:'continue'}).state;
     s.balanceVersion=7;s.battle.maxHp=enemyStats(s,s.battle.enemyId,{tuned:false}).maxHp;s.battle.hp=Math.round(s.battle.maxHp*.5);
     const migrated=normalizeRun(structuredClone(s));
-    assert.equal(migrated.balanceVersion,8);assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.ok(migrated.battle.maxHp<s.battle.maxHp);
+    assert.equal(migrated.balanceVersion,9);assert.equal(migrated.battle.maxHp,enemyStats(migrated).maxHp);assert.ok(migrated.battle.maxHp<s.battle.maxHp);
     assert.ok(Math.abs(migrated.battle.hp/migrated.battle.maxHp-.5)<.02);assert.ok(validRun(migrated));assert.deepEqual(normalizeRun(migrated),migrated);
   }
 });

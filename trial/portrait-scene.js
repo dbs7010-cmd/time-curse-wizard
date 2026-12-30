@@ -369,6 +369,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       else if(event.type==='minionLost'){await corpseHurt(event.name,true);}
       // 2026-12-29: a guardian's second-act habit answered (or not), said over the field in one word.
       else if(event.type==='habit'){number(event.ok?'enemy':'player',event.ok?'대응':'실패');await wait(260);}
+      // 2026-12-31: a broken wind-up or a guarded big blow leaves the enemy open; the next blow says it used the opening.
+      else if(event.type==='opening'){number('enemy','빈틈');if(motion()){void burst('spark',anchor('enemy').x,anchor('enemy').y,{size:380,tint:0xffe08a});await tween(enemy,{angle:4,x:enemy.x+18,duration:120,yoyo:true});}else await wait(200);}
+      else if(event.type==='openingHit'){void burst('spark',anchor('enemy').x,anchor('enemy').y,{size:460,tint:0xffe08a});fx.zoom(1.04,180);}
       // 봄 두 경로 (routes.js): the gatekeeper's board takes the blow; a scorched bloom cannot close.
       else if(event.type==='ally'){await enemyAttack({heavy:true,hits:1});void burst('ward',anchor('player').x,anchor('player').y,{size:520,tint:0xd6b47a});number('player','수문지기');shake(.006,120);await wait(220);}
       else if(event.type==='scorch'){void burst('fire-impact',anchor('enemy').x,anchor('enemy').y,{size:320});number('enemy','그을림');await wait(220);}

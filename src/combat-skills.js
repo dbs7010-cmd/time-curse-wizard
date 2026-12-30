@@ -34,7 +34,7 @@ export const TALENT_RULES={
   weaken:.2,                                 // 쇠약: enemy damage −20%
   reagentBurst:1.2,                          // 연금술사 약물: both reagents on the enemy → detonation +120%
   evadeChance:.5,sidestepChance:.7,                            // 독 안개 회피: 50% per hit
-  toxinPower:.4,venomCap:30,thornCap:50,bladeBoost:.25,bladeCore:.15,mirrorCounter:2,chargeWeight:.08,bladeHits:1,blastCoil:-.15,stepBonus:.4,venomSap:.012,venomSapCap:.3,wispLevel:.3,wispPower:.15,wispChorus:2,
+  toxinPower:.4,venomCap:30,thornCap:50,bladeBoost:.25,bladeCore:.15,mirrorCounter:4,runeCore:1,chargeWeight:.08,bladeHits:1,blastCoil:-.15,stepBonus:.4,venomSap:.012,venomSapCap:.3,wispLevel:.3,wispPower:.15,wispChorus:2,
   fireBurn:3,flameWard:4,frostArmor:20,  // 마법사 길: 화염술 파이어볼 화상 3, 불꽃 장막 화상 4, 서리 갑옷 보호막 12 + 힘/3
   commandBoost:.1,darkShare:.45,armorShare:.5,armorCut:.3,armorTurns:2,wallShield:.15,armorShield:.3,  // 네크 두 길: 명령 +50%, 흑마법 길 시체가 35% 대신 받음, 뼈 갑주
   chargeBlow:1,weakChain:.3,igniteRate:.6,   // chains: corpses +30% on a weakened enemy; 유리별 낙하 bursts 60% of the burn left
@@ -90,11 +90,15 @@ export function corpseBlow(state,m){return Math.round((m.attack+3*passiveLevel(s
 // 서리술 냉기: five chill freezes the enemy. It loses its next action and stays frozen (takes more) until the hero's next turn ends.
 // 검기·룬·기세: one counter per path (battle.stack), spent by the path's finisher.
 export const STACK_CAP=10;
-const stackLine=state=>{const paths=PATHS[state.talent]||{};const main=paths[attackLine(state)];if(main?.stackName)return main;return Object.keys(paths).filter(k=>hasLine(state,k)).map(k=>paths[k]).find(p=>p.stackName)||null;};
+// 2026-12-31: a growth run keeps the talent's own basic attack, so that attack always named the first line (검기) and the 룬 trait
+// never counted. There the line the hero has put most levels into names the counter, and a line's skill uses its own trait.
+const stackLine=state=>{const paths=PATHS[state.talent]||{};
+  if(state.growth===1){const put=k=>(state.build.passives[paths[k].ability]||0)+Object.entries(state.build.actives).reduce((n,[id,lv])=>n+(SKILLS[id]?.route===k?lv:0),0),ranked=Object.keys(paths).filter(k=>paths[k].stackName).map(k=>({k,n:put(k)})).sort((x,y)=>y.n-x.n);if(ranked[0]?.n>0)return paths[ranked[0].k];}
+  const main=paths[attackLine(state)];if(main?.stackName)return main;return Object.keys(paths).filter(k=>hasLine(state,k)).map(k=>paths[k]).find(p=>p.stackName)||null;};
 export function stackName(state){return stackLine(state)?.stackName||'';}
 export function addStack(state,n,lines){const b=state.battle;if(!b||n<=0||!stackName(state))return;const before=b.stack||0;b.stack=Math.min(STACK_CAP,before+n);if(b.stack>before&&hasLine(state,'link')&&hasCombo(state,'runeGuard'))gainShield(state,3);if(b.stack>before&&lines)lines.push(stackName(state)+' '+b.stack+'.');}
 // The path's own ability adds 1 per level to every per-stack value (검기·룬·기세 하나당).
-const stackBonus=state=>{const line=stackLine(state),ability=line?.ability;return ability&&line.stackName&&ability!=='mirrorEdge'?passiveLevel(state,ability):0;};
+const stackBonus=(state,id)=>{const own=state.growth===1&&PATHS[state.talent]?.[SKILLS[id]?.route],line=own?.stackName?own:stackLine(state),ability=line?.ability;return ability&&line.stackName&&ability!=='mirrorEdge'?passiveLevel(state,ability)*(ability==='pairedRunes'?TALENT_RULES.runeCore:1):0;};
 export function addChill(state,n,lines){
   const b=state.battle;if(!b||n<=0||b.hp<=0)return false;
   b.chill=Math.min(TALENT_RULES.freezeAt,(b.chill||0)+n+(b.chillPlus||0));
@@ -125,7 +129,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   else if(data.shield&&shieldBranch>0)gainShield(state,Math.round((data.shield+(level-1)*3)*shieldMul*shieldBranch));
   if(data.arcaneShield){gainShield(state,4+(data.arcaneShield+passiveLevel(state,'echoRune'))*(b.arcane||0));events.push({type:'guard',spellShield:true});}
   if(data.arcane&&!data.base)b.arcane=Math.min(10,(b.arcane||0)+data.arcane);
-  if(data.stackShield){gainShield(state,4+(data.stackShield+stackBonus(state))*(b.stack||0));events.push({type:'guard',spellShield:true});}
+  if(data.stackShield){gainShield(state,4+(data.stackShield+stackBonus(state,id))*(b.stack||0));events.push({type:'guard',spellShield:true});}
   if(data.stack&&!data.base)addStack(state,data.stack,lines);
   if(branch==='sapWall')healSkill(10);
   if(data.summon)b.summons=Math.min((branch==='wispPack'?4:3)+(hasLine(state,'wisp')?1:0),b.summons+data.summon+(branch==='pack'?1:0));
@@ -205,7 +209,7 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
     if(data.arcaneSpend){base+=(data.arcaneSpend+passiveLevel(state,'echoRune'))*(b.arcane||0);if(b.arcane)lines.push('충전 '+b.arcane+'을 모두 쏟는다.');b.arcane=0;}
     if(data.chillFeed)base+=data.chillFeed*(b.chill||0);
     // Path finishers and feeders (2026-12-10).
-    if(data.stackDamage)base+=(data.stackDamage+stackBonus(state))*(b.stack||0)*hits;
+    if(data.stackDamage)base+=(data.stackDamage+stackBonus(state,id))*(b.stack||0)*hits;
     if(data.stackSpend&&b.stack){lines.push(stackName(state)+' '+b.stack+'을 모두 쏟는다.');b.stack=hasLine(state,'blade')&&hasCombo(state,'bladeRush')?Math.floor(b.stack/2):0;}
     if(data.thornDamage&&b.heroThorns>0){base+=data.thornDamage*b.heroThorns;lines.push('가시 '+b.heroThorns+'을 모두 날린다.');b.heroThorns=0;}
     if(data.summonDamage)base+=(data.summonDamage+2*passiveLevel(state,'wispChorus'))*(b.summons||0);
