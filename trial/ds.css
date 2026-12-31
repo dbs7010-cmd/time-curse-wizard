@@ -323,6 +323,7 @@ body[data-mode="journey"][data-scene="death"] .commands{overflow-y:auto!importan
 #player-status .gain{position:relative;overflow:visible!important}
 #player-status :is(.ds-stat,.slot).gain{border-color:#ffe08a!important;box-shadow:0 0 14px #ffcf5a99;animation:gain-pop .4s cubic-bezier(.2,1.5,.4,1)}
 #player-status .gain-tag{position:absolute;right:-3px;top:-11px;z-index:3;padding:1px 6px;border-radius:9px;background:#ffe08a;color:#2a1c05;font:700 12px/1.35 inherit;font-style:normal;white-space:nowrap;animation:gain-tag .4s .08s both}
+#player-status .ds-stat .gain-tag{left:3px;right:auto;top:-10px}
 #player-status .health-line .gain-tag{right:84px;top:50%;translate:0 -50%}
 #player-status .sand-chip.gain{border-color:#ffe08a!important;box-shadow:0 0 14px #ffcf5a99}
 #player-status .slot .gain-tag{left:50%;right:auto;top:auto;bottom:-4px;translate:-50% 0}
