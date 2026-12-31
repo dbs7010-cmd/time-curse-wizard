@@ -1,5 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';
-import { DEVICE_RUN_KEY,DEVICE_AT_KEY,runKey,readRun,writeRun,removeRun,keepCopy,chooseRun,sameJourney,tokenOwner } from '../src/run-slot.js';
+import { readFileSync } from 'node:fs';import test from 'node:test';import assert from 'node:assert/strict';
+import { DEVICE_RUN_KEY,DEVICE_AT_KEY,runKey,readRun,writeRun,removeRun,keepCopy,chooseRun,sameJourney,tokenOwner,parted,setAside,readAside,dropAside,readSeen,writeSeen } from '../src/run-slot.js';
 const store=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},m};};
 const save=(id,step=0)=>JSON.stringify({format:1,death:false,state:{id,step}}),jwt=v=>'h.'+Buffer.from(JSON.stringify(v)).toString('base64url')+'.s';
 
@@ -34,4 +34,21 @@ test('a call made for one account is not sent once another holds the sign-in',as
   try{const {cloud}=await import('../src/native.js?account');await cloud.saveRun(save('a1'),1,'a');assert.equal(sent.length,1);who='b';
     for(const go of [()=>cloud.saveRun(save('a1'),2,'a'),()=>cloud.loadRun('a'),()=>cloud.profile('a')])await assert.rejects(go,/account-changed/);assert.equal(sent.length,1);
   }finally{globalThis.fetch=real;delete globalThis.Capacitor;}
+});
+test('a journey the server held is not lost to one begun before it was known',()=>{
+  const live=(id,step=1)=>JSON.stringify({format:1,death:false,state:{id,step,scene:'battle'}}),end=JSON.stringify({format:1,death:false,state:{id:'z',scene:'finale'}});
+  const cloud={run:live('far'),savedAt:100},own={run:live('new'),at:200};
+  assert.equal(parted({own,cloud}),true);assert.equal(parted({own,cloud,seen:{at:100,sent:[]}}),false);assert.equal(parted({own,cloud,seen:{at:0,sent:[100]}}),false);
+  assert.equal(parted({own:null,cloud}),false);assert.equal(parted({own:null,cloud,playing:true}),true);assert.equal(parted({own,cloud:{run:end,savedAt:100}}),false);
+  const s=store();writeRun(s,'a',own.run,200);setAside(s,'a','other',{run:cloud.run,at:100});setAside(s,'a','other',{run:live('far',2),at:120});
+  assert.deepEqual(readAside(s,'a','other'),[{run:live('far',2),at:120}]);assert.deepEqual(readAside(s,'b','other'),[]);assert.equal(readRun(s,'a').run,own.run);
+  dropAside(s,'a','other','far');assert.deepEqual(readAside(s,'a','other'),[]);
+  writeSeen(s,'a',{at:5,sent:[1,2,3,4,5,6,7]});assert.deepEqual(readSeen(s,'a'),{at:5,sent:[2,3,4,5,6,7]});assert.deepEqual(readSeen(s,'b',9),{at:9,sent:[]});
+});
+test('the app sends nothing up before the server has answered, and an ending waits its turn first',()=>{
+  const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');
+  assert.match(app,/function cloudSave\(encoded,revision\)\{const uid=signIn\.user\?\.uid;if\(!uid\|\|!checkedRun\|\|readAside\(localStorage,uid,'ending'\)\.length\)return;/);
+  assert.ok(app.indexOf("await sendEndings(uid,saved)")<app.indexOf("cloudSave(best.run,best.at)"));
+  assert.match(app,/addEventListener\('online',retryNow\)/);
+  for(const k of ['.other','.ending','.replaced','.uncounted','.seen'])assert.ok(app.includes("'"+k+"'"),k);
 });

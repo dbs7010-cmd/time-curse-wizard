@@ -36,7 +36,7 @@ import { GLYPHS, ICONS } from './assets.js';
 import { createBossDemo } from './demo-fixture.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY, SPRING_UNREADABLE_KEY } from './journey.js';
 import { createJourneyViews, heldAchievements, useAccountProgress, ACCOUNT_RECORDS } from './journey-view.js';
-import { runKey, readRun, writeRun, removeRun, keepCopy, chooseRun, sameJourney, journeyId } from '../src/run-slot.js';
+import { runKey, readRun, writeRun, removeRun, keepCopy, chooseRun, sameJourney, journeyId, readAside, setAside, dropAside, parted, over, readSeen, writeSeen } from '../src/run-slot.js';
 import { progressFor, readProgress, keepProgress, dropProgress, linkOldRecords, hasOldRecords } from '../src/progress.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 // 2026-12-16 (user phone: "규격박살"): the painting height comes from --frame (viewport minus the panel)
@@ -130,29 +130,79 @@ if(accountRuns)restored=null;
 const sound=new Soundscape(settings);
 const commerce=new CommerceServices(nativeServices());
 // App builds: the player signs in with Google/Apple; rights and the journey live on the server.
-const signIn={user:null,checked:!isNative,msg:'',needed:()=>accountRuns&&signIn.checked&&!signIn.user,pending:()=>accountRuns&&!signIn.checked,unconfirmed:()=>Boolean(accountRuns&&signIn.user&&!checkedRun&&!state&&(readRun(localStorage)||hasOldRecords(localStorage))),platform,message:()=>signIn.msg,
+const signIn={user:null,checked:!isNative,msg:'',needed:()=>accountRuns&&signIn.checked&&!signIn.user,pending:()=>accountRuns&&!signIn.checked,unconfirmed:()=>Boolean(accountRuns&&signIn.user&&!checkedRun&&!state&&(readRun(localStorage)||hasOldRecords(localStorage))),unanswered:()=>Boolean(accountRuns&&signIn.user&&!checkedRun&&syncFailed),platform,message:()=>signIn.msg,
   async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);openOwnRun();await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인 실패 · 다시 시도'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
 function takeProgress(uid,remote){const progress=progressFor(uid,remote?.progress,ACHIEVEMENTS.map(a=>a.id));if(progress&&signIn.user?.uid===uid)useAccountProgress(keepProgress(localStorage,uid,progress));}
-async function syncAccount(){
-  if(demoMode||!signIn.user)return;
+// 2026-12-31 (민건님 지시: 동기화 실패·재시도): a failed answer used to be asked again only when the app was reopened, and a
+// journey begun meanwhile went up over the one the server was holding. Now nothing goes up until the server has
+// answered once, a failure is asked again, and a journey found late is kept and offered on the title.
+let syncing=null,seen={at:0,sent:[]},starting=false,retryTimer=0,retries=0,syncFailed=false;
+const RETRY_AFTER=[3000,10000,30000,60000,120000],endingResults=new Map();
+function syncAccount(){
+  const uid=signIn.user?.uid;if(demoMode||!uid)return Promise.resolve();
+  if(syncing?.uid!==uid){const job={uid};job.done=runSync(uid).finally(()=>{if(syncing===job)syncing=null;});syncing=job;}
+  return syncing.done;
+}
+function retrySync(){
+  const uid=signIn.user?.uid;syncFailed=true;clearTimeout(retryTimer);if(!uid||retries>=RETRY_AFTER.length)return;
+  retryTimer=setTimeout(()=>{if(signIn.user?.uid===uid)void syncAccount().then(()=>{if(menu&&!busy&&journeyViews.atTitle()&&!$('#details').open)render();});},RETRY_AFTER[retries++]);
+}
+function retryNow(){if(!syncFailed||!signIn.user)return;retries=0;clearTimeout(retryTimer);retrySync();}
+addEventListener('online',retryNow);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')retryNow();});
+function noteSeen(uid,at){if(signIn.user?.uid===uid){seen.at=Math.max(seen.at,at);writeSeen(localStorage,uid,seen);}}
+function noteSent(uid,at){if(signIn.user?.uid===uid){seen.sent=[...seen.sent.filter(t=>t!==at),at].slice(-6);writeSeen(localStorage,uid,seen);}}
+async function runSync(uid){
   // What this account is already known to have opened counts at once, also without a connection.
-  const uid=signIn.user.uid,mine=()=>signIn.user?.uid===uid;useAccountProgress(readProgress(localStorage,uid));
-  try{const remote=await cloud.profile(uid);if(!mine())return;takeProgress(uid,remote);if(validProfile(remote?.profile)){saveProfile(normalizeProfile(remote.profile));}}catch{}
+  const mine=()=>signIn.user?.uid===uid;let ok=true;useAccountProgress(readProgress(localStorage,uid));
   try{
-    const saved=await cloud.loadRun(uid);if(!mine())return;checkedRun=true;
+    let saved=await cloud.loadRun(uid);if(!mine())return;
+    if(parted({own:readRun(localStorage,uid),cloud:saved,seen,playing:!menu||starting}))setAside(localStorage,uid,'other',{run:saved.run,at:saved.savedAt});
+    // An ending already left on this phone is not brought back to the title.
+    else if(saved?.run&&over(saved.run)&&!readRun(localStorage,uid)&&Number(saved.savedAt)<=seen.at)saved={...saved,run:null};
+    noteSeen(uid,Number(saved?.savedAt||0));checkedRun=true;
+    if(!await sendEndings(uid,saved))ok=false;if(!mine())return;
     // Newer wins between this phone's copy of this account and the server's; see src/run-slot.js for the nameless old slot.
     const own=readRun(localStorage,uid);linkOldRecords(localStorage,uid,[journeyId(own?.run),journeyId(saved?.run)]);
-    const best=chooseRun({own,device:readRun(localStorage),cloud:saved});
-    if(best&&best.from!=='own'){const back=decodeSpringSave(best.run);if(back){try{if(own&&own.run!==best.run)keepCopy(localStorage,uid,'before-cloud');writeRun(localStorage,uid,best.run,best.at||Date.now());}catch{}showRun(back);}}
+    const playing=!menu||starting,best=playing?own&&{...own,from:'own'}:chooseRun({own,device:readRun(localStorage),cloud:saved});
+    if(best&&best.from!=='own'){const back=decodeSpringSave(best.run);if(back){try{if(own&&own.run!==best.run)keepCopy(localStorage,uid,'before-cloud');writeRun(localStorage,uid,best.run,best.at||Date.now());}catch{}showRun(back);journeyViews.resetMenu();}}
     // A change that never reached the server (no connection, or signed out at once) goes up now.
-    if(best&&best.from!=='cloud'&&best.run!==saved?.run&&best.at>Number(saved?.savedAt||0))cloudSave(best.run,best.at);
-  }catch{}
+    if(ok&&best&&best.from!=='cloud'&&best.run!==saved?.run&&best.at>Number(saved?.savedAt||0))cloudSave(best.run,best.at);
+  }catch{ok=false;}
+  if(!mine())return;
+  try{const remote=await cloud.profile(uid);if(!mine())return;takeProgress(uid,remote);if(validProfile(remote?.profile))saveProfile(normalizeProfile(remote.profile));}catch{ok=false;}
+  if(!mine())return;
+  if(ok){syncFailed=false;retries=0;}else retrySync();
+}
+// Endings the server has not counted: each goes up as it ended, before any later journey, because the server pays an
+// ending only while that ending is the save it holds. It pays each journey once, so asking again is safe.
+async function sendEndings(uid,saved=null){
+  for(const e of readAside(localStorage,uid,'ending')){
+    const id=journeyId(e.run),second=/"part":2\b/.test(e.run);
+    if(saved?.run&&journeyId(saved.run)!==id&&Number(saved.savedAt)>e.at){setAside(localStorage,uid,'uncounted',e);dropAside(localStorage,uid,'ending',id);continue;}
+    noteSent(uid,e.at);try{await cloud.saveRun(e.run,e.at,uid);}catch{return unpaid(uid,e,Boolean(saved));}
+    if(signIn.user?.uid!==uid)return false;noteSeen(uid,e.at);
+    // The second story pays nothing; the server notes its ending from the save just sent and answers with the record.
+    let r;if(second)try{takeProgress(uid,await cloud.profile(uid));r={status:'kept'};}catch{return unpaid(uid,e,Boolean(saved));}
+    else r=await commerce.claimClear(id);
+    if(signIn.user?.uid!==uid)return false;if(r.status==='failed')return unpaid(uid,e,Boolean(saved));
+    if(r.status==='granted')saveProfile(r.profile);endingResults.set(uid+' '+id,r);dropAside(localStorage,uid,'ending',id);
+  }
+  return true;
+}
+// A server that answers but keeps refusing one ending must not hold back every later save: after a while it is only kept.
+function unpaid(uid,e,answered){if(answered&&signIn.user?.uid===uid){const tries=(e.tries||0)+1;if(tries>=8){setAside(localStorage,uid,'uncounted',e);dropAside(localStorage,uid,'ending',journeyId(e.run));}else setAside(localStorage,uid,'ending',{...e,tries});}return false;}
+// The journey the server held that this phone learned of only after play had begun here.
+const otherRun=()=>{if(!accountRuns||!saveOwner())return null;const own=readRun(localStorage,saveOwner());for(const e of readAside(localStorage,saveOwner(),'other').reverse()){if(journeyId(e.run)===journeyId(own?.run)&&(e.run===own.run||JSON.parse(own.run).death))continue;const back=decodeSpringSave(e.run);if(back)return {...e,back};}return null;};
+async function resumeOther(){
+  const uid=saveOwner(),e=otherRun();if(busy||!e)return;const own=readRun(localStorage,uid),at=Date.now();
+  try{if(own)setAside(localStorage,uid,'replaced',own);writeRun(localStorage,uid,e.run,at);dropAside(localStorage,uid,'other',journeyId(e.run));}catch{notice='저장 실패 · 저장 공간 확인';render();return;}
+  showRun(e.back);cloudSave(e.run,at);await resumeJourney();
 }
 function showRun(back){state=back?.state||null;lastEnemyId=state?.battle?.enemyId||back?.enemyId||(state?null:'spring');lastEnemyHp=state?.battle?.hp??0;}
 // This account's journey on this phone, before (or without) an answer from the server.
 function openOwnRun(){
   openOwnRights();
-  const uid=saveOwner(),own=readRun(localStorage,uid),back=own&&decodeSpringSave(own.run);checkedRun=false;
+  const uid=saveOwner(),own=readRun(localStorage,uid),back=own&&decodeSpringSave(own.run);checkedRun=false;seen=readSeen(localStorage,uid,own?.at);if(uid)writeSeen(localStorage,uid,seen);retries=0;syncFailed=false;clearTimeout(retryTimer);
   if(own&&!back)try{keepCopy(localStorage,uid,'unreadable');}catch{}
   showRun(back);
 }
@@ -160,7 +210,7 @@ if(isNative&&!demoMode)void (async()=>{signIn.user=await account.current();signI
 // The journey goes up a moment after each change (death saves too, so a reinstall can't undo one).
 // Each upload carries the account it was made under; src/native.js sends nothing if that is no longer who is signed in.
 let cloudTimer=0,cloudWaiting=null;
-function cloudSave(encoded,revision){const uid=signIn.user?.uid;if(!uid)return;clearTimeout(cloudTimer);cloudWaiting=()=>cloud.saveRun(encoded,revision,uid).catch(()=>{});cloudTimer=setTimeout(()=>{void cloudFlush();},1500);}
+function cloudSave(encoded,revision){const uid=signIn.user?.uid;if(!uid||!checkedRun||readAside(localStorage,uid,'ending').length)return;clearTimeout(cloudTimer);cloudWaiting=()=>{noteSent(uid,revision);return cloud.saveRun(encoded,revision,uid).then(r=>{if(signIn.user?.uid!==uid)return;if(r?.saved===false&&r.reason==='stale')retrySync();else noteSeen(uid,revision);},()=>{if(signIn.user?.uid===uid)retrySync();});};cloudTimer=setTimeout(()=>{void cloudFlush();},1500);}
 function cloudFlush(){const send=cloudWaiting;clearTimeout(cloudTimer);cloudWaiting=null;return send?send():Promise.resolve();}
 let profile=emptyProfile();
 function saveProfile(value){profile=value;const key=ownKey(PROFILE_KEY);if(key)try{localStorage.setItem(key,JSON.stringify(profile));}catch{}}
@@ -191,20 +241,19 @@ const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade'
 const asked=new Map();
 function claimEndingGems(runId){
   const uid=signIn.user?.uid;if(!uid)return Promise.resolve({status:'unavailable'});
-  const key=uid+' '+runId;if(!asked.has(key))asked.set(key,askEnding(uid,runId,state?.part===2).then(r=>{if(r.status==='failed')asked.delete(key);return r;}));
+  const key=uid+' '+runId;if(!asked.has(key))asked.set(key,askEnding(uid,runId).then(r=>{if(r.status==='failed')asked.delete(key);return r;}));
   return asked.get(key);
 }
-async function askEnding(uid,runId,second){
-  try{clearTimeout(cloudTimer);cloudWaiting=null;const own=readRun(localStorage,uid);if(own)await cloud.saveRun(own.run,own.at||Date.now(),uid);}catch{}
-  if(signIn.user?.uid!==uid)return {status:'failed'};
-  // The second story pays nothing; the server notes its ending from the save just sent and answers with the record.
-  if(second){try{takeProgress(uid,await cloud.profile(uid));}catch{return {status:'failed'};}return {status:'kept'};}
-  const r=await commerce.claimClear(runId);if(signIn.user?.uid!==uid)return {status:'failed'};
-  if(r.status==='granted')saveProfile(r.profile);
-  return r;
+async function askEnding(uid,runId){
+  // Kept first: leaving this screen clears the journey, and the claim must outlive a lost connection.
+  const own=readRun(localStorage,uid),key=uid+' '+runId;clearTimeout(cloudTimer);cloudWaiting=null;
+  try{if(own&&journeyId(own.run)===runId)setAside(localStorage,uid,'ending',{run:own.run,at:own.at||Date.now()});}catch{}
+  if(!checkedRun||syncing)await syncAccount();
+  if(signIn.user?.uid===uid&&checkedRun&&!endingResults.has(key)&&!await sendEndings(uid))retrySync();
+  return signIn.user?.uid===uid&&endingResults.get(key)||{status:'failed'};
 }
 let lastScore=null,lastRecap=null; // the run score and recap shown on the death screen
-const journeyViews=createJourneyViews({owner:saveOwner,lastScore:()=>lastScore,lastRecap:()=>lastRecap,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{removeRun(localStorage,saveOwner());}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id==='guard'?guardArtId(state):id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
+const journeyViews=createJourneyViews({owner:saveOwner,lastScore:()=>lastScore,lastRecap:()=>lastRecap,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,other:otherRun,resumeOther,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{removeRun(localStorage,saveOwner());}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id==='guard'?guardArtId(state):id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
 // 2026-12-31 (독립 검수: 처음 열 때 재능 그림과 프롤로그 첫 장이 검게 비었다가 나중에 뜸): nothing asked for these pictures until
 // their own screen opened. Now the faces are fetched once the title is ready and the prologue once the faces are in, and
 // a picture still on its way says so instead of leaving a dark hole.
@@ -439,6 +488,10 @@ function renderStatus(){
     herb.append(icon('potion'),h('span','herb-word','약초'),h('span','',' '+state.player.potions));states.append(herb);
   }else{const herb=button('','herb-chip',()=>{});herb.disabled=true;herb.setAttribute('aria-label','약초 '+state.player.potions+'개');herb.append(icon('potion'),h('span','herb-word','약초'),h('span','',' '+state.player.potions));states.append(herb);}
   // 2026-12-30 (ROOT 19:17 시안 통합): in a growth run's fight the hero's bar is one row: health, then sand and herbs.
+  // 2026-12-31 (실제 화면: 상태 네 개면 체력 막대가 사라짐): from three states on they turn narrow, picture over number, and past four the
+  // rest fold into one chip, so the health bar always keeps its room and the row its height.
+  if(dsBattle){const items=[...states.querySelectorAll('.status-item')];states.classList.toggle('packed',items.length>2);
+    if(items.length>4){const rest=items.slice(3),more=h('button','status-item more');more.type='button';more.append(h('span','','+'+rest.length));more.title=rest.map(e=>e.title||e.getAttribute('aria-label')).join('\n');more.setAttribute('aria-label',more.title);more.addEventListener('click',event=>{event.stopPropagation();showStatusTip(more,more.title);});rest[0].before(more);for(const e of rest)e.remove();}}
   if(dsBattle){const row=h('div','ds-hero-row');row.append(health('player',state.player.hp,state.player.maxHp),states);player.append(row);}
   else{name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));}
   if(journeyMode&&(state.scene==='reward'||startShardOffers(state).length)){if(state.growth===1)player.append(statRow(state));player.append(slotBar(state,true));}
@@ -1352,14 +1405,16 @@ async function restart(){
 }
 async function startJourney(talent,difficulty,part=1){
   if(busy)return;
-  busy=true;notice='';render();
+  // Not yet known whether this account has a journey on the server: ask once more before beginning another.
+  if(accountRuns&&signIn.user&&!checkedRun){busy=starting=true;render();const had=otherRun();await Promise.race([syncAccount(),new Promise(done=>setTimeout(done,3000))]);busy=false;if(!had&&otherRun()){starting=false;journeyViews.resetMenu();render();return;}}
+  busy=true;starting=true;notice='';render();
   // The prologue's last page fades to a short title card for the first land; the village
   // scene appears behind it, so the story never cuts straight from the prologue to play.
   let made=null;try{made=createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);}catch{}
   const omen=OMENS[made?.omen];const curtain=part===2?raiseCurtain('제2장','되짚는 겨울',CHAPTERS[4].location,'winter',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null):raiseCurtain('제1장 · 첫 번째 땅','봄',CHAPTERS[0].location,'spring',3600,omen?{name:'이번 징조 · '+omen.name,text:omen.good+' · '+omen.bad}:null);
   try{const next=made||createSpringRun(freshSeed(),talent,difficulty,profile.unlockedTalents,part);await Promise.all([renderer.prepare(portraitEpisode(talent,next.stage)),curtain.held]);state=next;telemetry.record('core_start','run_start');telemetry.record('milestone','talent_'+next.talent,{once:true,runId:next.id});if(telemetryDied){telemetry.record('retry','restart_after_death');telemetryDied=false;}menu=false;journeyViews.resetMenu();showHero(null);showPrologue(false);selected=null;replacement='';history=[];lastEnemyId=null;lastEnemyHp=0;persist();void sound.effect('choice');}
   catch(error){notice=error.message;}
-  finally{busy=false;render();curtain();}
+  finally{busy=starting=false;render();curtain();}
   $('#game').scrollIntoView({behavior:'instant',block:'start'});
 }
 function raiseCurtain(eyebrow,title,place,tone='spring',holdMs=3600,rule=null,mode=''){
@@ -1469,7 +1524,7 @@ $('#settings-open').onclick=()=>{
       if(busy)return;busy=true;await Promise.race([cloudFlush(),new Promise(done=>setTimeout(done,2500))]);await account.signOut().catch(()=>{});signIn.user=null;useAccountProgress(null);openOwnRights();showRun(null);busy=false;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
       if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제? 여정·보석·구매 기록 모두 삭제';remove.classList.add('danger');return;}
-      try{clearTimeout(cloudTimer);cloudWaiting=null;await cloud.deleteAccount();{const uid=signIn.user?.uid,own=readRun(localStorage,uid),device=readRun(localStorage);if(own&&device&&sameJourney(own.run,device.run))removeRun(localStorage,null);for(const k of ['','.before-cloud','.unreadable'])localStorage.removeItem(runKey(uid)+k);dropProgress(localStorage,uid);for(const base of [PROFILE_KEY,FALL_KEY,...ACCOUNT_RECORDS])localStorage.removeItem(base+':'+uid);}useAccountProgress(null);await account.signOut().catch(()=>{});signIn.user=null;openOwnRights();state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
+      try{clearTimeout(cloudTimer);cloudWaiting=null;await cloud.deleteAccount();{const uid=signIn.user?.uid,own=readRun(localStorage,uid),device=readRun(localStorage);if(own&&device&&sameJourney(own.run,device.run))removeRun(localStorage,null);for(const k of ['','.before-cloud','.unreadable','.other','.ending','.replaced','.uncounted','.seen'])localStorage.removeItem(runKey(uid)+k);dropProgress(localStorage,uid);for(const base of [PROFILE_KEY,FALL_KEY,...ACCOUNT_RECORDS])localStorage.removeItem(base+':'+uid);}useAccountProgress(null);await account.signOut().catch(()=>{});signIn.user=null;openOwnRights();state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
       catch{remove.textContent='삭제 실패 · 연결 확인 후 다시';}
     });remove.id='delete-account';
   }

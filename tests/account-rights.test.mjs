@@ -21,7 +21,7 @@ test("the day's first ending pays 50 without a new achievement, once a day, once
 });
 test('every first-story ending is asked, once per account and run, and a failed ask may be repeated',()=>{
   assert.match(app,/const key=uid\+' '\+runId;if\(!asked\.has\(key\)\)/);assert.match(app,/if\(r\.status==='failed'\)asked\.delete\(key\)/);
-  assert.match(app,/if\(second\)\{try\{takeProgress/,'the second story never goes to claimClear');
+  assert.match(app,/if\(second\)try\{takeProgress[^\n]*\n    else r=await commerce\.claimClear\(id\)/,'the second story never goes to claimClear');
 });
 test('rights and the last fall are kept per account; nothing nameless is written in the app',()=>{
   assert.equal((app.match(/setItem\(PROFILE_KEY/g)||[]).length,0);assert.equal((app.match(/Item\(FALL_KEY/g)||[]).length,0);

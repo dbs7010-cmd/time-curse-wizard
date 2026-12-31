@@ -358,3 +358,12 @@ body[data-growth="true"] .ds-reward .reward-options[data-count="4"] .reward-opti
 body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card{gap:2px!important;padding-block:4px!important}
 body[data-growth="true"] .ds-reward .shop-options{margin-block:3px!important}
 }
+
+/* 2026-12-31: three or more states in the hero's row: picture over number, so the health bar keeps its room */
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .ds-hero-row:has(.packed) .health-line{min-width:104px}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .packed{gap:3px!important}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .packed .status-item{flex-direction:column;justify-content:center;gap:0!important;width:24px;min-width:0;height:32px;padding:0!important;font-size:11px!important;line-height:13px}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .packed .status-item svg{width:13px;height:13px;margin:0}
+body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .packed :is(.sand-chip,.herb-chip){padding:0 6px!important;gap:3px!important}
+@media (max-width:379px){body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .ds-hero-row:has(.packed){gap:5px}body[data-mode="journey"][data-growth="true"] #player-status.ds-hero .ds-hero-row:has(.packed) .health-line{gap:4px;min-width:100px}}
+.status-tip{white-space:pre-line}

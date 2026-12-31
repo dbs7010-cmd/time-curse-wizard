@@ -64,7 +64,10 @@ function recordClear(state){
 export function heldAchievements(){return [...new Set([...readJson(ownRecord(ACH_KEY),'[]'),...accountProgress.achievements])];}
 // 2026-12-29 (user: 봄은 장소가 아닌데): the road goes to a place. 로 after a vowel or ㄹ, else 으로.
 const toPlace=place=>{const c=place.charCodeAt(place.length-1)-0xAC00,jong=c>=0&&c<11172?c%28:0;return place+(jong===0||jong===8?'로':'으로');};
-export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+// 2026-12-31 (민건님 18:41: 선택 결과가 눈에 읽히게): the two roads bring different things, and nothing on the screen said so. A few
+// words say what kind; what exactly comes is still seen only after the pick.
+const FORK_TIPS={skill:()=>'기술이 잘 나오는 길',ability:()=>'물품이 잘 나오는 길',shard:()=>'시간의 조각',shop:s=>'행상 · 은화 '+s.player.coins};
+export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,other=()=>null,resumeOther=()=>{},dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   recordOwner=owner;
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
@@ -134,12 +137,15 @@ export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=
         panel.append(view);return;
       }
       if(signIn?.pending?.()){view.append(h('p','menu-save','저장을 확인하는 중…'));panel.append(view);return;}
+      const where=s=>TALENTS[s.talent].name+' · '+(DIFFICULTIES[s.difficulty]?.name||'보통')+' · '+(s.scene==='chapter'?SEASONS[chapter(s).season].book:s.scene==='death'?'첫 번째 봄으로 회귀':currentNode(s).location);
       if(state){
         const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
-        view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
+        view.append(continued,h('p','menu-save',where(state)));
       }
+      {const late=other();if(late){const b=button('계정에 있던 여정','secondary-button',resumeOther);b.id='resume-other';b.disabled=isBusy();view.append(b,h('p','menu-save',where(late.back.state)));}}
       const fresh=button(isBusy()?'숲을 준비하는 중…':'새로운 여정',state?'secondary-button':'primary',()=>{step='talent';rerender();});fresh.id='new-journey';fresh.disabled=isBusy();view.append(fresh);
       if(signIn?.unconfirmed?.())view.append(h('p','menu-save','이전 저장은 그대로 보관 중 · 연결되면 확인'));
+      else if(signIn?.unanswered?.())view.append(h('p','menu-save','계정 저장을 아직 확인하지 못했어요 · 다시 확인하는 중'));
     }else if(step==='talent'){
       const data=TALENTS[talent],free=isFree(talent);
       view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),(()=>{const row=h('p','talent-stats');for(const [k,l,v] of [['sword','공격',data.atk],['shield','방어',data.def],['spark','치명',data.crit+'%'],['wind','회피',data.evade+'%']]){const c=h('span','tstat');c.dataset.stat=k;c.append(h('i','tdot'),h('b','',String(v)),h('small','',l));row.append(c);}return row;})());
@@ -221,7 +227,7 @@ export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins||Boolean(data.locked);
         // 2026-12-30 (봄 두 경로): a route choice shows what it costs (or the danger of a place) before the pick, and a
         // way the build cannot take stays on the screen, closed, with what it needs.
-        choice.append(h('span','choice-label',data.label));if((node.camp||node.route)&&data.tip)choice.append(h('span','choice-tip',data.tip));
+        choice.append(h('span','choice-label',data.label));const tip=(node.camp||node.route)&&data.tip||FORK_TIPS[data.fork]?.(state);if(tip)choice.append(h('span','choice-tip',tip));
         if(data.locked){choice.dataset.locked='true';choice.setAttribute('aria-label',data.label+' · '+data.locked);choice.querySelector('.choice-tip')?.prepend(icon('lock'));}
         if(data.routeWay)choice.dataset.way=data.routeWay;if(data.routePlace)choice.dataset.place=data.routePlace;
         choices.append(choice);
@@ -265,7 +271,7 @@ export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=
         if(claimClear)claimClear(state.id).then(r=>{
           if(r?.status==='granted'){for(const id of r.fresh||[])if(!fresh.includes(id)){const l=line(id);if(l)note.before(l);}
             note.textContent=r.gems?'보석 +'+r.gems+(r.daily?r.gems>r.daily?' · 오늘 첫 클리어 '+r.daily+' 포함':' · 오늘 첫 클리어':''):fresh.length?'이미 받은 보상':'';}
-          else if(partOf(state)!==2)note.textContent=r?.status==='unavailable'?(fresh.length?'보석 · 앱 로그인 시 지급':''):'보석 확인 실패 · 앱을 다시 열면 재시도';
+          else if(partOf(state)!==2)note.textContent=r?.status==='unavailable'?(fresh.length?'보석 · 앱 로그인 시 지급':''):'연결되면 보석을 받아요';
           box.hidden=!note.textContent&&!fresh.length;});}
       const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장 열림 · 난이도 화면에서 선택':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도 열림':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도 열림':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
     }
@@ -322,5 +328,5 @@ export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
     chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','',BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text]));
   }
-  return {menu,story,ending,bag,resetMenu,endingPage:()=>endPage,recordEnding:recordClear};
+  return {menu,story,ending,bag,resetMenu,atTitle:()=>step==='title',endingPage:()=>endPage,recordEnding:recordClear};
 }

@@ -19,6 +19,23 @@ export function writeRun(storage,uid,run,at){
 export function removeRun(storage,uid){storage.removeItem(uid?runKey(uid):DEVICE_RUN_KEY);}
 // A copy kept when a newer save, or one that no longer reads, takes the place of this one.
 export function keepCopy(storage,uid,why){const old=readRun(storage,uid);if(old)storage.setItem((uid?runKey(uid):DEVICE_RUN_KEY)+'.'+why,uid?JSON.stringify({owner:uid,...old}):old.run);}
+// 2026-12-31 (민건님 지시: 동기화 실패·재시도): lists kept beside an account's journey, never shown to anyone else. 'other' holds a
+// journey the server had that this phone learned of too late; 'ending' holds endings the server has not counted yet.
+export function readAside(storage,uid,why){try{const v=JSON.parse(storage.getItem(runKey(uid)+'.'+why)||'[]');return Array.isArray(v)?v.filter(e=>e?.owner===uid&&typeof e.run==='string').map(e=>({run:e.run,at:time(e.at),...(time(e.tries)?{tries:time(e.tries)}:{})})):[];}catch{return [];}}
+const writeAside=(storage,uid,why,list)=>{if(list.length)storage.setItem(runKey(uid)+'.'+why,JSON.stringify(list.map(e=>({owner:uid,...e}))));else storage.removeItem(runKey(uid)+'.'+why);};
+// One entry per journey: a later save of the same journey takes the place of the earlier one.
+export function setAside(storage,uid,why,{run,at,tries=0}){const id=journeyId(run);if(!uid||!id)return;writeAside(storage,uid,why,[...readAside(storage,uid,why).filter(e=>journeyId(e.run)!==id),{run,at,...(tries?{tries}:{})}]);}
+export function dropAside(storage,uid,why,id){writeAside(storage,uid,why,readAside(storage,uid,why).filter(e=>journeyId(e.run)!==id));}
+// What this phone knows of the server's copy: the time of the newest save it has seen there, and of the last few it sent.
+export function readSeen(storage,uid,fallback=0){try{const v=JSON.parse(storage.getItem(runKey(uid)+'.seen'));if(v?.owner===uid)return {at:time(v.at),sent:Array.isArray(v.sent)?v.sent.map(time):[]};}catch{}return {at:time(fallback),sent:[]};}
+export function writeSeen(storage,uid,{at,sent}){try{storage.setItem(runKey(uid)+'.seen',JSON.stringify({owner:uid,at,sent:sent.slice(-6)}));}catch{}}
+export const over=run=>{try{const v=JSON.parse(run);return v.death||['death','finale'].includes(v.state?.scene);}catch{return true;}};
+// The server's save is one this phone had not seen (seen: readSeen above), and play has gone on here
+// meanwhile: neither may silently replace the other. A finished journey has nothing left to lose.
+export function parted({own,cloud,seen={at:0,sent:[]},playing=false}){
+  if(!cloud?.run||time(cloud.savedAt)<=seen.at||seen.sent.includes(time(cloud.savedAt))||cloud.run===own?.run||over(cloud.run))return false;
+  return playing||Boolean(own&&own.at>seen.at);
+}
 export const journeyId=run=>{try{const id=JSON.parse(run)?.state?.id;return typeof id==='string'&&id?id:null;}catch{return null;}};
 // The nameless save belongs to an account only when that account's own server save is the same journey.
 export function sameJourney(a,b){const id=journeyId(a);return Boolean(id)&&id===journeyId(b);}
