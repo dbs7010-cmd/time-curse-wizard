@@ -28,11 +28,11 @@ test('rights and the last fall are kept per account; nothing nameless is written
   assert.match(app,/const ownKey=base=>!accountRuns\?base:saveOwner\(\)\?base\+':'\+saveOwner\(\):null/);
   assert.match(app,/signIn\.user=null;useAccountProgress\(null\);openOwnRights\(\)/);assert.match(app,/function openOwnRun\(\)\{\n  openOwnRights\(\)/);
 });
-test('score lists follow the account; older entries without one stay',()=>{
+test('score lists follow the account; older entries without a name are on no list of an account',()=>{
   globalThis.localStorage=store({'tcw.scores.v1':JSON.stringify([{id:'old',score:5,talent:'mage'}])});
   const s=id=>({id,talent:'mage',difficulty:1,stage:3,node:1,scene:'finale',completed:['a','b'],history:[]});
   recordScore(s('x'),{owner:'a'});recordScore(s('y'),{owner:'b'});recordScore(s('z'));
-  const ids=o=>localScores(o).map(e=>e.id).sort();assert.ok(!ids('a').includes('y'));assert.ok(!ids('b').includes('x'));assert.ok(ids('a').includes('old')&&ids('b').includes('old'));
+  const ids=o=>localScores(o).map(e=>e.id).sort();assert.ok(!ids('a').includes('y'));assert.ok(!ids('b').includes('x'));assert.deepEqual([ids('a'),ids('b'),ids(null)],[['x'],['y'],['old','z']]);
 });
 test('a second-story ending reaches a new phone, is counted once and pays nothing',async()=>{
   data.clear();data.set('users/a',{version:1,gems:7,unlockedTalents:['mage','spellblade'],clears:{'mage:5':1},achievements:['doom']});

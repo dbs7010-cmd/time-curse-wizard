@@ -19,9 +19,9 @@ export function writeRun(storage,uid,run,at){
 export function removeRun(storage,uid){storage.removeItem(uid?runKey(uid):DEVICE_RUN_KEY);}
 // A copy kept when a newer save, or one that no longer reads, takes the place of this one.
 export function keepCopy(storage,uid,why){const old=readRun(storage,uid);if(old)storage.setItem((uid?runKey(uid):DEVICE_RUN_KEY)+'.'+why,uid?JSON.stringify({owner:uid,...old}):old.run);}
-const idOf=run=>{try{const id=JSON.parse(run)?.state?.id;return typeof id==='string'&&id?id:null;}catch{return null;}};
+export const journeyId=run=>{try{const id=JSON.parse(run)?.state?.id;return typeof id==='string'&&id?id:null;}catch{return null;}};
 // The nameless save belongs to an account only when that account's own server save is the same journey.
-export function sameJourney(a,b){const id=idOf(a);return Boolean(id)&&id===idOf(b);}
+export function sameJourney(a,b){const id=journeyId(a);return Boolean(id)&&id===journeyId(b);}
 // What to show after the server answered. own/device: {run,at}|null here; cloud: the answer to this account.
 // The nameless save joins only as that same journey, further along; otherwise it is left where it is.
 export function chooseRun({own=null,device=null,cloud=null}){

@@ -12,25 +12,27 @@ import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
 import { earned, achievement, ACHIEVEMENTS } from '../src/achievements.js';
 import { recordScore } from './scores.js';
-import { emptyProgress, reached } from '../src/progress.js';
+import { emptyProgress, reached, CLEARS_KEY as CLEAR_KEY, BADGES_KEY as ACH_KEY, CLEARS2_KEY as PART_TWO_KEY, SCORES_KEY } from '../src/progress.js';
 
 // Endings reached on this device, per talent and difficulty (no effect on the next run).
-const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1',PART_TWO_KEY='tcw.clears2.v1';
 // Endings the signed-in account holds on the server (src/progress.js); empty when signed out.
 let accountProgress=emptyProgress();
 export function useAccountProgress(progress){accountProgress=progress||emptyProgress();}
 // 2026-12-31 (민건님 15:39): an ending reached while signed in is written under that account's name and opens levels for
-// that account alone. The older nameless records stay as they are and still open levels on this device: whose they are
-// cannot be told, so they are never moved, renamed or erased. Signed out (and on the web) the nameless record is used.
+// that account alone. The older nameless records stay as they are: whose they are cannot be told, so they are never moved,
+// renamed or erased, and (17:06) an account is not shown them or given their levels. Without an account (the web) they are used.
 let recordOwner=()=>null;
 const ownRecord=base=>recordOwner()?base+':'+recordOwner():base;
-export const CLEAR_RECORDS=[CLEAR_KEY,ACH_KEY,PART_TWO_KEY];
+export const ACCOUNT_RECORDS=[CLEAR_KEY,ACH_KEY,PART_TWO_KEY,SCORES_KEY];
 const readJson=(key,empty)=>{try{return JSON.parse(localStorage.getItem(key)||empty);}catch{return JSON.parse(empty);}};
 const anyAt=(key,level)=>Object.entries(readJson(key,'{}')||{}).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);
 // Part 2 (the road back to the tower) opens once any talent has cleared 종말 (the last level).
 export function partTwoOpen(){return clearedAt(PART_ONE_TOP,1);}
 // Any talent's ending at this difficulty, in this story.
-function clearedAt(level,story=1){if(reached(accountProgress,level,story))return true;const base=story===2?PART_TWO_KEY:CLEAR_KEY;return anyAt(base,level)||Boolean(recordOwner())&&anyAt(ownRecord(base),level);}
+function clearedAt(level,story=1){if(reached(accountProgress,level,story))return true;if(anyAt(ownRecord(story===2?PART_TWO_KEY:CLEAR_KEY),level))return true;
+  // Levels open in order: an account's higher ending stands for the ones below, a second-story one for its 종말 (as in reached()).
+  if(recordOwner()&&[4,5,6].some(n=>n>level&&anyAt(ownRecord(story===2?PART_TWO_KEY:CLEAR_KEY),n)))return true;
+  return story===1&&Boolean(recordOwner())&&PART_TWO_LEVELS.some(n=>anyAt(ownRecord(PART_TWO_KEY),n));}
 // 2026-12-15 (user): 쉬움~어려움 are open from the start; 악몽 and 종말 open one by one, each after
 // the level below it is cleared. The second story has only 종말 and 극악; 극악 after its 종말.
 export function levelsFor(story){
@@ -59,7 +61,7 @@ function recordClear(state){
     else{try{const kept=JSON.parse(sessionStorage.getItem('tcw.fresh-ach')||'null');if(kept?.id===state.id)fresh=kept.fresh;}catch{}}
     return {count:Math.max(entry.count,accountProgress.clears[key]||0),fresh};}catch{return {count:1,fresh:[]};}
 }
-export function heldAchievements(){return [...new Set([...readJson(ACH_KEY,'[]'),...(recordOwner()?readJson(ownRecord(ACH_KEY),'[]'):[]),...accountProgress.achievements])];}
+export function heldAchievements(){return [...new Set([...readJson(ownRecord(ACH_KEY),'[]'),...accountProgress.achievements])];}
 // 2026-12-29 (user: 봄은 장소가 아닌데): the road goes to a place. 로 after a vowel or ㄹ, else 으로.
 const toPlace=place=>{const c=place.charCodeAt(place.length-1)-0xAC00,jong=c>=0&&c<11172?c%28:0;return place+(jong===0||jong===8?'로':'으로');};
 export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {

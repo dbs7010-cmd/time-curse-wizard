@@ -14,15 +14,16 @@ const end=(id,level,part=1)=>{state={...newRun(3,'mage',level,part),id,scene:'fi
 const as=(id,progress=null)=>{uid=id;useAccountProgress(progress);};
 const fresh=()=>{localStorage.m.clear();sessionStorage.m.clear();as(null);};
 test('an ending reached while signed in opens levels for that account alone',()=>{
-  fresh();as('a');end('r1',5);assert.equal(partTwoOpen(),true);assert.ok(heldAchievements().includes('doom'));
+  fresh();as('a');end('r1',5);assert.equal(partTwoOpen(),true);assert.deepEqual(open(1),[1,2,3,4,5]);assert.ok(heldAchievements().includes('doom'));
   assert.equal(localStorage.getItem('tcw.clears.v1'),null);assert.equal(localStorage.getItem('tcw.achievements.v1'),null);
   as('b');assert.equal(partTwoOpen(),false);assert.deepEqual(open(1),[1,2,3]);assert.deepEqual(heldAchievements(),[]);
   as(null);assert.equal(partTwoOpen(),false);as('a');assert.equal(partTwoOpen(),true);
   end('r2',5,2);assert.deepEqual(open(2),[5,6]);as('b');assert.deepEqual(open(2),[5]);
 });
-test('older nameless records are read, never changed, and still open levels',()=>{
+test('older nameless records open nothing for an account, still work without one, and are never changed',()=>{
   fresh();const old=JSON.stringify({'mage:5':{count:2,last:'x'}});localStorage.setItem('tcw.clears.v1',old);localStorage.setItem('tcw.achievements.v1','["first"]');
-  for(const id of ['a','b',null]){as(id);assert.equal(partTwoOpen(),true);}
+  for(const id of ['a','b']){as(id);assert.equal(partTwoOpen(),false);assert.deepEqual(open(1),[1,2,3]);assert.deepEqual(heldAchievements(),[]);}
+  as(null);assert.equal(partTwoOpen(),true);assert.deepEqual(heldAchievements(),['first']);
   as('a');end('r3',4);assert.equal(localStorage.getItem('tcw.clears.v1'),old);assert.equal(localStorage.getItem('tcw.achievements.v1'),'["first"]');
 });
 test('signed out keeps the nameless record as before, once per run',()=>{
@@ -34,5 +35,5 @@ test('an account counts on from what the server holds, once per run',()=>{
 });
 test('a broken record locks nothing else and account deletion covers the new records',()=>{
   fresh();localStorage.setItem('tcw.clears.v1:a','{bad');as('a',{...emptyProgress(),clears:{'mage:5':1}});assert.equal(partTwoOpen(),true);
-  assert.match(fs.readFileSync(new URL('../trial/app.js',import.meta.url),'utf8'),/for\(const base of \[PROFILE_KEY,FALL_KEY,\.\.\.CLEAR_RECORDS\]\)localStorage\.removeItem\(base\+':'\+uid\)/);
+  assert.match(fs.readFileSync(new URL('../trial/app.js',import.meta.url),'utf8'),/for\(const base of \[PROFILE_KEY,FALL_KEY,\.\.\.ACCOUNT_RECORDS\]\)localStorage\.removeItem\(base\+':'\+uid\)/);
 });
