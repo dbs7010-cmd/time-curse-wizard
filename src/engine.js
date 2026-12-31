@@ -244,7 +244,7 @@ function levelOf(state,tuned=true){
   const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY],two=partOf(state)===2,row={...picked,...(two?picked.two:null)};
   if(!tuned||state.growth!==1)return row;
   // `by`: how much harder the level strikes a talent that holds out better than the rest (attack only).
-  if(two)row.attack*=picked.two?.growthAttack||1;else{Object.assign(row,picked.growth);row.attack*=picked.growth?.by?.[state.talent]||1;}
+  if(two){row.attack*=picked.two?.growthAttack||1;row.climb+=picked.two?.rise?.[state.talent]||0;}else{Object.assign(row,picked.growth);row.attack*=picked.growth?.by?.[state.talent]||1;row.climb+=picked.growth?.rise?.[state.talent]||0;}
   return row;
 }
 function springRoad(state,boss){return state.growth===1&&state.stage===0&&!boss?GROWTH_SPRING[state.talent]?.[state.node]:null;}
@@ -787,7 +787,7 @@ function battleAction(state, id, events) {
       b.ult=0;state.supplies.sand=Math.max(0,state.supplies.sand-ROTATION.ultSand);const atk=attackOf(state),name=SPELLS[id].name;let total=0;
       const hits=(n,each,spell)=>{for(let i=0;i<n;i++){events.push({type:'cast',spell});total+=hurtEnemy(Math.max(1,Math.round(each)),id,false,{pierce:true});if(b.hp<=0)break;}};
       if(id==='ultMage')hits(3,atk*1.35,'comet');
-      if(id==='ultSpellblade')hits(6,atk*.55,'arcslash');
+      if(id==='ultSpellblade')hits(6,atk*ROTATION.ultCut,'arcslash');
       if(id==='ultGuardian'){hits(1,atk*2.4,'chargeStrike');guard=true;skip=true;}
       if(id==='ultNecromancer'){hits(3,atk*.9,'boneCharge');for(const m of state.minions||[])if(m.hp>0)m.hp=m.maxHp;}
       if(id==='ultAlchemist'){hits(1,atk*2.9,'detonate');b.toxin=Math.min(30,(b.toxin||0)+8);}

@@ -136,7 +136,7 @@ export const SKILLS = {
   arcslash:active('빛결 베기','spellblade','연속 검격','sword',5,2,{hits:2,kind:'blade',rarity:'일반',description:'검 끝의 빛으로 두 번 베어낸다.'}),
   runeEdge:active('새김의 검광','spellblade','검술·마법 연계','spark',24,3,{kind:'magic',shield:8,cooldown:1,description:'보호막 8을 얻는 검광. 다음 검술 피해 +25%.'}),
   riposte:active('되돌림의 자세','spellblade','방어 반격','shield',15,3,{kind:'blade',shield:8,counter:12,cooldown:2,description:'약하게 베고 보호막과 이번 행동의 반격을 준비한다.'}),
-  flurry:active('바람잎 연격','spellblade','연속 검격','sword',7,3,{hits:3,kind:'blade',cooldown:1,description:'세 번의 빠른 검격을 이어간다.'}),
+  flurry:active('바람잎 연격','spellblade','연속 검격','sword',13,3,{hits:3,kind:'blade',cooldown:1,description:'세 번의 빠른 검격을 이어간다.'}),
   edgeDrive:passive('검기','spellblade','연속 검격','sword','검기 하나당 피해가 레벨마다 1 늘어난다.'),
   mirrorEdge:passive('되받기','spellblade','방어 반격','shield','반격 피해가 레벨마다 4 늘어난다.'),
   pairedRunes:passive('룬','spellblade','검술·마법 연계','book','룬 하나당 피해가 레벨마다 1 늘어난다.'),
@@ -214,7 +214,8 @@ Object.assign(SKILLS,{
 // Its skills cost no sand and each waits its own turns; 빛결 베기 and 방어 are every-turn buttons. Each action
 // fills the 검결 gauge by 1, a blade↔magic switch (연계) by 2; a full gauge opens 천 갈래 빛결 for its sand.
 // Other talents keep the 1.0.23 rules (sand per skill).
-export const ROTATION={on:true,talents:['spellblade'],ultMax:8,ultSand:4,linkFill:2};
+// ultCut: each of the six blows, of the hero's attack. At .55 a full gauge and 4 sand did less than one free basic attack.
+export const ROTATION={on:true,talents:['spellblade'],ultMax:8,ultSand:4,linkFill:2,ultCut:1.1};
 export const rotates=talent=>ROTATION.on&&ROTATION.talents.includes(talent||'mage');
 export function rotationCooldown(data){
   const power=(data.base||0)*(data.hits||1);
