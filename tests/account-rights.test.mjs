@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import { readFileSync } from 'node:fs';
 import { call,data } from './helpers/mock-server.mjs';
-import { takePartTwo } from '../server/functions/rules.js';import { koreaDay } from '../server/functions/rules.js';
 import { progressFor,mergeProgress,keepProgress,readProgress } from '../src/progress.js';
+// Loaded after the mock, which stands in for the files the deploy copies from src/.
+const { takePartTwo,koreaDay }=await import('../server/functions/rules.js');
 const store=(init={})=>{const m=new Map(Object.entries(init));return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);}};};
 globalThis.localStorage=store();globalThis.sessionStorage=store();
 const { partTwoOpen,levelsFor,useAccountProgress }=await import('../trial/journey-view.js');
