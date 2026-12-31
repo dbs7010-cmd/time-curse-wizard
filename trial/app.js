@@ -35,7 +35,8 @@ import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, e
 import { GLYPHS, ICONS } from './assets.js';
 import { createBossDemo } from './demo-fixture.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY, SPRING_UNREADABLE_KEY } from './journey.js';
-import { createJourneyViews, heldAchievements } from './journey-view.js';
+import { createJourneyViews, heldAchievements, useAccountProgress } from './journey-view.js';
+import { progressFor, readProgress, keepProgress, dropProgress } from '../src/progress.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
 // 2026-12-16 (user phone: "규격박살"): the painting height comes from --frame (viewport minus the panel)
 // while the panel sits at the bottom of the real layout box. In the Android WebView 100dvh and the
@@ -124,8 +125,10 @@ const signIn={user:null,checked:!isNative,msg:'',needed:()=>isNative&&account.av
   async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인 실패 · 다시 시도'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
 async function syncAccount(){
   if(demoMode||!signIn.user)return;
-  try{const remote=await cloud.profile();if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
-  try{const saved=await cloud.loadRun();if(saved?.run){const back=decodeSpringSave(saved.run);const localAt=Number(localStorage.getItem('tcw.saved-at')||0);if(back&&(!state||Number(saved.savedAt||0)>localAt)){try{const mine=localStorage.getItem(SPRING_SAVE_KEY);if(mine&&mine!==saved.run){localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud',mine);localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud.at',String(Date.now()));}localStorage.setItem('tcw.saved-at',String(saved.savedAt||Date.now()));}catch{}state=back.state;lastEnemyId=back.enemyId||lastEnemyId;try{localStorage.setItem(SPRING_SAVE_KEY,saved.run);}catch{}}}}catch{}
+  // What this account is already known to have opened counts at once, also without a connection.
+  const uid=signIn.user.uid,mine=()=>signIn.user?.uid===uid;useAccountProgress(readProgress(localStorage,uid));
+  try{const remote=await cloud.profile();if(!mine())return;const progress=progressFor(uid,remote?.progress,ACHIEVEMENTS.map(a=>a.id));if(progress)useAccountProgress(keepProgress(localStorage,uid,progress));if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
+  try{const saved=await cloud.loadRun();if(!mine())return;if(saved?.run){const back=decodeSpringSave(saved.run);const localAt=Number(localStorage.getItem('tcw.saved-at')||0);if(back&&(!state||Number(saved.savedAt||0)>localAt)){try{const mine=localStorage.getItem(SPRING_SAVE_KEY);if(mine&&mine!==saved.run){localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud',mine);localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud.at',String(Date.now()));}localStorage.setItem('tcw.saved-at',String(saved.savedAt||Date.now()));}catch{}state=back.state;lastEnemyId=back.enemyId||lastEnemyId;try{localStorage.setItem(SPRING_SAVE_KEY,saved.run);}catch{}}}}catch{}
 }
 if(isNative&&!demoMode)void (async()=>{signIn.user=await account.current();signIn.checked=true;await syncAccount();if(menu)render();})();
 // The journey goes up a moment after each change (death saves too, so a reinstall can't undo one).
@@ -1378,10 +1381,10 @@ $('#settings-open').onclick=()=>{
   // App builds: sign out, and delete the account with its journey and rights (both stores require this).
   if(signIn.user&&!demoMode){
     list.append(h('p','settings-group','계정'));
-    row('로그아웃',async()=>{await account.signOut().catch(()=>{});signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();});
+    row('로그아웃',async()=>{await account.signOut().catch(()=>{});signIn.user=null;useAccountProgress(null);state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
       if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제? 여정·보석·구매 기록 모두 삭제';remove.classList.add('danger');return;}
-      try{await cloud.deleteAccount();await account.signOut().catch(()=>{});localStorage.removeItem(SPRING_SAVE_KEY);localStorage.removeItem(PROFILE_KEY);profile=emptyProfile();signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
+      try{await cloud.deleteAccount();dropProgress(localStorage,signIn.user?.uid);useAccountProgress(null);await account.signOut().catch(()=>{});localStorage.removeItem(SPRING_SAVE_KEY);localStorage.removeItem(PROFILE_KEY);profile=emptyProfile();signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
       catch{remove.textContent='삭제 실패 · 연결 확인 후 다시';}
     });remove.id='delete-account';
   }

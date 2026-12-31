@@ -15,6 +15,12 @@ export function publicProfile(doc){
   const p={...emptyProfile(),...(doc||{})};
   return {version:1,gems:p.gems,unlockedTalents:[...new Set([...FREE_TALENTS,...p.unlockedTalents])],removeAds:Boolean(p.removeAds),monthlyPass:p.monthlyPass?{expiresAt:p.monthlyPass.expiresAt}:null};
 }
+// 2026-12-31: the first story's endings this account already holds (written by claimClear), so a new phone
+// opens what they opened. Read only; the rights above stay as they are for older apps.
+export function publicProgress(uid,doc){
+  const clears={};for(const [k,n] of Object.entries(doc?.clears||{}))if(/^[a-z]+:[1-5]$/.test(k)&&Number.isInteger(n)&&n>0)clears[k]=n;
+  return {account:uid,clears,achievements:Array.isArray(doc?.achievements)?doc.achievements.filter(id=>typeof id==='string'):[]};
+}
 export function productById(id){return [...PRODUCTS,...TALENT_PRODUCTS].find(p=>p.id===id)||null;}
 
 // What a verified purchase gives. Talents never stack; a pass extends from its current end.

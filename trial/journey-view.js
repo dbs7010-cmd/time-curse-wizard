@@ -12,13 +12,17 @@ import { PROLOGUE } from './prologue.js';
 import { BRANCHES } from '../src/branches.js';
 import { earned, achievement, ACHIEVEMENTS } from '../src/achievements.js';
 import { recordScore } from './scores.js';
+import { emptyProgress, reached } from '../src/progress.js';
 
 // Endings reached on this device, per talent and difficulty (no effect on the next run).
 const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1',PART_TWO_KEY='tcw.clears2.v1';
+// Endings the signed-in account holds on the server (src/progress.js); empty when signed out.
+let accountProgress=emptyProgress();
+export function useAccountProgress(progress){accountProgress=progress||emptyProgress();}
 // Part 2 (the road back to the tower) opens once any talent has cleared 종말 (the last level).
 export function partTwoOpen(){return clearedAt(PART_ONE_TOP,1);}
 // Any talent's ending at this difficulty, in this story.
-function clearedAt(level,story=1){try{const all=JSON.parse(localStorage.getItem(story===2?PART_TWO_KEY:CLEAR_KEY)||'{}');return Object.entries(all).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);}catch{return false;}}
+function clearedAt(level,story=1){if(story===1&&reached(accountProgress,level))return true;try{const all=JSON.parse(localStorage.getItem(story===2?PART_TWO_KEY:CLEAR_KEY)||'{}');return Object.entries(all).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);}catch{return false;}}
 // 2026-12-15 (user): 쉬움~어려움 are open from the start; 악몽 and 종말 open one by one, each after
 // the level below it is cleared. The second story has only 종말 and 극악; 극악 after its 종말.
 export function levelsFor(story){
@@ -33,15 +37,17 @@ function recordPartTwo(state){
 function recordClear(state){
   if(partOf(state)===2)return recordPartTwo(state);
   try{const all=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}'),key=state.talent+':'+state.difficulty;
-    const entry=all[key]||{count:0,last:''};let fresh=[];
+    const entry=all[key]||{count:0,last:''};let fresh=[],claim=false;
     if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));
       const held=JSON.parse(localStorage.getItem(ACH_KEY)||'[]'),counts=Object.fromEntries(Object.entries(all).map(([k,v])=>[k,v.count||0]));
       fresh=earned(counts).filter(id=>!held.includes(id));localStorage.setItem(ACH_KEY,JSON.stringify([...held,...fresh]));
-      try{sessionStorage.setItem('tcw.fresh-ach',JSON.stringify({id:state.id,fresh}));}catch{}}
-    else{try{const kept=JSON.parse(sessionStorage.getItem('tcw.fresh-ach')||'null');if(kept?.id===state.id)fresh=kept.fresh;}catch{}}
-    return {count:entry.count,fresh};}catch{return {count:1,fresh:[]};}
+      // Still asked of the server as before (it pays each achievement once); what the account holds is not shown as new.
+      claim=fresh.length>0;fresh=fresh.filter(id=>!accountProgress.achievements.includes(id));
+      try{sessionStorage.setItem('tcw.fresh-ach',JSON.stringify({id:state.id,fresh,claim}));}catch{}}
+    else{try{const kept=JSON.parse(sessionStorage.getItem('tcw.fresh-ach')||'null');if(kept?.id===state.id){fresh=kept.fresh;claim=kept.claim??fresh.length>0;}}catch{}}
+    return {count:Math.max(entry.count,accountProgress.clears[key]||0),fresh,claim};}catch{return {count:1,fresh:[]};}
 }
-export function heldAchievements(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||'[]');}catch{return [];}}
+export function heldAchievements(){let own=[];try{own=JSON.parse(localStorage.getItem(ACH_KEY)||'[]');}catch{}return [...new Set([...own,...accountProgress.achievements])];}
 // 2026-12-29 (user: 봄은 장소가 아닌데): the road goes to a place. 로 after a vowel or ㄹ, else 으로.
 const toPlace=place=>{const c=place.charCodeAt(place.length-1)-0xAC00,jong=c>=0&&c<11172?c%28:0;return place+(jong===0||jong===8?'로':'으로');};
 export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
@@ -232,11 +238,11 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       if(choosing){const row=h('div','ending-choices');for(const c of ENDING_CHOICES){const b=button(c.label,c.id==='return'?'primary':'',()=>{if(!writer.done){writer.skip();return;}endPage=1;dispatch({type:'ending',id:c.id});});b.dataset.ending=c.id;b.disabled=isBusy();row.append(b);}view.append(row);panel.append(view);return;}
       if(!last){const go=button('다음','primary',advance);go.id='ending-next';go.disabled=isBusy();view.append(go);panel.append(view);return;}
       view.append(h('p','ending-mark','— 끝 —'));
-      const {count,fresh}=recordClear(state);const sc=recordScore(state,{achievements:fresh.length});
+      const {count,fresh,claim=fresh.length>0}=recordClear(state);const sc=recordScore(state,{achievements:fresh.length});
       view.append(h('p','ending-record',(partOf(state)===2?'제2장 · ':'제1장 끝 · ')+TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+(partOf(state)===2&&state.ending?' · '+(state.ending==='stay'?'탑에 남음':'다리를 건넘'):'')+' · '+(count>1?count+'번째 엔딩':'첫 엔딩')));
       {const row=h('div','run-score-box');row.append(h('strong','run-score','점수 '+sc.total.toLocaleString('ko-KR')),h('small','run-score-parts','적 '+sc.kills+' · 수호자 '+sc.guardians+' · 엔딩 '+sc.ending+(sc.achievements?' · 업적 '+sc.achievements:'')+' · 난이도 ×'+sc.mult));view.append(row);}
       // New achievements and their gems (granted by the server in the app; next runs are unchanged).
-      if(fresh.length){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
+      if(claim){const box=h('div','ending-achievements');for(const id of fresh){const a=achievement(id);if(a)box.append(h('p','ending-achievement','업적 · '+a.name+' · 보석 '+a.gems));}
         const note=h('p','ending-gems',claimClear?'보석을 받는 중…':'');box.append(note);view.append(box);
         if(claimClear&&partOf(state)!==2)claimClear(state.id).then(r=>{note.textContent=r?.status==='granted'?(r.gems?'보석 +'+r.gems+(r.daily?' · 오늘 첫 클리어 +'+r.daily:''):'이미 받은 보상'):r?.status==='unavailable'?'보석 · 앱 로그인 시 지급':'보석 지급 실패 · 다음 엔딩 때 함께 지급';});}
       const home=button('처음 화면으로','primary',toTitle);home.id='to-title';{const d=state.difficulty,two=partOf(state)===2,line=!two&&d===PART_ONE_TOP?'제2장 열림 · 난이도 화면에서 선택':!two&&d>=3&&d<PART_ONE_TOP?DIFFICULTIES[d+1].name+' 난이도 열림':two&&d===PART_TWO_LEVELS[0]?DIFFICULTIES[PART_TWO_LEVELS[1]].name+' 난이도 열림':'';if(line)view.append(h('p','ending-unlock',line));}home.disabled=isBusy();view.append(home);panel.append(view);return;
