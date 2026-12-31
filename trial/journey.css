@@ -1347,6 +1347,8 @@ body[data-mode="journey"] .chapter-heading h1{min-width:0}
 /* 2026-12-29 시안 (data-plain): battle keeps the menu so the skill row sits in one place on every screen. */
 body[data-mode="journey"][data-plain="true"][data-scene="battle"] #tabbar{display:grid!important}
 body[data-mode="journey"][data-plain="true"][data-scene="battle"] #settings-open{display:none!important}
+/* The settings button moved to the bar below; its old gap left the boss button short of the edge in fights only. */
+body[data-mode="journey"][data-plain="true"][data-scene="battle"] .chapter-heading .boss-open{margin-right:0}
 .basic-tag{position:absolute;left:3px;top:3px;z-index:3;padding:1px 5px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1.3;background:#f3e2b0;color:#2a1d08;pointer-events:none}
 .info-omen{display:inline-block;align-self:flex-start;padding:1px 8px;border-radius:999px;border:1px solid #d8b96a88;font-size:11.5px;color:#f3e2b0}
 .info-chip.combo{border-color:#e0b64f;color:#ffe9b0}
