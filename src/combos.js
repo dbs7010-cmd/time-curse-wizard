@@ -12,7 +12,7 @@ export const COMBOS={
   frostShell:{slot:'guard',talent:'mage',a:'frostHeart',b:'resonance',name:'서리 껍질',short:'방어하면 냉기 2',text:'방어할 때마다 적에게 냉기 2'},
   afterimage:{slot:'basic',talent:'spellblade',a:'edgeDrive',b:'evasion',name:'잔상',short:'피하면 바로 되벤다',text:'피하면 턴을 쓰지 않고 바로 되벤다'},
   runeSeal:{slot:'basic',talent:'spellblade',a:'pairedRunes',b:'linkArt',name:'룬 각인',short:'룬 5마다 행동 한 번 공짜',text:'룬 5마다 다음 행동은 턴을 쓰지 않는다'},
-  bladeRush:{slot:'basic',talent:'spellblade',a:'edgeDrive',b:'mirrorEdge',name:'칼바람',short:'검기 절반이 남는다',text:'검기를 쏟아도 절반이 남는다'},
+  bladeRush:{slot:'basic',talent:'spellblade',a:'edgeDrive',b:'mirrorEdge',name:'남는 검기',short:'검기 절반이 남는다',text:'검기를 쏟아도 절반이 남는다'},
   spellSteel:{slot:'basic',talent:'spellblade',a:'pairedRunes',b:'edgeDrive',name:'마검 연타',short:'번갈아 쓰면 룬 +1',text:'검술과 마법을 번갈아 쓰면 룬이 하나 더'},
   runeGuard:{slot:'guard',talent:'spellblade',a:'pairedRunes',b:'mirrorEdge',name:'룬 방패',short:'룬마다 보호막 3',text:'룬이 쌓일 때마다 보호막 3'},
   shatterThorns:{slot:'guard',talent:'guardian',a:'thorns',b:'reservoir',name:'역습',short:'보호막이 깨지면 가시 폭발',text:'보호막이 깨지면 가시가 전부 터진다'},
