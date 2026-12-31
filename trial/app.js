@@ -638,7 +638,7 @@ function renderConclusion(panel){
   if(state.scene==='reward'){if(state.growth===1)view.classList.add('ds-reward');
     const kind=state.reward.kind,shop=kind==='shop',storyReward=STORY_REWARDS.includes(kind);
     const heading={train:['수련','강화할 기술을 고른다'],passive:['표석의 문양','새길 특성을 고른다'],shard:['시간의 조각','조각 하나를 고른다'],shop:['행상','은화 '+state.player.coins]}[kind];
-    view.append(h('h2','',state.growth===1&&['skill','item','legacy'].includes(kind)?(state.reward.boss?'수호자 격파':'승리 보상'):state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'특성':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
+    view.append(h('h2','',state.growth===1&&['skill','item','legacy'].includes(kind)?(state.reward.boss?'수호자 격파':currentNode(state)?.choices?.length?'보상':'승리 보상'):state.reward.offers.some(id=>id.startsWith('path:'))?'길 고르기':heading?heading[0]:state.reward.boss?'수호자 격파':state.reward.offers.every(id=>['ember','heart','dew'].includes(id))?'성장':kind==='skill'?'기술':kind==='item'?'특성':'남겨진 힘'));if(shop)view.append(h('span','eyebrow','은화 '+state.player.coins));
     // Necromancer: the fallen enemy can rise as a corpse (up to two, never a boss) before the reward is taken.
     // Old saves only: the corpse is now one of the two reward cards ('corpse:raise').
     if(state.reward.corpse&&state.talent==='necromancer'&&!state.reward.offers.includes('corpse:raise')&&!state.reward.offers.some(id=>id.startsWith('path:'))){
