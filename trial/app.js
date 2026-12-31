@@ -35,7 +35,7 @@ import { B_MANIFEST, heroKey, backgroundKey, battleBackgroundKey, enemyIsBoss, e
 import { GLYPHS, ICONS } from './assets.js';
 import { createBossDemo } from './demo-fixture.js';
 import { createSpringRun, encodeSpringSave, decodeSpringSave, freshSeed, MAX_PLAYABLE_STAGE, SPRING_SAVE_KEY, SPRING_SETTINGS_KEY, SPRING_UNREADABLE_KEY } from './journey.js';
-import { createJourneyViews, heldAchievements, useAccountProgress } from './journey-view.js';
+import { createJourneyViews, heldAchievements, useAccountProgress, CLEAR_RECORDS } from './journey-view.js';
 import { runKey, readRun, writeRun, removeRun, keepCopy, chooseRun, sameJourney } from '../src/run-slot.js';
 import { progressFor, readProgress, keepProgress, dropProgress } from '../src/progress.js';
 import { PROLOGUE_ART,PROLOGUE_FOCUS, PROLOGUE_TONE } from './prologue.js';
@@ -440,7 +440,30 @@ function renderStatus(){
   // 2026-12-30 (ROOT 19:17 시안 통합): in a growth run's fight the hero's bar is one row: health, then sand and herbs.
   if(dsBattle){const row=h('div','ds-hero-row');row.append(health('player',state.player.hp,state.player.maxHp),states);player.append(row);}
   else{name.append(states);player.append(name,health('player',state.scene==='death'?state.player.maxHp:state.player.hp,state.player.maxHp));}
-  if(journeyMode&&(state.scene==='reward'||startShardOffers(state).length))player.append(slotBar(state,true));
+  if(journeyMode&&(state.scene==='reward'||startShardOffers(state).length)){if(state.growth===1)player.append(statRow(state));player.append(slotBar(state,true));}
+}
+// 2026-12-31 (민건님 15:39, 첫판 평가): the four numbers a card adds to stand beside the cards, with the same pictures.
+const heroStats=run=>[['공격','sword',attackOf(run),''],['방어','shield',defenseOf(run),''],['치명','spark',run.player.crit+5*(run.build.passives.precision||0),'%'],['회피','wind',run.player.evade+4*(run.build.passives.evasion||0),'%']];
+function statRow(run){
+  const row=h('div','ds-stat-row');
+  for(const [label,sym,value,unit] of heroStats(run)){const cell=h('span','ds-stat');cell.dataset.stat=sym;cell.setAttribute('aria-label',label+' '+value+unit);cell.append(icon(sym),h('small','',label),h('strong','',value+unit));row.append(cell);}
+  return row;
+}
+// What a pick changed, shown on the reward screen itself before the road goes on: the picked card stays lit, the hero's
+// panel takes the new numbers, and each number, health bar or skill square that changed lights up with what it gained.
+// The turn is already saved by now; a tap moves on at once.
+async function showGain(before,after,id){
+  const player=$('#player-status'),kept=state;
+  const card=id&&[...document.querySelectorAll('#action-panel .reward-option')].find(c=>c.dataset.reward===id);
+  if(card){card.classList.add('gained');card.closest('.reward-options').classList.add('has-gain');}
+  state={...after,scene:'reward'};renderStatus();state=kept;player.dataset.still=String(settings.reducedMotion);if(card)card.dataset.still=player.dataset.still;
+  const mark=(el,text)=>{if(!el)return;el.classList.add('gain');if(text)el.append(h('em','gain-tag',text));};
+  const was=heroStats(before);heroStats(after).forEach(([,sym,value],i)=>{const d=value-was[i][2];if(d)mark(player.querySelector('.ds-stat[data-stat="'+sym+'"]'),(d>0?'+':'')+d);});
+  const life=after.player.maxHp-before.player.maxHp;if(life)mark(player.querySelector('.health-line'),(life>0?'+':'')+life);
+  if(sandMax(after)!==sandMax(before))mark(player.querySelector('.sand-chip'));
+  const cells=player.querySelectorAll('.slot-cell'),primary=primarySkill(after),order=[primary,'guard',...Object.keys(after.build.actives).filter(k=>k!==primary)];
+  order.forEach((k,i)=>{const a=k==='guard'?guardOf(after).name:after.build.actives[k],b=k==='guard'?guardOf(before).name:before.build.actives[k];if(JSON.stringify(a)!==JSON.stringify(b)||(k===primary&&k!==primarySkill(before)))mark(cells[i]?.querySelector('.slot'),k!=='guard'&&b===undefined?'새 기술':'강화');});
+  await new Promise(done=>{const end=()=>{clearTimeout(t);removeEventListener('pointerdown',end,true);done();},t=setTimeout(end,settings.fast?450:900);addEventListener('pointerdown',end,true);});
 }
 // Raised corpses show as a strip of small cards above the hero's status: the creature they were,
 // health, attack, the move they will use next when commanded, and the trait they kept.
@@ -1291,6 +1314,7 @@ async function act(action){
       const way=result.events.find(e=>e.type==='routeWay')?.way;
       if(journeyMode&&way){document.body.dataset.routeFx=way;void sound.effect({burn:'sfx-fire',shield:'guard',cut:'blade-hit',wade:'player-hit',creep:'habit-fail',cross:'choice'}[way]||'choice');await sleep(settings.reducedMotion?160:980);delete document.body.dataset.routeFx;}
       else if(journeyMode&&['choose','continue'].includes(action.type))await sleep(130);
+      else if(journeyMode&&previous.growth===1&&['take','startShard','restReward'].includes(action.type)&&!demoMode)await showGain(previous,result.state,action.type==='take'?previous.reward?.offers[action.index]:action.type==='startShard'?startShardOffers(previous)[action.index]:null);
     }
     if(previous.battle)lastEnemyId=previous.battle.enemyId;
     state=result.state;
@@ -1433,7 +1457,7 @@ $('#settings-open').onclick=()=>{
       if(busy)return;busy=true;await Promise.race([cloudFlush(),new Promise(done=>setTimeout(done,2500))]);await account.signOut().catch(()=>{});signIn.user=null;useAccountProgress(null);openOwnRights();showRun(null);busy=false;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
       if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제? 여정·보석·구매 기록 모두 삭제';remove.classList.add('danger');return;}
-      try{clearTimeout(cloudTimer);cloudWaiting=null;await cloud.deleteAccount();{const uid=signIn.user?.uid,own=readRun(localStorage,uid),device=readRun(localStorage);if(own&&device&&sameJourney(own.run,device.run))removeRun(localStorage,null);for(const k of ['','.before-cloud','.unreadable'])localStorage.removeItem(runKey(uid)+k);dropProgress(localStorage,uid);for(const base of [PROFILE_KEY,FALL_KEY])localStorage.removeItem(base+':'+uid);}useAccountProgress(null);await account.signOut().catch(()=>{});signIn.user=null;openOwnRights();state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
+      try{clearTimeout(cloudTimer);cloudWaiting=null;await cloud.deleteAccount();{const uid=signIn.user?.uid,own=readRun(localStorage,uid),device=readRun(localStorage);if(own&&device&&sameJourney(own.run,device.run))removeRun(localStorage,null);for(const k of ['','.before-cloud','.unreadable'])localStorage.removeItem(runKey(uid)+k);dropProgress(localStorage,uid);for(const base of [PROFILE_KEY,FALL_KEY,...CLEAR_RECORDS])localStorage.removeItem(base+':'+uid);}useAccountProgress(null);await account.signOut().catch(()=>{});signIn.user=null;openOwnRights();state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
       catch{remove.textContent='삭제 실패 · 연결 확인 후 다시';}
     });remove.id='delete-account';
   }

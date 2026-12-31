@@ -19,10 +19,18 @@ const CLEAR_KEY='tcw.clears.v1',ACH_KEY='tcw.achievements.v1',PART_TWO_KEY='tcw.
 // Endings the signed-in account holds on the server (src/progress.js); empty when signed out.
 let accountProgress=emptyProgress();
 export function useAccountProgress(progress){accountProgress=progress||emptyProgress();}
+// 2026-12-31 (민건님 15:39): an ending reached while signed in is written under that account's name and opens levels for
+// that account alone. The older nameless records stay as they are and still open levels on this device: whose they are
+// cannot be told, so they are never moved, renamed or erased. Signed out (and on the web) the nameless record is used.
+let recordOwner=()=>null;
+const ownRecord=base=>recordOwner()?base+':'+recordOwner():base;
+export const CLEAR_RECORDS=[CLEAR_KEY,ACH_KEY,PART_TWO_KEY];
+const readJson=(key,empty)=>{try{return JSON.parse(localStorage.getItem(key)||empty);}catch{return JSON.parse(empty);}};
+const anyAt=(key,level)=>Object.entries(readJson(key,'{}')||{}).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);
 // Part 2 (the road back to the tower) opens once any talent has cleared 종말 (the last level).
 export function partTwoOpen(){return clearedAt(PART_ONE_TOP,1);}
 // Any talent's ending at this difficulty, in this story.
-function clearedAt(level,story=1){if(reached(accountProgress,level,story))return true;try{const all=JSON.parse(localStorage.getItem(story===2?PART_TWO_KEY:CLEAR_KEY)||'{}');return Object.entries(all).some(([k,v])=>Number(k.split(':')[1])===level&&(v?.count||0)>0);}catch{return false;}}
+function clearedAt(level,story=1){if(reached(accountProgress,level,story))return true;const base=story===2?PART_TWO_KEY:CLEAR_KEY;return anyAt(base,level)||Boolean(recordOwner())&&anyAt(ownRecord(base),level);}
 // 2026-12-15 (user): 쉬움~어려움 are open from the start; 악몽 and 종말 open one by one, each after
 // the level below it is cleared. The second story has only 종말 and 극악; 극악 after its 종말.
 export function levelsFor(story){
@@ -30,27 +38,32 @@ export function levelsFor(story){
   return Array.from({length:PART_ONE_TOP},(_,i)=>i+1).map(n=>({n,open:n<=3||clearedAt(n-1,1)}));
 }
 function recordPartTwo(state){
-  try{const all=JSON.parse(localStorage.getItem(PART_TWO_KEY)||'{}'),key=state.talent+':'+state.difficulty,entry=all[key]||{count:0,last:''};
-    if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(PART_TWO_KEY,JSON.stringify(all));}
+  const file=ownRecord(PART_TWO_KEY);
+  try{const all=JSON.parse(localStorage.getItem(file)||'{}'),key=state.talent+':'+state.difficulty,entry=all[key]||{count:0,last:''};
+    if(entry.last!==state.id){entry.count=nextCount(entry,accountProgress.clears2[key]);entry.last=state.id;all[key]=entry;localStorage.setItem(file,JSON.stringify(all));}
     return {count:Math.max(entry.count,accountProgress.clears2[key]||0),fresh:[]};}catch{return {count:1,fresh:[]};}
 }
+// The account may hold endings from another device: count on from there. A nameless record counts only itself, as before.
+const nextCount=(entry,known=0)=>(recordOwner()?Math.max(entry.count,known):entry.count)+1;
 function recordClear(state){
   if(partOf(state)===2)return recordPartTwo(state);
-  try{const all=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}'),key=state.talent+':'+state.difficulty;
+  const file=ownRecord(CLEAR_KEY),badges=ownRecord(ACH_KEY);
+  try{const all=JSON.parse(localStorage.getItem(file)||'{}'),key=state.talent+':'+state.difficulty;
     const entry=all[key]||{count:0,last:''};let fresh=[];
-    if(entry.last!==state.id){entry.count++;entry.last=state.id;all[key]=entry;localStorage.setItem(CLEAR_KEY,JSON.stringify(all));
-      const held=JSON.parse(localStorage.getItem(ACH_KEY)||'[]'),counts=Object.fromEntries(Object.entries(all).map(([k,v])=>[k,v.count||0]));
-      fresh=earned(counts).filter(id=>!held.includes(id));localStorage.setItem(ACH_KEY,JSON.stringify([...held,...fresh]));
+    if(entry.last!==state.id){entry.count=nextCount(entry,accountProgress.clears[key]);entry.last=state.id;all[key]=entry;localStorage.setItem(file,JSON.stringify(all));
+      const held=JSON.parse(localStorage.getItem(badges)||'[]'),counts=recordOwner()?{...accountProgress.clears}:{};for(const [k,v] of Object.entries(all))counts[k]=Math.max(counts[k]||0,v.count||0);
+      fresh=earned(counts).filter(id=>!held.includes(id));localStorage.setItem(badges,JSON.stringify([...held,...fresh]));
       // What the account already holds is not shown as new.
       fresh=fresh.filter(id=>!accountProgress.achievements.includes(id));
       try{sessionStorage.setItem('tcw.fresh-ach',JSON.stringify({id:state.id,fresh}));}catch{}}
     else{try{const kept=JSON.parse(sessionStorage.getItem('tcw.fresh-ach')||'null');if(kept?.id===state.id)fresh=kept.fresh;}catch{}}
     return {count:Math.max(entry.count,accountProgress.clears[key]||0),fresh};}catch{return {count:1,fresh:[]};}
 }
-export function heldAchievements(){let own=[];try{own=JSON.parse(localStorage.getItem(ACH_KEY)||'[]');}catch{}return [...new Set([...own,...accountProgress.achievements])];}
+export function heldAchievements(){return [...new Set([...readJson(ACH_KEY,'[]'),...(recordOwner()?readJson(ownRecord(ACH_KEY),'[]'):[]),...accountProgress.achievements])];}
 // 2026-12-29 (user: 봄은 장소가 아닌데): the road goes to a place. 로 after a vowel or ㄹ, else 으로.
 const toPlace=place=>{const c=place.charCodeAt(place.length-1)-0xAC00,jong=c>=0&&c<11172?c%28:0;return place+(jong===0||jong===8?'로':'으로');};
 export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
+  recordOwner=owner;
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
   let endPage=0;
   // Spellbooks at a season's end: pick one (raise or learn at its grade, or fuse an epic), or leave.
@@ -307,5 +320,5 @@ export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=
     const omens=(state.shards||[]).filter(key=>BATTLE_SHARDS[key]);
     chips('시간의 조각',omens.map(key=>[BATTLE_SHARDS[key].title,'','',BATTLE_SHARDS[key].title+'\n'+BATTLE_SHARDS[key].text]));
   }
-  return {menu,story,ending,bag,resetMenu,endingPage:()=>endPage};
+  return {menu,story,ending,bag,resetMenu,endingPage:()=>endPage,recordEnding:recordClear};
 }
