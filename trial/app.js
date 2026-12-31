@@ -159,21 +159,34 @@ async function claimEndingGems(runId){
 }
 let lastScore=null,lastRecap=null; // the run score and recap shown on the death screen
 const journeyViews=createJourneyViews({lastScore:()=>lastScore,lastRecap:()=>lastRecap,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{localStorage.removeItem(SPRING_SAVE_KEY);}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id==='guard'?guardArtId(state):id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
+// 2026-12-31 (독립 검수: 처음 열 때 재능 그림과 프롤로그 첫 장이 검게 비었다가 나중에 뜸): nothing asked for these pictures until
+// their own screen opened. Now the faces are fetched once the title is ready and the prologue once the faces are in, and
+// a picture still on its way says so instead of leaving a dark hole.
+const warmed=new Map();
+function warm(url){if(!url)return Promise.resolve();if(!warmed.has(url))warmed.set(url,new Promise(done=>{const img=new Image();img.onload=()=>done(img);img.onerror=()=>{warmed.delete(url);done(null);};img.src=url;}));return warmed.get(url);}
+let menuArt=null;
+function warmMenuArt(){return menuArt??=(async()=>{await Promise.all(['mage','spellblade','guardian','necromancer','alchemist'].map(id=>warm(B_MANIFEST[heroKey(id)])));for(const name of PROLOGUE_ART)await warm(B_MANIFEST[illustrationKey(name)]);})();}
+function artPending(img){
+  const stage=$('#battle-painting');let note=stage.querySelector('.art-loading');
+  if(!note){note=h('span','art-loading','그림 불러오는 중…');note.setAttribute('role','status');stage.append(note);}
+  const pending=Boolean(img)&&!(img.complete&&img.naturalWidth);note.hidden=!pending;note.dataset.for=pending?img.src:'';
+  if(pending){const src=img.src,clear=()=>{if(note.dataset.for===src)note.hidden=true;};img.addEventListener('load',clear,{once:true});img.addEventListener('error',clear,{once:true});}
+}
 // The title logo sits over the painting; the old overlay prologue is replaced by typed pages in the menu.
 function showPrologue(step,page=0){
   document.body.dataset.menuStep=step||'';const logo=$('#title-logo');if(logo)logo.hidden=step!=='title';
   // Prologue pages each bring their own painting, crossfading over the last with a slow drift.
   const layer=$('#prologue-art');if(!layer)return;
   const name=step==='prologue'?PROLOGUE_ART[page]:null,url=name?B_MANIFEST[illustrationKey(name)]:'';
-  if(!url){if(!layer.hidden){layer.classList.add('leaving');setTimeout(()=>{if(layer.classList.contains('leaving')){layer.hidden=true;layer.classList.remove('leaving');layer.dataset.art='';}},settings.reducedMotion?0:600);}return;}
+  if(!url){if(step!=='talent')artPending(null);if(!layer.hidden){layer.classList.add('leaving');setTimeout(()=>{if(layer.classList.contains('leaving')){layer.hidden=true;layer.classList.remove('leaving');layer.dataset.art='';}},settings.reducedMotion?0:600);}return;}
   layer.classList.remove('leaving');layer.hidden=false;layer.dataset.tone=PROLOGUE_TONE[page]||'';
   if(layer.dataset.art===name)return;layer.dataset.art=name;
   const [a,b]=layer.querySelectorAll('img'),front=a.classList.contains('on')?b:a,back=front===a?b:a;
   // Wide paintings are shown whole over a blurred copy of themselves; tall ones fill the screen.
-  front.onload=()=>{layer.dataset.shape=front.naturalWidth>front.naturalHeight?'wide':'tall';layer.style.setProperty('--art','url("'+url+'")');layer.style.setProperty('--focus',PROLOGUE_FOCUS[name]||'50%');front.classList.remove('on');void front.offsetWidth;front.classList.add('on');back.classList.remove('on');};
-  front.src=url;if(front.complete&&front.naturalWidth)front.onload();
+  front.onload=()=>{layer.dataset.ready='true';layer.dataset.shape=front.naturalWidth>front.naturalHeight?'wide':'tall';layer.style.setProperty('--art','url("'+url+'")');layer.style.setProperty('--focus',PROLOGUE_FOCUS[name]||'50%');front.classList.remove('on');void front.offsetWidth;front.classList.add('on');back.classList.remove('on');};
+  front.src=url;if(front.complete&&front.naturalWidth)front.onload();artPending(front);
 }
-function showHero(id,locked=false){const img=$('#talent-hero');if(!img)return;img.hidden=!id;img.classList.toggle('locked',Boolean(id)&&locked);if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}}
+function showHero(id,locked=false){const img=$('#talent-hero');if(!img)return;img.hidden=!id;img.classList.toggle('locked',Boolean(id)&&locked);if(id&&img.dataset.talent!==id){img.src=B_MANIFEST[heroKey(id)]||'';img.dataset.talent=id;img.classList.remove('hero-enter');void img.offsetWidth;img.classList.add('hero-enter');}if(id){artPending(img);void warmMenuArt();}}
 
 function button(label,cls,run){const node=h('button',cls,label);node.type='button';node.onclick=run;return node;}
 function showBossInfo(){
@@ -1379,7 +1392,7 @@ document.addEventListener('keydown',event=>{
   if(keys[event.key]&&!actionAvailability(state,keys[event.key])){event.preventDefault();void act({type:'battle',id:keys[event.key]});}
 });
 try{
-  render();await renderer.ready;paintingReady=true;$('#render-host').classList.add('ready');busy=false;render();
+  render();await renderer.ready;paintingReady=true;$('#render-host').classList.add('ready');busy=false;render();if(journeyMode&&!demoMode&&!state)void warmMenuArt();
   // First user gesture unlocks audio. Preload after unlocking to keep later cues immediate.
   const prime=async()=>{document.removeEventListener('pointerdown',prime);document.removeEventListener('keydown',prime);await sound.unlock();for(const name of ['cast','blade-cast','blade-hit','enemy-hit','player-hit','guard','focus','heal','reward'])void sound.buffer(name,'effect').catch(()=>{});};
   document.addEventListener('pointerdown',prime,{once:true});document.addEventListener('keydown',prime,{once:true});

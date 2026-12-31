@@ -302,3 +302,11 @@ body[data-mode="journey"][data-scene="death"] .commands{overflow-y:auto!importan
 .death-view .run-score{margin:0 0 6px!important}
 .death-view .run-recap{margin:2px auto 6px!important}
 .death-view .death-retry{position:sticky;bottom:8px;z-index:2;margin:6px 0 8px!important}
+/* 2026-12-31: a menu picture still on its way. The prologue keeps the title painting behind its words until its first
+   page has arrived; faces hold their place with a slow light. */
+.art-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:7px 14px;border-radius:999px;background:#0b151cb8;border:1px solid #c9a65a66;color:#efe0b8;font-size:13px;white-space:nowrap;pointer-events:none}
+.art-loading[hidden]{display:none}
+.prologue-art:not([data-ready]){background:transparent}
+.talent-card img[data-loading]{background:linear-gradient(100deg,#24302b 35%,#3a463d 50%,#24302b 65%) 0/300% 100%;animation:art-wait 1.6s linear infinite}
+@keyframes art-wait{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.talent-card img[data-loading]{animation:none}}

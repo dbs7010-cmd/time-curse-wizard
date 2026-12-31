@@ -124,7 +124,7 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
       for(const id of TALENT_ORDER){
         const pick=button('','talent-card',()=>{talent=id;rerender();});pick.dataset.talent=id;pick.setAttribute('role','radio');pick.setAttribute('aria-checked',String(id===talent));
         pick.setAttribute('aria-label',TALENTS[id].name+(isFree(id)?'':' · 잠김'));pick.disabled=isBusy();
-        const face=h('img');face.src=heroArt(id);face.alt='';face.decoding='async';
+        const face=h('img');face.src=heroArt(id);face.alt='';face.decoding='async';if(!(face.complete&&face.naturalWidth)){face.dataset.loading='true';face.onload=face.onerror=()=>delete face.dataset.loading;}
         pick.append(face,h('span','talent-card-name',TALENTS[id].name));
         if(!isFree(id)){const lock=icon('lock');lock.classList.add('talent-lock');pick.append(lock);}
         row.append(pick);
