@@ -1,7 +1,8 @@
 // The real server/functions/index.js on an in-memory store. Nothing here reaches Firebase or any network:
 // every outside package is replaced before the module loads.
 import { register } from 'node:module';
-const metrics=new URL('../../src/metrics.js',import.meta.url).href;
+// The deploy copies these four from src/ (firebase.json predeploy); a fresh checkout has no copies, so read src/ itself.
+const SHARED=Object.fromEntries(['catalog','achievements','score','metrics'].map(n=>['./'+n+'.js',new URL('../../src/'+n+'.js',import.meta.url).href]));
 const FAKE={
   'firebase-functions/v2/https':'export const onRequest=(o,f)=>f;',
   'firebase-functions/v2/scheduler':'export const onSchedule=(o,f)=>f;',
@@ -12,9 +13,9 @@ const FAKE={
   'googleapis':'export const google={};',
   '@apple/app-store-server-library':'export class AppStoreServerAPIClient{}export class SignedDataVerifier{}export const Environment={};',
 };
-register('data:text/javascript,'+encodeURIComponent(`const F=${JSON.stringify(FAKE)};export async function resolve(s,c,n){
+register('data:text/javascript,'+encodeURIComponent(`const F=${JSON.stringify(FAKE)},S=${JSON.stringify(SHARED)};export async function resolve(s,c,n){
   if(Object.hasOwn(F,s))return {url:'data:text/javascript,'+encodeURIComponent(F[s]),shortCircuit:true};
-  if(s==='./metrics.js'&&c.parentURL?.includes('/server/functions/'))return {url:${JSON.stringify(metrics)},shortCircuit:true};return n(s,c);}`));
+  if(Object.hasOwn(S,s)&&c.parentURL?.includes('/server/functions/'))return {url:S[s],shortCircuit:true};return n(s,c);}`));
 export const data=new Map();
 const path=(c,id)=>c+'/'+id,copy=v=>structuredClone(v);
 const doc=(c,id)=>{const key=path(c,id),snap=()=>({id,ref,exists:data.has(key),data:()=>data.has(key)?copy(data.get(key)):undefined}),ref={id,get:async()=>snap(),
