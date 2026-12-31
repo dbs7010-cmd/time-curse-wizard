@@ -293,3 +293,12 @@ body[data-growth="true"] .ds-reward .reward-options[data-count="4"] .reward-opti
 body[data-growth="true"] .reward-options .reward-option.ds-card .combo-mark.ds-ready{order:9;margin-top:auto!important;max-width:100%;box-sizing:border-box;white-space:normal;word-break:keep-all;color:var(--ds-gold2)!important;box-shadow:0 0 0 1.5px var(--ds-gold2)}
 /* a two-line battle line grows upward, so its last words stay above the frame's edge */
 body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line,body[data-mode="journey"][data-scene="battle"] #turn-log .prose-line:last-child{top:auto!important;bottom:calc(100dvh - 50px - var(--frame))!important;height:auto!important;min-height:30px;padding-bottom:4px!important}
+/* 2026-12-31: a long account of the fall pushed 다시 걷는다 off the screen (390×844, second story). Tighter lines, and the
+   button stays at the foot while the account scrolls behind it on a short phone. */
+body[data-mode="journey"][data-scene="death"] .commands{overflow-y:auto!important;touch-action:pan-y;padding-top:6px!important;padding-bottom:0!important}
+.death-view{padding:8px 8px 0!important}
+.death-view .death-line{margin:0 0 6px!important}
+.death-view .death-title{margin:8px 0 8px!important}
+.death-view .run-score{margin:0 0 6px!important}
+.death-view .run-recap{margin:2px auto 6px!important}
+.death-view .death-retry{position:sticky;bottom:8px;z-index:2;margin:6px 0 8px!important}
