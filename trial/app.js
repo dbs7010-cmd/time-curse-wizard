@@ -1130,7 +1130,7 @@ function renderFallen(panel){
       row.append(ad,gem);
     }
   }
-  const quit=button(left?'여정을 내려놓기':'첫 번째 봄으로','text-button',()=>act({type:'giveUp'}));quit.id='give-up';row.append(quit);
+  const quit=button(left?'여정을 내려놓기':partOf(state)===2?'되짚는 겨울로':'첫 번째 봄으로','text-button',()=>act({type:'giveUp'}));quit.id='give-up';row.append(quit);
   for(const b of row.querySelectorAll('button'))b.disabled=busy;
   box.append(row);if(notice)box.append(h('p','fallen-note',notice));
   // 2026-12-16 (user: 쓰러졌다 창은 화면이 어두워지는 페이드 뒤에): a veil darkens the whole screen first,
@@ -1249,7 +1249,7 @@ async function restart(){
   busy=true;notice='';render();
   try{
     const next=journeyMode?step(state,{type:'restart',seed:freshSeed()}).state:createTrial();
-    if(journeyMode)await renderer.prepare(portraitEpisode(next.talent,0));
+    if(journeyMode)await renderer.prepare(portraitEpisode(next.talent,next.stage));
     renderer.clear();state=next;metrics.track({name:'run_start',talent:next.talent,difficulty:next.difficulty,part:next.part===2?2:1});menu=false;selected=null;replacement='';history=[];lastEnemyHp=154;lastEnemyId='spring';persist();void sound.effect('rewind');if(!journeyMode)void sound.change('boss');
   }catch(error){notice=error.message;}
   finally{busy=false;render();}
