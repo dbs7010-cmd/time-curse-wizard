@@ -4,6 +4,7 @@
 // every right (gems, talents, pass) comes back from the server after it checked the receipt.
 import { NATIVE_CONFIG } from './native-config.js';
 import { PRODUCTS, TALENT_PRODUCTS } from './catalog.js';
+import { tokenOwner } from './run-slot.js';
 
 const cap=globalThis.Capacitor;
 export const isNative=Boolean(cap?.isNativePlatform?.());
@@ -21,18 +22,20 @@ export const account={
 };
 
 // ---- Server (Firebase Cloud Functions, see server/functions) ----
-async function api(path,body={}){
+// owner: the account this call is for. If someone else has signed in meanwhile, nothing is sent.
+async function api(path,body={},owner=null){
   if(!NATIVE_CONFIG.apiBase)throw new Error('server-not-configured');
   const token=await account.token();if(!token)throw new Error('not-signed-in');
+  if(owner&&(tokenOwner(token)||(await account.current())?.uid)!==owner)throw new Error('account-changed');
   const response=await fetch(NATIVE_CONFIG.apiBase.replace(/\/$/,'')+'/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({...body,platform})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||('server-'+response.status));
   return data;
 }
 export const cloud={
-  profile:()=>api('profile'),
-  loadRun:()=>api('loadRun'),
-  saveRun:(run,savedAt)=>api('saveRun',{run,savedAt}),
+  profile:owner=>api('profile',{},owner),
+  loadRun:owner=>api('loadRun',{},owner),
+  saveRun:(run,savedAt,owner)=>api('saveRun',{run,savedAt},owner),
   leaderboard:()=>api('leaderboard'),
   deleteAccount:()=>api('deleteAccount'),
   metric:events=>api('metric',{events}),

@@ -118,11 +118,13 @@ export function createJourneyViews({lastScore=()=>null,lastRecap=()=>null,h,icon
         if(signIn.message())view.append(h('p','menu-save',signIn.message()));
         panel.append(view);return;
       }
+      if(signIn?.pending?.()){view.append(h('p','menu-save','저장을 확인하는 중…'));panel.append(view);return;}
       if(state){
         const continued=button('이어 걷기','primary',resume);continued.id='resume-journey';continued.disabled=isBusy();
         view.append(continued,h('p','menu-save',TALENTS[state.talent].name+' · '+(DIFFICULTIES[state.difficulty]?.name||'보통')+' · '+(state.scene==='chapter'?SEASONS[chapter(state).season].book:state.scene==='death'?'첫 번째 봄으로 회귀':currentNode(state).location)));
       }
       const fresh=button(isBusy()?'숲을 준비하는 중…':'새로운 여정',state?'secondary-button':'primary',()=>{step='talent';rerender();});fresh.id='new-journey';fresh.disabled=isBusy();view.append(fresh);
+      if(signIn?.unconfirmed?.())view.append(h('p','menu-save','이전 저장은 그대로 보관 중 · 연결되면 확인'));
     }else if(step==='talent'){
       const data=TALENTS[talent],free=isFree(talent);
       view.append(h('span','eyebrow',data.tag),h('h2','talent-name',data.name),h('p','talent-summary',data.summary),(()=>{const row=h('p','talent-stats');for(const [k,l,v] of [['sword','공격',data.atk],['shield','방어',data.def],['spark','치명',data.crit+'%'],['wind','회피',data.evade+'%']]){const c=h('span','tstat');c.dataset.stat=k;c.append(h('i','tdot'),h('b','',String(v)),h('small','',l));row.append(c);}return row;})());

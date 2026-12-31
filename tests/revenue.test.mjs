@@ -90,7 +90,7 @@ test('the pricing document matches the catalog the code sells',()=>{
 
 test('a newer cloud journey replaces the phone save only after the phone copy is kept aside',()=>{
   const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');
-  const keep=app.indexOf("localStorage.setItem(SPRING_SAVE_KEY+'.before-cloud',mine)"),take=app.indexOf('localStorage.setItem(SPRING_SAVE_KEY,saved.run)');
+  const keep=app.indexOf("keepCopy(localStorage,uid,'before-cloud')"),take=app.indexOf('writeRun(localStorage,uid,best.run');
   assert.ok(keep>0&&take>keep,'the local copy is written aside before the cloud copy replaces it');
 });
 
