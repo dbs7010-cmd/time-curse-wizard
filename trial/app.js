@@ -1,5 +1,5 @@
 import { COMBOS, hasCombo as comboOn, comboOnTake, comboStep, slotCombos } from '../src/combos.js';
-import { refreshOdds,TELL_RULES,comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
+import { itemGain,refreshOdds,TELL_RULES,comboActions, comboReady, partOf, phaseAt, revivesLeft, REVIVE } from '../src/engine.js';
 import { step, intent, primarySkill, knownSpells, actionAvailability, enemyStats, currentNode, chapter, STORY_REWARDS, shopPrice, startShardOffers } from '../src/engine.js';
 import { buildOverview, buildHint, activeSynergies, EQUIPMENT, equipmentPool, BATTLE_SHARDS } from '../src/builds.js';
 import { guardAfter, ROTATION, ULTIMATE, roleTag, rotates, UNLOCKS, opensFrom, stanceOf, SKILLS, TALENTS, PATHS, passiveBrief, rewardInfo, skillReadiness, skillSummary, skillLevel, skillRole, ROLE_NAMES, focusBoost, potionHeal, GRADES, gradeOf, gradeName, legendOf, legendOptions, legendName, guardOf, talentOf, corpseLimit, sandCost, guardDef, basicPool, guardPool } from '../src/skills.js';
@@ -23,7 +23,7 @@ import { isNative, platform, account, cloud, nativeServices } from '../src/nativ
 import { recordScore, localScores } from './scores.js';
 import { runRecap } from '../src/recap.js';
 import { enemyStatuses, heroStatuses } from '../src/statuses.js';
-import { stackName, attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill } from '../src/combat-skills.js';
+import { stackName, attackOf, defenseOf, atkScale, LEVEL_STEP, BASIC_STEP, basicLink, resolveSkill, skillPreview } from '../src/combat-skills.js';
 import { createRenderer } from './scene.js';
 import { createPortraitRenderer } from './portrait-scene.js';
 import { fateInfo, statLine, itemStats, fateRefreshesLeft } from '../src/fate.js';
@@ -534,6 +534,7 @@ function skillTip(id){
   // 2026-12-11: the number shown is the one the fight uses (skill × 공격/12, level step, basic link).
   const level=skillLevel(state,id)||1,start=id===talentOf(state).start,hits=data.hits||1;
   let hit=data.base>0?Math.round(data.base*atkScale(state)*(1+(level-1)*(start?BASIC_STEP:LEVEL_STEP))*basicLink(state,id)):0,whole=false;
+  if(state.growth===1&&!state.battle&&data.base>0){const p=skillPreview(state,id,level).hits;hit=p.every(n=>n===p[0])?p[0]:p.reduce((a,b)=>a+b,0);whole=!p.every(n=>n===p[0]);}
   // In a fight, run the skill on a copy (no crit) so the tip matches what it will do right now.
   if(state.battle&&data.base>0){try{const copy=structuredClone(state);let total=0;resolveSkill(copy,id,{random:()=>.5,hurtEnemy:a=>{total+=a;return a;},heal:()=>0,events:[],lines:[]});if(total>0){hit=Math.round(total*(state.battle.opening>0?TELL_RULES.opening:1));whole=true;}}catch{}}
   return [gradeName(state,id),hit?'피해 '+hit+(hits>1&&!whole?'×'+hits:''):'',...parts.filter(x=>/^회복|^보호막|^대기/.test(x)),data.description].filter(Boolean).join(' · ');
@@ -758,7 +759,7 @@ function renderConclusion(panel){
         // 2026-12-30 23:35 (엉성이님 "합성 되는 것도 잘 찾아봐야 해"): a trait card whose fusion partner is already owned wears the
         // partner's small picture and both levels after taking it ('합성 · 메아리 7/7 + 3/7'), so the pair is seen when picking.
         if(G&&EQUIPMENT[id]){const t=EQUIPMENT[id].passive,pr=pairsOf(state,t).filter(p=>!p.on&&(state.build.passives[p.partner]||0)>0).sort((x,y)=>(state.build.passives[y.partner]||0)-(state.build.passives[x.partner]||0))[0];
-          if(pr){const after=Math.min(PAIR_LEVEL,data.next||1),mine=state.build.passives[pr.partner]||0,m=h('span','ds-pair'+(after>=PAIR_LEVEL&&mine>=PAIR_LEVEL?' ready':''));m.append(dsTile(skillIconUrl(ABILITY_ITEM_ART[pr.partner]||'gear:'+pr.partner)||skillIconUrl(pr.partner),SKILLS[pr.partner]?.icon,'ds-mini'),h('span','',pr.name));choice.append(m);choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n합성 · '+pr.name+' ('+SKILLS[t].name+' '+after+'/'+PAIR_LEVEL+' + '+(SKILLS[pr.partner]?.name||'')+' '+mine+'/'+PAIR_LEVEL+')\n'+pr.text;}}
+          if(pr){const after=Math.min(PAIR_LEVEL,data.next||1),mine=state.build.passives[pr.partner]||0,m=h('span','ds-pair'+(after>=PAIR_LEVEL&&mine>=PAIR_LEVEL?' ready':''));m.append(dsTile(skillIconUrl(ABILITY_ITEM_ART[pr.partner]||'gear:'+pr.partner)||skillIconUrl(pr.partner),SKILLS[pr.partner]?.icon,'ds-mini'),h('span','',pr.name));const how=h('span','ds-pairing');how.append(m,h('small','ds-pair-how',SKILLS[t].name+'·'+(SKILLS[pr.partner]?.name||'')+' Lv'+PAIR_LEVEL),h('small','ds-pair-fx',pr.short||pr.text));choice.append(how);choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n합성 · '+pr.name+' ('+SKILLS[t].name+' '+after+'/'+PAIR_LEVEL+' + '+(SKILLS[pr.partner]?.name||'')+' '+mine+'/'+PAIR_LEVEL+')\n'+pr.text+'\n둘 다 Lv'+PAIR_LEVEL+'이면 다음 전투 보상에 합성 카드가 나온다';}}
         const c=data.skill&&(G?SKILLS[data.skill]?.type==='passive':true)&&comboOnTake(state,data.skill,gainN);if(c){choice.classList.add('combo-ready');if(!G||!choice.querySelector('.ds-pair'))choice.append(h('span','combo-mark'+(G?' ds-ready':''),G?'합성 '+c.name:(c.slot==='action'?'새 버튼 · ':slotName(c.slot)+' → ')+c.name));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+c.name+': '+c.text;}
         else if(!G){const st=data.skill&&comboStep(state,data.skill,gainN);if(st){choice.append(h('span','combo-mark combo-step',word+' · '+st.name+' '+st.have+'/'+st.need));choice.dataset.tipText=(choice.dataset.tipText||data.title||'')+'\n'+word+' · '+st.name+': '+st.text;}}}
       if(state.growth!==1&&data.skill&&!state.build.actives[data.skill]&&!state.build.passives[data.skill]){if(UNLOCKS[data.skill])choice.append(h('span','link-mark from','이어짐'));else if(opensFrom(state,data.skill).length)choice.append(h('span','link-mark','연결'));}
@@ -783,10 +784,15 @@ function renderConclusion(panel){
       // 2026-12-30 (ROOT 19:17 시안 통합): every growth card has the same parts in the same places: what it is, one square
       // picture, the name, the numbers as icon chips (an item's stats), then the level it moves.
       if(state.growth===1){choice.classList.add('ds-card');const cat=growthCategory(state,id,data);if(cat){top=cat;choice.dataset.cat=cat;}
-        if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;const box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(itemStats(EQUIPMENT[id])))box.append(statChip(k,n));copy.append(box,h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(sold?data.level||state.build.passives[EQUIPMENT[id].passive]||1:(data.level||0)+'→'+data.next)));}
+        if(EQUIPMENT[id]){copy.querySelector('strong').textContent=EQUIPMENT[id].title;
+          // 2026-12-31: the chips are what the item really adds, its trait's levels included; a stat fed by both says its two parts.
+          const passive=EQUIPMENT[id].passive,gain=sold?{total:{}}:itemGain(state,id),box=h('span','ds-stats ds-row');for(const [k,n] of Object.entries(gain.total))box.append(statChip(k,n));
+          if(box.childElementCount)copy.append(box);else copy.append(h('small','ds-parts',passiveBrief(passive,sold?state.build.passives[passive]||1:data.next)));
+          const both=Object.keys(gain.total).find(k=>gain.item[k]&&gain.trait[k]);if(both)copy.append(h('small','ds-parts','기본 '+gain.item[both]+'+특성 '+gain.trait[both]));
+          copy.append(h('small','ds-lv',SKILLS[EQUIPMENT[id].passive].name+' Lv'+(sold?data.level||state.build.passives[EQUIPMENT[id].passive]||1:(data.level||0)+'→'+data.next)));}
         else{const lines=growthLines(state,id,data);if(lines.length){const box=h('span','card-lines');for(const l of lines)for(const part of l.split(' · '))box.append(h('small','card-line',part));copy.append(box);}}}
       const art=state.growth===1?skillArt(rewardArtId(id,data),icon(data.icon),'reward-art ds-tile'):gain&&isAbility(data.skill)?abilityEmblem(data.skill,'reward-art',gain):skillArt(rewardArtId(id,data),icon(data.icon),'reward-art');
-      choice.append(h('small','reward-rarity',top),art,copy);{const pr=choice.querySelector(':scope > .ds-pair');if(pr)choice.append(pr);}offers.append(choice);
+      choice.append(h('small','reward-rarity',top),art,copy);{const pr=choice.querySelector(':scope > .ds-pairing');if(pr)choice.append(pr);}offers.append(choice);
     });
     // 2026-12-28 ("A 양피지" 정리): when every card carries the same tag (장비 · 장비 · 장비), the tag says nothing; drop it.
     {const tags=[...offers.querySelectorAll('.reward-rarity')];if(state.growth!==1&&tags.length>1&&new Set(tags.map(t=>t.textContent)).size===1&&['장비','능력','특성','새 기술'].includes(tags[0].textContent))for(const t of tags)t.remove();}
@@ -988,11 +994,16 @@ function skillBit(id){
     d.commandDevices&&'장치 공격',d.device&&'장치 +'+d.device,d.charge&&'충전 +'+d.charge,d.chargeDamage&&'충전만큼 강해짐',d.thornDamage&&'가시 모두 소모',d.thornGain&&'가시 +'+d.thornGain,d.shieldSpend&&'보호막 모두 소모',d.shield&&'보호막 '+d.shield,d.stack&&stack+' +'+d.stack];
   return bits.find(b=>b&&!String(b).startsWith('보호막 '))||'';
 }
+// A skill's own numbers at a level, as the fight works them out (skillPreview).
+function skillNumbers(run,id,level){
+  const {hits,heal,shield}=skillPreview(run,id,level),same=hits.every(n=>n===hits[0]),total=hits.reduce((a,b)=>a+b,0);
+  return [total&&'피해 '+(same?hits[0]+(hits.length>1?'×'+hits.length:''):total),heal&&'회복 '+heal,shield&&'보호막 '+shield,(total||heal||shield)&&id!==talentOf(run).start&&sandCost(id)&&'모래 '+sandCost(id)].filter(Boolean).slice(0,2).join(' · ');
+}
 function growthLines(run,id,data){
   if(data.type==='merge')return data.pair?[data.short||data.text]:[];
   if(EQUIPMENT[id]){const out=Object.entries(itemStats(EQUIPMENT[id])).map(([k,n])=>statLine(k,n));out.push(SKILLS[EQUIPMENT[id].passive].name+' Lv'+(data.level||0)+'→'+data.next);return out;}
   if(data.type==='stat'||data.type==='shard'||data.type==='corpse')return [data.brief||data.text||''].filter(Boolean);
-  if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [terseCopy(data.brief||data.text||'').replace('기본 피해','피해').split(' · ').filter(part=>part.length<=12).join(' · '),skillBit(data.skill),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}
+  if(data.skill&&SKILLS[data.skill]?.type==='active'){const lv=run.build.actives[data.skill]||0;return [skillNumbers(run,data.skill,data.next)||terseCopy(data.brief||data.text||'').replace('기본 피해','피해').split(' · ').filter(part=>part.length<=12).join(' · '),skillBit(data.skill),lv?'Lv'+lv+'→'+data.next:''].filter(Boolean);}
   // A trait or the basic guard says its short effect and the level it moves too, never its name alone.
   if(data.skill&&Number.isInteger(data.next)){const brief=terseCopy(data.brief||'');return [brief.length<=12?brief:'','Lv'+(data.level||0)+'→'+data.next].filter(Boolean);}
   return [];

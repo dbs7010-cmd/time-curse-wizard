@@ -75,6 +75,24 @@ function rollGrades(state){
 function pruneGrades(r){if(!r?.grades)return;for(const id of Object.keys(r.grades))if(!r.offers.includes(id))delete r.grades[id];if(!Object.keys(r.grades).length)delete r.grades;}
 function gradeRoll(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return (h>>>0)/4294967296;}
 export function rewardGrade(state,id){const g=state.reward&&state.reward.kind!=='shop'?state.reward.grades?.[id]:null;return [1,2,3].includes(g)?g:1;}
+// Taking an item: its trait goes up by the card's grade, and in a growth run a won item (not a bought one) adds its own stats too.
+const itemAdds=(state,id)=>state.growth===1&&state.reward?.kind!=='shop'?itemStats(EQUIPMENT[id]):{};
+function takeItem(state,id){
+  const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);
+  for(let n=1;n<grade&&(state.build.passives[passive]||0)<levelCap(state,passive);n++)learnSkill(state,passive);
+  state.inventory.push(id);addStats(state,itemAdds(state,id));
+}
+// 2026-12-31: what taking an item really changes, measured by taking it on a copy, so the card can never disagree with the
+// rules. total = item (its own stats) + trait (what the trait levels add).
+const shownStats=s=>({power:s.player.power||0,armor:s.player.armor||0,crit:(s.player.crit??BASE_CRIT)+5*passiveLevel(s,'precision'),evade:(s.player.evade??BASE_EVADE)+4*passiveLevel(s,'evasion'),maxHp:s.player.maxHp});
+export function itemGain(state,id){
+  const gap=(a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,b[k]-a[k]]).filter(([,n])=>n)),before=shownStats(state);
+  const taken=clone(state),worn=clone(state);
+  try{takeItem(taken,id);}catch{return {total:{},item:{},trait:{}};} // a shop card whose trait no longer fits (trait slots full)
+  addStats(worn,itemAdds(worn,id));
+  const total=gap(before,shownStats(taken)),item=gap(before,shownStats(worn));
+  return {total,item,trait:Object.fromEntries(Object.keys(total).map(k=>[k,total[k]-(item[k]||0)]).filter(([,n])=>n))};
+}
 function random(state) {
   let x = state.rng >>> 0;
   x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
@@ -1061,7 +1079,7 @@ export function step(previous, action) {
       if(action.type!=='take')throw new Error('상점 · 물건 고르기 또는 떠나기');
       const id=state.reward.offers[action.index];if(!id||state.reward.sold.includes(action.index))throw new Error('이미 팔림');
       const price=shopPrice(id);if(state.player.coins<price)throw new Error('은화 부족');
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');learnSkill(state,EQUIPMENT[id].passive);state.inventory.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');takeItem(state,id);}
       else if(rewardSkill(id)){if(!rewardInfo(state,id))throw new Error('지금 배울 수 없는 패시브');learnSkill(state,rewardSkill(id));}
       else{effect(state,REWARDS[id].effect);if(id!=='potion')state.perks.push(id);}
       state.player.coins-=price;state.reward.sold.push(action.index);
@@ -1081,7 +1099,7 @@ export function step(previous, action) {
       else{
       const reward=rewardInfo(state,id);if(!reward)throw new Error('없는 보상');
       const skill=rewardSkill(id);
-      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');const passive=EQUIPMENT[id].passive,grade=rewardGrade(state,id);learnSkill(state,passive);for(let n=1;n<grade&&(state.build.passives[passive]||0)<levelCap(state,passive);n++)learnSkill(state,passive);state.inventory.push(id);if(state.growth===1)addStats(state,itemStats(EQUIPMENT[id]));}else if(skill){learnSkill(state,skill,action.replace);if(state.basicPick===1&&SPELLS[skill]?.type!=='basic'){const grade=rewardGrade(state,id);for(let n=1;n<grade&&(state.build.actives[skill]||state.build.passives[skill]||0)<levelCap(state,skill);n++)learnSkill(state,skill);}const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
+      if(EQUIPMENT[id]){if(!equipmentPool(state).includes(id))throw new Error('지금 얻을 수 없는 장비');takeItem(state,id);}else if(skill){learnSkill(state,skill,action.replace);if(state.basicPick===1&&SPELLS[skill]?.type!=='basic'){const grade=rewardGrade(state,id);for(let n=1;n<grade&&(state.build.actives[skill]||state.build.passives[skill]||0)<levelCap(state,skill);n++)learnSkill(state,skill);}const form=rewardBranch(id);if(form)state.build.branch={...(state.build.branch||{}),[skill]:form};}else{effect(state,REWARDS[id].effect);state.perks.push(id);}
       if(['ember','cinder','well'].includes(id))events.push({type:'upgrade'});
       }
     }

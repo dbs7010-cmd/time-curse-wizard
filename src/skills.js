@@ -446,7 +446,7 @@ export function rewardInfo(state,id) {
   // 2026-12-30 (핵심 루프 v2 3단계): a graded skill card shows where it takes the skill (Lv.2 → 4 for a 레어).
   const grade=state.basicPick===1&&data.type!=='basic'&&state.reward&&state.reward.kind!=='shop'&&[1,2,3].includes(state.reward.grades?.[id])?state.reward.grades[id]:1,cap=levelCap(state,key),next=Math.min(cap,level+grade);
   if(state.basicPick===1&&level>=cap)return null;
-  return {...data,grade,next,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?(data.stat?'공용 특성':data.core?'고유 특성':(TALENTS[data.talent]?.name||'')+' 특성'):data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,next)+' · Lv.'+(level?level+' → '+next:String(next)),brief:data.type==='passive'?passiveBrief(key,traitPower(state,next)):skillSummary(state,key,level+1).split(' · ').slice(0,3).join(' · '),skill:key,level};
+  return {...data,grade,next,title:data.name,role:skillRole(key),foreign:data.talent!=='common'&&data.talent!==(state.talent||'mage')?TALENTS[data.talent].name:'',kind:data.type==='passive'?(data.stat?'공용 특성':data.core?'고유 특성':(TALENTS[data.talent]?.name||'')+' 특성'):data.type==='basic'?'기본 기술':'액티브',text:skillSummary(state,key,next)+' · Lv.'+(level?level+' → '+next:String(next)),brief:data.type==='passive'?passiveBrief(key,traitPower(state,next)):skillSummary(state,key,next).split(' · ').slice(0,3).join(' · '),skill:key,level};
 }
 export function skillSummary(state,id,rank=skillLevel(state,id)||1){
   const data=SKILLS[id];if(data.type==='passive')return data.description;

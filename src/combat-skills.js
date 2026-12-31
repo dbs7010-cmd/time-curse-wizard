@@ -1,5 +1,5 @@
 import { OMEN_RULES } from './content.js';
-import { tagPower,tagCrit,tagDevice,tagReagent } from './tags.js';
+import { applyTagStart,tagHeal,tagPower,tagCrit,tagDevice,tagReagent } from './tags.js';
 import { hasCombo } from './combos.js';
 import { fusionPower,fusionHeal,fusionWard,applyFusion } from './fusion.js';
 import { branchOf } from './branches.js';
@@ -332,6 +332,17 @@ export function resolveSkill(state,id,{random,hurtEnemy,heal,events,lines,enemyN
   {const f=applyFusion(state,id,{base:fuseBase,boost:fuseBoost,hurtEnemy,lines,gainShield,addBurn,addChill,addStack,corpseStrike,deviceVolley,chargeLimit});totalDamage+=f.total;if(f.skip)skip=true;}
   lines.push(totalDamage?data.name+josa(data.name,'이','가')+' '+enemyName+'에게 꽂혔다. '+totalDamage+' 피해.':data.name+josa(data.name,'을','를')+' 펼쳤다.');
   return {guard:Boolean(data.guard)||branch==='parry',skip:id==='gale'||skip,counter};
+}
+
+// 2026-12-31: a growth card's damage, heal and shield at a level, measured by using the skill once on a copy, as the first
+// move against a fresh enemy (no crit, no spread), so the card says what the fight does.
+export function skillPreview(state,id,level){
+  const s=structuredClone(state),data=SKILLS[id],hits=[];let healed=0;
+  if(data.type==='active'){try{while((s.build.actives[id]||0)<level)learnSkill(s,id);}catch{s.build.actives[id]=level;}} // a new skill can open its line
+  s.player.crit=-1e3;s.player.hp=s.player.maxHp;s.supplies.sand=99;
+  s.battle={enemyId:Object.keys(ENEMIES)[0],hp:1e6,maxHp:1e6,index:0,turn:1,shield:0,enemyShield:0,poison:0,burn:0,burnTurns:0,cooldowns:{},log:[]};normalizeCombat(s.battle,s.talent);applyTagStart(s);const ward=s.battle.shield; // as a fight opens: what the build's marks give at the start
+  resolveSkill(s,id,{random:()=>.5,hurtEnemy:n=>{hits.push(n);return n;},heal:n=>{healed+=Math.round(n*tagHeal(s));},events:[],lines:[]});
+  return {hits,heal:data.heal||id==='bloom'?healed:0,shield:data.shield||id==='frost'?s.battle.shield-ward:0};
 }
 
 // Taking a line's opening skill or its ability enters that line: its deeper skills start to appear.

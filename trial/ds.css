@@ -331,3 +331,30 @@ body[data-mode="journey"][data-scene="death"] .commands{overflow-y:auto!importan
 @keyframes gain-tag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .gained[data-still="true"],#player-status[data-still="true"] :is(.gain,.gain-tag){animation:none!important}
 @media (prefers-reduced-motion:reduce){.has-gain .gained,#player-status .gain,#player-status .gain-tag{animation:none!important}}
+/* 2026-12-31 (정보 정확성): an item's two parts, and what its fusion needs and does. */
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-parts{display:block;font-size:11.5px!important;line-height:13px;letter-spacing:-.4px;color:#c9bb98!important;text-align:center;white-space:normal;word-break:keep-all}
+body[data-growth="true"] .reward-option.ds-card>.ds-pairing{margin-top:auto!important;gap:1px!important}
+body[data-growth="true"] .reward-options:has(.ds-pairing) .reward-option.ds-card{gap:4px!important;padding-block:7px 6px!important}
+body[data-growth="true"] .reward-options:has(.ds-pairing) .reward-option.ds-card>span:not(.ds-tile):not(.ds-pairing){gap:3px!important}
+@media (max-height:700px){body[data-growth="true"] .reward-options .reward-option.ds-card .ds-pairing .ds-pair-fx{display:none}}
+body[data-growth="true"] .reward-option.ds-card .ds-pairing .ds-pair{margin-top:0!important;min-height:22px!important;padding-block:0!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-pairing small{display:block;font-size:11.5px!important;line-height:13px;letter-spacing:-.3px;text-align:center;white-space:normal;word-break:keep-all;color:#c9bb98!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .ds-pairing .ds-pair-fx{color:var(--ds-ink)!important}
+/* Where a fourth card shares the window the effect stays on the long press; on a short phone the condition does too. */
+body[data-growth="true"] :is(.shop-options,.reward-options[data-count="4"]) .reward-option.ds-card .ds-pairing .ds-pair-fx{display:none!important}
+body[data-growth="true"] .ds-stats.ds-row:has(.ds-chip+.ds-chip){flex-wrap:nowrap!important;gap:2px}
+body[data-growth="true"] .ds-stats.ds-row:has(.ds-chip+.ds-chip) .ds-chip{padding-inline:4px;gap:2px}
+@media (max-height:700px){
+body[data-growth="true"] :is(.shop-options,.reward-options[data-count="4"]) .reward-option.ds-card .ds-pairing small{display:none!important}
+body[data-growth="true"] .reward-options .reward-option.ds-card .card-lines{gap:0!important}
+}
+@media (max-height:780px){
+body[data-growth="true"] .reward-options[data-count="4"] .reward-option.ds-card .ds-pairing small{display:none!important}
+body[data-growth="true"] .ds-reward:has(.reward-options[data-count="4"]:not(.shop-options)) .reward-options{margin-block:6px!important}
+body[data-growth="true"] .ds-reward:has(.reward-options[data-count="4"]) h2{margin-block:0!important}
+body[data-growth="true"] .ds-reward .reward-options[data-count="4"] .reward-option.ds-card{padding-block:5px!important}
+}
+@media (max-height:700px){
+body[data-growth="true"] .ds-reward .shop-options .reward-option.ds-card{gap:2px!important;padding-block:4px!important}
+body[data-growth="true"] .ds-reward .shop-options{margin-block:3px!important}
+}
