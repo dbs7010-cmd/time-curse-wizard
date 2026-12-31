@@ -46,8 +46,8 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     const p0=anchor(target),p={x:p0.x,y:p0.y-lane*(columns0(hits)>1?0:96)},columns=Math.min(hits||1,3),offset=columns>1?((hit%columns)-(columns-1)/2)*150:0,blocked=!heal&&amount===0&&absorbed>0;
     const value=typeof amount==='string'?amount:blocked?'막음':(heal?'+':'−')+amount;
     const color=heal?'#c8f0a8':poison?'#b8d98a':critical?'#ffd27a':target==='enemy'?'#fff4dc':'#ff9f8a';
-    const half=(columns-1)/2*150,cx=Math.max(110+half,Math.min(W-110-half,p.x)),nx=cx+offset;const text=keep(scene.add.text(nx,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30));
-    const minor=label&&typeof amount!=='string'?keep(scene.add.text(nx,p.y+4,label,{fontFamily:'Pretendard, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30)):null;
+    const half=(columns-1)/2*150,cx=Math.max(110+half,Math.min(W-110-half,p.x)),nx=cx+offset;const text=keep(scene.add.text(nx,p.y-60,value,{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:critical?'132px':blocked?'58px':'82px',fontStyle:'900',color,stroke:'#120f14',strokeThickness:8}).setOrigin(.5).setDepth(30).setScrollFactor(0));
+    const minor=label&&typeof amount!=='string'?keep(scene.add.text(nx,p.y+4,label,{fontFamily:'Pretendard, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'32px',fontStyle:'700',color:'#efe6cc',stroke:'#120f14',strokeThickness:5}).setOrigin(.5).setDepth(30).setScrollFactor(0)):null;
     if(motion()){text.setScale(.4);scene.tweens.add({targets:text,scale:1,duration:duration(critical?150:110),ease:'Back.easeOut'});}
     if(critical&&!heal&&target==='enemy')fx.stars(nx,p.y-60);
     scene.tweens.add({targets:minor?[text,minor]:[text],...(motion()?{y:'-=46'}:{}),alpha:0,duration:motion()?380/speed():160,delay:motion()?300/speed():380,onComplete:()=>{discard(text);if(minor)discard(minor);}});
@@ -76,20 +76,33 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     discard(sprite);
   }
 
-  function shake(strength=.006,ms=110){if(motion())scene.cameras.main.shake(duration(ms),strength);}
+  // 2026-12-31 (민건님 19:37): the shake moves the painting only. It nudges the camera's scroll, and numbers and words
+  // (scrollFactor 0) stay still, so they can be read through it. A new shake replaces the one before.
+  let shaking=null;
+  function stopShake(){if(shaking){shaking.remove();shaking=null;}scene?.cameras.main.setScroll(0,0);}
+  function shake(strength=.006,ms=110){
+    if(!motion())return;stopShake();const p={t:0},cam=scene.cameras.main,reach=strength*W;
+    shaking=scene.tweens.add({targets:p,t:1,duration:duration(ms),onUpdate:()=>{const d=reach*(1-p.t);cam.setScroll((Math.random()*2-1)*d,(Math.random()*2-1)*d);},onComplete:stopShake});
+  }
+  // The last blow on a guardian: the field holds its breath for a third of a second, then goes on.
+  async function lastBlow(){
+    if(!motion())return;const p=anchor('enemy');shake(.02,260);fx.zoom(1.1,420);fx.ringAt(p.x,p.y,0xfff0c0,{from:30,to:420,width:14,ms:420});
+    scene.tweens.timeScale=.35;await new Promise(r=>setTimeout(r,duration(320)));scene.tweens.timeScale=1;
+  }
 
-  async function recoil(target,{heal=false,heavy=false,chain=false}={}){
+  async function recoil(target,{heal=false,heavy=false,chain=false,guarded=false}={}){
     const sprite=actor(target);if(!sprite?.visible)return;
-    const base=sprite.getData('baseKey'),x=sprite.x;
+    const base=sprite.getData('baseKey'),x=sprite.x,s=sprite.getData('scale');
     if(!motion()){return;}
     sprite.setTexture(variant(base,heal?'heal':'flash'));flash=target+':'+(heal?'heal':'hurt');
     // 2026-12-31: between the blows of one flurry the target only flashes; it is thrown back by the last one.
     if(chain){setTimeout(()=>{if(scene&&sprite.active&&sprite.getData('baseKey')===base&&flash===target+':hurt'){sprite.setTexture(base);flash='';}},duration(70));return;}
     await wait(40);
-    if(!heal)sprite.setTexture(variant(base,'hurt'));
-    const push=heal?0:(target==='enemy'?1:-1)*(heavy?26:14);
-    await tween(sprite,{x:x+push,duration:heavy?90:70,yoyo:true,ease:'Quad.easeOut'});
-    sprite.x=x;sprite.setTexture(base);flash='';
+    // A guarded blow slides the body back without the hurt colour; an open one is squashed by it as well.
+    if(!heal)sprite.setTexture(guarded?base:variant(base,'hurt'));
+    const push=heal?0:(target==='enemy'?1:-1)*(guarded?8:heavy?30:14),give=heal||guarded?0:heavy?.07:.035;
+    await tween(sprite,{x:x+push,...(give?{scaleX:s*(1+give),scaleY:s*(1-give)}:{}),duration:heavy?90:70,yoyo:true,ease:'Quad.easeOut'});
+    sprite.x=x;if(give)sprite.setScale(s);sprite.setTexture(base);flash='';
   }
 
   async function lunge(target,distance=40){
@@ -144,7 +157,7 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
     void burst(family,to.x,to.y,{size:event.heavy?460:340,flip:true});
   }
 
-  function clear(){dropStance();stopAllyIdle?.();for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}particles=0;flash='';scene?.cameras.main.resetFX();}
+  function clear(){dropStance();stopAllyIdle?.();for(const object of [...live]){scene?.tweens.killTweensOf(object);discard(object);}particles=0;flash='';if(scene){stopShake();scene.tweens.timeScale=1;scene.cameras.main.resetFX();}}
   function releaseVariants(){for(const key of variants)scene.textures.remove(key);variants.clear();}
   function prune(){for(const key of scene.textures.getTextureKeys())if(B_MANIFEST[key]&&!retained.has(key)&&key!==backdrop?.texture.key&&key!==hero?.getData('baseKey')&&key!==enemy?.getData('baseKey'))scene.textures.remove(key);}
   function fitBackground(key,height){
@@ -351,12 +364,17 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
         const minion=event.spell==='corpse';
         if(minion&&event.target==='enemy'){await corpseStrike(event.corpse);}
         else if(event.spell==='summon'&&event.target==='enemy')await wispVolley();
+        else if(event.spell==='counter'&&event.target==='enemy')await fx.answer();
         else if(!dot&&event.target==='enemy')await heroAttack(event.spell,event);
         else if(!dot&&event.target==='player'&&!event.hit)await enemyAttack({heavy:pendingHeavy,hits:pendingHits});
         else if(!dot&&event.target==='player')void burst((event.hits||1)>1?'pierce':'heavy-claw',anchor('player').x,anchor('player').y,{size:300,flip:true});
         onImpact();number(event.target,event.amount,event.guarded&&event.target==='player'&&!event.label?{...event,label:'방어'}:event); // 2026-12-29: a blocked blow says so
-        if(event.amount>0){shake(event.target==='player'?(heavy?.014:.007):.005,heavy?160:100);if(motion()&&event.target==='player'&&heavy){scene.cameras.main.flash(duration(90),120,20,10);fx.zoom(1.06,220);}}
-        await recoil(event.target,{heavy,chain:event.chain});
+        // 2026-12-31: a guarded blow, an open one and a big one no longer look the same, and small blows stopped shaking the field.
+        const guarded=Boolean(event.target==='player'&&!dot&&(event.guarded||event.absorbed&&!event.amount));
+        if(guarded)fx.block(encounter?.talent,heavy);
+        if(event.target==='player'&&heavy&&event.amount>0&&!guarded){shake(.016,170);if(motion()){scene.cameras.main.flash(duration(90),120,20,10);fx.zoom(1.06,220);}}
+        if(event.target==='enemy'&&event.hp<=0&&enemyIsBoss(encounter?.enemy))await lastBlow();
+        await recoil(event.target,{heavy:heavy||Boolean(event.critical),chain:event.chain,guarded});
         if(dot&&event.label)void burst(event.spell==='curse'?'curse':event.spell==='device'?'spark':event.spell==='toxin'?'toxin':event.spell==='summon'?'curse':'fire-impact',anchor(event.target).x,anchor(event.target).y,{size:220});
       }else if(event.type==='heal'||event.type==='enemyHeal'){const target=event.type==='heal'?'player':'enemy';void burst('heal',anchor(target).x,anchor(target).y,{size:360});fx.heal(target);onImpact();number(target,event.amount,{heal:true});await recoil(target,{heal:true});}
       else if(event.type==='guard'){await fx.guard(encounter?.talent,event.spellShield?lastCast:null);}
@@ -375,7 +393,9 @@ export function createPortraitRenderer(host,{motion=()=>true,speed=()=>1,initial
       // 봄 두 경로 (routes.js): the gatekeeper's board takes the blow; a scorched bloom cannot close.
       else if(event.type==='ally'){await enemyAttack({heavy:true,hits:1});void burst('ward',anchor('player').x,anchor('player').y,{size:520,tint:0xd6b47a});number('player','수문지기');shake(.006,120);await wait(220);}
       else if(event.type==='scorch'){void burst('fire-impact',anchor('enemy').x,anchor('enemy').y,{size:320});number('enemy','그을림');await wait(220);}
-      else if(event.type==='dodge'){number('player','회피');if(motion())await tween(hero,{alpha:.5,x:hero.x-30,duration:80,yoyo:true});}
+      else if(event.type==='dodge'){number('player','회피');if(motion()&&hero.visible){const x=hero.x;
+        for(const [dx,a] of [[0,.4],[-34,.25]]){const ghost=keep(scene.add.image(x+dx,hero.y,hero.texture.key).setOrigin(.5,1).setScale(hero.scaleX,hero.scaleY).setAlpha(a).setTint(0xb8f0d8).setDepth(5.9));scene.tweens.add({targets:ghost,alpha:0,duration:duration(260),onComplete:()=>discard(ghost)});}
+        await tween(hero,{x:x-78,duration:80,yoyo:true,ease:'Quad.easeOut'});hero.x=x;}}
       else if(event.type==='stun'){number('enemy','저지');}
       else if(event.type==='death'&&motion())await tween(hero,{alpha:.25,duration:260});
       else if(event.type==='victory'&&motion()){for(const t of idle)t.remove();idle=[];await tween(enemy,{alpha:0,y:enemy.y+40,duration:380});}

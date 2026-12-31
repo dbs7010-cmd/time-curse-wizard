@@ -91,9 +91,12 @@ export const DIFFICULTIES=[null,
   {name:'어려움',hp:1.25,attack:1.63,climb:.16,growth:{hp:1.12,attack:1.62,climb:.11,heavy:2.5,charged:1.5,bold:.3,by:{mage:1.02,spellblade:1.06,guardian:1.27},rise:{spellblade:.08}}},
   {name:'악몽',hp:1.28,attack:1.7,climb:.17,growth:{hp:1.18,attack:1.72,climb:.13,heavy:2.5,charged:1.5,bold:.35,by:{guardian:1.3},rise:{spellblade:.12}}},
   // The second story's lands are harsher on their own, so its two levels use their own scale.
-  {name:'종말',hp:1.36,attack:1.86,climb:.18,growth:{hp:1.26,attack:1.85,climb:.145,heavy:2.5,charged:1.5,bold:.45,by:{guardian:1.2},rise:{spellblade:.13}},two:{hp:1.26,attack:1.6,climb:.15,growthAttack:1.1,rise:{spellblade:.1}}},
+  // `two.growth` (2026-12-31, 민건님 19:37, 2장 최종 수호자를 공격만 해도 이김): the first story's rule that a warned blow taken
+  // unguarded costs ×2.5 was missing here, so attacking through every tell did as well as reading it. The rule is back and the
+  // flat attack came down for it (growthAttack 1.1→.85, 1.16→.89); no enemy health changed.
+  {name:'종말',hp:1.36,attack:1.86,climb:.18,growth:{hp:1.26,attack:1.85,climb:.145,heavy:2.5,charged:1.5,bold:.45,by:{guardian:1.2},rise:{spellblade:.13}},two:{hp:1.26,attack:1.6,climb:.15,growthAttack:.85,rise:{spellblade:.1},growth:{heavy:2.5,charged:1.5,bold:.45,by:{guardian:1.2,necromancer:.9}}}},
   // 2026-12-15 (user): the second story offers only 종말 and 극악; 극악 opens after its 종말.
-  {name:'극악',hp:1.45,attack:2.0,climb:.2,partTwo:true,two:{hp:1.34,attack:1.76,climb:.17,growthAttack:1.16,rise:{spellblade:.12}}}];
+  {name:'극악',hp:1.45,attack:2.0,climb:.2,partTwo:true,two:{hp:1.34,attack:1.76,climb:.17,growthAttack:.89,rise:{spellblade:.12},growth:{heavy:2.5,charged:1.5,bold:.45,by:{guardian:1.12,necromancer:.9,spellblade:.94}}}}];
 // Highest difficulty of the first story, and the two of the second.
 export const PART_ONE_TOP=5,PART_TWO_LEVELS=[5,6];
 export const DEFAULT_DIFFICULTY=2;

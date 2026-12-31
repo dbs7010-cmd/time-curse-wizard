@@ -64,9 +64,6 @@ function recordClear(state){
 export function heldAchievements(){return [...new Set([...readJson(ownRecord(ACH_KEY),'[]'),...accountProgress.achievements])];}
 // 2026-12-29 (user: 봄은 장소가 아닌데): the road goes to a place. 로 after a vowel or ㄹ, else 으로.
 const toPlace=place=>{const c=place.charCodeAt(place.length-1)-0xAC00,jong=c>=0&&c<11172?c%28:0;return place+(jong===0||jong===8?'로':'으로');};
-// 2026-12-31 (민건님 18:41: 선택 결과가 눈에 읽히게): the two roads bring different things, and nothing on the screen said so. A few
-// words say what kind; what exactly comes is still seen only after the pick.
-const FORK_TIPS={skill:()=>'기술이 잘 나오는 길',ability:()=>'물품이 잘 나오는 길',shard:()=>'시간의 조각',shop:s=>'행상 · 은화 '+s.player.coins};
 export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=()=>null,h,icon,button,getState,isBusy,start,resume,other=()=>null,resumeOther=()=>{},dispatch,restart,toTitle=()=>{},unlocked=()=>['mage','spellblade'],openShop=()=>{},signIn=null,claimClear=null,skillArt=()=>null,rerender=()=>{},heroArt=()=>'',showHero=()=>{},showPrologue=()=>{},tick=()=>{},reduced=()=>false,repaint=()=>{}}) {
   recordOwner=owner;
   // The epilogue is read one line at a time, like the prologue; app.js paints each line's scene.
@@ -227,7 +224,7 @@ export function createJourneyViews({owner=()=>null,lastScore=()=>null,lastRecap=
         choice.disabled=isBusy()||(data.requires?.coins||0)>state.player.coins||Boolean(data.locked);
         // 2026-12-30 (봄 두 경로): a route choice shows what it costs (or the danger of a place) before the pick, and a
         // way the build cannot take stays on the screen, closed, with what it needs.
-        choice.append(h('span','choice-label',data.label));const tip=(node.camp||node.route)&&data.tip||FORK_TIPS[data.fork]?.(state);if(tip)choice.append(h('span','choice-tip',tip));
+        choice.append(h('span','choice-label',data.label));if((node.camp||node.route)&&data.tip)choice.append(h('span','choice-tip',data.tip));
         if(data.locked){choice.dataset.locked='true';choice.setAttribute('aria-label',data.label+' · '+data.locked);choice.querySelector('.choice-tip')?.prepend(icon('lock'));}
         if(data.routeWay)choice.dataset.way=data.routeWay;if(data.routePlace)choice.dataset.place=data.routePlace;
         choices.append(choice);

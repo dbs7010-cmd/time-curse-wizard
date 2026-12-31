@@ -181,7 +181,8 @@ export function createTalentFx(k){
   // Each family lands differently (2026-12-15, user: 너무 원패턴으로 보이는 이펙트는 수정).
   const FAMILY_LAND={ice:'ice',blizzard:'ice',iceCage:'ice',shatter:'ice',dark:'dark',wisp:'dark',wispBig:'dark',bone:'bone',boneBig:'bone',
     venom:'venom',mist:'venom',mistBig:'venom',thorn:'thorn',thornBig:'thorn',arcane:'arcane',arcaneBig:'arcane',rune:'arcane',runeBig:'arcane',vial:'venom'};
-  async function impact(to,color,big,style){
+  // 2026-12-31 (민건님 19:37, 타격감): the freeze is longest on a critical, and only a big or critical blow shakes the field.
+  async function impact(to,color,big,style,critical=false){
     const e=k.actor('enemy');
     if(!motion())return;
     const land=FAMILY_LAND[style]||'spark';
@@ -199,9 +200,25 @@ export function createTalentFx(k){
     else if(land==='thorn')debris(to.x,to.y,color,{n:big?14:8,shape:'leaf',size:9,up:130});
     else if(land==='arcane'){sparks(to.x,to.y,color,{n:big?18:10,dist:big?220:140,size:5});void ring(to.x,to.y,color,{from:4,to:big?160:100,width:3,ms:420});}
     if(e?.visible){e.setTintFill(0xffffff);const s=e.getData('scale')||e.scaleX;e.setScale(s*1.04,s*.96);
-      await wait(big?90:55);e.clearTint();e.setScale(s);}
+      await wait(big||critical?90:55);e.clearTint();e.setScale(s);}
     if(big){tint(color,160,.3);shake(.022,220);zoom(1.08,240);}
-    else shake(.009,100);
+    else if(critical){shake(.012,130);cross(to.x,to.y);}
+  }
+  // A critical blow: two long white-gold cuts crossing at the point of contact.
+  function cross(x,y){for(const a of [-.7,.75]){const l=keep(S().add.rectangle(x,y,430,13,0xffe9a8,1).setRotation(a).setDepth(26).setBlendMode(Phaser.BlendModes.ADD));l.setScale(.2,1);tween(l,{scaleX:1,scaleY:.15,alpha:0,duration:230,ease:'Quad.easeOut'}).then(()=>discard(l));}}
+  // A blow caught on the guard: a plate in the talent's colour at the point of contact, and chips flying back at the enemy.
+  function block(talent,hard=false){
+    if(!motion())return;const p=anchor('player'),c=(GUARD[talent]||GUARD.mage).color,x=p.x+70,y=p.y-30,g=keep(S().add.graphics().setDepth(26));g.setPosition(x,y);
+    for(const [w,a,col] of [[34,.25,c],[16,.9,c],[6,1,0xffffff]]){g.lineStyle(w,col,a);g.beginPath();g.arc(-120,40,170,-1.15,.35,false);g.strokePath();}
+    tween(g,{x:x-(hard?26:12),alpha:0,duration:hard?300:220,ease:'Quad.easeOut'}).then(()=>discard(g));
+    sparks(x+20,y-10,c,{n:lite()?4:hard?14:8,dist:hard?190:120,size:6});
+  }
+  // A blow answered: a thin gold line runs from the hero to the enemy before the cut lands.
+  async function answer(){
+    const a=anchor('player'),b=anchor('enemy');if(!motion())return;
+    const g=keep(S().add.graphics().setDepth(25).setBlendMode(Phaser.BlendModes.ADD)),p={t:0};
+    await tween(p,{t:1,duration:90,ease:'Quad.easeIn',onUpdate:()=>{g.clear();g.lineStyle(12,0xffd98a,.9);const s=Math.max(0,p.t-.45);g.lineBetween(a.x+(b.x-a.x)*s,a.y+(b.y-a.y)*s,a.x+(b.x-a.x)*p.t,a.y+(b.y-a.y)*p.t);}});
+    fade(g,120);void crescent(b.x,b.y,0xffe2a0,{angle:.5,size:180,thick:20,ms:200,flip:true});
   }
   // Light gathering into the hero's hand before a spell.
   function gather(color){
@@ -271,7 +288,7 @@ export function createTalentFx(k){
       default:await fly('orb',color);
     }
     void burst(sheet,to.x,to.y,{size:big?520:later?300:400,tint:sheet==='fire-impact'?null:color});
-    await impact(to,color,big,style);
+    await impact(to,color,big,style,event.critical);
     return true;
   }
   // A shield-type cast (spellShield) or the talent's guard, drawn on the hero.
@@ -301,7 +318,7 @@ export function createTalentFx(k){
     const s=S();if(!s)return;const base=anchor('enemy');
     list.slice(0,3).forEach((item,i)=>{
       const onHero=item.side==='hero',at=onHero?anchor('player','face'):base,x=at.x+(onHero?90:-40),y=at.y-30-i*48;
-      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0));
+      const text=keep(s.add.text(x,y,(item.name||STATUS_POP[item.id]||item.id)+(item.delta>0&&!['frozen'].includes(item.id)?' +'+item.delta:''),{fontFamily:'SUIT Variable, Pretendard, Arial, sans-serif',padding:{x:16,y:14},testString:'|MÉqgy한글빛',fontSize:'40px',fontStyle:'800',color:POP_COLOR[item.id]||'#f4ecd6',stroke:'#120f14',strokeThickness:6}).setOrigin(.5).setDepth(31).setAlpha(0).setScrollFactor(0));
       tween(text,{alpha:1,y:y-14,duration:140,delay:i*90}).then(()=>tween(text,{alpha:0,y:y-50,duration:420,delay:420})).then(()=>discard(text));
       if(item.id==='frozen'&&motion())void ring(at.x,at.y,AURA.frozen,{from:40,to:200,width:12});
     });
@@ -352,5 +369,5 @@ export function createTalentFx(k){
     }});
   }
   function reset(){auras=[];heroAuras=[];frozenTint=false;stopPulse();}
-  return {attack,guard,pop,aura,heroAura,reset,styleOf,impact,gather,heal,stars,zoom,claw,burstMotes,lite,ringAt:ring,flyFrom:(from,color,o={})=>fly('orb',color,{from,...o})};
+  return {attack,guard,block,answer,pop,aura,heroAura,reset,styleOf,impact,gather,heal,stars,zoom,claw,burstMotes,lite,ringAt:ring,flyFrom:(from,color,o={})=>fly('orb',color,{from,...o})};
 }

@@ -1315,8 +1315,13 @@ function corpseCue(name,kind,amount){
   if(kind==='hurt'&&amount>0){const n=h('span','corpse-hit','-'+amount);card.append(n);setTimeout(()=>n.remove(),700);}
   setTimeout(()=>card.classList.remove(kind),420);
 }
+// 2026-12-31: with 움직임 줄이기 a turn lasts a fifth of a second, so a burst of taps spent several turns.
+// A battle press that lands right behind the one before it (busy or not) is the same press.
+const PRESS_GAP=260;let pressAt=-1e9,pressGap=1e9;
+document.addEventListener('pointerdown',event=>{pressGap=event.timeStamp-pressAt;pressAt=event.timeStamp;},{capture:true,passive:true});
 async function act(action){
   if(busy)return;
+  if(action.type==='battle'&&pressGap<PRESS_GAP)return;
   busy=true;notice='';void sound.unlock();
   const previous=state,move=intent(state);let result,curtain=null;
   try{
@@ -1340,10 +1345,10 @@ async function act(action){
       // Each school of enemy has its own attack sound; a sword's hit rings steel instead of thumping.
       const foeSound={mage:'foe-mage',spellblade:'foe-blade',guardian:'foe-guard',necromancer:'foe-necro',alchemist:'foe-alch'};
       // 2026-12-29 (민건님 지시): a blocked blow thuds, a counter rings, a won fight has its own figure.
-      const cue=event=>event.type==='ally'?'guard-block':event.type==='scorch'?'habit-ok':event.type==='opening'?'habit-ok':event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
+      const cue=event=>event.type==='ally'?'guard-block':event.type==='scorch'?'habit-ok':event.type==='opening'?'habit-ok':event.type==='habit'?(event.ok?'habit-ok':'habit-fail'):event.type==='dodge'?'sfx-dodge':event.type==='hit'?(event.amount===0&&event.absorbed?'guard':event.target==='player'&&event.guarded?'guard-block':event.target==='player'?'player-hit':event.spell==='counter'?'riposte':familySound(event.spell)||(SKILLS[event.spell]?.kind==='blade'?'blade-hit':'enemy-hit')):event.type==='cast'?(SKILLS[event.spell]?.kind==='blade'||state.talent==='spellblade'?'blade-cast':CAST_SOUND[state.talent]||'cast'):event.type==='enemyAttack'?foeSound[event.school]:effectNames[event.type];
       // Decode cold effects before the sequence; damage/heal cues start at impact,
       // together with the displayed HP change, rather than before projectile travel.
-      if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean))].map(name=>sound.buffer(name,'effect').catch(()=>null)));
+      if(sound.context)await Promise.all([...new Set(result.events.map(cue).filter(Boolean)),...(result.events.some(e=>e.critical)?['sfx-crit']:[])].map(name=>sound.buffer(name,'effect').catch(()=>null)));
       const gains=statusGains(previous,result.state);let popped=false;const popGains=()=>{if(!popped){popped=true;renderer.statusPop?.(gains);}};
       for(const [index,event] of result.events.entries()){
         if(['enemyTell','enemyPrepare','enemyAttack','stun','victory'].includes(event.type))popGains();
@@ -1358,6 +1363,7 @@ async function act(action){
         await renderer.event(chain?{...event,chain}:event.type==='enemyTell'?{...event,kind:moveKind(intent(result.state)),hits:intent(result.state)?.hits||1}:event,()=>{
           if(atImpact){
             if(effect)void sound.effect(effect);
+            if(event.critical&&event.target==='enemy')void sound.effect('sfx-crit');
             updateHealth(event.target||(event.type==='heal'?'player':'enemy'),event.hp);
             $('#floating-feedback').textContent=event.amount+(event.type==='hit'?' 피해':' 회복');
           }
@@ -1532,7 +1538,7 @@ $('#settings-open').onclick=()=>{
 document.addEventListener('keydown',event=>{
   if(event.repeat||busy||menu||$('#details').open||state?.scene!=='battle'||/INPUT|SELECT|TEXTAREA/.test(event.target.tagName))return;
   const keys={1:knownSpells(state)[0],2:knownSpells(state)[1],3:knownSpells(state)[2],4:knownSpells(state)[3],5:knownSpells(state)[4],g:'guard',h:'potion'};
-  if(keys[event.key]&&!actionAvailability(state,keys[event.key])){event.preventDefault();void act({type:'battle',id:keys[event.key]});}
+  if(keys[event.key]&&!actionAvailability(state,keys[event.key])){event.preventDefault();pressGap=event.timeStamp-pressAt;pressAt=event.timeStamp;void act({type:'battle',id:keys[event.key]});}
 });
 try{
   render();await renderer.ready;paintingReady=true;$('#render-host').classList.add('ready');busy=false;render();if(journeyMode&&!demoMode&&!state)void warmMenuArt();

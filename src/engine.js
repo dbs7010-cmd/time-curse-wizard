@@ -262,7 +262,7 @@ function levelOf(state,tuned=true){
   const picked=DIFFICULTIES[state.difficulty]||DIFFICULTIES[DEFAULT_DIFFICULTY],two=partOf(state)===2,row={...picked,...(two?picked.two:null)};
   if(!tuned||state.growth!==1)return row;
   // `by`: how much harder the level strikes a talent that holds out better than the rest (attack only).
-  if(two){row.attack*=picked.two?.growthAttack||1;row.climb+=picked.two?.rise?.[state.talent]||0;}else{Object.assign(row,picked.growth);row.attack*=picked.growth?.by?.[state.talent]||1;row.climb+=picked.growth?.rise?.[state.talent]||0;}
+  if(two){Object.assign(row,picked.two?.growth);row.attack*=(picked.two?.growthAttack||1)*(picked.two?.growth?.by?.[state.talent]||1);row.climb+=picked.two?.rise?.[state.talent]||0;}else{Object.assign(row,picked.growth);row.attack*=picked.growth?.by?.[state.talent]||1;row.climb+=picked.growth?.rise?.[state.talent]||0;}
   return row;
 }
 function springRoad(state,boss){return state.growth===1&&state.stage===0&&!boss?GROWTH_SPRING[state.talent]?.[state.node]:null;}
