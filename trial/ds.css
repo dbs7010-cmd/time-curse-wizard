@@ -254,6 +254,7 @@ body[data-mode="journey"][data-scene="finale"] .commands:has(#to-title){overflow
 .ending-view:has(#to-title) .ending-record{margin:0 0 2px!important}
 .ending-view:has(#to-title) .run-score-box{margin:0!important}
 .ending-view .ending-achievements{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:4px 0 0!important}
+.ending-view .ending-achievements[hidden]{display:none}
 .ending-view .ending-achievement{margin:1px 0!important}
 .ending-view .ending-gems{flex-basis:100%;margin:2px 0 0!important}
 .ending-view #to-title{position:sticky;bottom:8px;z-index:2;margin:8px 0!important}

@@ -107,13 +107,16 @@ function icon(name,glyph=false){
 const settings={muted:false,music:.16,effects:.45,ambience:.5,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fast:false};
 // 2026-12-29 (HQ 09:13 · 10:26: 직전 실패 이유를 다음 판에 잇기): src/lastfall.js decides what is kept and
 // which move it marks; the tell carries a small '지난번' line. Beating that foe clears it.
-let lastFall=(()=>{try{return JSON.parse(localStorage.getItem(FALL_KEY)||'null');}catch{return null;}})();
-function rememberFall(fallen){if(demoMode)return;const m=fallMemory(fallen);lastFall=m;try{if(m)localStorage.setItem(FALL_KEY,JSON.stringify(m));else localStorage.removeItem(FALL_KEY);}catch{}}
-function forgetFall(previous,next){if(!clearsMemory(lastFall,previous,next))return;lastFall=null;try{localStorage.removeItem(FALL_KEY);}catch{}}
+let lastFall=null;
+function rememberFall(fallen){if(demoMode)return;const m=fallMemory(fallen);lastFall=m;const key=ownKey(FALL_KEY);if(key)try{if(m)localStorage.setItem(key,JSON.stringify(m));else localStorage.removeItem(key);}catch{}}
+function forgetFall(previous,next){if(!clearsMemory(lastFall,previous,next))return;lastFall=null;const key=ownKey(FALL_KEY);if(key)try{localStorage.removeItem(key);}catch{}}
 let restored=null;
 // In the app the journey is opened once it is known who is signed in; without accounts it is this device's own.
 const accountRuns=isNative&&account.available;
 const saveOwner=()=>accountRuns?signIn.user?.uid||null:null;
+// 2026-12-31 (민건님 지시: 이전 계정의 보석·재능·패배 힌트가 다음 계정에 보임): in the app each account keeps its own
+// rights and last-fall note on the phone. The old nameless ones can't be told apart, so they are neither shown nor touched.
+const ownKey=base=>!accountRuns?base:saveOwner()?base+':'+saveOwner():null;
 let checkedRun=false; // the server has answered for this account since it signed in
 if(journeyMode&&!demoMode)try{
   const raw=localStorage.getItem(SPRING_SAVE_KEY);restored=decodeSpringSave(raw);
@@ -129,11 +132,12 @@ const commerce=new CommerceServices(nativeServices());
 // App builds: the player signs in with Google/Apple; rights and the journey live on the server.
 const signIn={user:null,checked:!isNative,msg:'',needed:()=>accountRuns&&signIn.checked&&!signIn.user,pending:()=>accountRuns&&!signIn.checked,unconfirmed:()=>Boolean(accountRuns&&signIn.user&&!checkedRun&&!state&&readRun(localStorage)),platform,message:()=>signIn.msg,
   async go(provider){if(busy)return;busy=true;signIn.msg='';render();try{signIn.user=await account.signIn(provider);openOwnRun();await syncAccount();}catch(error){const why=String(error?.code||error?.message||error||'').slice(0,80);signIn.msg='로그인 실패 · 다시 시도'+(why?' ('+why+')':'');}finally{busy=false;render();}}};
+function takeProgress(uid,remote){const progress=progressFor(uid,remote?.progress,ACHIEVEMENTS.map(a=>a.id));if(progress&&signIn.user?.uid===uid)useAccountProgress(keepProgress(localStorage,uid,progress));}
 async function syncAccount(){
   if(demoMode||!signIn.user)return;
   // What this account is already known to have opened counts at once, also without a connection.
   const uid=signIn.user.uid,mine=()=>signIn.user?.uid===uid;useAccountProgress(readProgress(localStorage,uid));
-  try{const remote=await cloud.profile(uid);if(!mine())return;const progress=progressFor(uid,remote?.progress,ACHIEVEMENTS.map(a=>a.id));if(progress)useAccountProgress(keepProgress(localStorage,uid,progress));if(validProfile(remote?.profile)){profile=normalizeProfile(remote.profile);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}}catch{}
+  try{const remote=await cloud.profile(uid);if(!mine())return;takeProgress(uid,remote);if(validProfile(remote?.profile)){saveProfile(normalizeProfile(remote.profile));}}catch{}
   try{
     const saved=await cloud.loadRun(uid);if(!mine())return;checkedRun=true;
     // Newer wins between this phone's copy of this account and the server's; see src/run-slot.js for the nameless old slot.
@@ -146,6 +150,7 @@ async function syncAccount(){
 function showRun(back){state=back?.state||null;lastEnemyId=state?.battle?.enemyId||back?.enemyId||(state?null:'spring');lastEnemyHp=state?.battle?.hp??0;}
 // This account's journey on this phone, before (or without) an answer from the server.
 function openOwnRun(){
+  openOwnRights();
   const uid=saveOwner(),own=readRun(localStorage,uid),back=own&&decodeSpringSave(own.run);checkedRun=false;
   if(own&&!back)try{keepCopy(localStorage,uid,'unreadable');}catch{}
   showRun(back);
@@ -157,7 +162,12 @@ let cloudTimer=0,cloudWaiting=null;
 function cloudSave(encoded,revision){const uid=signIn.user?.uid;if(!uid)return;clearTimeout(cloudTimer);cloudWaiting=()=>cloud.saveRun(encoded,revision,uid).catch(()=>{});cloudTimer=setTimeout(()=>{void cloudFlush();},1500);}
 function cloudFlush(){const send=cloudWaiting;clearTimeout(cloudTimer);cloudWaiting=null;return send?send():Promise.resolve();}
 let profile=emptyProfile();
-try{const stored=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(stored))profile=normalizeProfile(stored);}catch{}
+function saveProfile(value){profile=value;const key=ownKey(PROFILE_KEY);if(key)try{localStorage.setItem(key,JSON.stringify(profile));}catch{}}
+function openOwnRights(){
+  const read=base=>{const key=ownKey(base);if(!key)return null;try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
+  const rights=read(PROFILE_KEY);profile=validProfile(rights)?normalizeProfile(rights):emptyProfile();lastFall=read(FALL_KEY);
+}
+openOwnRights();
 // 2026-12-26 (개선진행 전부): play counters for launch week (src/metrics.js), app and signed in only.
 // 2026-12-29 (민건님 지시): counters go out only when TELEMETRY.send is on, which waits for the privacy
 // policy and store data form to match central collection. Until then they stay queued on the device.
@@ -167,7 +177,7 @@ const telemetry=createTelemetry({storage:demoMode?null:globalThis.localStorage,b
 telemetry.record('session_start','app_open');
 let telemetryDied=false;
 const FIRST_BUY_KEY='tcw.metrics.first-purchase.v1';
-const shop=createCommerceView({onOpen:reason=>{if(state)metrics.track({name:'shop_open',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,reason});},onPurchased:id=>{try{if(localStorage.getItem(FIRST_BUY_KEY))return;localStorage.setItem(FIRST_BUY_KEY,id);}catch{return;}if(state)metrics.track({name:'purchase_first',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,stage:state.stage||0,product:id});},h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:value=>{profile=value;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}});
+const shop=createCommerceView({onOpen:reason=>{if(state)metrics.track({name:'shop_open',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,reason});},onPurchased:id=>{try{if(localStorage.getItem(FIRST_BUY_KEY))return;localStorage.setItem(FIRST_BUY_KEY,id);}catch{return;}if(state)metrics.track({name:'purchase_first',talent:state.talent,difficulty:state.difficulty,part:state.part===2?2:1,stage:state.stage||0,product:id});},h,button,icon,dialog,commerce,heroArt:id=>B_MANIFEST[heroKey(id)]||'',getProfile:()=>profile,acceptProfile:saveProfile,owner:saveOwner});
 sound.desired=journeyMode?'title':'boss';
 let state=demoMode?createBossDemo():journeyMode?(restored?.state||null):createTrial(),menu=journeyMode&&!demoMode,busy=true,selected=null,replacement='',history=[],notice='',lastEnemyHp=state?.battle?.hp??0,lastEnemyId=state?.battle?.enemyId||(restored?.state?restored.enemyId||null:'spring'),paintingReady=false;
 const renderer=(journeyMode?createPortraitRenderer:createRenderer)($('#render-host'),{motion:()=>!settings.reducedMotion,speed:()=>settings.fast?2:1,journey:journeyMode,initialKeys:journeyMode?portraitEpisode(state?.talent,state?.stage||0):[]});
@@ -176,16 +186,24 @@ const actionNames={guard:'방어',potion:'약초'};
 const actionIcons={guard:'shield',potion:'potion'};
 const symbols={fire:'ember',shield:'ward',leaf:'leaf',spark:'star',sword:'blade',sun:'sunburst',wind:'wind',snow:'snow'};
 // Ending achievements: the server checks the cloud save is this run at its ending, then grants gems.
-async function claimEndingGems(runId){
-  const uid=signIn.user?.uid;if(!uid)return {status:'unavailable'};
+// Asked at every ending: whether today's first-clear gems or an achievement are still owed is the server's to say.
+const asked=new Map();
+function claimEndingGems(runId){
+  const uid=signIn.user?.uid;if(!uid)return Promise.resolve({status:'unavailable'});
+  const key=uid+' '+runId;if(!asked.has(key))asked.set(key,askEnding(uid,runId,state?.part===2).then(r=>{if(r.status==='failed')asked.delete(key);return r;}));
+  return asked.get(key);
+}
+async function askEnding(uid,runId,second){
   try{clearTimeout(cloudTimer);cloudWaiting=null;const own=readRun(localStorage,uid);if(own)await cloud.saveRun(own.run,own.at||Date.now(),uid);}catch{}
   if(signIn.user?.uid!==uid)return {status:'failed'};
+  // The second story pays nothing; the server notes its ending from the save just sent and answers with the record.
+  if(second){try{takeProgress(uid,await cloud.profile(uid));}catch{return {status:'failed'};}return {status:'kept'};}
   const r=await commerce.claimClear(runId);if(signIn.user?.uid!==uid)return {status:'failed'};
-  if(r.status==='granted'){profile=r.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
+  if(r.status==='granted')saveProfile(r.profile);
   return r;
 }
 let lastScore=null,lastRecap=null; // the run score and recap shown on the death screen
-const journeyViews=createJourneyViews({lastScore:()=>lastScore,lastRecap:()=>lastRecap,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{removeRun(localStorage,saveOwner());}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id==='guard'?guardArtId(state):id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
+const journeyViews=createJourneyViews({owner:saveOwner,lastScore:()=>lastScore,lastRecap:()=>lastRecap,h,icon,button,claimClear:claimEndingGems,getState:()=>state,isBusy:()=>busy,start:startJourney,resume:resumeJourney,dispatch:act,restart,unlocked:()=>profile.unlockedTalents,openShop:id=>shop.show(id||null),signIn,toTitle:()=>{if(busy)return;state=null;try{removeRun(localStorage,saveOwner());}catch{}menu=true;journeyViews.resetMenu();render();},skillArt:id=>skillArt(id==='guard'?guardArtId(state):id,null,'tome-art'),rerender:()=>{renderActions();fitFrame();},heroArt:id=>B_MANIFEST[heroKey(id)]||'',showHero,showPrologue,tick:()=>sound.tick(),reduced:()=>Boolean(settings.reducedMotion),repaint:()=>render()});
 // 2026-12-31 (독립 검수: 처음 열 때 재능 그림과 프롤로그 첫 장이 검게 비었다가 나중에 뜸): nothing asked for these pictures until
 // their own screen opened. Now the faces are fetched once the title is ready and the prologue once the faces are in, and
 // a picture still on its way says so instead of leaving a dark hole.
@@ -1184,7 +1202,7 @@ async function reviveWith(how,cost=0){
   busy=true;notice='';render();
   const result=how==='pass'?{status:'earned'}:how==='ad'?await commerce.adRevive():await commerce.gemRevive(cost);
   busy=false;
-  if(result.status==='spent'&&result.profile){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
+  if(result.status==='spent'&&result.profile)saveProfile(result.profile);
   if(result.status==='earned'||result.status==='spent'){await act({type:'revive'});return;}
   notice=result.message||'일어서기 실패';render();
 }
@@ -1198,7 +1216,7 @@ async function requestReroll(){
   busy=true;notice='';render();
   const result=await commerce.gemRefresh();
   busy=false;
-  if(result.status==='spent'){profile=result.profile;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}await act({type:'reroll',gems:true});}
+  if(result.status==='spent'){saveProfile(result.profile);await act({type:'reroll',gems:true});}
   else if(result.status==='short'&&isNative){render();void shop.show(null,needRefresh);}
   else{notice=result.message;render();}
 }
@@ -1225,7 +1243,7 @@ async function act(action){
     result=step(previous,action);
     // A guardian's entrance: a title card with its name and habit before the fight shows.
     if(journeyMode&&result.state.scene==='battle'&&previous.scene!=='battle'&&!result.state.battle?.finale){const foe=enemyStats(result.state);if(foe.boss){const r=BOSS_RULES[result.state.battle.enemyId];curtain=raiseCurtain('수호자',foe.name,currentNode(result.state).location,chapter(result.state).season,3000,r?{name:'규칙',text:r.rule}:null);await curtain.held;}}
-    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){{const fe=result.events.find(e=>e.type==='felled');lastRecap=runRecap(previous,localScores(),{known:true,felled:fe?(({type,...f})=>f)(fe):(previous.battle?.felled||null)});}lastScore=recordScore(previous);rememberFall({battle:{enemyId:previous.battle?.enemyId,felled:(({type,...f})=>f)(result.events.find(e=>e.type==='felled')||{type:0,...(previous.battle?.felled||{})})}});}
+    if(journeyMode&&result.state.scene==='death'&&previous.scene!=='death'){{const fe=result.events.find(e=>e.type==='felled');lastRecap=runRecap(previous,localScores(saveOwner()),{known:true,felled:fe?(({type,...f})=>f)(fe):(previous.battle?.felled||null)});}lastScore=recordScore(previous,{owner:saveOwner()});rememberFall({battle:{enemyId:previous.battle?.enemyId,felled:(({type,...f})=>f)(result.events.find(e=>e.type==='felled')||{type:0,...(previous.battle?.felled||{})})}});}
     if(journeyMode)forgetFall(previous,result.state);if(['take','tome'].includes(action.type))announceBuilds(previous,result.state);if(journeyMode)for(const e of runEvents(previous,result.state))metrics.track(e);if(journeyMode){telemetry.progress(previous,result.state);if(result.state.scene==='death')telemetryDied=true;}render();
     // Commit the turn to storage before its animation: closing mid-cast cannot undo it.
     persist(result.state,previous.battle?.enemyId||lastEnemyId);
@@ -1350,7 +1368,7 @@ function rankInto(content){
     const rows=(list,from)=>{const box=h('div','pr-rows');list.slice(from).forEach((e,i)=>{const r=h('div','pr-row'+(e.me?' me':''));r.append(h('span','pr-no',String(from+i+1)),face(e.talent),h('span','pr-name',e.name),h('strong','pr-score',Number(e.score).toLocaleString('ko-KR')));box.append(r);});return box;};
     const pin=(text,score)=>{const b=h('div','pr-pin');b.append(h('span','pr-pin-label',text),h('strong','pr-score',score));return b;};
     const showRank=()=>{body.replaceChildren();const seg=h('div','pr-seg');body.append(seg);const view=h('div','pr-view');body.append(view);
-      const mineList=localScores().slice(0,10).map(e=>({name:label(e),score:e.score,talent:e.talent}));
+      const mineList=localScores(saveOwner()).slice(0,10).map(e=>({name:label(e),score:e.score,talent:e.talent}));
       const showMine=()=>{view.replaceChildren(podium(mineList),rows(mineList,3));if(!mineList.length)view.append(h('p','pr-empty','첫 여정을 끝내면 기록돼요'));view.append(pin('내 최고',mineList[0]?Number(mineList[0].score).toLocaleString('ko-KR'):'—'));};
       const showAll=()=>{view.replaceChildren();if(!cloud.leaderboard||!signIn.user){view.append(podium([]),h('p','pr-empty','로그인하면 참여'),pin('내 순위','—'));return;}
         const wait=h('p','pr-empty','불러오는 중');view.append(wait);cloud.leaderboard().then(r=>{const top=(r?.top||[]).map(e=>({name:e.name,score:e.best,talent:e.talent,me:e.me}));// The pinned row also says how far the run just above is, when that run is in the list.
@@ -1371,7 +1389,7 @@ function rankInto(content){
   // Ranking: this device's best runs, and the shared ranking when signed in to the app.
   const rank=h('div','rank-list');if(!plainUI)rank.append(h('p','achievement-head','랭킹'));content.append(rank);
   const label=e=>(TALENTS[e.talent]?.name||'')+' · '+(DIFFICULTIES[e.difficulty]?.name||'')+(e.part===2?' · 2부':'');
-  const mine=localScores().slice(0,5);const local=h('div','rank-group');local.append(h('p','rank-sub','내 최고 기록'));
+  const mine=localScores(saveOwner()).slice(0,5);const local=h('div','rank-group');local.append(h('p','rank-sub','내 최고 기록'));
   if(!mine.length)local.append(h('p','rank-empty','기록 없음'));
   mine.forEach((e,i)=>{const row=h('p','rank-row');row.append(h('span','rank-no',String(i+1)),h('span','rank-name',label(e)+(e.ended?' · 엔딩':'')),h('strong','rank-score',e.score.toLocaleString('ko-KR')));local.append(row);});
   rank.append(local);
@@ -1412,10 +1430,10 @@ $('#settings-open').onclick=()=>{
     list.append(h('p','settings-group','계정'));
     row('로그아웃',async()=>{
       // Not in the middle of a move, whose result would land after the account is gone. The last change gets a moment to go up.
-      if(busy)return;busy=true;await Promise.race([cloudFlush(),new Promise(done=>setTimeout(done,2500))]);await account.signOut().catch(()=>{});signIn.user=null;useAccountProgress(null);showRun(null);busy=false;menu=true;journeyViews.resetMenu();$('#details').close();render();});
+      if(busy)return;busy=true;await Promise.race([cloudFlush(),new Promise(done=>setTimeout(done,2500))]);await account.signOut().catch(()=>{});signIn.user=null;useAccountProgress(null);openOwnRights();showRun(null);busy=false;menu=true;journeyViews.resetMenu();$('#details').close();render();});
     const remove=row('계정 삭제',async()=>{
       if(remove.dataset.sure!=='yes'){remove.dataset.sure='yes';remove.textContent='정말 삭제? 여정·보석·구매 기록 모두 삭제';remove.classList.add('danger');return;}
-      try{clearTimeout(cloudTimer);cloudWaiting=null;await cloud.deleteAccount();{const uid=signIn.user?.uid,own=readRun(localStorage,uid),device=readRun(localStorage);if(own&&device&&sameJourney(own.run,device.run))removeRun(localStorage,null);for(const k of ['','.before-cloud','.unreadable'])localStorage.removeItem(runKey(uid)+k);dropProgress(localStorage,uid);}useAccountProgress(null);await account.signOut().catch(()=>{});localStorage.removeItem(PROFILE_KEY);profile=emptyProfile();signIn.user=null;state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
+      try{clearTimeout(cloudTimer);cloudWaiting=null;await cloud.deleteAccount();{const uid=signIn.user?.uid,own=readRun(localStorage,uid),device=readRun(localStorage);if(own&&device&&sameJourney(own.run,device.run))removeRun(localStorage,null);for(const k of ['','.before-cloud','.unreadable'])localStorage.removeItem(runKey(uid)+k);dropProgress(localStorage,uid);for(const base of [PROFILE_KEY,FALL_KEY])localStorage.removeItem(base+':'+uid);}useAccountProgress(null);await account.signOut().catch(()=>{});signIn.user=null;openOwnRights();state=null;menu=true;journeyViews.resetMenu();$('#details').close();render();}
       catch{remove.textContent='삭제 실패 · 연결 확인 후 다시';}
     });remove.id='delete-account';
   }

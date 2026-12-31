@@ -19,7 +19,22 @@ export function publicProfile(doc){
 // opens what they opened. Read only; the rights above stay as they are for older apps.
 export function publicProgress(uid,doc){
   const clears={};for(const [k,n] of Object.entries(doc?.clears||{}))if(/^[a-z]+:[1-5]$/.test(k)&&Number.isInteger(n)&&n>0)clears[k]=n;
-  return {account:uid,clears,achievements:Array.isArray(doc?.achievements)?doc.achievements.filter(id=>typeof id==='string'):[]};
+  const clears2={};for(const [k,n] of Object.entries(doc?.clears2||{}))if(/^[a-z]+:[56]$/.test(k)&&Number.isInteger(n)&&n>0)clears2[k]=n;
+  return {account:uid,clears,clears2,achievements:Array.isArray(doc?.achievements)?doc.achievements.filter(id=>typeof id==='string'):[]};
+}
+// 2026-12-31 (candidate, not deployed): endings of the second story, kept with the account as added fields only
+// (clears2, clearedRuns2). No gems, and the first story's clears are not touched. Read from what the server already
+// holds: the account's own last save, once per run, and proof that 극악 was open (a save or ranked run at 극악), which
+// takes an ending at 종말 by some talent ('any'). An ending that never reached the server can't be known here.
+const TALENT_IDS=[...FREE_TALENTS,...PAID_TALENTS],TOP=5,BEYOND=6;
+export const knowsPartTwo=doc=>Object.keys(doc?.clears2||{}).some(k=>k.endsWith(':'+TOP));
+export function takePartTwo(doc,run,score){
+  let state=null;try{state=JSON.parse(run?.run||'null')?.state;}catch{}
+  const clears2={...(doc.clears2||{})},done=Array.isArray(doc.clearedRuns2)?doc.clearedRuns2:[],level=state?.part===2?state.difficulty:0;let runs2=done;
+  if(state?.scene==='finale'&&[TOP,BEYOND].includes(level)&&TALENT_IDS.includes(state.talent)&&typeof state.id==='string'&&!done.includes(state.id)){
+    const key=state.talent+':'+level;clears2[key]=(clears2[key]||0)+1;runs2=[...done,state.id].slice(-50);}
+  if((level===BEYOND||score?.part===2&&score?.difficulty===BEYOND)&&!knowsPartTwo({clears2}))clears2['any:'+TOP]=1;
+  return Object.keys(clears2).length===Object.keys(doc.clears2||{}).length&&runs2===done?doc:{...doc,clears2,clearedRuns2:runs2};
 }
 export function productById(id){return [...PRODUCTS,...TALENT_PRODUCTS].find(p=>p.id===id)||null;}
 

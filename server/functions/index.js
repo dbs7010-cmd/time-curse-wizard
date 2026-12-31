@@ -11,7 +11,7 @@ import { createPublicKey, createVerify, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { google } from 'googleapis';
 import { AppStoreServerAPIClient, SignedDataVerifier, Environment } from '@apple/app-store-server-library';
-import { publicProfile, publicProgress, emptyProfile, productById, grant, revoke, payDebt, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
+import { publicProfile, publicProgress, takePartTwo, knowsPartTwo, emptyProfile, productById, grant, revoke, payDebt, payDaily, unlockWithGems, spend, adGems, validRunPayload, googlePurchaseState, receiptDecision, adViewTake, proofClaim, koreaDay } from './rules.js';
 import { metricKey, METRIC_BATCH } from './metrics.js';
 import { claimClear, dailyClear } from './achievements.js';
 import { runScore, trackRun, rankCheck } from './score.js';
@@ -86,7 +86,10 @@ async function verifyAdmob(url){
 }
 
 const handlers={
-  async profile(uid){return changeProfile(uid,p=>({progress:publicProgress(uid,p)}));},
+  async profile(uid){return changeProfile(uid,async(p,tx)=>{
+    const run=await tx.get(runs(uid)),score=knowsPartTwo(p)?null:await tx.get(db.collection('scores').doc(uid));
+    const next=takePartTwo(p,run.exists?run.data():null,score?.exists?score.data():null);
+    return {profile:next,progress:publicProgress(uid,next)};});},
   async loadRun(uid){const s=await runs(uid).get();return s.exists?{run:s.data().run,savedAt:s.data().savedAt}:{run:null};},
   // Newer saves only; once a run has died, a late save of that same run can't bring it back.
   async saveRun(uid,{run,savedAt}){

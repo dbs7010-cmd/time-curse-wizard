@@ -32,18 +32,18 @@ test("the device's own endings survive every answer and keep working signed out"
 test('merging only grows, and order does not matter',()=>{
   const a={clears:{'mage:5':3},achievements:['doom']},b={clears:{'mage:5':1,'mage:3':2},achievements:['hard']};
   assert.deepEqual(mergeProgress(a,b).clears,{'mage:5':3,'mage:3':2});assert.deepEqual(mergeProgress(b,a).clears,mergeProgress(a,b).clears);
-  const s=store();keepProgress(s,'a',a);keepProgress(s,'a',{clears:{},achievements:[]});assert.deepEqual(readProgress(s,'a'),a);
+  const s=store();keepProgress(s,'a',a);keepProgress(s,'a',{clears:{},achievements:[]});assert.deepEqual(readProgress(s,'a'),{...a,clears2:{}});
 });
 test('an answer for another account, a forged one or a broken one changes nothing',()=>{
   for(const bad of [undefined,null,[],'x',{clears:CLEARS},{account:'b',clears:CLEARS},{account:['a'],clears:CLEARS}])assert.equal(progressFor('a',bad,KNOWN),null);
   assert.equal(progressFor('',{account:''},KNOWN),null);
-  assert.deepEqual(progressFor('a',{account:'a',clears:{'mage:9':1,'hero:5':1,'mage:5':'1','mage:4':-1,'mage:3':1.5,'__proto__':1},achievements:['doom',5,'free-gems']},KNOWN),{clears:{},achievements:['doom']});
-  assert.deepEqual(progressFor('a',{account:'a',clears:null,achievements:{}},KNOWN),{clears:{},achievements:[]});
-  for(const raw of ['{','[]','null','{"a":5}'])assert.deepEqual(readProgress(store({[ACCOUNT_PROGRESS_KEY]:raw}),'a'),{clears:{},achievements:[]});
+  assert.deepEqual(progressFor('a',{account:'a',clears:{'mage:9':1,'hero:5':1,'mage:5':'1','mage:4':-1,'mage:3':1.5,'__proto__':1},achievements:['doom',5,'free-gems']},KNOWN),{clears:{},clears2:{},achievements:['doom']});
+  assert.deepEqual(progressFor('a',{account:'a',clears:null,achievements:{}},KNOWN),{clears:{},clears2:{},achievements:[]});
+  for(const raw of ['{','[]','null','{"a":5}'])assert.deepEqual(readProgress(store({[ACCOUNT_PROGRESS_KEY]:raw}),'a'),{clears:{},clears2:{},achievements:[]});
   const full={getItem:()=>null,setItem(){throw new Error('quota');}};assert.equal(keepProgress(full,'a',{clears:{'mage:5':1}}).clears['mage:5'],1);
 });
 test('a player with no record gets an empty one, and the caller only ever sees their own',async()=>{
-  data.clear();const r=await call('profile','new');assert.deepEqual(r.body.progress,{account:'new',clears:{},achievements:[]});
+  data.clear();const r=await call('profile','new');assert.deepEqual(r.body.progress,{account:'new',clears:{},clears2:{},achievements:[]});
   data.set('users/a',{clears:CLEARS,achievements:HELD});assert.deepEqual((await call('profile','new',{uid:'a',account:'a'})).body.progress.clears,{});
   assert.equal((await call('profile',null)).status,401);
 });
@@ -62,5 +62,5 @@ test('a restored phone cannot be paid twice for an ending or an achievement',asy
 });
 test('the app binds the record to the signed-in account and lets it go on sign-out',()=>{
   const app=readFileSync(new URL('../trial/app.js',import.meta.url),'utf8');
-  assert.match(app,/progressFor\(uid,remote\?\.progress/);assert.match(app,/if\(!mine\(\)\)return;const progress/);assert.match(app,/signIn\.user=null;useAccountProgress\(null\)/);
+  assert.match(app,/progressFor\(uid,remote\?\.progress/);assert.match(app,/if\(!mine\(\)\)return;takeProgress\(uid,remote\)/);assert.match(app,/signIn\.user=null;useAccountProgress\(null\)/);
 });

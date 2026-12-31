@@ -8,7 +8,7 @@ import { TALENTS } from '../src/skills.js';
 const GEM_ART=new URL('../art-runtime/ui/gem.webp',import.meta.url).href;
 const SHOP_ART=name=>new URL('../art-runtime/ui/'+name+'.webp',import.meta.url).href;
 const shopImg=(name,cls)=>{const i=document.createElement('img');i.className=cls;i.src=SHOP_ART(name);i.alt='';i.decoding='async';return i;};
-export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acceptProfile,heroArt=()=>'',onOpen=()=>{},onPurchased=()=>{}}){
+export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acceptProfile,owner=()=>null,heroArt=()=>'',onOpen=()=>{},onPurchased=()=>{}}){
   // 2026-12-15 (user: 재능 애들은 빼도 될듯): the shop sells gems and the pass only. A locked talent
   // is opened from the talent screen, in its own small window (₩ or gems).
   // need: {cost,why} when a spend sent the player here short of gems (a refresh or a rise).
@@ -19,7 +19,8 @@ export function createCommerceView({h,button,icon,dialog,commerce,getProfile,acc
     const wallet=h('div','shop-wallet');const gemImg=h('img','shop-gem');gemImg.src=GEM_ART;gemImg.alt='';wallet.append(gemImg,h('strong','',gems.toLocaleString()),h('span','shop-wallet-label','보석'));panel.append(wallet);
     if(need&&!talent){const short=h('p','shop-need');short.dataset.need=String(need.cost);short.textContent=need.why+'에 보석 '+need.cost+'개 필요 · 보유 '+gems.toLocaleString()+'개';panel.append(short);}
     const message=h('p','shop-message');message.setAttribute('role','status');
-    const apply=async pending=>{const result=await pending;if(result.status==='purchased'&&result.productId)onPurchased(result.productId);if(result.profile){acceptProfile(result.profile);await show(talent,need,true);}else message.textContent=result.message;};
+    const apply=async pending=>{const asker=owner(),result=await pending;if(owner()!==asker)return; // signed out meanwhile: the answer belongs to the other account
+      if(result.status==='purchased'&&result.productId)onPurchased(result.productId);if(result.profile){acceptProfile(result.profile);await show(talent,need,true);}else message.textContent=result.message;};
     const won=n=>'₩'+n.toLocaleString();
     const buyButton=(product,cls='shop-buy')=>{const b=button(won(product.recommendedKRW),cls,()=>apply(commerce.purchase(product.id).then(r=>({...r,productId:product.id}))));b.dataset.product=product.id;b.disabled=true;return b;};
     if(talent){
